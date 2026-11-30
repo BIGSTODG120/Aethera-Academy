@@ -338,7 +338,7 @@ export function Welcome() {
               href={`${import.meta.env.BASE_URL}aethera-academy-brief.pdf`}
               className="inline-flex items-center gap-1 font-extrabold text-ink underline decoration-[2px] underline-offset-2"
             >
-              Product brief (PDF, 6 pages)
+              Product brief (PDF, 10 pages)
               <ArrowRight className="size-3" strokeWidth={3} />
             </a>
           </span>
