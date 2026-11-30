@@ -11,6 +11,29 @@ import { TryQuestion } from '../components/TryQuestion'
 import { Button, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
+/** Scrolls to a section without relying on native smooth scrolling, which
+ *  some browsers disable. Respects reduced-motion by jumping straight there. */
+function scrollToSection(id: string) {
+  const target = document.getElementById(id)
+  if (!target) return
+  const start = window.scrollY
+  const end = target.getBoundingClientRect().top + start - 12
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo(0, end)
+    return
+  }
+  const begin = performance.now()
+  // setTimeout rather than requestAnimationFrame: rAF pauses in a background
+  // tab, which would leave the page stranded halfway down. This always lands.
+  const step = () => {
+    const t = Math.min(1, (performance.now() - begin) / 550)
+    const eased = 1 - (1 - t) ** 3
+    window.scrollTo(0, start + (end - start) * eased)
+    if (t < 1) window.setTimeout(step, 16)
+  }
+  step()
+}
+
 type TabId = 'learn' | 'practice' | 'track' | 'family'
 
 const TABS: { id: TabId; label: string }[] = [
@@ -29,6 +52,8 @@ interface Service {
   meta: string
   to: string
   cta: string
+  /** Scroll to a section on this page instead of navigating. */
+  scrollTo?: string
 }
 
 const SERVICES: Record<TabId, Service[]> = {
@@ -69,6 +94,7 @@ const SERVICES: Record<TabId, Service[]> = {
       meta: 'K–2 · 3–5 · 6–8 · 9–12',
       to: '/services',
       cta: 'See coverage',
+      scrollTo: 'coverage',
     },
     {
       icon: Target,
@@ -284,19 +310,32 @@ export function Services() {
               <div className="flex flex-1 flex-col p-4">
                 <h2 className="text-[17px] font-black leading-tight tracking-[-0.02em]">{service.title}</h2>
                 <p className="mt-1.5 flex-1 text-[12.5px] font-semibold leading-relaxed text-ink-soft">{service.body}</p>
-                <Link to={service.to} className="mt-3 inline-flex">
-                  <Button size="sm" variant="paper">
-                    {service.cta}
-                    <ArrowUpRight className="size-3.5" strokeWidth={3} />
-                  </Button>
-                </Link>
+                {service.scrollTo ? (
+                  <div className="mt-3 inline-flex">
+                    <Button
+                      size="sm"
+                      variant="paper"
+                      onClick={() => scrollToSection(service.scrollTo!)}
+                    >
+                      {service.cta}
+                      <ArrowUpRight className="size-3.5" strokeWidth={3} />
+                    </Button>
+                  </div>
+                ) : (
+                  <Link to={service.to} className="mt-3 inline-flex">
+                    <Button size="sm" variant="paper">
+                      {service.cta}
+                      <ArrowUpRight className="size-3.5" strokeWidth={3} />
+                    </Button>
+                  </Link>
+                )}
               </div>
             </article>
           )
         })}
       </div>
 
-      <Patch flat className="p-5">
+      <Patch flat className="p-5 scroll-mt-4" id="coverage">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <SectionTitle>K-12 coverage, band by band</SectionTitle>
           <span className="text-[11px] font-bold text-ink-faint">Spans describe the question bank</span>
