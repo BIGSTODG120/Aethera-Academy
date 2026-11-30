@@ -28,7 +28,7 @@ Every other way to run it, for anyone who prefers it:
 - **Browser** — the link above, on any phone, tablet or laptop.
 - **Download** — `Code → Download ZIP`, unzip, then open the folder and run the
   commands below.
-- **Clone** — `git clone https://github.com/BIGSTODG120/aethera-academy.git`.
+- **Clone** — `git clone https://github.com/BIGSTODG120/Aethera-Academy.git`.
 - **Your own host** — `bun run build` and serve `dist/client` from any static
   host, a CDN, or a Cloudflare Worker.
 - **Offline** — the browser build keeps working after the first load; progress is
