@@ -1,0 +1,153 @@
+// Question-bank core: deterministic ids, seeded option shuffling and the
+// helpers every subject generator shares. Determinism matters — the same
+// 20,000 questions must exist on every device and every reload.
+
+export type SubjectId =
+  | 'math'
+  | 'reading'
+  | 'science'
+  | 'social'
+  | 'health'
+  | 'money'
+  | 'cyber'
+  | 'ai'
+  | 'engineering'
+  | 'trades'
+  | 'debate'
+  | 'construction'
+  | 'logistics'
+
+export interface Draft {
+  /** Unique within a subject: template + parameters. */
+  key: string
+  prompt: string
+  answer: string
+  distractors: string[]
+  explanation: string
+  /** Hand-set grade band. Omit to let difficulty ranking decide. */
+  band?: 'K-2' | '3-5' | '6-8' | '9-12'
+}
+
+export interface BankQuestion {
+  id: string
+  subject: SubjectId
+  prompt: string
+  options: string[]
+  answer: string
+  explanation: string
+  xp: number
+  /** Hand-set grade band, when the generator knows its own level. */
+  band?: 'K-2' | '3-5' | '6-8' | '9-12'
+  /** Template family, e.g. "add" in "add:3:4". */
+  family?: string
+}
+
+export function hashSeed(text: string): number {
+  let hash = 2166136261
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
+}
+
+export function mulberry32(seed: number): () => number {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function shuffleWith<T>(items: T[], seed: string): T[] {
+  const out = [...items]
+  const random = mulberry32(hashSeed(seed))
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+export function pickDistractors(key: string, answer: string, pool: string[], count = 3): string[] {
+  const random = mulberry32(hashSeed(key))
+  const candidates = [...new Set(pool.filter((value) => value !== answer && value.trim().length > 0))]
+  const chosen: string[] = []
+  while (chosen.length < count && candidates.length > 0) {
+    const index = Math.floor(random() * candidates.length)
+    const [value] = candidates.splice(index, 1)
+    if (!chosen.includes(value)) chosen.push(value)
+  }
+  return chosen
+}
+
+export function draft(key: string, prompt: string, answer: string, pool: string[], explanation: string): Draft {
+  return { key, prompt, answer, distractors: pickDistractors(key, answer, pool), explanation }
+}
+
+const MONEY = new Intl.NumberFormat('en-US')
+export const fmt = (value: number) => MONEY.format(Math.round(value * 100) / 100)
+export const usd = (value: number) => `$${fmt(value)}`
+
+/** Rounds to two decimals so a division never leaks 16 digits. */
+export function tidyNumber(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+/** Rewrites long decimal runs inside generated copy, e.g. 8.571428571 -> 8.57. */
+export function tidyText(text: string): string {
+  return text.replace(/-?\d+\.\d{3,}/g, (match) => String(tidyNumber(Number(match))))
+}
+
+/** Numeric question with wrong answers built from offsets. */
+export function numeric(
+  key: string,
+  prompt: string,
+  answer: number,
+  offsets: number[],
+  explanation: string,
+): Draft {
+  answer = tidyNumber(answer)
+  prompt = tidyText(prompt)
+  explanation = tidyText(explanation)
+  const seen = new Set<string>([String(answer)])
+  const distractors: string[] = []
+  for (const offset of offsets) {
+    const value = Math.max(0, Math.round(answer + offset))
+    const text = String(value)
+    if (!seen.has(text)) {
+      seen.add(text)
+      distractors.push(text)
+    }
+    if (distractors.length === 3) break
+  }
+  let bump = 3
+  while (distractors.length < 3) {
+    const text = String(Math.round(answer) + bump * 7)
+    if (!seen.has(text)) {
+      seen.add(text)
+      distractors.push(text)
+    }
+    bump += 1
+  }
+  return { key, prompt, answer: String(answer), distractors, explanation }
+}
+
+/** Numeric question whose answers are formatted currency. */
+export function numericUsd(key: string, prompt: string, answer: number, offsets: number[], explanation: string): Draft {
+  answer = tidyNumber(answer)
+  const base = numeric(key, prompt, answer, offsets, explanation)
+  const seen = new Set<string>([usd(answer)])
+  const distractors: string[] = []
+  for (const offset of offsets) {
+    const text = usd(Math.max(0, answer + offset))
+    if (!seen.has(text)) {
+      seen.add(text)
+      distractors.push(text)
+    }
+    if (distractors.length === 3) break
+  }
+  return { ...base, answer: usd(answer), distractors }
+}

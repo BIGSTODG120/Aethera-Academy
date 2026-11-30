@@ -1,0 +1,246 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-weight-black: 800;
+
+  --color-paper: #f6f2e7;
+  --color-card: #fffdf6;
+  --color-ink: #15161a;
+  --color-ink-soft: #454a53;
+  --color-ink-faint: #7c828c;
+
+  --color-lime: #b9ef52;
+  --color-lime-deep: #47700f;
+  --color-blue: #4c8cf5;
+  --color-blue-deep: #1d4ed8;
+  --color-clay: #f2a878;
+  --color-clay-deep: #a4551a;
+  --color-cyan: #35d8f0;
+  --color-berry: #f6a8b6;
+  --color-berry-deep: #9f1239;
+
+  --radius-patch: 22px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+    border-color: var(--color-ink);
+  }
+  .round,
+  .round::before,
+  .round::after {
+    corner-shape: round;
+  }
+  html {
+    background: var(--color-paper);
+    color-scheme: light;
+    overscroll-behavior-y: none;
+  }
+  body {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(62rem 42rem at 2% -12%, rgba(185, 239, 82, 0.82), transparent 58%),
+      radial-gradient(50rem 38rem at 106% -4%, rgba(246, 168, 182, 0.74), transparent 60%),
+      radial-gradient(44rem 36rem at 92% 30%, rgba(53, 216, 240, 0.6), transparent 62%),
+      radial-gradient(48rem 38rem at 104% 92%, rgba(242, 168, 120, 0.66), transparent 60%),
+      radial-gradient(42rem 34rem at -10% 76%, rgba(76, 140, 245, 0.54), transparent 60%),
+      radial-gradient(40rem 30rem at 48% 112%, rgba(185, 239, 82, 0.52), transparent 62%),
+      radial-gradient(34rem 28rem at 6% 46%, rgba(246, 168, 182, 0.36), transparent 64%),
+      radial-gradient(34rem 28rem at 64% 58%, rgba(53, 216, 240, 0.26), transparent 66%);
+    background-attachment: fixed;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  /* A purchased name style: hollow letters with a heavy ink edge. */
+  .outline-name {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-ink);
+  }
+
+  /* Paper texture: a faint dotted grid over the colour washes. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(21, 22, 26, 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.35;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+  }
+
+  @keyframes kip-bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(-8px) rotate(-3deg); }
+    62% { transform: translateY(-2px) rotate(3deg); }
+  }
+  @keyframes kip-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-5deg) translateY(2px); }
+    45% { transform: rotate(4deg) translateY(0); }
+    70% { transform: rotate(-2deg) translateY(1px); }
+  }
+  @keyframes kip-twinkle {
+    from { opacity: 0.35; transform: scale(0.82); }
+    to { opacity: 1; transform: scale(1.08); }
+  }
+  @keyframes kip-blink {
+    0%, 100% { opacity: 1; transform: translateY(0); }
+    50% { opacity: 0.55; transform: translateY(-2px); }
+  }
+  @keyframes kip-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes kip-sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+  @keyframes kip-pop {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  @keyframes kip-tilt {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    35% { transform: rotate(-6deg) translateY(-2px); }
+    70% { transform: rotate(5deg) translateY(0); }
+  }
+  .motion-float { animation: kip-float 2.4s ease-in-out infinite; }
+  .motion-sway { animation: kip-sway 3s ease-in-out infinite; transform-origin: 50% 90%; }
+  .motion-pop { animation: kip-pop 1.8s ease-in-out infinite; }
+  .motion-tilt { animation: kip-tilt 2.8s ease-in-out infinite; transform-origin: 50% 80%; }
+
+  @keyframes sprout-lift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+
+  .kip,
+  .sprout {
+    overflow: visible;
+    transform-box: fill-box;
+  }
+  .kip-body,
+  .sprout-body,
+  .sprout-bar,
+  .kip-sparkles,
+  .kip-bulb {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .kip-happy .kip-body {
+    animation: kip-bounce 760ms cubic-bezier(0.3, 1.4, 0.5, 1) 2;
+  }
+  .kip-oops .kip-body {
+    animation: kip-wobble 620ms ease-in-out 2;
+  }
+  .kip-hint .kip-bulb {
+    animation: kip-blink 1.4s ease-in-out infinite;
+  }
+  .kip-happy .kip-sparkles {
+    animation: kip-twinkle 700ms ease-in-out infinite alternate;
+  }
+  .sprout-bar {
+    animation: sprout-lift 1.8s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  /* Print Quality Kit defaults: US Letter, 0.5 in safe margin, no bleed,
+     vector text + rules, actual size (100%), economy mode off. */
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: #000;
+  }
+  body::before {
+    display: none !important;
+  }
+  .kip,
+  .sprout {
+    animation: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-sheet {
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    /* 0.5 in page margin + 0.25 in inside padding = 0.75 in binding edge */
+    padding-left: 0.25in !important;
+  }
+  .print-sheet .page-1 {
+    break-after: page;
+  }
+  .print-sheet .question {
+    break-inside: avoid;
+  }
+  .print-sheet .question p,
+  .print-sheet .question span {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  table {
+    break-inside: auto;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}

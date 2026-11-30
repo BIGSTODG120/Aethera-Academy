@@ -1,0 +1,18 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.dev.vars.*
+.DS_Store
+*.log
+
+# local build and scratch output
+.tmp
+.cloud-attachments
+*.local.png
+
+# unrelated nested prototype that is not part of this app
+/aethera-academy/
+
+# editor/agent local state
+.freebuff/

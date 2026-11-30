@@ -1,0 +1,567 @@
+// Local-first progress vault for one or more learners. Nothing leaves the
+// device: no account, no network call, no child profile on a server.
+//
+// v4 stores a list of learners so a family, tutor or co-op can keep several
+// children on one device. v3 and v2 vaults migrate into a single learner.
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+
+import type { AgeBandId, Question, SubjectId } from './curriculum'
+import { rewardById, REWARDS, tokensAvailable } from './rewards'
+
+const STORAGE_KEY = 'aethera-academy/v4'
+const LEGACY_KEYS = ['aethera-academy/v3', 'aethera-academy/v2']
+export const DEFAULT_PIN = '2026'
+
+export interface Profile {
+  explorer: string
+  ageBand: AgeBandId
+  stateCode: string
+  createdAt: number
+}
+
+export interface AnswerLog {
+  id: string
+  subject: SubjectId
+  standard: string
+  prompt: string
+  correct: boolean
+  xp: number
+  at: number
+}
+
+export interface SessionLog {
+  at: number
+  seconds: number
+  subject: SubjectId
+  score: number
+  total: number
+}
+
+export interface Learner {
+  id: string
+  profile: Profile
+  xp: number
+  streak: number
+  longestStreak: number
+  lastDay: string | null
+  sessions: number
+  sessionLog: SessionLog[]
+  answers: AnswerLog[]
+  /** Field Kit rewards bought with earned tokens. */
+  unlocked: string[]
+  /** Reward currently worn on the home page. */
+  equipped: string | null
+  /** Avatar reward; null draws the default spark. */
+  avatar: string | null
+  /** Name-style reward; null uses the academy face. */
+  nameStyle: string | null
+}
+
+interface Vault {
+  version: 4
+  learners: Learner[]
+  activeId: string | null
+  pin: string
+  dailyGoal: number
+}
+
+/** The active learner plus the device-wide settings. */
+export interface AcademyData extends Omit<Learner, 'id'> {
+  version: 4
+  pin: string
+  dailyGoal: number
+  /** Spendable tokens, derived from lifetime XP minus Field Kit purchases. */
+  tokens: number
+  tokensEarned: number
+}
+
+export interface NewLearner {
+  explorer: string
+  ageBand: AgeBandId
+  stateCode: string
+}
+
+const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
+  xp: 0,
+  streak: 0,
+  longestStreak: 0,
+  lastDay: null,
+  sessions: 0,
+  sessionLog: [],
+  answers: [],
+  unlocked: [],
+  equipped: null,
+  avatar: null,
+  nameStyle: null,
+}
+
+/** v4 vaults written before grade bands still carry the old age tracks. */
+const LEGACY_GRADES: Record<string, AgeBandId> = {
+  '4-7': 'K-2',
+  '8-10': '3-5',
+  '11-13': '6-8',
+  '14-18': '9-12',
+}
+
+function coerceGrade(value: unknown): AgeBandId {
+  const raw = typeof value === 'string' ? value : ''
+  if (raw === 'K-2' || raw === '3-5' || raw === '6-8' || raw === '9-12') return raw
+  return LEGACY_GRADES[raw] ?? '3-5'
+}
+
+const EMPTY_VAULT: Vault = {
+  version: 4,
+  learners: [],
+  activeId: null,
+  pin: DEFAULT_PIN,
+  dailyGoal: 10,
+}
+
+function newId(): string {
+  return `learner-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+}
+
+function makeLearner(input: NewLearner): Learner {
+  return {
+    id: newId(),
+    profile: {
+      explorer: input.explorer.trim().slice(0, 24) || 'Explorer',
+      ageBand: input.ageBand,
+      stateCode: input.stateCode,
+      createdAt: Date.now(),
+    },
+    ...EMPTY_PROFILE_FIELDS,
+  }
+}
+
+export function dayKey(value: Date | number = new Date()): string {
+  const date = typeof value === 'number' ? new Date(value) : value
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+function yesterdayKey(): string {
+  const date = new Date()
+  date.setDate(date.getDate() - 1)
+  return dayKey(date)
+}
+
+function coerceLearner(raw: unknown): Learner | null {
+  if (!raw || typeof raw !== 'object') return null
+  const value = raw as Partial<Learner> & { profile?: Partial<Profile> }
+  if (!value.profile || typeof value.profile.explorer !== 'string') return null
+  return {
+    id: typeof value.id === 'string' ? value.id : newId(),
+    profile: {
+      explorer: value.profile.explorer,
+      ageBand: coerceGrade(value.profile.ageBand),
+      stateCode: value.profile.stateCode ?? 'US',
+      createdAt: typeof value.profile.createdAt === 'number' ? value.profile.createdAt : Date.now(),
+    },
+    xp: typeof value.xp === 'number' ? value.xp : 0,
+    streak: typeof value.streak === 'number' ? value.streak : 0,
+    longestStreak: typeof value.longestStreak === 'number' ? value.longestStreak : 0,
+    lastDay: typeof value.lastDay === 'string' ? value.lastDay : null,
+    sessions: typeof value.sessions === 'number' ? value.sessions : 0,
+    sessionLog: Array.isArray(value.sessionLog) ? value.sessionLog : [],
+    answers: Array.isArray(value.answers) ? value.answers : [],
+    unlocked: Array.isArray(value.unlocked)
+      ? value.unlocked.filter((id): id is string => typeof id === 'string' && REWARDS.some((reward) => reward.id === id))
+      : [],
+    equipped: typeof value.equipped === 'string' && REWARDS.some((reward) => reward.id === value.equipped) ? value.equipped : null,
+    avatar: typeof value.avatar === 'string' && REWARDS.some((reward) => reward.id === value.avatar && reward.kind === 'avatar') ? value.avatar : null,
+    nameStyle: typeof value.nameStyle === 'string' && REWARDS.some((reward) => reward.id === value.nameStyle && reward.kind === 'type') ? value.nameStyle : null,
+  }
+}
+
+function load(): Vault {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Vault>
+      const learners = Array.isArray(parsed.learners)
+        ? (parsed.learners.map(coerceLearner).filter(Boolean) as Learner[])
+        : []
+      const activeId = learners.some((learner) => learner.id === parsed.activeId)
+        ? (parsed.activeId as string)
+        : (learners[0]?.id ?? null)
+      return {
+        version: 4,
+        learners,
+        activeId,
+        pin: typeof parsed.pin === 'string' && parsed.pin.length === 4 ? parsed.pin : DEFAULT_PIN,
+        dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 10,
+      }
+    }
+
+    // Migrate a single-learner v3/v2 vault.
+    for (const key of LEGACY_KEYS) {
+      const legacyRaw = localStorage.getItem(key)
+      if (!legacyRaw) continue
+      const legacy = JSON.parse(legacyRaw) as Partial<Learner> & { pin?: string; dailyGoal?: number }
+      const learner = coerceLearner(legacy)
+      if (!learner) continue
+      return {
+        version: 4,
+        learners: [learner],
+        activeId: learner.id,
+        pin: typeof legacy.pin === 'string' && legacy.pin.length === 4 ? legacy.pin : DEFAULT_PIN,
+        dailyGoal: typeof legacy.dailyGoal === 'number' ? legacy.dailyGoal : 10,
+      }
+    }
+  } catch {
+    // A corrupt vault should never stop the app booting.
+  }
+  return { ...EMPTY_VAULT, learners: [] }
+}
+
+function persist(vault: Vault) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(vault))
+  } catch {
+    // Private-mode storage limits should not break a quest.
+  }
+}
+
+function activeLearner(vault: Vault): Learner | null {
+  return vault.learners.find((learner) => learner.id === vault.activeId) ?? null
+}
+
+function updateActive(vault: Vault, patch: (learner: Learner) => Learner): Vault {
+  if (!vault.activeId) return vault
+  return {
+    ...vault,
+    learners: vault.learners.map((learner) => (learner.id === vault.activeId ? patch(learner) : learner)),
+  }
+}
+
+interface AcademyContextValue {
+  data: AcademyData
+  learners: Learner[]
+  activeId: string | null
+  saveProfile: (profile: Omit<Profile, 'createdAt'>) => void
+  updateProfile: (patch: Partial<Omit<Profile, 'createdAt'>>) => void
+  addLearner: (profile: NewLearner) => void
+  switchLearner: (id: string) => void
+  removeLearner: (id: string) => void
+  recordAnswer: (question: Question, correct: boolean) => void
+  finishSession: (subject: SubjectId, score: number, total: number, seconds: number) => void
+  unlockReward: (id: string) => void
+  equipReward: (id: string | null) => void
+  setPin: (pin: string) => void
+  setDailyGoal: (goal: number) => void
+  resetProgress: () => void
+  resetEverything: () => void
+}
+
+const AcademyContext = createContext<AcademyContextValue | null>(null)
+
+const EMPTY_DATA: AcademyData = {
+  version: 4,
+  profile: { explorer: '', ageBand: '3-5', stateCode: 'US', createdAt: 0 },
+  ...EMPTY_PROFILE_FIELDS,
+  pin: DEFAULT_PIN,
+  dailyGoal: 10,
+  tokens: 0,
+  tokensEarned: 0,
+}
+
+export function AcademyProvider({ children }: { children: ReactNode }) {
+  const [vault, setVault] = useState<Vault>(load)
+
+  useEffect(() => {
+    persist(vault)
+  }, [vault])
+
+  const saveProfile = useCallback((profile: Omit<Profile, 'createdAt'>) => {
+    setVault((prev) => {
+      const active = activeLearner(prev)
+      if (!active) {
+        const learner = makeLearner(profile)
+        return { ...prev, learners: [...prev.learners, learner], activeId: learner.id }
+      }
+      return updateActive(prev, (learner) => ({
+        ...learner,
+        profile: { ...learner.profile, ...profile, explorer: profile.explorer.trim().slice(0, 24) || learner.profile.explorer },
+      }))
+    })
+  }, [])
+
+  const updateProfile = useCallback((patch: Partial<Omit<Profile, 'createdAt'>>) => {
+    setVault((prev) => updateActive(prev, (learner) => ({ ...learner, profile: { ...learner.profile, ...patch } })))
+  }, [])
+
+  const addLearner = useCallback((profile: NewLearner) => {
+    setVault((prev) => {
+      const learner = makeLearner(profile)
+      return { ...prev, learners: [...prev.learners, learner], activeId: learner.id }
+    })
+  }, [])
+
+  const switchLearner = useCallback((id: string) => {
+    setVault((prev) => (prev.learners.some((learner) => learner.id === id) ? { ...prev, activeId: id } : prev))
+  }, [])
+
+  const removeLearner = useCallback((id: string) => {
+    setVault((prev) => {
+      const learners = prev.learners.filter((learner) => learner.id !== id)
+      const activeId = learners.some((learner) => learner.id === prev.activeId) ? prev.activeId : (learners[0]?.id ?? null)
+      return { ...prev, learners, activeId }
+    })
+  }, [])
+
+  const recordAnswer = useCallback((question: Question, correct: boolean) => {
+    setVault((prev) =>
+      updateActive(prev, (learner) => {
+        const today = dayKey()
+        let streak = learner.streak
+        if (learner.lastDay !== today) {
+          streak = learner.lastDay === yesterdayKey() ? learner.streak + 1 : 1
+        }
+        const gained = correct ? question.xp : 0
+        const entry: AnswerLog = {
+          id: `${question.id}-${Math.random().toString(36).slice(2, 6)}`,
+          subject: question.subject,
+          standard: question.standardLabel,
+          prompt: question.prompt,
+          correct,
+          xp: gained,
+          at: Date.now(),
+        }
+        return {
+          ...learner,
+          xp: learner.xp + gained,
+          streak,
+          longestStreak: Math.max(learner.longestStreak, streak),
+          lastDay: today,
+          answers: [...learner.answers, entry].slice(-600),
+        }
+      }),
+    )
+  }, [])
+
+  const finishSession = useCallback((subject: SubjectId, score: number, total: number, seconds: number) => {
+    setVault((prev) =>
+      updateActive(prev, (learner) => ({
+        ...learner,
+        sessions: learner.sessions + 1,
+        sessionLog: [
+          ...learner.sessionLog,
+          { at: Date.now(), seconds: Math.max(1, Math.round(seconds)), subject, score, total },
+        ].slice(-200),
+      })),
+    )
+  }, [])
+
+  const unlockReward = useCallback((id: string) => {
+    const reward = REWARDS.find((item) => item.id === id)
+    if (!reward) return
+    setVault((prev) =>
+      updateActive(prev, (learner) => {
+        if (learner.unlocked.includes(id)) return learner
+        if (tokensAvailable(learner.xp, learner.unlocked) < reward.cost) return learner
+        return {
+          ...learner,
+          unlocked: [...learner.unlocked, id],
+          equipped: reward.kind === 'avatar' || reward.kind === 'type' ? learner.equipped : learner.equipped ?? id,
+          avatar: reward.kind === 'avatar' ? id : learner.avatar,
+          nameStyle: reward.kind === 'type' ? id : learner.nameStyle,
+        }
+      }),
+    )
+  }, [])
+
+  const equipReward = useCallback((id: string | null) => {
+    setVault((prev) =>
+      updateActive(prev, (learner) => {
+        if (id === null) return { ...learner, equipped: null }
+        if (!learner.unlocked.includes(id)) return learner
+        const reward = rewardById(id)
+        if (reward?.kind === 'avatar') return { ...learner, avatar: id }
+        if (reward?.kind === 'type') return { ...learner, nameStyle: id }
+        return { ...learner, equipped: id }
+      }),
+    )
+  }, [])
+
+  const setPin = useCallback((pin: string) => {
+    if (!/^\d{4}$/.test(pin)) return
+    setVault((prev) => ({ ...prev, pin }))
+  }, [])
+
+  const setDailyGoal = useCallback((goal: number) => {
+    const safe = Math.max(5, Math.min(50, Math.round(goal)))
+    setVault((prev) => ({ ...prev, dailyGoal: safe }))
+  }, [])
+
+  const resetProgress = useCallback(() => {
+    // A reset clears work, not what the child already earned in the Field Kit.
+    setVault((prev) =>
+      updateActive(prev, (learner) => ({
+        ...learner,
+        ...EMPTY_PROFILE_FIELDS,
+        unlocked: learner.unlocked,
+        equipped: learner.equipped,
+        avatar: learner.avatar,
+        nameStyle: learner.nameStyle,
+      })),
+    )
+  }, [])
+
+  const resetEverything = useCallback(() => setVault({ ...EMPTY_VAULT, learners: [] }), [])
+
+  const data = useMemo<AcademyData>(() => {
+    const active = activeLearner(vault)
+    if (!active) return { ...EMPTY_DATA, pin: vault.pin, dailyGoal: vault.dailyGoal }
+    return {
+      version: 4,
+      profile: active.profile,
+      xp: active.xp,
+      streak: active.streak,
+      longestStreak: active.longestStreak,
+      lastDay: active.lastDay,
+      sessions: active.sessions,
+      sessionLog: active.sessionLog,
+      answers: active.answers,
+      unlocked: active.unlocked,
+      equipped: active.equipped,
+      avatar: active.avatar,
+      nameStyle: active.nameStyle,
+      pin: vault.pin,
+      dailyGoal: vault.dailyGoal,
+      tokens: tokensAvailable(active.xp, active.unlocked),
+      tokensEarned: tokensAvailable(active.xp, []),
+    }
+  }, [vault])
+
+  const value = useMemo<AcademyContextValue>(
+    () => ({
+      data,
+      learners: vault.learners,
+      activeId: vault.activeId,
+      saveProfile,
+      updateProfile,
+      addLearner,
+      switchLearner,
+      removeLearner,
+      recordAnswer,
+      finishSession,
+      unlockReward,
+      equipReward,
+      setPin,
+      setDailyGoal,
+      resetProgress,
+      resetEverything,
+    }),
+    [
+      data,
+      vault.learners,
+      vault.activeId,
+      saveProfile,
+      updateProfile,
+      addLearner,
+      switchLearner,
+      removeLearner,
+      recordAnswer,
+      finishSession,
+      unlockReward,
+      equipReward,
+      setPin,
+      setDailyGoal,
+      resetProgress,
+      resetEverything,
+    ],
+  )
+
+  return <AcademyContext.Provider value={value}>{children}</AcademyContext.Provider>
+}
+
+export function useAcademy(): AcademyContextValue {
+  const value = useContext(AcademyContext)
+  if (!value) throw new Error('useAcademy must be used inside AcademyProvider')
+  return value
+}
+
+export interface SubjectScore {
+  answered: number
+  correct: number
+  accuracy: number
+}
+
+const SUBJECT_KEYS: SubjectId[] = [
+  'math',
+  'reading',
+  'science',
+  'social',
+  'health',
+  'money',
+  'cyber',
+  'ai',
+  'engineering',
+  'trades',
+  'debate',
+  'construction',
+  'logistics',
+]
+
+export function scoreBySubject(answers: AnswerLog[]): Record<SubjectId, SubjectScore> {
+  const init = (): SubjectScore => ({ answered: 0, correct: 0, accuracy: 0 })
+  const out = Object.fromEntries(SUBJECT_KEYS.map((key) => [key, init()])) as Record<SubjectId, SubjectScore>
+  for (const answer of answers) {
+    const bucket = out[answer.subject]
+    if (!bucket) continue
+    bucket.answered += 1
+    if (answer.correct) bucket.correct += 1
+  }
+  for (const key of SUBJECT_KEYS) {
+    const bucket = out[key]
+    bucket.accuracy = bucket.answered ? Math.round((bucket.correct / bucket.answered) * 100) : 0
+  }
+  return out
+}
+
+/** Counts answers per local day over the last `days` days, oldest first. */
+export function activityByDay(answers: AnswerLog[], days: number): { date: string; count: number }[] {
+  const buckets = new Map<string, number>()
+  for (const answer of answers) {
+    const key = dayKey(answer.at)
+    buckets.set(key, (buckets.get(key) ?? 0) + 1)
+  }
+  const out: { date: string; count: number }[] = []
+  const cursor = new Date()
+  cursor.setHours(12, 0, 0, 0)
+  cursor.setDate(cursor.getDate() - (days - 1))
+  for (let i = 0; i < days; i += 1) {
+    const key = dayKey(cursor)
+    out.push({ date: key, count: buckets.get(key) ?? 0 })
+    cursor.setDate(cursor.getDate() + 1)
+  }
+  return out
+}
+
+/** Rolling window summary for the parent dashboard. */
+export function weeklySummary(answers: AnswerLog[], sessions: SessionLog[], days = 7) {
+  const cutoff = Date.now() - days * 86_400_000
+  const windowAnswers = answers.filter((answer) => answer.at >= cutoff)
+  const windowSessions = sessions.filter((session) => session.at >= cutoff)
+  const correct = windowAnswers.filter((answer) => answer.correct).length
+  const seconds = windowSessions.reduce((sum, session) => sum + session.seconds, 0)
+  return {
+    answers: windowAnswers.length,
+    correct,
+    accuracy: windowAnswers.length ? Math.round((correct / windowAnswers.length) * 100) : 0,
+    sessions: windowSessions.length,
+    minutes: Math.round(seconds / 60),
+    activeDays: new Set(windowAnswers.map((answer) => dayKey(answer.at))).size,
+  }
+}
+
+export function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  return `${hours}h ${minutes % 60}m`
+}

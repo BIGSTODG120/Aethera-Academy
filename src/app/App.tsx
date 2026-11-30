@@ -1,0 +1,59 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import type { ReactNode } from 'react'
+
+import { AcademyProvider, useAcademy } from './academy/store'
+import { Shell } from './components/Shell'
+import { Builder } from './pages/Builder'
+import { Coach } from './pages/Coach'
+import { Certificate } from './pages/Certificate'
+import { Plan } from './pages/Plan'
+import { Rewards } from './pages/Rewards'
+import { Flashcards } from './pages/Flashcards'
+import { Home } from './pages/Home'
+import { Play } from './pages/Play'
+import { Services } from './pages/Services'
+import { Parent } from './pages/Parent'
+import { Progress } from './pages/Progress'
+import { Quest } from './pages/Quest'
+import { Welcome } from './pages/Welcome'
+import { Worksheet } from './pages/Worksheet'
+
+function Guard({ children }: { children: ReactNode }) {
+  const { data } = useAcademy()
+  if (!data.profile) return <Navigate to="/welcome" replace />
+  return <>{children}</>
+}
+
+export function App() {
+  return (
+    <AcademyProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/welcome" element={<Welcome />} />
+          <Route
+            element={
+              <Guard>
+                <Shell />
+              </Guard>
+            }
+          >
+            <Route index element={<Home />} />
+            <Route path="quest/:trackId" element={<Quest />} />
+            <Route path="progress" element={<Progress />} />
+            <Route path="play" element={<Play />} />
+            <Route path="services" element={<Services />} />
+            <Route path="flashcards" element={<Flashcards />} />
+            <Route path="builder" element={<Builder />} />
+            <Route path="coach" element={<Coach />} />
+            <Route path="rewards" element={<Rewards />} />
+            <Route path="plan" element={<Plan />} />
+            <Route path="certificate" element={<Certificate />} />
+            <Route path="worksheet" element={<Worksheet />} />
+            <Route path="parent" element={<Parent />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AcademyProvider>
+  )
+}

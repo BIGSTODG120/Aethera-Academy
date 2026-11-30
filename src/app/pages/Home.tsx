@@ -1,0 +1,335 @@
+import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, MessagesSquare, ShieldCheck, Sparkles, Trophy, Truck, Wrench } from 'lucide-react'
+import { Link } from 'react-router'
+
+import { BANK_SIZE, CORE_SUBJECTS, FUTURE_SUBJECTS, QUEST_LENGTH, SUBJECTS, computeRank, subjectOpensFor, subjectStartGrade, type Subject } from '../academy/curriculum'
+import { avatarGlyph, nameStyleClass, rewardById } from '../academy/rewards'
+import { getStandard } from '../academy/standards'
+import { activityByDay, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
+import { Crest, KipMark } from '../components/Crest'
+import { StreakCard } from '../components/StreakCard'
+import { Button, Chip, Meter, Patch, SectionTitle } from '../components/ui'
+import { cx } from '../lib/cx'
+
+const WORN: Record<string, string> = {
+  lime: 'bg-lime',
+  blue: 'bg-blue',
+  clay: 'bg-clay',
+  cyan: 'bg-cyan',
+  berry: 'bg-berry',
+  ink: 'bg-ink',
+}
+
+const ACCENTS: Record<Subject['accent'], string> = {
+  lime: 'bg-lime',
+  blue: 'bg-blue',
+  clay: 'bg-clay',
+  ink: 'bg-ink',
+}
+
+const ICONS: Record<string, typeof Calculator> = {
+  math: Calculator,
+  reading: BookOpen,
+  science: FlaskConical,
+  social: Globe2,
+  money: Coins,
+  cyber: ShieldCheck,
+  ai: Cpu,
+  health: HeartPulse,
+  engineering: Wrench,
+  trades: Hammer,
+  debate: MessagesSquare,
+  construction: HardHat,
+  logistics: Truck,
+}
+
+function SubjectCard({ subject, accuracy, answered, open }: { subject: Subject; accuracy: number; answered: number; open: boolean }) {
+  const Icon = ICONS[subject.id] ?? Brain
+  const light = subject.accent === 'blue' || subject.accent === 'ink'
+  return (
+    <Link
+      to={`/quest/${subject.id}`}
+      className="group flex flex-col rounded-[20px] border-[2.5px] border-ink bg-card shadow-[5px_5px_0_var(--color-ink)] transition-transform duration-150 hover:-translate-y-1 hover:shadow-[7px_7px_0_var(--color-ink)]"
+    >
+      <div className={cx('flex items-center justify-between rounded-t-[17px] border-b-[2.5px] border-ink px-4 py-2.5', ACCENTS[subject.accent])}>
+        <span className={cx('flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em]', light && 'text-white')}>
+          <Icon className="size-3.5" strokeWidth={3} />
+          {subject.label}
+        </span>
+        <ArrowUpRight className={cx('size-4', light ? 'text-white' : 'text-ink')} strokeWidth={3} />
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-[18px] font-black leading-tight tracking-[-0.02em]">{subject.name}</h3>
+        <p className="mt-1.5 text-[12.5px] font-medium leading-relaxed text-ink-soft">{subject.blurb}</p>
+        <div className="mt-4 flex flex-wrap gap-2 pt-1">
+          <Chip tone="paper">{answered ? `${accuracy}% correct` : 'Not started'}</Chip>
+          <Chip tone="paper">Grades {subject.grades}</Chip>
+          {open ? <Chip tone="paper">{QUEST_LENGTH} questions</Chip> : <Chip tone="clay">Opens grade {subjectStartGrade(subject)}</Chip>}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+export function Home() {
+  const { data, learners, activeId, switchLearner } = useAcademy()
+  const profile = data.profile
+  if (!profile) return null
+
+  const standard = getStandard(profile.stateCode)
+  const rank = computeRank(data.xp)
+  const scores = scoreBySubject(data.answers)
+  const worn = rewardById(data.equipped)
+  const avatar = rewardById(data.avatar)
+  const week = weeklySummary(data.answers, data.sessionLog)
+  const todayCount = activityByDay(data.answers, 1)[0]?.count ?? 0
+  const attempted = SUBJECTS.filter((subject) => scores[subject.id].answered > 0)
+  const suggested = attempted.length
+    ? [...attempted].sort((a, b) => scores[a.id].accuracy - scores[b.id].accuracy)[0]
+    : SUBJECTS[0]
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Patch className="relative overflow-hidden p-0">
+        <div className="grid items-center gap-5 p-6 sm:p-8 lg:grid-cols-[1.35fr_0.65fr]">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip tone="blue">{standard.name}</Chip>
+              <Chip tone="paper">Grades {profile.ageBand}</Chip>
+              <Chip tone="lime">{BANK_SIZE.toLocaleString()} questions</Chip>
+              {learners.length > 1 ? (
+                <label className="inline-flex items-center gap-1.5 rounded-[8px] border-2 border-ink bg-card px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.1em]">
+                  <span className="text-[13px] leading-none" aria-hidden>
+                    {avatarGlyph(data.avatar)}
+                  </span>
+                  Learning as
+                  <select
+                    value={activeId ?? ''}
+                    onChange={(event) => switchLearner(event.target.value)}
+                    className="bg-transparent text-[10.5px] font-extrabold uppercase tracking-[0.1em] outline-none"
+                  >
+                    {learners.map((learner) => (
+                      <option key={learner.id} value={learner.id}>
+                        {learner.profile.explorer}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <Link
+                  to="/parent"
+                  className="inline-flex items-center gap-1 rounded-[8px] border-2 border-dashed border-ink/50 bg-card px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-soft hover:border-ink hover:text-ink"
+                >
+                  <span
+                    className="size-2.5 rounded-full border border-ink bg-[linear-gradient(135deg,var(--color-berry),var(--color-blue))]"
+                    aria-hidden
+                  />
+                  Add a learner
+                </Link>
+              )}
+            </div>
+            {worn && (
+              <p className="mt-3 inline-flex items-center gap-1.5 rounded-[8px] border-2 border-ink bg-card px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em]">
+                <span className={cx('size-2 rounded-full border border-ink', WORN[worn.tone])} aria-hidden />
+                Wearing {worn.name}
+              </p>
+            )}
+            <div className="mt-4 flex items-center gap-3">
+              <span
+                className={cx(
+                  'grid size-12 shrink-0 place-items-center rounded-[14px] border-[2.5px] border-ink text-[26px] leading-none shadow-[3px_3px_0_var(--color-ink)]',
+                  avatar ? WORN[avatar.tone] : 'bg-card',
+                )}
+                aria-hidden
+              >
+                {avatarGlyph(data.avatar)}
+              </span>
+              <h1 className="text-[34px] font-black leading-[0.95] tracking-[-0.035em] sm:text-[46px]">
+                Welcome back,
+                <br />
+                <span className={nameStyleClass(data.nameStyle)}>{profile.explorer}.</span>
+              </h1>
+            </div>
+            <p className="mt-3 max-w-[440px] text-[14px] font-semibold leading-relaxed text-ink-soft">
+              {SUBJECTS.length} labs, one portfolio. Every answer is banded to a grade, mapped to{' '}
+              <strong className="font-extrabold text-ink">{standard.framework}</strong>, and saved on this device.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Link to={`/quest/${suggested.id}`}>
+                <Button variant="ink" size="lg">
+                  Continue with {suggested.short.toLowerCase()}
+                  <ArrowUpRight className="size-4" strokeWidth={3} />
+                </Button>
+              </Link>
+              <Link to="/plan">
+                <Button variant="paper" size="lg">
+                  Grade plan
+                </Button>
+              </Link>
+              <Link to="/parent">
+                <Button variant="paper" size="lg">
+                  Parent corner
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative flex justify-center">
+            <span className="absolute inset-x-4 bottom-1 top-5 rounded-[28px] bg-lime" aria-hidden />
+            <Crest className="relative w-[200px]" />
+          </div>
+        </div>
+      </Patch>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Link to="/rewards">
+          <Patch flat className="flex items-center gap-3 p-4 transition-colors hover:bg-lime/20">
+            <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-lime">
+              <Trophy className="size-5" strokeWidth={2.6} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Rank · {data.tokens} tokens</p>
+              <p className="truncate text-[16px] font-black leading-tight">{rank.title}</p>
+            </div>
+            <ArrowUpRight className="ml-auto size-4 shrink-0 text-ink-faint" strokeWidth={3} />
+          </Patch>
+        </Link>
+        <Patch flat className="flex items-center gap-3 p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-clay">
+            <Flame className="size-5" strokeWidth={2.6} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Streak</p>
+            <p className="text-[16px] font-black leading-tight tabular-nums">
+              {data.streak} {data.streak === 1 ? 'day' : 'days'}
+            </p>
+          </div>
+        </Patch>
+        <Patch flat className="flex items-center gap-3 p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-blue">
+            <Sparkles className="size-5 text-white" strokeWidth={2.6} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Level {rank.level}</p>
+            <p className="text-[16px] font-black leading-tight tabular-nums">{data.xp} XP</p>
+          </div>
+        </Patch>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {[
+          { label: 'Answers this week', value: week.answers, tone: 'bg-lime text-ink' },
+          { label: 'Accuracy', value: `${week.accuracy}%`, tone: 'bg-blue text-white' },
+          { label: 'Minutes on task', value: week.minutes, tone: 'bg-clay text-ink' },
+          { label: 'Active days', value: week.activeDays, tone: 'bg-cyan text-ink' },
+        ].map((tile) => (
+          <div key={tile.label} className={cx('rounded-[14px] border-[2.5px] border-ink px-3 py-2.5 shadow-[3px_3px_0_var(--color-ink)]', tile.tone)}>
+            <p className="text-[22px] font-black leading-none tabular-nums">{tile.value}</p>
+            <p className="mt-1 text-[10px] font-extrabold uppercase leading-tight tracking-[0.1em] opacity-80">{tile.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <Patch flat className="p-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <SectionTitle>Progress to the next rank</SectionTitle>
+          <p className="text-[12px] font-bold text-ink-soft tabular-nums">
+            {rank.next ? `${rank.toNext} XP to ${rank.next.title}` : 'Top rank reached'}
+          </p>
+        </div>
+        <Meter value={rank.progress * 100} tone="lime" className="mt-3 h-4" />
+        <p className="mt-2 text-[12px] font-semibold text-ink-faint">{rank.note}</p>
+      </Patch>
+
+      <StreakCard
+        streak={data.streak}
+        xp={data.xp}
+        days={data.answers.length}
+        goal={data.dailyGoal}
+        today={todayCount}
+      />
+
+      <div>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <SectionTitle>Core academics</SectionTitle>
+          <span className="text-[11.5px] font-bold text-ink-faint">{QUEST_LENGTH}-question missions</span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {CORE_SUBJECTS.map((subject) => (
+            <SubjectCard
+              key={subject.id}
+              subject={subject}
+              accuracy={scores[subject.id].accuracy}
+              answered={scores[subject.id].answered}
+              open={subjectOpensFor(subject, profile.ageBand)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <SectionTitle>Future skills</SectionTitle>
+          <span className="text-[11.5px] font-bold text-ink-faint">Money · AI · cyber · engineering · trades</span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FUTURE_SUBJECTS.map((subject) => (
+            <SubjectCard
+              key={subject.id}
+              subject={subject}
+              accuracy={scores[subject.id].accuracy}
+              answered={scores[subject.id].answered}
+              open={subjectOpensFor(subject, profile.ageBand)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <Link to="/services" className="block">
+        <Patch className="flex flex-wrap items-center justify-between gap-4 bg-ink p-5 text-paper">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-paper/30 bg-paper/10">
+              <Sparkles className="size-5 text-lime" strokeWidth={2.8} />
+            </span>
+            <div>
+              <p className="text-[15px] font-black tracking-[-0.01em]">All services, one tab</p>
+              <p className="text-[12.5px] font-semibold text-paper/70">Missions, flashcards, worksheets, records, reports and print packs.</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-[10px] border-2 border-paper/30 bg-paper/10 px-3 py-1.5 text-[12px] font-extrabold text-lime">
+            Open services
+            <ArrowUpRight className="size-3.5" strokeWidth={3} />
+          </span>
+        </Patch>
+      </Link>
+
+      <Patch flat className="flex flex-wrap items-center gap-4 p-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-[13px] border-[2.5px] border-ink bg-lime">
+          <KipMark className="size-8" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-black tracking-[-0.01em]">Kip's field note</p>
+          <p className="text-[13px] font-semibold text-ink-soft">
+            {data.answers.length} {data.answers.length === 1 ? 'answer' : 'answers'} logged · {data.sessions}{' '}
+            {data.sessions === 1 ? 'quest' : 'quests'} · free forever, no ads, no paywall — every question unique across the whole bank.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link to="/worksheet">
+            <Button size="sm" variant="paper">
+              Worksheet
+            </Button>
+          </Link>
+          <Link to="/progress">
+            <Button size="sm" variant="paper">
+              Progress
+            </Button>
+          </Link>
+        </div>
+      </Patch>
+
+      <p className="px-1 text-[11px] font-semibold leading-relaxed text-ink-faint">
+        Mapped to math, computer-science and science frameworks · {standard.name}
+      </p>
+    </div>
+  )
+}

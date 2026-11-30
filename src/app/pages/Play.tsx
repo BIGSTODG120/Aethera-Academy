@@ -1,0 +1,135 @@
+import { ArrowUpRight, Blocks, Layers, MessagesSquare, Printer, Sparkles } from 'lucide-react'
+import { Link } from 'react-router'
+
+import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
+import { BUILD_WORDS } from '../academy/words'
+import { KipMascot, Sprout } from '../components/KipMascot'
+import { Button, Chip, Patch, SectionTitle } from '../components/ui'
+
+const TOOLS = [
+  {
+    to: '/flashcards',
+    title: 'Flashcards',
+    icon: Layers,
+    tone: 'bg-blue',
+    light: true,
+    blurb: 'Flip, guess, repeat. Twenty cards a round, built from the same bank as the quests.',
+    meta: 'No score pressure',
+  },
+  {
+    to: '/builder',
+    title: 'Word Builder',
+    icon: Blocks,
+    tone: 'bg-lime',
+    light: false,
+    blurb: 'Scrambled letters, one clue, unlimited tries. Spelling that feels like a puzzle.',
+    meta: `${BUILD_WORDS.length} words`,
+  },
+  {
+    to: '/worksheet',
+    title: 'Worksheet Studio',
+    icon: Printer,
+    tone: 'bg-clay',
+    light: false,
+    blurb: 'Practice, tracing, word builders or cut-out cards. Print the sheet, keep the key.',
+    meta: 'Print-ready',
+  },
+  {
+    to: '/coach',
+    title: 'Kip Coach',
+    icon: MessagesSquare,
+    tone: 'bg-berry',
+    light: false,
+    blurb: 'Hints, reasons and examples from the same bank. A tutor session that runs on this device.',
+    meta: 'Offline tutor',
+  },
+]
+
+export function Play() {
+  return (
+    <div className="flex flex-col gap-5">
+      <Patch className="relative overflow-hidden p-0">
+        <div className="grid items-center gap-4 p-6 sm:grid-cols-[1.4fr_0.6fr] sm:p-8">
+          <div>
+            <div className="flex flex-wrap gap-2">
+              <Chip tone="lime">Play lab</Chip>
+              <Chip tone="paper">{BANK_SIZE.toLocaleString()} questions</Chip>
+            </div>
+            <h1 className="mt-4 text-[34px] font-black leading-[0.95] tracking-[-0.035em] sm:text-[42px]">
+              Practice without
+              <br />
+              the pressure.
+            </h1>
+            <p className="mt-3 max-w-[430px] text-[14px] font-semibold leading-relaxed text-ink-soft">
+              Three ways to drill the same material — flip it, spell it, or print it. Nothing here is timed and
+              nothing leaves this device.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link to="/flashcards">
+                <Button variant="ink" size="lg">
+                  Start flashcards
+                  <ArrowUpRight className="size-4" strokeWidth={3} />
+                </Button>
+              </Link>
+              <Link to="/builder">
+                <Button variant="paper" size="lg">
+                  Build a word
+                </Button>
+              </Link>
+            </div>
+          </div>
+          <div className="relative flex items-end justify-center gap-1">
+            <KipMascot mood="happy" className="w-[132px] drop-shadow-[3px_3px_0_rgba(21,22,26,0.12)]" />
+            <Sprout className="w-[112px]" />
+          </div>
+        </div>
+      </Patch>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {TOOLS.map((tool) => {
+          const Icon = tool.icon
+          return (
+            <Link
+              key={tool.to}
+              to={tool.to}
+              className="group flex flex-col rounded-[20px] border-[2.5px] border-ink bg-card shadow-[5px_5px_0_var(--color-ink)] transition-transform duration-150 hover:-translate-y-1 hover:shadow-[7px_7px_0_var(--color-ink)]"
+            >
+              <div className={`flex items-center justify-between rounded-t-[17px] border-b-[2.5px] border-ink px-4 py-2.5 ${tool.tone}`}>
+                <span className={`flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] ${tool.light ? 'text-white' : ''}`}>
+                  <Icon className="size-3.5" strokeWidth={3} />
+                  {tool.title}
+                </span>
+                <ArrowUpRight className={`size-4 ${tool.light ? 'text-white' : ''}`} strokeWidth={3} />
+              </div>
+              <div className="flex flex-1 flex-col p-4">
+                <p className="text-[13px] font-semibold leading-relaxed text-ink-soft">{tool.blurb}</p>
+                <span className="mt-3 inline-flex w-fit rounded-[7px] border-2 border-ink bg-paper px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em]">
+                  {tool.meta}
+                </span>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
+
+      <Patch flat className="p-5">
+        <SectionTitle>How a session fits together</SectionTitle>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {[
+            ['01 · Warm up', 'Two minutes of flashcards on the lab you are weakest in.'],
+            ['02 · Mission', `${QUEST_LENGTH} questions, each tagged with its grade band and framework, XP for correct answers.`],
+            ['03 · Print', 'Take the same topic onto paper so it sticks away from a screen.'],
+          ].map(([title, body]) => (
+            <div key={title} className="rounded-[14px] border-[2.5px] border-ink bg-paper p-3.5">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-faint">{title}</p>
+              <p className="mt-1.5 text-[13px] font-semibold leading-relaxed">{body}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-faint">
+          <Sparkles className="size-3.5" strokeWidth={2.8} /> Same questions, three ways to remember them.
+        </p>
+      </Patch>
+    </div>
+  )
+}
