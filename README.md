@@ -15,6 +15,25 @@ the built app is served by a static Worker.
 
 A product of **NYTHIS OBSIDIAN AI, INC**, released under AGPL-3.0.
 
+## Play it now
+
+**[Open Aethera Academy in your browser →](https://bigstodg120.github.io/aethera-academy/)**
+
+The whole academy runs as a static site on GitHub Pages: no install, no account,
+no download. It is the same build as this repository, so a parent can try the
+20,000-question bank before cloning anything.
+
+Every other way to run it, for anyone who prefers it:
+
+- **Browser** — the link above, on any phone, tablet or laptop.
+- **Download** — `Code → Download ZIP`, unzip, then open the folder and run the
+  commands below.
+- **Clone** — `git clone https://github.com/BIGSTODG120/aethera-academy.git`.
+- **Your own host** — `bun run build` and serve `dist/client` from any static
+  host, a CDN, or a Cloudflare Worker.
+- **Offline** — the browser build keeps working after the first load; progress is
+  stored on the device.
+
 ## Walkthrough
 
 ![Aethera Academy walkthrough: home, services, a real question answered, the family comparison](docs/walkthrough.gif)
@@ -23,13 +42,21 @@ The walkthrough is a real 16-second capture of the running app: the grade-banded
 
 ## Screenshots
 
-| Home | A K–2 quest |
+| Home | Services, one tab for everything |
 | --- | --- |
-| ![Home](docs/screenshots/final-home.png) | ![K–2 quest](docs/screenshots/final-quest2.png) |
+| ![Home](docs/screenshots/home.png) | ![Services](docs/screenshots/services.png) |
 
-| Mobile | Field Kit avatars |
+| Try a real question, answered | A ten-question mission |
 | --- | --- |
-| ![Mobile home](docs/screenshots/mobile-final.png) | ![Avatars](docs/screenshots/avatars.png) |
+| ![A real question from the bank, marked and explained](docs/screenshots/question.png) | ![Quest](docs/screenshots/quest.png) |
+
+| Progress ledger | Parent corner |
+| --- | --- |
+| ![Progress](docs/screenshots/progress.png) | ![Parent corner](docs/screenshots/parent.png) |
+
+| Kip Coach | On a phone |
+| --- | --- |
+| ![Kip Coach session](docs/screenshots/coach.png) | ![Phone](docs/screenshots/mobile-home.png) |
 
 ## Run it
 
@@ -43,6 +70,11 @@ bun run verify:bank
 bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, supply
 bun run scripts/make-brief.ts   # rebuild docs/Aethera-Academy-Product-Brief.pdf
 ```
+
+The published copy at `/aethera-academy/` is built with `VITE_BASE=/aethera-academy/
+bun run build`, which prefixes assets and the router basename for the GitHub Pages
+sub-path; `.github/workflows/pages.yml` does that on every push to `main` and adds
+a `404.html` copy of the shell so deep links resolve.
 
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds
@@ -208,9 +240,10 @@ The layout follows the attached Print Quality Kit:
 Practice, Track and Family & tutors — missions, the standards map, flashcards,
 the word builder, the worksheet studio, the portfolio record, mastery bands, the
 printable report, tutoring sessions, privacy and the free-forever promise. The
-page carries a dated comparison against published IXL, Khan Academy,
-Time4Learning and Prodigy pricing and features, with a note to recheck before
-quoting.
+page also answers a real question from the bank, band pills included, so a
+visitor can try the questions before making a profile, and closes with a
+brand-free "why families switch" comparison of what a paid drill tool meters
+against what stays free here.
 
 Navigation is Home · Play · Services · Progress · Parent, the logo always
 returns to the app home, and the footer links to the marketing page
@@ -245,7 +278,7 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `src/app/academy/words.ts` — the word-builder deck (word + clue).
 - `src/app/components/Crest.tsx` — the crest, wordmark lockup and Kip line art
   (all vector; `public/logo.svg` is the standalone lockup).
-- `src/worker/` — a legacy API from the template that the app no longer calls.
+- `src/worker/` — a twelve-line static asset server; there is no API to call.
 
 ## Notes
 

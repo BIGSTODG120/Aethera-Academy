@@ -156,7 +156,7 @@ export function Home() {
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link to={`/quest/${suggested.id}`}>
                 <Button variant="ink" size="lg">
-                  Continue with {suggested.short.toLowerCase()}
+                  Continue with {suggested.name}
                   <ArrowUpRight className="size-4" strokeWidth={3} />
                 </Button>
               </Link>

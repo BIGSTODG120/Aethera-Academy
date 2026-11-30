@@ -24,10 +24,15 @@ function Guard({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+// The build can be served from the site root or from a sub-path (GitHub Pages),
+// so the router follows Vite's base instead of assuming "/".
+const base = import.meta.env.BASE_URL
+const basename = base === '/' ? '/' : base.replace(/\/$/, '')
+
 export function App() {
   return (
     <AcademyProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <Routes>
           <Route path="/welcome" element={<Welcome />} />
           <Route

@@ -67,7 +67,9 @@ interface Vault {
 }
 
 /** The active learner plus the device-wide settings. */
-export interface AcademyData extends Omit<Learner, 'id'> {
+export interface AcademyData extends Omit<Learner, 'id' | 'profile'> {
+  /** Null until a learner exists, so the guard can send a new device to onboarding. */
+  profile: Profile | null
   version: 4
   pin: string
   dailyGoal: number
@@ -260,7 +262,7 @@ const AcademyContext = createContext<AcademyContextValue | null>(null)
 
 const EMPTY_DATA: AcademyData = {
   version: 4,
-  profile: { explorer: '', ageBand: '3-5', stateCode: 'US', createdAt: 0 },
+  profile: null,
   ...EMPTY_PROFILE_FIELDS,
   pin: DEFAULT_PIN,
   dailyGoal: 10,

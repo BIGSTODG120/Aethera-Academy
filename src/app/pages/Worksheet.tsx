@@ -41,7 +41,7 @@ export function Worksheet() {
     saveSheetLedger(sheet.ledger)
   }, [sheet.ledger])
 
-  const labs = labsForGrade(profile.ageBand)
+  const labs = labsForGrade(profile?.ageBand ?? '3-5')
   const subject = subjectById(subjectId) ?? labs[0]
   const questions = sheet.questions
   const builderWords = sheet.words

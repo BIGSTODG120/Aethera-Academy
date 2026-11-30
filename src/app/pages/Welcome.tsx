@@ -335,7 +335,7 @@ export function Welcome() {
           One palette for every child — berry, clay, lime, blue and cyan — bright for girls and boys alike, with no pink/blue split.
           <span className="mt-2 block">
             <a
-              href="/aethera-academy-brief.pdf"
+              href={`${import.meta.env.BASE_URL}aethera-academy-brief.pdf`}
               className="inline-flex items-center gap-1 font-extrabold text-ink underline decoration-[2px] underline-offset-2"
             >
               Product brief (PDF, 6 pages)
