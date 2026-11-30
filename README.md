@@ -68,7 +68,6 @@ bun run typecheck
 bun test
 bun run verify:bank
 bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, supply
-bun run scripts/make-brief.ts   # rebuild docs/Aethera-Academy-Product-Brief.pdf
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -269,10 +268,8 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   the local-first progress store.
 - `src/app/pages/` — Welcome, Home, Quest, Progress, Play, Flashcards,
   Builder, Parent, Worksheet, Coach, Rewards, Plan, Certificate.
-- `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `make-brief.ts` (the PDF
-  generator) and `check-pdf.ts` (PDF structure validation).
-The product brief is no longer shipped with the site: `make-brief.ts` still
-builds it locally, but nothing links to it and no copy is deployed.
+- `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts` and
+  `postbuild.mjs`.
 - `src/app/components/KipMascot.tsx` — Kip's reaction states and Sprout.
 - `src/app/academy/words.ts` — the word-builder deck (word + clue).
 - `src/app/components/Crest.tsx` — the crest, wordmark lockup and Kip line art
