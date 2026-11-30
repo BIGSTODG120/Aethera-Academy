@@ -271,9 +271,8 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   Builder, Parent, Worksheet, Coach, Rewards, Plan, Certificate.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `make-brief.ts` (the PDF
   generator) and `check-pdf.ts` (PDF structure validation).
-- `docs/Aethera-Academy-Product-Brief.pdf` — the five-page product brief
-  (light paper palette, K-12 curriculum map, no sources or placeholders), also
-  served at `/aethera-academy-brief.pdf`.
+The product brief is no longer shipped with the site: `make-brief.ts` still
+builds it locally, but nothing links to it and no copy is deployed.
 - `src/app/components/KipMascot.tsx` — Kip's reaction states and Sprout.
 - `src/app/academy/words.ts` — the word-builder deck (word + clue).
 - `src/app/components/Crest.tsx` — the crest, wordmark lockup and Kip line art

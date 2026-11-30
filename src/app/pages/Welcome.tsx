@@ -333,15 +333,6 @@ export function Welcome() {
           Aethera Academy · no accounts, no ads, no uploads · questions generated from open curricula, not copied from a paid product.
           Brand marks are vector: the crest prints clean from 0.5 in up, so the same file works on a worksheet header and a wall poster.
           One palette for every child — berry, clay, lime, blue and cyan — bright for girls and boys alike, with no pink/blue split.
-          <span className="mt-2 block">
-            <a
-              href={`${import.meta.env.BASE_URL}aethera-academy-brief.pdf`}
-              className="inline-flex items-center gap-1 font-extrabold text-ink underline decoration-[2px] underline-offset-2"
-            >
-              Product brief (PDF, 5 pages)
-              <ArrowRight className="size-3" strokeWidth={3} />
-            </a>
-          </span>
         </footer>
       </main>
     </div>
