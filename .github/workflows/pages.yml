@@ -27,10 +27,10 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
-      - name: Build for /aethera-academy/
+      - name: Build for /Aethera-Academy/
         run: bun run build
         env:
-          VITE_BASE: /aethera-academy/
+          VITE_BASE: /Aethera-Academy/
 
       # GitHub Pages has no SPA rewrite, so deep links fall back to a copy of
       # index.html (the router reads the path from the URL).

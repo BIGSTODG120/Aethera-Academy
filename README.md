@@ -17,7 +17,7 @@ A product of **NYTHIS OBSIDIAN AI, INC**, released under AGPL-3.0.
 
 ## Play it now
 
-**[Open Aethera Academy in your browser →](https://bigstodg120.github.io/aethera-academy/)**
+**[Open Aethera Academy in your browser →](https://bigstodg120.github.io/Aethera-Academy/)**
 
 The whole academy runs as a static site on GitHub Pages: no install, no account,
 no download. It is the same build as this repository, so a parent can try the
@@ -71,7 +71,7 @@ bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, s
 bun run scripts/make-brief.ts   # rebuild docs/Aethera-Academy-Product-Brief.pdf
 ```
 
-The published copy at `/aethera-academy/` is built with `VITE_BASE=/aethera-academy/
+The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
 bun run build`, which prefixes assets and the router basename for the GitHub Pages
 sub-path; `.github/workflows/pages.yml` does that on every push to `main` and adds
 a `404.html` copy of the shell so deep links resolve.
