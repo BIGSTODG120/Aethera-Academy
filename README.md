@@ -144,7 +144,7 @@ templates, so every device generates the identical set:
   comparing, shapes, coins, o'clock, patterns and one-step stories.
 - `advanced.ts` — hand-banded 9–12 math: linear equations, slope, functions,
   exponent laws, systems, quadratics, probability, statistics and growth.
-- `reading.ts` — 145-word vocabulary bank in five question shapes, plurals,
+- `reading.ts` — 143-word vocabulary bank in five question shapes, plurals,
   idioms, homophones, subject–verb agreement, capitalisation, punctuation,
   spelling, figurative language, comprehension and inference.
 - `reading-advanced.ts` — tier-3 vocabulary and tone questions for 9–12.
@@ -170,13 +170,12 @@ templates, so every device generates the identical set:
   negotiation, tone, speaking pace and real conversation scenarios.
 - `music.ts` — beat counting, note and rest values, instrument families,
   dynamics, tempo and rhythm word problems.
-- `construction.ts` / `logistics.ts` — the two industry labs: concrete, framing,
-  drawings, inspections and site safety; pallets, routes, lead times, freight
-  cost and customs.
 - `extras.ts` / `extras2.ts` — the expansion wave. Numeric families for the
-  existing labs plus the construction and logistics generators. Random families
-  use a seeded PRNG; the second wave derives every parameter from the item index
-  so each combination is used once and supply is predictable.
+  existing labs, plus `constructionExtras()` and `logisticsExtras()`: concrete,
+  framing, drawings, inspections and site safety; pallets, routes, lead times,
+  freight cost and customs. Random families use a seeded PRNG; the second wave
+  derives every parameter from the item index so each combination is used once
+  and supply is predictable.
 - `index.ts` — de-duplicates by prompt text, round-robins the subjects and
   trims to exactly 20,000.
 
@@ -226,10 +225,10 @@ size, operations, fractions and decimals, multi-step wording, advanced
 vocabulary, passage length), with family floors so rounding can never become a
 grade-12 question.
 
-Labs open at a grade: K-2 has math, reading and health; science and social
-studies open at grade 3; money, cyber and debate at grade 4; AI at 5; trades,
-construction and logistics at 6. Home and the quest page say so plainly instead
-of handing a five-year-old compound interest.
+Labs open at a grade: math, reading, science, social studies, health, money,
+debate, music and engineering open from K-2; cyber opens at grade 4, AI at 5,
+and trades, construction and logistics at grade 6. Home and the quest page say
+so plainly instead of handing a five-year-old compound interest.
 
 `bun run scripts/band-report.ts` prints the per-band supply matrix and sample
 questions for inspection.
@@ -300,7 +299,7 @@ visitor can try the questions before making a profile, and closes with a
 brand-free "why families switch" comparison of what a paid drill tool meters
 against what stays free here.
 
-Navigation is Home · Play · Services · Progress · Parent, the logo always
+Navigation is Home · Play · Awards · Services · Progress · Parent, the logo always
 returns to the app home, and the footer links to the marketing page
 (`/welcome`), which is also what a device without a profile lands on first.
 
@@ -336,7 +335,7 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `src/app/academy/words.ts` — the word-builder deck (word + clue).
 - `src/app/components/Crest.tsx` — the crest, wordmark lockup and Kip line art
   (all vector; `public/logo.svg` is the standalone lockup).
-- `src/worker/` — a twelve-line static asset server; there is no API to call.
+- `src/worker/` — a thirteen-line static asset server; there is no API to call.
 
 ## Notes
 
