@@ -148,6 +148,8 @@ templates, so every device generates the identical set:
   idioms, homophones, subject–verb agreement, capitalisation, punctuation,
   spelling, figurative language, comprehension and inference.
 - `reading-advanced.ts` — tier-3 vocabulary and tone questions for 9–12.
+- `reading-extra.ts` — hand-banded K–2 word play (rhymes, sounds, opposites,
+  plurals, end marks) plus more 6–8 and 9–12 vocabulary.
 - `science.ts` — speed, density, force, work, Ohm's law, momentum, power,
   pressure, acceleration, waves, temperature, unit conversion, plus planet,
   body-system, animal, chemistry, earth and method fact banks.
@@ -164,10 +166,14 @@ templates, so every device generates the identical set:
 - `future.ts` — money (interest, budgets, discounts, tax, wages, profit, coins),
   cyber (password strength, phishing lookalikes, scams, PII, malware) and AI
   (patterns, logic, token math, bias, deepfakes, prompt quality).
+- `cyber-extra.ts` — hand-banded cyber safety for grades 3–5, 6–8 and 9–12:
+  passwords, sign-ins, phishing, privacy, backups, access and incident response.
 - `trades.ts` — board cuts, paint coverage, cable clips, pipe conversion, tile
   counts, lumber and labour costs, trim, tool/safety/fastener/material facts.
 - `debate.ts` — claims and evidence, fallacies, speech structure, listening,
   negotiation, tone, speaking pace and real conversation scenarios.
+- `debate-extra.ts` — hand-banded turn-taking and group talk for K–2 and 3–5,
+  argument structure for 6–8, and cross-examination and rhetoric for 9–12.
 - `music.ts` — beat counting, note and rest values, instrument families,
   dynamics, tempo and rhythm word problems.
 - `extras.ts` / `extras2.ts` — the expansion wave. Numeric families for the

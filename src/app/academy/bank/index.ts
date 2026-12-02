@@ -35,6 +35,9 @@ import { buildMath } from './math'
 import { buildMusic } from './music'
 import { buildReading } from './reading'
 import { advancedReading, middleReading } from './reading-advanced'
+import { advancedReadingExtra, earlyReadingExtra, middleReadingExtra } from './reading-extra'
+import { advancedCyberExtra, earlyCyberExtra, middleCyberExtra } from './cyber-extra'
+import { advancedDebateExtra, earlyDebateExtra, middleDebateExtra, upperDebateExtra } from './debate-extra'
 import { buildScience } from './science'
 import { buildSocial } from './social'
 import { earlyDebate, earlyEngineering, earlyMoney, earlyScience, earlySocial } from './early-labs'
@@ -69,16 +72,16 @@ interface SubjectBuild {
 const SUBJECT_BUILDS: SubjectBuild[] = [
   // Music takes 700 of the old math share so the total stays exactly 20,000.
   { id: 'math', build: () => [...earlyMath(), ...advancedMath(), ...buildMath(), ...mathExtras(), ...mathExtras2()], cap: 5900, xp: 60 },
-  { id: 'reading', build: () => [...advancedReading(), ...middleReading(), ...buildReading()], cap: 1400, xp: 65 },
+  { id: 'reading', build: () => [...advancedReading(), ...middleReading(), ...buildReading(), ...advancedReadingExtra(), ...middleReadingExtra(), ...earlyReadingExtra()], cap: 1750, xp: 65 },
   { id: 'science', build: () => [...earlyScience(), ...buildScience(), ...scienceExtras(), ...scienceExtras2()], cap: 3600, xp: 65 },
   { id: 'social', build: () => [...earlySocial(), ...buildSocial()], cap: 821, xp: 65 },
   { id: 'health', build: () => [...buildHealth(), ...healthExtras(), ...healthExtras2()], cap: 890, xp: 65 },
   { id: 'money', build: () => [...earlyMoney(), ...buildMoney(), ...moneyExtras(), ...moneyExtras2()], cap: 2520, xp: 75 },
-  { id: 'cyber', build: buildCyber, cap: 231, xp: 85 },
+  { id: 'cyber', build: () => [...buildCyber(), ...earlyCyberExtra(), ...middleCyberExtra(), ...advancedCyberExtra()], cap: 700, xp: 85 },
   { id: 'ai', build: buildAi, cap: 704, xp: 75 },
   { id: 'engineering', build: () => [...earlyEngineering(), ...buildEngineering(), ...engineeringExtras(), ...engineeringExtras2()], cap: 1205, xp: 70 },
   { id: 'trades', build: () => [...buildTrades(), ...tradesExtras()], cap: 950, xp: 70 },
-  { id: 'debate', build: () => [...earlyDebate(), ...buildDebate(), ...debateExtras()], cap: 400, xp: 70 },
+  { id: 'debate', build: () => [...earlyDebate(), ...buildDebate(), ...debateExtras(), ...earlyDebateExtra(), ...middleDebateExtra(), ...upperDebateExtra(), ...advancedDebateExtra()], cap: 1000, xp: 70 },
   { id: 'construction', build: () => [...constructionExtras(), ...constructionExtras2()], cap: 1000, xp: 75 },
   { id: 'logistics', build: () => [...logisticsExtras(), ...logisticsExtras2()], cap: 900, xp: 75 },
   { id: 'music', build: buildMusic, cap: 900, xp: 60 },

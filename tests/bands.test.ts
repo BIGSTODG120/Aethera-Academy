@@ -79,6 +79,22 @@ describe('grade-band alignment', () => {
     expect(thin).toEqual([])
   })
 
+  // The three labs whose upper bands used to run dry. The 40-question gate
+  // above keeps the bank safe; this one keeps a mission from repeating itself.
+  test('reading, cyber and debate hold at least 200 questions in every band they open for', () => {
+    const rich = new Set(['reading', 'cyber', 'debate'])
+    const thin: string[] = []
+    for (const subject of SUBJECTS) {
+      if (!rich.has(subject.id)) continue
+      for (const band of BANDS) {
+        if (!subjectOpensFor(subject, band)) continue
+        const count = QUESTION_BANK.filter((item) => item.subject === subject.id && QUESTION_BAND[item.id] === band).length
+        if (count < 200) thin.push(`${subject.id} ${band}: ${count}`)
+      }
+    }
+    expect(thin).toEqual([])
+  })
+
   test('a kindergarten question is never two-digit subtraction', () => {
     // The specific failure reported: 18 − 6 does not belong to K-2.
     expect(violationFor(question('What is 18 − 6?'), 'K-2')).not.toBeNull()

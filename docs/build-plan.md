@@ -13,7 +13,7 @@ gate a deploy.
 - **14 labs**: math, reading, science, social, health, money, cyber, ai, debate,
   music, engineering, trades, construction, logistics.
 - **20,000 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
-  **4 print formats**, **19 pages**, **7 bun tests**, **9 bun scripts**.
+  **4 print formats**, **19 pages**, **8 bun test files**, **9 bun scripts**.
 - Commands: `bun run dev`, `build`, `typecheck`, `test`, `verify:bank`,
   `audit:bank`, `audit:bands`, plus `check:trace`.
 - Current state: `bun run verify:bank` prints **BANK OK**; `bun run audit:bands`
@@ -30,15 +30,15 @@ gate a deploy.
 
 | Lab | K-2 | 3-5 | 6-8 | 9-12 |
 |---|---|---|---|---|
-| math | 151 | 2460 | 1555 | 1139 |
-| reading | 98 | 1078 | **96** | 128 |
+| math | 151 | 1243 | 1349 | 1139 |
+| reading | 220 | 1078 | 214 | 208 |
 | science | 58 | 1732 | 874 | 936 |
-| social | 41 | 381 | 197 | 202 |
+| social | 41 | 381 | **197** | 202 |
 | health | 210 | 210 | 210 | 209 |
 | money | 44 | 1214 | 629 | 629 |
-| cyber | – | 98 | 49 | **48** |
+| cyber | – | 252 | 200 | 200 |
 | ai | – | 352 | 176 | 176 |
-| debate | 41 | 65 | 53 | 51 |
+| debate | 201 | 222 | 200 | 233 |
 | music | 162 | 211 | 285 | 242 |
 | engineering | 43 | 560 | 301 | 300 |
 | trades | – | 277 | 138 | 138 |
@@ -46,7 +46,9 @@ gate a deploy.
 | logistics | – | 377 | 188 | 188 |
 
 Dashes are labs that do not open at K-2 by design (`grades: 4-12`/`5-12`/
-`6-12`). The bolded cells are the weak spots.
+`6-12`). Reading, cyber and debate now clear the 200 floor in every band they
+open. The bolded cell is the last non-K-2 front on the 200 floor; the K-2 cells
+of math, science, money, engineering and social are still below it.
 
 ## Ranked expansions
 
@@ -66,17 +68,28 @@ deploy.
 **Verify:** `bun run typecheck && bun test tests`, then push a scratch branch
 with an error and confirm red.
 
-### 2. Fill the thin upper-band pools
+### 2. Fill the thin upper-band pools ✓ done
 
 **Why:** repeats are the most visible failure of a practice product: a 6–8 learner
-in reading has 96 questions, a 9–12 learner in cyber has 48, and debate is 41–65
-at every band. A single 10-question mission in reading 6–8 consumes 10% of the
+in reading had 96 questions, a 9–12 learner in cyber had 48, and debate was 41–65
+at every band. A single 10-question mission in reading 6–8 consumed 10% of the
 bank.
 
 **Scope:** add questions to the thinnest cells first: reading 6-8 (96) and 9-12
 (128), cyber 9-12 (48), debate all four (41/65/53/51), social K-2/6-8/9-12, math
 K-2, science K-2. Each lab's questions live in `src/app/academy/bank/*.ts`;
 hand-set `band` only when the difficulty ranker would place a question wrongly.
+
+**Done for reading, cyber and debate.** Every band those three labs open now
+holds ≥200 questions (reading 220/1078/214/208, cyber –/252/200/200, debate
+201/222/200/233). The new sets are `bank/reading-extra.ts`, `bank/cyber-extra.ts`
+and `bank/debate-extra.ts`, all hand-banded: a 200-question pool split by
+quartile still put a breach-response question in front of a ten-year-old. The
+1,405 new questions are funded by shrinking the over-full 3-5 math drills
+(`mul` 551→126, `area`/`perim` untouched, `fradd` 220→84, `order` 169→81, and
+so on): math falls from 5,305 to 3,882 while every math cell outside K-2 stays
+above 1,100. `tests/bands.test.ts` now asserts the 200 floor for these three labs
+alongside the existing 40-question safety floor.
 
 **Done when:** every cell a lab opens at holds **≥ 200** questions,
 `bun run audit:bands` still reports 0 violations, and `bun run verify:bank`
@@ -88,6 +101,11 @@ bank walk must stay green).
 **Guardrails:** no duplicate prompt text per lab, four options with one answer,
 non-empty explanation, keep hand-set bands inside the rules in
 `bank/band-rules.ts`.
+
+**Still open:** social 6-8 (197) is the only non-K-2 cell below 200. The K-2
+bands of math (151), science (58), money (44), engineering (43) and social (41)
+need hand-authored kindergarten content, not more variants of the same
+generators: that is the next content job.
 
 ### 3. Offline / installable PWA
 

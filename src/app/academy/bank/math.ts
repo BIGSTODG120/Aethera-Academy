@@ -9,8 +9,8 @@ export function buildMath(): Draft[] {
   const out: Draft[] = []
 
   // Multiplication tables.
-  for (const a of RANGE(2, 20)) {
-    for (const b of RANGE(2, 30)) {
+  for (const a of RANGE(2, 10)) {
+    for (const b of RANGE(2, 15)) {
       const answer = a * b
       out.push(
         numeric(`mul:${a}x${b}`, `What is ${a} × ${b}?`, answer, [a, b, -a, 10], `${a} groups of ${b} make ${answer}.`),
@@ -19,7 +19,7 @@ export function buildMath(): Draft[] {
   }
 
   // Three-digit addition.
-  for (const a of [120, 235, 340, 455, 560, 675, 780, 895]) {
+  for (const a of [120, 235, 340, 455, 560]) {
     for (const b of [135, 240, 355, 460, 575, 680, 795]) {
       const answer = a + b
       out.push(
@@ -36,7 +36,7 @@ export function buildMath(): Draft[] {
 
   // Subtraction.
   for (const a of [420, 535, 640, 755, 860, 975, 312, 208]) {
-    for (const b of [125, 240, 355, 460, 575, 680]) {
+    for (const b of [125, 240, 355, 460]) {
       if (b > a) continue
       const answer = a - b
       out.push(
@@ -76,8 +76,6 @@ export function buildMath(): Draft[] {
     [1, 4],
     [3, 4],
     [1, 5],
-    [2, 5],
-    [3, 5],
     [1, 6],
     [5, 6],
   ]) {
@@ -129,8 +127,8 @@ export function buildMath(): Draft[] {
   }
 
   // Unit rate.
-  for (const price of RANGE(2, 9)) {
-    for (const items of [3, 4, 5, 6, 7, 8, 9, 10]) {
+  for (const price of RANGE(2, 7)) {
+    for (const items of [3, 4, 5, 6, 7, 8]) {
       const total = price * items
       out.push(
         numeric(
@@ -146,7 +144,7 @@ export function buildMath(): Draft[] {
 
   // Averages.
   for (const base of [10, 20, 30, 40, 50, 60]) {
-    for (const step of [1, 2, 3, 4, 5]) {
+    for (const step of [1, 2, 3, 4]) {
       for (const low of [1, 3, 5]) {
         const values = [base, base + step, base + step + low]
         const answer = Math.round((values[0] + values[1] + values[2]) / 3)
@@ -228,8 +226,8 @@ export function buildMath(): Draft[] {
   }
 
   // Order of operations.
-  for (const a of RANGE(2, 14)) {
-    for (const b of RANGE(2, 14)) {
+  for (const a of RANGE(2, 10)) {
+    for (const b of RANGE(2, 10)) {
       const answer = a + b * 3
       out.push(
         numeric(
@@ -244,8 +242,8 @@ export function buildMath(): Draft[] {
   }
 
   // Decimal addition.
-  for (const a of [0.5, 1.25, 2.4, 3.75, 4.6, 5.05, 6.8, 7.15, 8.9, 9.35]) {
-    for (const b of [0.5, 1.1, 2.25, 3.3, 4.75, 5.2, 0.25, 6.05, 7.4, 8.65]) {
+  for (const a of [0.5, 1.25, 2.4, 3.75, 4.6, 5.05, 6.8, 7.15]) {
+    for (const b of [0.5, 1.1, 2.25, 3.3, 4.75, 5.2, 0.25, 6.05]) {
       const answer = Math.round((a + b) * 100) / 100
       out.push(
         numeric(
@@ -260,7 +258,7 @@ export function buildMath(): Draft[] {
   }
 
   // Same-denominator fraction addition.
-  for (const den of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+  for (const den of [3, 4, 5, 6, 7, 8, 9]) {
     for (const a of RANGE(1, den - 1)) {
       for (const b of RANGE(1, den - a)) {
         const answer = `${a + b}/${den}`
@@ -316,7 +314,7 @@ export function buildMath(): Draft[] {
   }
 
   // Prime or composite.
-  for (const value of [11, 12, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 57, 59, 61, 63, 67, 71, 73]) {
+  for (const value of [11, 12, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47]) {
     const isPrime = !Array.from({ length: value - 2 }, (_, i) => i + 2).some((n) => value % n === 0)
     out.push({
       key: `prime:${value}`,
@@ -330,7 +328,7 @@ export function buildMath(): Draft[] {
   }
 
   // Even and odd.
-  for (const value of RANGE(101, 160)) {
+  for (const value of RANGE(101, 130)) {
     out.push({
       key: `parity:${value}`,
       prompt: `Is ${value} even or odd?`,
@@ -341,8 +339,8 @@ export function buildMath(): Draft[] {
   }
 
   // Two-digit multiplication.
-  for (const a of RANGE(11, 30)) {
-    for (const b of RANGE(11, 30)) {
+  for (const a of RANGE(11, 18)) {
+    for (const b of RANGE(11, 18)) {
       const answer = a * b
       out.push(
         numeric(`mul2:${a}x${b}`, `What is ${a} × ${b}?`, answer, [a, b, -a, 100], `${a} × ${b} = ${answer}.`),
@@ -372,8 +370,8 @@ export function buildMath(): Draft[] {
   }
 
   // Volume of a box.
-  for (const length of [2, 3, 4, 5, 6, 7, 8, 10, 12, 14]) {
-    for (const width of [2, 3, 4, 5, 6, 7, 8, 10]) {
+  for (const length of [2, 3, 4, 5, 6, 7, 8]) {
+    for (const width of [2, 3, 4, 5, 6, 7]) {
       for (const height of [2, 3, 4, 5, 6, 7]) {
         const answer = length * width * height
         if (answer > 600) continue
@@ -392,7 +390,7 @@ export function buildMath(): Draft[] {
 
   // Triangle area.
   for (const base of [4, 6, 8, 10, 12, 14, 16, 20]) {
-    for (const height of [3, 5, 7, 9, 11, 15]) {
+    for (const height of [3, 5, 7, 9]) {
       const answer = (base * height) / 2
       out.push(
         numeric(
@@ -421,7 +419,7 @@ export function buildMath(): Draft[] {
 
   // Money totals.
   for (const a of [1.25, 2.5, 3.75, 4.2, 5.1, 6.4, 7.85, 8.3]) {
-    for (const b of [0.75, 1.5, 2.25, 3.1, 4.6]) {
+    for (const b of [0.75, 1.5, 2.25, 3.1]) {
       const answer = Math.round((a + b) * 100) / 100
       out.push(
         numeric(
