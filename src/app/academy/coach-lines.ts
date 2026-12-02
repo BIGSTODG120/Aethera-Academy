@@ -81,3 +81,126 @@ const FALLBACK_TIPS: [string, string] = [GENERIC_TIPS[0], GENERIC_TIPS[1]]
 export function tipsFor(subjectId: string): [string, string] {
   return TIPS[subjectId] ?? FALLBACK_TIPS
 }
+
+/**
+ * Hints that name the mistake behind the option a child actually chose. The
+ * bank builds wrong options from real slips (one off, place value, the two
+ * numbers added instead of multiplied), so the chosen distractor can be read
+ * back and named without a model, a key or a network call.
+ *
+ * Every line ends in a question and none of them contains the answer.
+ */
+export const DISTRACTOR_LINES = {
+  'off-by-one': 'one step off — count the last step again: did you include it once, or twice?',
+  'place-value': 'a place-value slip — one column moved a whole place too far. Line the digits up and add that column again?',
+  'decimal-point': 'a decimal point in the wrong spot — where does the point belong in the numbers you were given?',
+  doubled: 'double the right value — did one quantity get counted twice?',
+  halved: 'half of the right value — which step did you leave out?',
+  'sum-for-product': 'the two numbers added — how many groups are there, and how many in each group?',
+  'product-for-sum': 'the two numbers multiplied — nothing here asks for groups. What does “altogether” mean for these two numbers?',
+  'reversed-subtraction': 'the smaller number minus the larger one — which number is being taken away from which?',
+  'added-instead-of-subtracted': 'the two numbers added — a word like “left” or “away” asks for the opposite move. Which one?',
+  'used-the-whole': 'the whole amount before the percent is taken — what is the percent doing to that whole?',
+  'used-the-percent': 'the percent itself, not the part of the whole — what is that percent of?',
+  'area-as-perimeter': 'the distance around the shape — this one asks what fits inside. Which two sides do you multiply?',
+  'perimeter-as-area': 'the space inside the shape — this one walks the edge. How many sides are there, and how long is each?',
+  sign: 'the right size with the wrong sign — which direction is the change going, up or down?',
+  rounded: 'a rounded value — the question asks for the exact one. What did the rounding drop?',
+  'near-miss': 'close but not exact — rerun the last step without rounding and see what changes.',
+  'numeric-other': 'a number from some other step — which step in your working produced it, and is that the step the question asks for?',
+  'word-choice': 'a word that has to fit the sentence — read the sentence with it in place. Does it mean what the question needs?',
+} as const
+
+export type MistakeKind = keyof typeof DISTRACTOR_LINES
+
+const has = (text: string, pattern: RegExp) => pattern.test(text)
+
+function asNumber(text: string): number | null {
+  const raw = text.trim().replace(/,/g, '').replace(/^\$/, '')
+  const fraction = raw.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/)
+  if (fraction) {
+    const value = Number(fraction[1]) / Number(fraction[2])
+    return Number.isFinite(value) ? value : null
+  }
+  const plain = raw.match(/^(-?\d+(?:\.\d+)?)(?:\s*[a-z%°]+[a-z0-9/°²³]*)?$/i)
+  if (!plain) return null
+  const value = Number(plain[1])
+  return Number.isFinite(value) ? value : null
+}
+
+const close = (a: number, b: number) => Math.abs(a - b) < 1e-9
+
+/**
+ * Name the slip that turns the right answer into the chosen one. Numeric
+ * distractors are read against the question's own numbers; a word option is
+ * read against the sentence it has to fit.
+ */
+export function mistakeKind(question: { prompt: string; answer: string }, picked: string): MistakeKind {
+  const answer = asNumber(question.answer)
+  const chosen = asNumber(picked)
+  if (answer === null || chosen === null || close(answer, chosen)) return 'word-choice'
+
+  const prompt = question.prompt
+  const diff = chosen - answer
+
+  if (close(Math.abs(diff), 1)) return 'off-by-one'
+
+  const rect = prompt.match(
+    /(\d+(?:\.\d+)?)\s*(?:cm|m|mm|in|ft)?\s*(?:wide|long)[^.\n]*?(\d+(?:\.\d+)?)\s*(?:cm|m|mm|in|ft)?\s*(?:tall|high|deep)/i,
+  ) ?? prompt.match(/(\d+(?:\.\d+)?)\s*(?:cm|m|mm|in|ft)?\s*by\s*(\d+(?:\.\d+)?)\s*(?:cm|m|mm|in|ft)/i)
+  if (rect) {
+    const width = Number(rect[1])
+    const height = Number(rect[2])
+    if (has(prompt, /\barea\b/i) && close(chosen, 2 * (width + height))) return 'area-as-perimeter'
+    if (has(prompt, /\bperimeter\b/i) && close(chosen, width * height)) return 'perimeter-as-area'
+  }
+
+  const percent = prompt.match(/(\d+(?:\.\d+)?)\s*%\s*of\s*\$?(\d+(?:\.\d+)?)/i)
+  if (percent) {
+    const rate = Number(percent[1])
+    const whole = Number(percent[2])
+    if (close(chosen, whole)) return 'used-the-whole'
+    if (close(chosen, rate)) return 'used-the-percent'
+  }
+
+  const times = prompt.match(/(\d+(?:\.\d+)?)\s*[×x*]\s*(\d+(?:\.\d+)?)/i)
+  if (times) {
+    const a = Number(times[1])
+    const b = Number(times[2])
+    if (close(chosen, a + b)) return 'sum-for-product'
+  }
+
+  const plus = prompt.match(/(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)/)
+  if (plus) {
+    const a = Number(plus[1])
+    const b = Number(plus[2])
+    if (close(chosen, a * b)) return 'product-for-sum'
+  }
+
+  const minus = prompt.match(/(\d+(?:\.\d+)?)\s*[−-]\s*(\d+(?:\.\d+)?)/)
+  if (minus) {
+    const a = Number(minus[1])
+    const b = Number(minus[2])
+    if (close(chosen, b - a) && !close(a, b)) return 'reversed-subtraction'
+    if (close(chosen, a + b)) return 'added-instead-of-subtracted'
+  }
+
+  if (answer !== 0 && (close(chosen, answer * 10) || close(chosen, answer / 10))) return 'decimal-point'
+  if (close(chosen, answer * 2)) return 'doubled'
+  if (answer !== 0 && close(chosen, answer / 2)) return 'halved'
+  if (close(chosen, -answer)) return 'sign'
+  if (close(Math.abs(diff), 10) || close(Math.abs(diff), 100) || close(Math.abs(diff), 1000)) return 'place-value'
+
+  const relative = Math.abs(diff) / Math.abs(answer || 1)
+  if (relative <= 0.05) return 'rounded'
+  if (relative <= 0.15) return 'near-miss'
+  return 'numeric-other'
+}
+
+/** The line Kip says after a wrong option: names the slip, asks the next question. */
+export function distractorHint(question: { prompt: string; answer: string }, picked: string): string {
+  const kind = mistakeKind(question, picked)
+  return kind === 'word-choice'
+    ? `You picked “${picked}”. ${DISTRACTOR_LINES[kind]}`
+    : `You picked ${picked} — that is ${DISTRACTOR_LINES[kind]}`
+}

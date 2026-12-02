@@ -25,6 +25,10 @@ export interface AnswerLog {
   subject: SubjectId
   standard: string
   prompt: string
+  /** The option the learner chose; absent on typed answers and older vaults. */
+  picked?: string
+  /** Bank skill family, e.g. "frac"; absent on answers logged before v5.1. */
+  family?: string
   correct: boolean
   xp: number
   at: number
@@ -302,7 +306,7 @@ interface AcademyContextValue {
   addLearner: (profile: NewLearner) => void
   switchLearner: (id: string) => void
   removeLearner: (id: string) => void
-  recordAnswer: (question: Question, correct: boolean) => void
+  recordAnswer: (question: Question, correct: boolean, picked?: string) => void
   finishSession: (
     subject: SubjectId,
     score: number,
@@ -382,7 +386,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
-  const recordAnswer = useCallback((question: Question, correct: boolean) => {
+  const recordAnswer = useCallback((question: Question, correct: boolean, picked?: string) => {
     setVault((prev) =>
       updateActive(prev, (learner) => {
         const today = dayKey()
@@ -396,6 +400,9 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
           subject: question.subject,
           standard: question.standardLabel,
           prompt: question.prompt,
+          // The chosen option is what lets the hint ladder name the mistake.
+          ...(picked ? { picked: picked.slice(0, 80) } : {}),
+          ...(question.family ? { family: question.family } : {}),
           correct,
           xp: gained,
           at: Date.now(),

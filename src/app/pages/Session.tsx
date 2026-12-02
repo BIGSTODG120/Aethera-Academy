@@ -255,7 +255,7 @@ export function Session() {
     const correct = option === current.answer
     setPicked(option)
     setProgress((prev) => (prev ? { ...prev, picked: option } : prev))
-    recordAnswer(current, correct)
+    recordAnswer(current, correct, option)
     if (correct) {
       setBlockScore((value) => {
         const next = value + 1

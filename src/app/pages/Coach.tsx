@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { QUESTION_BAND, QUESTION_BANK } from '../academy/bank'
-import { JOKES, tipsFor } from '../academy/coach-lines'
+import { distractorHint, JOKES, tipsFor } from '../academy/coach-lines'
 import { buildQuest, gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
 import { scoreBySubject, useAcademy } from '../academy/store'
@@ -44,6 +44,17 @@ interface Message {
 const ONE_LINE = (question: Question) => {
   const first = question.explanation.split(/(?<=\.)\s/)[0] ?? question.explanation
   return first.replace(/\s+/g, ' ').trim()
+}
+
+/** The question's own reasoning with the answer taken out, so a hint never hands it over. */
+const blankOut = (text: string, answer: string) => {
+  let out = text
+  for (const variant of new Set([answer.trim(), answer.trim().replace(/^\$/, ''), answer.trim().replace(/,/g, '')])) {
+    if (!variant) continue
+    const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    out = out.replace(new RegExp(`(?<![\\w.])${escaped}(?![\\w])`, 'g'), '____')
+  }
+  return out
 }
 
 const clean = (text: string) =>
@@ -195,15 +206,40 @@ export function Coach() {
     [],
   )
 
-  const hintFor = useCallback(
+  /** The option the child actually chose on this card, read back from the local log. */
+  const lastWrongPick = useCallback(
     (question: Question) => {
+      for (let i = data.answers.length - 1; i >= 0; i -= 1) {
+        const entry = data.answers[i]
+        if (entry.prompt !== question.prompt) continue
+        return entry.correct ? null : (entry.picked ?? null)
+      }
+      return null
+    },
+    [data.answers],
+  )
+
+  /**
+   * The three-step ladder. Step 1 names the mistake behind the chosen option,
+   * step 2 shows the idea with the answer blanked, step 3 the whole chain with
+   * every answer blanked. No step hands the answer over; a child who wants it
+   * can still ask to give up.
+   */
+  const hintFor = useCallback(
+    (question: Question, chosen?: string) => {
       const step = hintStep.current + 1
       hintStep.current = step >= 3 ? 0 : step
-      if (step === 1) return `Hint 1 — ${firstStep(question)}`
-      if (step === 2) return `Hint 2 — the idea you need: ${ONE_LINE(question)} Try the step before the final answer.`
-      return `Hint 3 — the answer is ${question.answer}. Cover it with your hand, do the last step yourself, then check the reason: ${question.explanation}`
+      const wrong = chosen ?? lastWrongPick(question)
+      if (step === 1) {
+        return wrong ? `Hint 1 — ${distractorHint(question, wrong)}` : `Hint 1 — ${firstStep(question)}`
+      }
+      if (step === 2) {
+        const lead = wrong ? `You picked ${wrong}, so start there. ` : ''
+        return `Hint 2 — ${lead}The idea, with the answer blanked: ${blankOut(ONE_LINE(question), question.answer)} What goes in the blank?`
+      }
+      return `Hint 3 — the whole chain, answer blanked: ${blankOut(question.explanation, question.answer)} Fill the blanks yourself, then choose the card.`
     },
-    [firstStep],
+    [firstStep, lastWrongPick],
   )
 
   const loadQuestion = useCallback(
@@ -599,7 +635,7 @@ export function Coach() {
       if (!current || picked) return
       const correct = option === current.answer
       setPicked(option)
-      recordAnswer(current, correct)
+      recordAnswer(current, correct, option)
       bump(correct, current.xp)
       flashMood(correct ? 'happy' : 'oops')
       play(correct ? 'correct' : 'wrong')
@@ -611,8 +647,11 @@ export function Coach() {
               { role: 'coach', text: 'Say “next” for a fresh question, or “explain” if you want the whole chain.' },
             ]
           : [
-              { role: 'coach', text: `Not that one. Look at the card again — which number is the question asking about?`, tone: 'nudge' },
-              { role: 'coach', text: hintFor(current) },
+              { role: 'coach', text: distractorHint(current, option), tone: 'nudge' },
+              {
+                role: 'coach',
+                text: 'Run that step on paper, then say “hint” for the next one. I will not hand you the answer.',
+              },
             ],
       )
     },
@@ -723,7 +762,9 @@ export function Coach() {
           {picked && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[11px] border-2 border-ink/15 bg-paper px-3 py-2">
               <p className="text-[12px] font-semibold text-ink-soft">
-                {picked === current.answer ? 'Logged. Nice work.' : `The answer is ${current.answer}. Ask for the reasoning.`}
+                {picked === current.answer
+                  ? 'Logged. Nice work.'
+                  : 'Not this one — Kip has the reason below. Ask for a hint, or for the reasoning.'}
               </p>
               <button
                 type="button"
