@@ -329,6 +329,9 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   lowered.
 - `src/app/academy/projects.ts` — the Learn & Build library, 36 household-only
   projects across four grade bands.
+- `docs/build-plan.md` — the ranked plan for the next expansion: the CI
+  gate first, then jobs K and A, with the verified counts, the A–K
+  value/cost ranking and a ready prompt for the next chat.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts` and
   `postbuild.mjs`.
 - `src/app/components/KipMascot.tsx` — Kip's reaction states and Sprout.

@@ -230,6 +230,31 @@ scheduled without renumbering the ranked list above.
 | Family visibility | Seesaw | Portfolios of real work, reflections, progress over time |
 | AI tutoring | Khanmigo | Socratic hints grounded in the student's work |
 
+### Ranked by value and cost
+
+Value is what it does for a free K–12 practice bank with no server. Cost is
+**S** = one file or small UI change with no bank content, **M** = new question
+families or a new screen, **L** = a new dependency or a new renderer.
+
+| Rank | Job | Value | Cost | Why it sits here |
+|---|---|---|---|---|
+| 1 | K. AI tutoring | high | S | every wrong answer in all 14 labs gets a hint that names that mistake: one data file plus the existing three-step ladder, no bank change, no network |
+| 2 | A. Mastery and diagnosis | high | M | turns the `answers` log already in the store into a weak-standard action plan: no bank change, one `diagnose()` plus the Progress screen |
+| 3 | E. Visual math | high (K-2) | M | the thinnest math cell is K-2 (151); models generated from the question's own numbers, but it needs bank changes |
+| 4 | D. Reading volume | medium | S | read-aloud with word highlighting via `speechSynthesis`: no bank change, helps K-2 and accessibility |
+| 5 | H. Writing revision | medium | M | sentence combining and proofreading families; bank changes under the 20,000 rule |
+| 6 | C. Early literacy | medium | M | one phonics order for K-2 reading; data work with no UI risk |
+| 7 | J. Family visibility | medium | S–M | a `reflections` field plus a printable portfolio: small store change, one print page |
+| 8 | B. Game-based math | medium | M | placement run replaces the profile's band guess; touches the store and Quest |
+| 9 | F. Science inquiry | medium | M–L | SVG diagrams linked to a question's numbers: the most drawing work in the set |
+| 10 | G. Classroom energy | medium | M | pass-and-play teams and coins, no server, timer-only modes |
+| 11 | I. Creation and coding | low–medium | M | icon block sequencing inside engineering; no code execution |
+
+**Build these two first: K, then A.** K is the highest leverage per line: it
+improves every wrong answer in every lab without touching a single question.
+A is the strongest job in the table and the only one that turns the 20,000
+questions into targeted practice. D is the cheapest third if time remains.
+
 ### Where each lands here
 
 **A. Mastery and diagnosis.** Already have: mastery bands, a three-step hint
@@ -308,6 +333,52 @@ gets a hint that names that specific mistake. *Wave 5.*
 - No new lab: I extends engineering, and C, D, F, H extend reading, science
   and the existing labs.
 
+## Session handoff
+
+The repo is the source of truth; the next chat needs nothing from this one.
+
+**State at this file's last edit:** `bun run typecheck` and `bun test tests`
+pass, `bun run verify:bank` prints `BANK OK`, `bun run audit:bands` reports
+**0 violations and 0 thin pools**, and the tallest print sheet measures 9.28 in
+against the 10 in bound. `main` is clean.
+
+**Order of work:** 1) item 1, the CI gate (it protects everything after it);
+2) job K; 3) job A. One commit each, pushed to `main`.
+
+**Then:** E and D, then H and C (see the ranking above).
+
+**Running before every push:** `bun run typecheck`, `bun test tests`,
+`bun run audit:bands` and `bun run verify:bank`.
+
+### Prompt for the new chat
+
+```text
+Read README.md and docs/build-plan.md, then do three tasks in this order, one
+commit each, pushing to main.
+
+1. Item 1, the CI gate: add `bun run typecheck` and `bun test tests` steps to
+   .github/workflows/pages.yml before the build, failing the job if either
+   fails. Confirm both pass locally first, push, and check the workflow run on
+   the new commit.
+
+2. Job K (AI tutoring without a server): make the three-step hint ladder in
+   src/app/pages/Coach.tsx use the child's actual wrong answer. Read the chosen
+   distractor from learner.answers, pick the matching line from
+   src/app/academy/coach-lines.ts, and ask the next question instead of
+   revealing the answer. No network, no key, no model call. Done when a wrong
+   answer gets a hint that names that specific mistake.
+
+3. Job A (mastery and diagnosis): add a diagnose() over learner.answers that
+   ranks the weakest standards, and show a trouble-spot list plus a one-screen
+   action plan on src/app/pages/Progress.tsx. Done when, after a 10-question
+   mission, Progress names the exact weak standard and links to a mission for
+   it, computed only from the local log.
+
+Constraints: no accounts, no server, no analytics, no tracking; no new lab; keep
+the 20,000 count and every README claim true; never weaken a test, a band rule
+or a claim to make a check pass. Run `bun run typecheck`, `bun test tests`,
+`bun run audit:bands` and `bun run verify:bank` before each push.
+```
 ## Suggested waves
 
 1. **Cheap, same session:** #1 CI gate, #4 sheet tests, #5 error boundary.
