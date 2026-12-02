@@ -72,8 +72,8 @@ The work is the argument. Real screens, real print, no mockups.
 
 ### The showcase
 
-The screens behind the product PDF: the labs, the studios, the plans and the
-family corner.
+The labs, the studios, the plans and the family corner, captured from the
+running app.
 
 | Core and practical skills | The 20-minute learning block |
 | --- | --- |
