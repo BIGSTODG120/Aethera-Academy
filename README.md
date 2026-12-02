@@ -38,6 +38,7 @@ Then the work leaves the screen: tracing letters, digits and numbers to 100; a r
 - **20,000 questions**, banded K–2 through 9–12.
 - **Missions and momentum:** ten-question missions, XP, streaks, ranks, the Field Kit.
 - **Kip Coach:** an on-device tutor, not a cloud model.
+- **Read aloud:** Kip and Sprout narrate every question, option and reason with the device's own voices.
 - **The studios:** Trace, Art, Music, Learn & Build projects, the 20-minute Session.
 - **The print stack:** practice sheets, tracing, word builder, cut-out cards, certificates, the portfolio report.
 - **The family corner:** local profiles, a PIN, work samples, a printable report.
@@ -217,6 +218,35 @@ would - it stays inside the academy, says so, and never invents a source.
 Nothing is uploaded; a child can arrive from any quest through the "Ask Kip"
 strip and the subject carries over.
 
+## Read aloud
+
+Kip and Sprout can read the academy to a child who cannot read it yet.
+
+- **Every question surface has a listen button:** missions, the 20-minute
+  block, Kip Coach, flashcards, and the public try-a-question demo.
+- **Two narrators.** Kip is warm and steady; Sprout is slower and higher for
+  the newest readers. The parent corner picks between them and tests the voice.
+- **The whole item, not just the stem.** The options are read with their
+  numbers or letters, and after an answer the reason is read too, so a child
+  who cannot decode the explanation still hears why.
+- **A word lights up as it is spoken**, driven by the speech engine's own
+  boundary events rather than a guessed timer. Browsers that report no
+  boundaries simply show no highlight.
+- **Pace follows the band:** K-2 is read at 0.8x the base pace, 3-5 at 0.88x,
+  6-8 at 0.95x and 9-12 at 1.0x, with Slow, Steady and Quick on top.
+- **Auto-read is off until asked for.** Turn it on from Home or Parent →
+  Settings and every new question, its options and its reason are spoken.
+  The choice is per device, stored in the same local vault as the sound
+  setting.
+- **Nothing is recorded or uploaded.** The browser's installed voices speak;
+  there is no microphone permission, no audio file, no cloud voice and no key.
+  Browsers without speech voices hide the button, and the settings say why.
+
+Long prompts are chunked under 220 characters and queued, so a long question
+is not cut off, and a new question cancels the previous read instead of talking
+over it. The text is the bank's own prompt, option and explanation; the voice
+adds no words.
+
 ## Grades, ranks and the Field Kit
 
 Profiles carry a grade band (K-2, 3-5, 6-8, 9-12) instead of an age range, and
@@ -345,7 +375,10 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `src/app/academy/bank/band-rules.ts` — the grade-band rules the bank and the
   audit share; a question that breaks its band's rules is lifted a band, never
   lowered.
-- `src/app/academy/projects.ts` — the Learn & Build library, 36 household-only
+- `src/app/academy/voice.ts` — the read-aloud helpers (speech text,
+  narrator tone, chunking, option scripts) and their tests; the speech engine
+  is `src/app/components/VoiceProvider.tsx`.
+- `src/app/academy/projects.ts` — the Learn &amp; Build library, 36 household-only
   projects across four grade bands.
 - `docs/build-plan.md` — the ranked plan for the next expansion: the CI
   gate first, then jobs K and A, with the verified counts, the A–K

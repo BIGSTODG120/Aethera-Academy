@@ -22,8 +22,11 @@ import { distractorHint, firstSentence, hintLadder, JOKES, openingStep, tipsFor 
 import { buildQuest, gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
 import { scoreBySubject, useAcademy } from '../academy/store'
+import { spokenOptions } from '../academy/voice'
 import { KipMascot, type KipMood } from '../components/KipMascot'
+import { ListenButton, SpeakIconButton } from '../components/ReadAlong'
 import { useSound } from '../components/SoundProvider'
+import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -82,6 +85,7 @@ const ACTIONS: { label: string; Icon: typeof Lightbulb }[] = [
 export function Coach() {
   const { data, recordAnswer } = useAcademy()
   const { play } = useSound()
+  const { speak, stop, prefs: voicePrefs } = useVoice()
   const profile = data.profile
   const standard = useMemo(() => getStandard(profile?.stateCode ?? 'US'), [profile?.stateCode])
   const band = gradeBandById(profile?.ageBand ?? '3-5')
@@ -141,6 +145,17 @@ export function Coach() {
   useEffect(() => () => {
     if (moodTimer.current) window.clearTimeout(moodTimer.current)
   }, [])
+
+  // A tutor session is spoken as well as shown: each new coach line is read
+  // when the learner has asked for the voice, and nothing is read twice.
+  const lastMessage = messages[messages.length - 1]
+  useEffect(() => {
+    if (!voicePrefs.autoRead || !lastMessage || lastMessage.role !== 'coach') return
+    speak([lastMessage.text], { id: `coach-${lastMessage.id}`, band: profile?.ageBand })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastMessage?.id, voicePrefs.autoRead])
+
+  useEffect(() => () => stop(), [stop])
 
   const push = useCallback((message: Omit<Message, 'id'>) => {
     setMessages((prev) => [...prev, { ...message, id: nextId.current++ }])
@@ -692,6 +707,14 @@ export function Coach() {
             <div>
               <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-faint">{subject.name}</p>
               <p className="mt-1.5 max-w-[620px] text-[17px] font-bold leading-snug">{current.prompt}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <ListenButton
+                  parts={[current.prompt, spokenOptions(current, 'letter')]}
+                  id={`coach-q-${current.id}`}
+                  band={profile?.ageBand}
+                  label="Read the question"
+                />
+              </div>
             </div>
             <KipMascot mood={mood} className="hidden w-16 shrink-0 sm:block" />
           </div>
@@ -808,6 +831,14 @@ export function Coach() {
               >
                 {message.text}
               </div>
+              {message.role === 'coach' && (
+                <SpeakIconButton
+                  parts={[message.text]}
+                  id={`coach-${message.id}`}
+                  band={profile?.ageBand}
+                  className="mt-0.5"
+                />
+              )}
             </div>
           ))}
           {typing && (

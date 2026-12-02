@@ -12,6 +12,7 @@ import {
   Settings2,
   ShieldCheck,
   Trash2,
+  Volume2,
   X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -28,6 +29,7 @@ import {
   type SubjectId,
 } from '../academy/curriculum'
 import { getStandard, STATE_LIST } from '../academy/standards'
+import { NARRATORS } from '../academy/voice'
 import {
   activityByDay,
   dayKey,
@@ -38,6 +40,7 @@ import {
 } from '../academy/store'
 import { BUILD_PROJECTS } from '../academy/projects'
 import { Button, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
+import { useVoice } from '../components/VoiceProvider'
 import { cx } from '../lib/cx'
 
 type Tab = 'overview' | 'skills' | 'record' | 'settings'
@@ -73,6 +76,13 @@ function csvCell(value: string | number): string {
 export function Parent() {
   const { data, learners, activeId, addLearner, switchLearner, removeLearner, updateProfile, setPin, setDailyGoal, resetProgress, resetEverything } =
     useAcademy()
+  const {
+    supported: voiceReady,
+    voices,
+    prefs: voicePrefs,
+    setPrefs: setVoicePrefs,
+    speak: speakVoice,
+  } = useVoice()
   const [pin, setPinInput] = useState('')
   const [unlocked, setUnlocked] = useState(false)
   const [error, setError] = useState(false)
@@ -732,6 +742,124 @@ export function Parent() {
               </Button>
               {saved && <span className="text-[12px] font-bold text-lime-deep">Saved.</span>}
             </div>
+          </Patch>
+
+          <Patch flat className="p-5">
+            <SectionTitle right={<Chip tone={voicePrefs.autoRead ? 'lime' : 'paper'}>{voicePrefs.autoRead ? 'Reading aloud' : 'Tap to hear'}</Chip>}>
+              Read aloud
+            </SectionTitle>
+            <p className="mt-1.5 text-[12px] font-semibold leading-relaxed text-ink-soft">
+              Kip and Sprout read with the voices already installed in this browser. The words are the academy's own
+              questions and explanations — nothing is recorded, uploaded or written by a cloud model.
+            </p>
+
+            {!voiceReady ? (
+              <p className="mt-3 rounded-[10px] border-2 border-dashed border-ink/25 bg-paper px-3 py-2 text-[12px] font-bold leading-relaxed">
+                This browser has no speech voices, so the listen buttons stay hidden. Chrome, Edge, Safari and most
+                Android browsers include them; Firefox often lists none.
+              </p>
+            ) : (
+              <>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {NARRATORS.map((narrator) => {
+                    const active = voicePrefs.narrator === narrator.id
+                    return (
+                      <button
+                        key={narrator.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setVoicePrefs({ narrator: narrator.id })
+                          speakVoice([`I am ${narrator.name}. ${narrator.note}`], {
+                            id: `narrator-${narrator.id}`,
+                            band: profile.ageBand,
+                            narrator: narrator.id,
+                          })
+                        }}
+                        className={cx(
+                          'rounded-[12px] border-2 p-2.5 text-left transition-colors',
+                          active ? 'border-ink bg-lime/40' : 'border-ink/20 bg-paper hover:bg-lime/20',
+                        )}
+                      >
+                        <span className="flex items-center gap-1.5 text-[13px] font-extrabold">
+                          <Volume2 className="size-3.5" strokeWidth={3} />
+                          {narrator.name}
+                        </span>
+                        <span className="mt-0.5 block text-[11.5px] font-semibold leading-snug text-ink-soft">
+                          {narrator.note}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">
+                      Every question, out loud
+                    </span>
+                    <Button
+                      variant={voicePrefs.autoRead ? 'lime' : 'paper'}
+                      aria-pressed={voicePrefs.autoRead}
+                      onClick={() => setVoicePrefs({ autoRead: !voicePrefs.autoRead })}
+                    >
+                      {voicePrefs.autoRead ? 'On — read each one' : 'Off — tap to hear'}
+                    </Button>
+                    <span className="text-[12px] font-medium text-ink-faint">
+                      Reads the question, the options and the reason after an answer.
+                    </span>
+                  </div>
+                  <Field label="Pace" hint="Younger bands are already read more slowly.">
+                    <Select
+                      value={String(voicePrefs.rate)}
+                      onChange={(event) => setVoicePrefs({ rate: Number(event.target.value) })}
+                    >
+                      <option value="0.8">Slow</option>
+                      <option value="1">Steady</option>
+                      <option value="1.2">Quick</option>
+                    </Select>
+                  </Field>
+                  <Field
+                    label="Voice on this device"
+                    hint={
+                      voices.length
+                        ? `${voices.length} voices installed. The list comes from this browser.`
+                        : 'The browser is still loading its voice list.'
+                    }
+                  >
+                    <Select
+                      value={voicePrefs.voiceURI ?? ''}
+                      onChange={(event) => setVoicePrefs({ voiceURI: event.target.value || null })}
+                    >
+                      <option value="">Best available</option>
+                      {voices
+                        .filter((voice) => voice.lang.toLowerCase().startsWith('en'))
+                        .map((voice) => (
+                          <option key={voice.voiceURI} value={voice.voiceURI}>
+                            {voice.name} · {voice.lang}
+                          </option>
+                        ))}
+                    </Select>
+                  </Field>
+                  <div className="flex flex-col justify-end gap-1.5">
+                    <Button
+                      variant="ink"
+                      onClick={() =>
+                        speakVoice(
+                          [
+                            `Hi. I am ${voicePrefs.narrator === 'sprout' ? 'Sprout' : 'Kip'}. I can read the question, the choices and the reason. Nothing I say leaves this device.`,
+                          ],
+                          { id: 'voice-test', band: profile.ageBand },
+                        )
+                      }
+                    >
+                      <Volume2 className="size-4" strokeWidth={2.8} />
+                      Test the voice
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
           </Patch>
 
           <Patch flat className="p-5">

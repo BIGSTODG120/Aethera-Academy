@@ -16,9 +16,12 @@ import {
 import { skillLabel } from '../academy/skills'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
+import { spokenOptions, spokenResult } from '../academy/voice'
 import { Celebration } from '../components/Celebration'
 import { KipMascot, Sprout } from '../components/KipMascot'
+import { ListenButton, ReadAlongText } from '../components/ReadAlong'
 import { useCue } from '../components/SoundProvider'
+import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Meter, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -52,6 +55,7 @@ export function Quest() {
   const subject = subjectById(params.trackId)
   const { data, recordAnswer, finishSession } = useAcademy()
   const play = useCue()
+  const { speak, stop, speakingId, charIndex, prefs: voicePrefs, supported: voiceReady } = useVoice()
   const profile = data.profile
   const standard = profile ? getStandard(profile.stateCode) : null
 
@@ -77,6 +81,11 @@ export function Quest() {
 
   const current = questions[index]
   const light = subject?.accent === 'blue' || subject?.accent === 'ink'
+  const readId = current ? `quest-${current.id}` : 'quest-empty'
+  // The voice reports offsets in the spoken text; only offsets inside the
+  // prompt should mark a word.
+  const promptChar =
+    speakingId === readId && current && charIndex <= current.prompt.length ? charIndex : -1
 
   const choose = useCallback(
     (option: string) => {
@@ -115,6 +124,24 @@ export function Quest() {
     setElapsed(0)
     startedAt.current = Date.now()
   }, [deal, questions.length, standard, subject])
+
+  // Read each new question and its options when the learner asked for it.
+  useEffect(() => {
+    if (!current || done || !voicePrefs.autoRead) return
+    speak([current.prompt, spokenOptions(current)], { id: readId, band })
+    return () => stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id, done, voicePrefs.autoRead, band])
+
+  // The reason is the point of the answer, so it is read too.
+  useEffect(() => {
+    if (selected === null || !current || !voicePrefs.autoRead) return
+    speak([spokenResult(current, selected === current.answer)], {
+      id: `result-${current.id}`,
+      band,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected])
 
   useEffect(() => {
     if (done || !subject) return
@@ -313,7 +340,25 @@ export function Quest() {
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">
             Grade {band} · {current.standardLabel}
           </p>
-          <h1 className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]">{current.prompt}</h1>
+          <h1 className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]">
+            <ReadAlongText text={current.prompt} activeChar={promptChar} />
+          </h1>
+
+          {voiceReady && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <ListenButton
+                parts={[current.prompt, spokenOptions(current)]}
+                id={readId}
+                band={band}
+                label={band === 'K-2' ? 'Read it to me' : 'Listen'}
+              />
+              <span className="text-[11px] font-bold text-ink-faint">
+                {voicePrefs.autoRead
+                  ? `${voicePrefs.narrator === 'sprout' ? 'Sprout' : 'Kip'} reads every question here.`
+                  : 'Kip and Sprout can read the question, the options and the reason.'}
+              </span>
+            </div>
+          )}
 
           <div className="mt-5 grid gap-2.5">
             {current.options.map((option, i) => {
@@ -357,14 +402,22 @@ export function Quest() {
                 </p>
               )}
               <p className="mt-1.5 text-[13.5px] font-semibold leading-relaxed">{current.explanation}</p>
-              <div className="mt-4 flex items-center justify-between gap-2">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-60">
                   {index + 1 === questions.length ? 'Last question' : 'Press Enter'}
                 </span>
-                <Button variant="ink" onClick={next}>
-                  {index + 1 === questions.length ? 'See results' : 'Next question'}
-                  <ChevronRight className="size-4" strokeWidth={3} />
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ListenButton
+                    parts={[spokenResult(current, isCorrect)]}
+                    id={`result-${current.id}`}
+                    band={band}
+                    label="Hear the reason"
+                  />
+                  <Button variant="ink" onClick={next}>
+                    {index + 1 === questions.length ? 'See results' : 'Next question'}
+                    <ChevronRight className="size-4" strokeWidth={3} />
+                  </Button>
+                </div>
               </div>
               </div>
             </div>

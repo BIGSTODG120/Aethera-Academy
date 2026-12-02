@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Wrench } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Volume2, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, CORE_SUBJECTS, FUTURE_SUBJECTS, QUEST_LENGTH, SUBJECTS, computeRank, subjectOpensFor, subjectStartGrade, type Subject } from '../academy/curriculum'
@@ -9,6 +9,7 @@ import { getStandard } from '../academy/standards'
 import { activityByDay, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
 import { Crest, KipMark } from '../components/Crest'
 import { StreakCard } from '../components/StreakCard'
+import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -76,6 +77,7 @@ function SubjectCard({ subject, accuracy, answered, open }: { subject: Subject; 
 
 export function Home() {
   const { data, learners, activeId, switchLearner } = useAcademy()
+  const { prefs: voicePrefs, setPrefs: setVoicePrefs, speak: speakVoice, supported: voiceReady } = useVoice()
   const profile = data.profile
   if (!profile) return null
 
@@ -174,6 +176,29 @@ export function Home() {
                   Parent corner
                 </Button>
               </Link>
+              {voiceReady && (
+                <Button
+                  variant={voicePrefs.autoRead ? 'lime' : 'paper'}
+                  size="lg"
+                  aria-pressed={voicePrefs.autoRead}
+                  title="Kip and Sprout read the question, the options and the reason out loud."
+                  onClick={() => {
+                    const next = !voicePrefs.autoRead
+                    setVoicePrefs({ autoRead: next })
+                    if (next) {
+                      speakVoice(
+                        [
+                          `Hi ${profile.explorer}. I am Kip. I will read every question, every choice and the reason out loud. You can change my voice or my pace in the parent corner.`,
+                        ],
+                        { id: 'home-voice', band: profile.ageBand },
+                      )
+                    }
+                  }}
+                >
+                  <Volume2 className="size-4" strokeWidth={2.8} />
+                  {voicePrefs.autoRead ? 'Voice on' : 'Read to me'}
+                </Button>
+              )}
             </div>
           </div>
 

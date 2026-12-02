@@ -5,7 +5,10 @@ import { Link } from 'react-router'
 import { buildQuest, labsForGrade, subjectById, type Question } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
+import { spokenAnswer } from '../academy/voice'
 import { KipMascot } from '../components/KipMascot'
+import { ListenButton } from '../components/ReadAlong'
+import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Field, Meter, Patch, Select } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -13,6 +16,7 @@ const DECK = 20
 
 export function Flashcards() {
   const { data } = useAcademy()
+  const { speak, stop, prefs: voicePrefs } = useVoice()
   const profile = data.profile
   const standard = getStandard(profile?.stateCode ?? 'US')
 
@@ -28,6 +32,8 @@ export function Flashcards() {
   const subject = subjectById(subjectId) ?? labs[0]
   const current = deck[index]
   const finished = index >= deck.length
+  const cardId = current ? `card-${current.id}` : 'card-empty'
+  const cardParts = current ? (flipped ? [spokenAnswer(current)] : [current.prompt]) : []
 
   const rebuild = useCallback(
     (nextSubject: string) => {
@@ -52,6 +58,18 @@ export function Flashcards() {
     },
     [flipped],
   )
+
+  // The flip is the moment the card becomes useful, so it is read when the
+  // learner has the voice on.
+  useEffect(() => {
+    if (!current || !voicePrefs.autoRead) return
+    speak([flipped ? spokenAnswer(current) : current.prompt], {
+      id: cardId,
+      band: profile?.ageBand,
+    })
+    return () => stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.id, flipped, voicePrefs.autoRead])
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -95,6 +113,14 @@ export function Flashcards() {
               ))}
             </Select>
           </Field>
+          {!finished && (
+            <ListenButton
+              parts={cardParts}
+              id={cardId}
+              band={profile?.ageBand}
+              label={flipped ? 'Hear the answer' : 'Read the card'}
+            />
+          )}
           <Button variant="paper" onClick={() => rebuild(subjectId)} aria-label="Shuffle a new deck">
             <Shuffle className="size-4" strokeWidth={3} />
           </Button>

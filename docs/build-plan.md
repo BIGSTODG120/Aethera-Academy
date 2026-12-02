@@ -300,6 +300,18 @@ the two mechanics that fit: read-aloud with word highlighting via
 Done when: a spoken prompt highlights the word being read and the app runs
 offline. *Wave 5.*
 
+**Read-aloud shipped.** `src/app/academy/voice.ts` holds the pure text helpers
+(symbol expansion, 220-character chunking, numbered/lettered option scripts,
+per-band narrator tone) and `src/app/components/VoiceProvider.tsx` runs the
+speech queue against the device's installed voices. Two narrators, Kip and
+Sprout, read the prompt, the options and the explanation on Quest, the
+20-minute block, Coach, Flashcards and the public try-a-question demo; Parent →
+Settings picks the narrator and pace, picks among installed voices, tests one,
+and turns auto-read on or off (off by default, per device). The prompt marks
+the word the engine reports through `onboundary`, and browsers with no voice
+hide the control instead of offering a dead button. `tests/voice.test.ts`
+covers the helpers and the highlight mapping (76 tests total). Offline remains open as item 3.
+
 **E. Visual math.** Already have: the K-2 math set in `bank/early-labs.ts`.
 Build: SVG ten-frames, number lines and fraction bars generated from the
 question's own numbers and shown before the symbols, one "what comes next"
@@ -363,15 +375,18 @@ against the 10 in bound.
 **Shipped since:** item 1 (the Pages job now runs `bun run typecheck` and
 `bun test tests` before the build), job K (the hint ladder reads the chosen
 option from `learner.answers` and names that mistake; steps 2 and 3 blank the
-answer instead of printing it) and job A (`diagnose()` in
+answer instead of printing it), job A (`diagnose()` in
 `src/app/academy/diagnose.ts`, trouble spots and a one-screen plan on
-`/progress`, and a `?focus=` mission that deals from the weak skill). `main` is
-clean.
+`/progress`, and a `?focus=` mission that deals from the weak skill), item 2
+(the 200-question floor in reading, cyber and debate) and the read-aloud half
+of job D (Kip and Sprout narrate every question surface, with word highlighting
+and device-level voice settings; offline is still item 3).
 
 **Order of work:** 1) item 1, the CI gate (it protects everything after it);
 2) job K; 3) job A. One commit each, pushed to `main`.
 
-**Then:** E and D, then H and C (see the ranking above).
+**Then:** offline (item 3), visual math (E), then writing revision (H) and the
+rest of early literacy (C). Read-aloud (the other half of D) is shipped.
 
 **Running before every push:** `bun run typecheck`, `bun test tests`,
 `bun run audit:bands` and `bun run verify:bank`.

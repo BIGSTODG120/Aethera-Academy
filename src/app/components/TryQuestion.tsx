@@ -2,6 +2,8 @@ import { useState } from 'react'
 
 import { buildQuest, type GradeBandId } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
+import { spokenOptions } from '../academy/voice'
+import { ListenButton } from './ReadAlong'
 import { Button, Chip } from './ui'
 import { cx } from '../lib/cx'
 
@@ -75,6 +77,17 @@ export function TryQuestion() {
             <Chip tone="paper">From the 20,000-question bank</Chip>
           </div>
           <p className="mt-3 text-[17px] font-extrabold leading-snug tracking-[-0.01em]">{current.prompt}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <ListenButton
+              parts={[current.prompt, spokenOptions(current)]}
+              id={`try-${current.id}`}
+              band={band}
+              label="Read it to me"
+            />
+            <span className="text-[10.5px] font-bold text-ink-faint">
+              {band === 'K-2' ? 'Built for a child who cannot read the question yet.' : 'Spoken by this device, not a server.'}
+            </span>
+          </div>
           <div className="mt-3 grid gap-2">
             {current.options.map((option) => {
               const isAnswer = option === current.answer

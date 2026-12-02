@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import type { AgeBandId, Question, SubjectId } from './curriculum'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
+import { DEFAULT_VOICE, type VoicePrefs } from './voice'
 
 const STORAGE_KEY = 'aethera-academy/v5'
 const LEGACY_KEYS = ['aethera-academy/v4', 'aethera-academy/v3', 'aethera-academy/v2']
@@ -99,6 +100,8 @@ interface Vault {
   /** Device-level sound preference: off until a learner turns it on. */
   sound: boolean
   volume: number
+  /** Device-level read-aloud choice: voices come from this browser. */
+  voice: VoicePrefs
 }
 
 /** The active learner plus the device-wide settings. */
@@ -110,6 +113,8 @@ export interface AcademyData extends Omit<Learner, 'id' | 'profile'> {
   dailyGoal: number
   sound: boolean
   volume: number
+  /** Device-level read-aloud choice: voices come from this browser. */
+  voice: VoicePrefs
   /** Spendable tokens, derived from lifetime XP minus Field Kit purchases. */
   tokens: number
   tokensEarned: number
@@ -161,6 +166,20 @@ const EMPTY_VAULT: Vault = {
   dailyGoal: 10,
   sound: false,
   volume: 0.5,
+  voice: DEFAULT_VOICE,
+}
+
+function coerceVoice(raw: unknown): VoicePrefs {
+  const value = (raw && typeof raw === 'object' ? raw : {}) as Partial<VoicePrefs>
+  return {
+    autoRead: value.autoRead === true,
+    narrator: value.narrator === 'sprout' ? 'sprout' : 'kip',
+    rate:
+      typeof value.rate === 'number' && Number.isFinite(value.rate)
+        ? Math.max(0.6, Math.min(1.4, value.rate))
+        : DEFAULT_VOICE.rate,
+    voiceURI: typeof value.voiceURI === 'string' ? value.voiceURI : null,
+  }
 }
 
 function newId(): string {
@@ -251,6 +270,7 @@ function load(): Vault {
         dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 10,
         sound: parsed.sound === true,
         volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : 0.5,
+        voice: coerceVoice(parsed.voice),
       }
     }
 
@@ -269,6 +289,7 @@ function load(): Vault {
         dailyGoal: typeof legacy.dailyGoal === 'number' ? legacy.dailyGoal : 10,
         sound: false,
         volume: 0.5,
+        voice: DEFAULT_VOICE,
       }
     }
   } catch {
@@ -320,6 +341,7 @@ interface AcademyContextValue {
   setDailyGoal: (goal: number) => void
   setSound: (on: boolean) => void
   setVolume: (next: number) => void
+  setVoice: (patch: Partial<VoicePrefs>) => void
   saveTrace: (entry: Omit<TraceLog, 'at'>) => void
   keepArtwork: (art: Omit<Artwork, 'at'>) => void
   removeArtwork: (id: string) => void
@@ -338,6 +360,7 @@ const EMPTY_DATA: AcademyData = {
   dailyGoal: 10,
   sound: false,
   volume: 0.5,
+  voice: DEFAULT_VOICE,
   tokens: 0,
   tokensEarned: 0,
 }
@@ -491,6 +514,10 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     setVault((prev) => ({ ...prev, volume: safe }))
   }, [])
 
+  const setVoice = useCallback((patch: Partial<VoicePrefs>) => {
+    setVault((prev) => ({ ...prev, voice: coerceVoice({ ...prev.voice, ...patch }) }))
+  }, [])
+
   const saveTrace = useCallback((entry: Omit<TraceLog, 'at'>) => {
     setVault((prev) =>
       updateActive(prev, (learner) => ({
@@ -565,6 +592,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       dailyGoal: vault.dailyGoal,
       sound: vault.sound,
       volume: vault.volume,
+      voice: vault.voice,
       tokens: tokensAvailable(active.xp, active.unlocked),
       tokensEarned: tokensAvailable(active.xp, []),
     }
@@ -588,6 +616,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       setDailyGoal,
       setSound,
       setVolume,
+      setVoice,
       saveTrace,
       keepArtwork,
       removeArtwork,
@@ -612,6 +641,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       setDailyGoal,
       setSound,
       setVolume,
+      setVoice,
       saveTrace,
       keepArtwork,
       removeArtwork,

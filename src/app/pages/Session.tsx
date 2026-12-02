@@ -21,8 +21,11 @@ import {
   type SessionProgress,
 } from '../academy/session'
 import { useAcademy } from '../academy/store'
+import { spokenOptions, spokenResult } from '../academy/voice'
 import { KipMascot } from '../components/KipMascot'
+import { ListenButton } from '../components/ReadAlong'
 import { useSound } from '../components/SoundProvider'
+import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 import { usePrefersReducedMotion } from '../lib/motion'
@@ -56,6 +59,7 @@ const clock = (seconds: number) => {
 export function Session() {
   const { data, recordAnswer, finishSession } = useAcademy()
   const { play } = useSound()
+  const { speak, stop, prefs: voicePrefs } = useVoice()
   const reduced = usePrefersReducedMotion()
   const profile = data.profile
 
@@ -281,6 +285,20 @@ export function Session() {
     play('tap')
   }
 
+  // The 20-minute block reads too, so a pre-reader can run the warm up alone.
+  const spokenCard = questions[qIndex]
+  useEffect(() => {
+    if (!spokenCard || !voicePrefs.autoRead) return
+    speak([spokenCard.prompt, spokenOptions(spokenCard)], {
+      id: `session-${spokenCard.id}`,
+      band,
+    })
+    return () => stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spokenCard?.id, voicePrefs.autoRead])
+
+  useEffect(() => () => stop(), [stop])
+
   if (!profile) return null
 
   // ------------------------------------------------------------------ intro
@@ -492,6 +510,14 @@ export function Session() {
           {current ? (
             <div className="mt-3">
               <p className="text-[17px] font-extrabold leading-snug tracking-[-0.01em]">{current.prompt}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <ListenButton
+                  parts={[current.prompt, spokenOptions(current)]}
+                  id={`session-${current.id}`}
+                  band={band}
+                  label="Read it to me"
+                />
+              </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {current.options.map((option) => {
                   const isAnswer = option === current.answer
@@ -524,10 +550,18 @@ export function Session() {
                       {correct ? 'Right — here is why' : 'Not quite — here is why'}
                     </p>
                     <p className="mt-1 text-[12.5px] font-bold leading-relaxed">{current.explanation}</p>
-                    <Button size="sm" variant="ink" className="mt-2" onClick={nextQuestion}>
-                      {qIndex + 1 >= questions.length ? 'Finish this part' : 'Next question'}
-                      <ArrowRight className="size-3.5" strokeWidth={3} />
-                    </Button>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <ListenButton
+                        parts={[spokenResult(current, correct)]}
+                        id={`session-result-${current.id}`}
+                        band={band}
+                        label="Hear the reason"
+                      />
+                      <Button size="sm" variant="ink" onClick={nextQuestion}>
+                        {qIndex + 1 >= questions.length ? 'Finish this part' : 'Next question'}
+                        <ArrowRight className="size-3.5" strokeWidth={3} />
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-[11.5px] font-semibold text-ink-faint">
