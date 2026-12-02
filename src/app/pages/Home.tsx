@@ -1,7 +1,9 @@
-import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, MessagesSquare, ShieldCheck, Sparkles, Trophy, Truck, Wrench } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, CORE_SUBJECTS, FUTURE_SUBJECTS, QUEST_LENGTH, SUBJECTS, computeRank, subjectOpensFor, subjectStartGrade, type Subject } from '../academy/curriculum'
+import { BUILD_PROJECTS } from '../academy/projects'
+import { Reveal } from '../components/Reveal'
 import { avatarGlyph, nameStyleClass, rewardById } from '../academy/rewards'
 import { getStandard } from '../academy/standards'
 import { activityByDay, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
@@ -23,6 +25,7 @@ const ACCENTS: Record<Subject['accent'], string> = {
   lime: 'bg-lime',
   blue: 'bg-blue',
   clay: 'bg-clay',
+  berry: 'bg-berry',
   ink: 'bg-ink',
 }
 
@@ -40,6 +43,7 @@ const ICONS: Record<string, typeof Calculator> = {
   debate: MessagesSquare,
   construction: HardHat,
   logistics: Truck,
+  music: Music2,
 }
 
 function SubjectCard({ subject, accuracy, answered, open }: { subject: Subject; accuracy: number; answered: number; open: boolean }) {
@@ -179,6 +183,39 @@ export function Home() {
           </div>
         </div>
       </Patch>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Reveal>
+          <Link to="/session" className="block">
+            <Patch flat className="flex items-center gap-3 bg-lime p-4 transition-transform duration-150 hover:-translate-y-0.5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-card">
+                <Timer className="size-5" strokeWidth={2.6} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink/70">The 20-minute block</p>
+                <p className="text-[15px] font-black leading-tight">Warm up, mission, make, close.</p>
+              </div>
+              <ArrowUpRight className="ml-auto size-4 shrink-0" strokeWidth={3} />
+            </Patch>
+          </Link>
+        </Reveal>
+        <Reveal delay={70}>
+          <Link to="/projects" className="block">
+            <Patch flat className="flex items-center gap-3 p-4 transition-colors hover:bg-paper">
+              <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-clay">
+                <Hammer className="size-5" strokeWidth={2.6} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+                  Learn &amp; Build · {BUILD_PROJECTS.length} projects
+                </p>
+                <p className="text-[15px] font-black leading-tight">Build something at home today.</p>
+              </div>
+              <ArrowUpRight className="ml-auto size-4 shrink-0 text-ink-faint" strokeWidth={3} />
+            </Patch>
+          </Link>
+        </Reveal>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Link to="/rewards">

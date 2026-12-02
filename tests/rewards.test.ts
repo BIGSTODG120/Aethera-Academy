@@ -27,4 +27,23 @@ describe('field kit economy', () => {
     expect(ids.size).toBe(REWARDS.length)
     for (const reward of REWARDS) expect(reward.cost).toBeGreaterThan(0)
   })
+
+  test('no two rewards share a name, and every kind is stocked', () => {
+    const names = new Set(REWARDS.map((reward) => reward.name))
+    expect(names.size).toBe(REWARDS.length)
+    const kinds = new Set(REWARDS.map((reward) => reward.kind))
+    for (const kind of ['frame', 'badge', 'pennant', 'gear', 'avatar', 'type'] as const) {
+      expect(kinds.has(kind)).toBe(true)
+    }
+    expect(REWARDS.length).toBeGreaterThanOrEqual(70)
+  })
+
+  test('every avatar has its own drawn mark and a short blurb', () => {
+    const avatars = REWARDS.filter((reward) => reward.kind === 'avatar')
+    expect(new Set(avatars.map((reward) => reward.glyph)).size).toBe(avatars.length)
+    for (const reward of REWARDS) {
+      expect(reward.blurb.length).toBeGreaterThan(10)
+      expect(reward.cost).toBeLessThanOrEqual(10)
+    }
+  })
 })

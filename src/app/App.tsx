@@ -3,7 +3,13 @@ import type { ReactNode } from 'react'
 
 import { AcademyProvider, useAcademy } from './academy/store'
 import { Shell } from './components/Shell'
+import { SoundProvider } from './components/SoundProvider'
+import { Art } from './pages/Art'
 import { Builder } from './pages/Builder'
+import { Music } from './pages/Music'
+import { Projects } from './pages/Projects'
+import { Session } from './pages/Session'
+import { Trace } from './pages/Trace'
 import { Coach } from './pages/Coach'
 import { Certificate } from './pages/Certificate'
 import { Plan } from './pages/Plan'
@@ -32,6 +38,7 @@ const basename = base === '/' ? '/' : base.replace(/\/$/, '')
 export function App() {
   return (
     <AcademyProvider>
+      <SoundProvider>
       <BrowserRouter basename={basename}>
         <Routes>
           <Route path="/welcome" element={<Welcome />} />
@@ -54,11 +61,17 @@ export function App() {
             <Route path="plan" element={<Plan />} />
             <Route path="certificate" element={<Certificate />} />
             <Route path="worksheet" element={<Worksheet />} />
+            <Route path="trace" element={<Trace />} />
+            <Route path="art" element={<Art />} />
+            <Route path="music" element={<Music />} />
+            <Route path="projects" element={<Projects />} />
+            <Route path="session" element={<Session />} />
             <Route path="parent" element={<Parent />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </SoundProvider>
     </AcademyProvider>
   )
 }

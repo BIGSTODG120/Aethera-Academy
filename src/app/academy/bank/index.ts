@@ -3,6 +3,7 @@
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
 import { absoluteBand, assignBands, bandIndex, difficultyScore, QUESTION_BANDS, type QuestionBand } from './difficulty'
+import { liftBand } from './band-rules'
 import { buildEngineering } from './engineering'
 import { buildTrades } from './trades'
 import { buildDebate } from './debate'
@@ -31,10 +32,12 @@ import { buildHealth } from './health'
 import { advancedMath } from './advanced'
 import { earlyMath } from './early'
 import { buildMath } from './math'
+import { buildMusic } from './music'
 import { buildReading } from './reading'
-import { advancedReading } from './reading-advanced'
+import { advancedReading, middleReading } from './reading-advanced'
 import { buildScience } from './science'
 import { buildSocial } from './social'
+import { earlyDebate, earlyEngineering, earlyMoney, earlyScience, earlySocial } from './early-labs'
 
 export type { BankQuestion, SubjectId } from './core'
 
@@ -52,6 +55,7 @@ export const SUBJECT_IDS: SubjectId[] = [
   'debate',
   'construction',
   'logistics',
+  'music',
 ]
 
 interface SubjectBuild {
@@ -63,19 +67,21 @@ interface SubjectBuild {
 
 // Caps keep any one lab from swallowing the bank; total supply clears 20,000.
 const SUBJECT_BUILDS: SubjectBuild[] = [
-  { id: 'math', build: () => [...earlyMath(), ...advancedMath(), ...buildMath(), ...mathExtras(), ...mathExtras2()], cap: 6600, xp: 60 },
-  { id: 'reading', build: () => [...advancedReading(), ...buildReading()], cap: 1400, xp: 65 },
-  { id: 'science', build: () => [...buildScience(), ...scienceExtras(), ...scienceExtras2()], cap: 3600, xp: 65 },
-  { id: 'social', build: buildSocial, cap: 821, xp: 65 },
+  // Music takes 700 of the old math share so the total stays exactly 20,000.
+  { id: 'math', build: () => [...earlyMath(), ...advancedMath(), ...buildMath(), ...mathExtras(), ...mathExtras2()], cap: 5900, xp: 60 },
+  { id: 'reading', build: () => [...advancedReading(), ...middleReading(), ...buildReading()], cap: 1400, xp: 65 },
+  { id: 'science', build: () => [...earlyScience(), ...buildScience(), ...scienceExtras(), ...scienceExtras2()], cap: 3600, xp: 65 },
+  { id: 'social', build: () => [...earlySocial(), ...buildSocial()], cap: 821, xp: 65 },
   { id: 'health', build: () => [...buildHealth(), ...healthExtras(), ...healthExtras2()], cap: 890, xp: 65 },
-  { id: 'money', build: () => [...buildMoney(), ...moneyExtras(), ...moneyExtras2()], cap: 2520, xp: 75 },
+  { id: 'money', build: () => [...earlyMoney(), ...buildMoney(), ...moneyExtras(), ...moneyExtras2()], cap: 2520, xp: 75 },
   { id: 'cyber', build: buildCyber, cap: 231, xp: 85 },
   { id: 'ai', build: buildAi, cap: 704, xp: 75 },
-  { id: 'engineering', build: () => [...buildEngineering(), ...engineeringExtras(), ...engineeringExtras2()], cap: 1205, xp: 70 },
+  { id: 'engineering', build: () => [...earlyEngineering(), ...buildEngineering(), ...engineeringExtras(), ...engineeringExtras2()], cap: 1205, xp: 70 },
   { id: 'trades', build: () => [...buildTrades(), ...tradesExtras()], cap: 950, xp: 70 },
-  { id: 'debate', build: () => [...buildDebate(), ...debateExtras()], cap: 400, xp: 70 },
+  { id: 'debate', build: () => [...earlyDebate(), ...buildDebate(), ...debateExtras()], cap: 400, xp: 70 },
   { id: 'construction', build: () => [...constructionExtras(), ...constructionExtras2()], cap: 1000, xp: 75 },
   { id: 'logistics', build: () => [...logisticsExtras(), ...logisticsExtras2()], cap: 900, xp: 75 },
+  { id: 'music', build: buildMusic, cap: 900, xp: 60 },
 ]
 
 export const TARGET_TOTAL = 20_000
@@ -93,6 +99,9 @@ function prepare(subject: SubjectId, drafts: Draft[], cap: number, xp: number): 
     if (!item.answer || item.distractors.length < 3) continue
     seen.add(key)
     const options = shuffleWith([item.answer, ...item.distractors.slice(0, 3)], `${subject}:${item.key}`)
+    // Variants like "fox1999" and "Fox1999" are the same choice to a reader;
+    // a four-option question must offer four genuinely different options.
+    if (new Set(options.map((option) => normalise(option))).size < 4) continue
     out.push({
       id: `${subject}-${hashSeed(item.key + item.prompt).toString(36)}`,
       subject,
@@ -199,6 +208,15 @@ const MATH_FLOOR: Record<string, QuestionBand> = {
   speed: '6-8',
 }
 
+/**
+ * Labs whose easiest quartile is still above kindergarten. Their K-2 band is
+ * hand-authored only: relative ranking made "W = F x d" into a K-2 question.
+ */
+const HAND_BANDED_EARLY = new Set<SubjectId>(['science', 'social', 'debate', 'engineering', 'money'])
+
+/** Labs that do not open until grade 3 or later must not carry a K-2 label. */
+const CLOSED_BEFORE_K2 = new Set<SubjectId>(['cyber', 'ai', 'trades', 'construction', 'logistics'])
+
 export const QUESTION_BAND: Record<string, QuestionBand> = (() => {
   const out: Record<string, QuestionBand> = {}
   for (const subject of SUBJECT_IDS) {
@@ -207,8 +225,13 @@ export const QUESTION_BAND: Record<string, QuestionBand> = (() => {
     for (const question of pool) {
       const rank = ranked.get(question) ?? '3-5'
       if (question.band) {
-        // Hand-set bands are exact (reading families, science facts).
-        out[question.id] = question.band
+        // Hand-set bands are a starting point; the band rules can still raise
+        // one (a long K-2 prompt, a numeric science fact).
+        out[question.id] = liftBand(question, question.band)
+        continue
+      }
+      if (HAND_BANDED_EARLY.has(subject) && rank === 'K-2') {
+        out[question.id] = liftBand(question, '3-5')
         continue
       }
       if (subject === 'math') {
@@ -216,10 +239,19 @@ export const QUESTION_BAND: Record<string, QuestionBand> = (() => {
         // is genuinely advanced; a family floor only raises a question.
         const content = absoluteBand(scoreOf(question))
         const floor = question.family ? MATH_FLOOR[question.family] : undefined
-        out[question.id] = floor && bandIndex(floor) > bandIndex(content) ? floor : content
+        const candidate = floor && bandIndex(floor) > bandIndex(content) ? floor : content
+        out[question.id] = liftBand(question, candidate)
         continue
       }
-      out[question.id] = rank
+      out[question.id] = liftBand(question, rank)
+    }
+  }
+  // A closed lab keeps its questions, but none of them may be labelled K-2:
+  // a deep link or a future feature must never surface grade-6 work to a
+  // five-year-old. Lifting is one-way, so this cannot lower anything.
+  for (const question of QUESTION_BANK) {
+    if (CLOSED_BEFORE_K2.has(question.subject) && out[question.id] === 'K-2') {
+      out[question.id] = liftBand(question, '3-5')
     }
   }
   return out

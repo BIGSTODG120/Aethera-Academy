@@ -16,6 +16,7 @@ export type SubjectId =
   | 'debate'
   | 'construction'
   | 'logistics'
+  | 'music'
 
 export interface Draft {
   /** Unique within a subject: template + parameters. */

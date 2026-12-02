@@ -1,12 +1,29 @@
-import { ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Send, Sparkles, X } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  Footprints,
+  Lightbulb,
+  MessageSquare,
+  RotateCcw,
+  Send,
+  Sparkles,
+  TrendingUp,
+  X,
+} from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
-import { QUESTION_BANK } from '../academy/bank'
+import { QUESTION_BAND, QUESTION_BANK } from '../academy/bank'
+import { JOKES, tipsFor } from '../academy/coach-lines'
 import { buildQuest, gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
 import { scoreBySubject, useAcademy } from '../academy/store'
-import { KipMascot } from '../components/KipMascot'
+import { KipMascot, type KipMood } from '../components/KipMascot'
+import { useSound } from '../components/SoundProvider'
 import { Button, Chip, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -46,8 +63,28 @@ const STOP_WORDS = new Set([
 
 const isNumberLike = (text: string) => /^-?\$?\d+(\.\d+)?\s*(cm|m|km|kg|g|ml|l|min|s|h|n|f|c|%|\$)?$/i.test(text.trim())
 
+const BAND_ORDER = ['K-2', '3-5', '6-8', '9-12'] as const
+
+const MOOD_LINE: Record<KipMood, string> = {
+  idle: 'Ready when you are.',
+  happy: 'That is the way.',
+  oops: 'Let us look again.',
+  hint: 'Small hint, big help.',
+}
+
+const ACTIONS: { label: string; Icon: typeof Lightbulb }[] = [
+  { label: 'I need a hint', Icon: Lightbulb },
+  { label: 'Start with the smallest step', Icon: Footprints },
+  { label: 'Explain the answer', Icon: Sparkles },
+  { label: 'Say that another way', Icon: MessageSquare },
+  { label: 'Another example', Icon: BookOpen },
+  { label: 'Give me a harder one', Icon: TrendingUp },
+  { label: 'What should I practice next?', Icon: ArrowRight },
+]
+
 export function Coach() {
   const { data, recordAnswer } = useAcademy()
+  const { play } = useSound()
   const profile = data.profile
   const standard = useMemo(() => getStandard(profile?.stateCode ?? 'US'), [profile?.stateCode])
   const band = gradeBandById(profile?.ageBand ?? '3-5')
@@ -64,12 +101,16 @@ export function Coach() {
   const [picked, setPicked] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
+  const [mood, setMood] = useState<KipMood>('idle')
+  const [session, setSession] = useState({ answered: 0, correct: 0, streak: 0, best: 0, xp: 0 })
+  const [showAllActions, setShowAllActions] = useState(false)
 
   const hintStep = useRef(0)
   const nameRef = useRef(profile?.explorer ?? 'explorer')
   const nextId = useRef(1)
   const listRef = useRef<HTMLDivElement>(null)
   const pendingRef = useRef(false)
+  const moodTimer = useRef<number | null>(null)
 
   const current = questions[index]
   const subject = subjectById(subjectId) ?? SUBJECTS[0]
@@ -92,7 +133,17 @@ export function Coach() {
       text: 'We will work one question at a time. Try it on the card above, or type an answer here. If you get stuck, say "hint" and I will give you the smallest push first.',
     },
   ])
-  nextId.current = 1
+
+  const flashMood = useCallback((next: KipMood) => {
+    setMood(next)
+    if (moodTimer.current) window.clearTimeout(moodTimer.current)
+    if (next === 'idle') return
+    moodTimer.current = window.setTimeout(() => setMood('idle'), 3200)
+  }, [])
+
+  useEffect(() => () => {
+    if (moodTimer.current) window.clearTimeout(moodTimer.current)
+  }, [])
 
   const push = useCallback((message: Omit<Message, 'id'>) => {
     setMessages((prev) => [...prev, { ...message, id: nextId.current++ }])
@@ -110,30 +161,50 @@ export function Coach() {
       window.setTimeout(() => {
         const items = produce()
         setMessages((prev) => [...prev, ...items.map((item) => ({ ...item, id: nextId.current++ }))])
+        const lastTone = items[items.length - 1]?.tone
+        if (lastTone === 'good') flashMood('happy')
+        else if (lastTone === 'nudge') flashMood('oops')
         setTyping(false)
         pendingRef.current = false
       }, 420)
     },
-    [],
+    [flashMood],
   )
+
+  const bump = useCallback((correct: boolean, xp = 0) => {
+    setSession((before) => {
+      const streak = correct ? before.streak + 1 : 0
+      return {
+        answered: before.answered + 1,
+        correct: before.correct + (correct ? 1 : 0),
+        streak,
+        best: Math.max(before.best, streak),
+        xp: before.xp + (correct ? xp : 0),
+      }
+    })
+  }, [])
 
   const explain = useCallback(
-    (question: Question) =>
-      `Answer: ${question.answer}. How we get there: ${question.explanation}`,
+    (question: Question) => `Answer: ${question.answer}. How we get there: ${question.explanation}`,
     [],
   )
 
-  const hintFor = useCallback((question: Question) => {
-    const step = hintStep.current + 1
-    hintStep.current = step >= 3 ? 0 : step
-    if (step === 1) {
-      return `Hint 1 — read it once more: “${question.prompt}” Which numbers matter, and what is the question asking you to find?`
-    }
-    if (step === 2) {
-      return `Hint 2 — the idea you need: ${ONE_LINE(question)} Try the step before the final answer.`
-    }
-    return `Hint 3 — the answer is ${question.answer}. Cover it with your hand, do the last step yourself, then check the reason: ${question.explanation}`
-  }, [])
+  const firstStep = useCallback(
+    (question: Question) =>
+      `Read it once more: “${question.prompt}” Which numbers matter, and what is the question asking you to find?`,
+    [],
+  )
+
+  const hintFor = useCallback(
+    (question: Question) => {
+      const step = hintStep.current + 1
+      hintStep.current = step >= 3 ? 0 : step
+      if (step === 1) return `Hint 1 — ${firstStep(question)}`
+      if (step === 2) return `Hint 2 — the idea you need: ${ONE_LINE(question)} Try the step before the final answer.`
+      return `Hint 3 — the answer is ${question.answer}. Cover it with your hand, do the last step yourself, then check the reason: ${question.explanation}`
+    },
+    [firstStep],
+  )
 
   const loadQuestion = useCallback(
     (nextIndex: number, deck = questions) => {
@@ -162,6 +233,39 @@ export function Coach() {
     },
     [reply, setParams, standard, subjectId],
   )
+
+  /** Move on inside the deck; at the end, deal a fresh set instead of repeating the last card. */
+  const advance = useCallback(() => {
+    if (index + 1 >= questions.length) {
+      const question = newQuestion(subjectId, false)
+      push({ role: 'coach', text: `Fresh set: “${question.prompt}”` })
+      return
+    }
+    const next = loadQuestion(index + 1)
+    if (next) push({ role: 'coach', text: `Next question: “${next.prompt}”` })
+  }, [index, loadQuestion, newQuestion, push, questions.length, subjectId])
+
+  /** Swap the rest of the deck for one question from a higher band, when there is one. */
+  const harderQuestion = useCallback(() => {
+    if (!current) return null
+    const rank = BAND_ORDER.indexOf((QUESTION_BAND[current.id] ?? '3-5') as (typeof BAND_ORDER)[number])
+    const pool = QUESTION_BANK.filter((item) => {
+      if (item.subject !== current.subject) return false
+      const itemRank = BAND_ORDER.indexOf((QUESTION_BAND[item.id] ?? '3-5') as (typeof BAND_ORDER)[number])
+      // One band up, not a leap to high school: the ladder stays walkable.
+      return itemRank === rank + 1
+    })
+    if (!pool.length) return null
+    const next: Question = {
+      ...pool[Math.floor(Math.random() * pool.length)],
+      standardLabel: current.standardLabel,
+    }
+    setQuestions((deck) => [...deck.slice(0, index + 1), next])
+    setIndex(index + 1)
+    setPicked(null)
+    hintStep.current = 0
+    return next
+  }, [current, index])
 
   const similar = useCallback(
     (question: Question) => {
@@ -218,12 +322,83 @@ export function Coach() {
         return
       }
 
+      if (/how are you|how r u|how is it going/.test(lower)) {
+        reply(() => [
+          {
+            role: 'coach',
+            text: `Running on this device, no cloud and no account, and ready to work on ${subject.name}. Thanks for asking.`,
+          },
+        ])
+        return
+      }
+
+      if (/what can you do|what do you do|who are you|help me understand you/.test(lower)) {
+        reply(() => [
+          {
+            role: 'coach',
+            text: `I can check an answer, give a three-step hint ladder, explain the reasoning, say it a different way, find another example, raise the difficulty, and point you at the lab you should practice next. I stay inside the ${SUBJECTS.length} labs and I never send anything off this device.`,
+          },
+        ])
+        return
+      }
+
+      if (/^joke|tell me a joke|make me laugh/.test(lower)) {
+        reply(() => [{ role: 'coach', text: JOKES[(index + session.answered) % JOKES.length] }])
+        return
+      }
+
+      if (/how many questions|question count|size of the bank|how big/.test(lower)) {
+        reply(() => [
+          {
+            role: 'coach',
+            text: `${QUESTION_BANK.length.toLocaleString()} questions across ${SUBJECTS.length} labs, all built into this app. No accounts, no downloads, no ads.`,
+          },
+        ])
+        return
+      }
+
+      if (/what labs|which labs|what subjects|which subjects/.test(lower)) {
+        reply(() => [
+          {
+            role: 'coach',
+            text: `There are ${SUBJECTS.length}: ${SUBJECTS.slice(0, 7).map((item) => item.name).join(', ')}, and ${SUBJECTS.length - 7} more. Ask me about any of them.`,
+          },
+        ])
+        return
+      }
+
+      const spellMatch = text.match(/^spell\s+([A-Za-z]{2,20})$/i)
+      if (spellMatch) {
+        const word = spellMatch[1]
+        const letters = word.toUpperCase().split('').join(' ')
+        const found = searchBank(word)
+        reply(() => [
+          {
+            role: 'coach',
+            text: found
+              ? `${word.toUpperCase()} is spelled ${letters} — ${word.length} letters. I know it from the ${subjectById(found.subject)?.name} lab: “${found.prompt}”`
+              : `${word.toUpperCase()} is spelled ${letters} — ${word.length} letters. Say each letter once, then write the whole word without looking.`,
+          },
+        ])
+        return
+      }
+
+      if (/^(next|next question|another one|move on)$/.test(lower)) {
+        if (!picked) {
+          reply(() => [{ role: 'coach', text: 'Answer this card first, then say “next” and I will put a fresh one up.' }])
+          return
+        }
+        advance()
+        return
+      }
+
       if (/give up|just tell me|tell me the answer|i can'?t do it|i cant do it/.test(lower)) {
         reply(() => [{ role: 'coach', text: explain(current) }, { role: 'coach', text: 'Read that once, then try the next one without help. That is how it sticks.' }])
         return
       }
 
       if (/stupid|hate|too hard|so hard|confus|don'?t get|dont get|i can'?t|i cant|frustrat/.test(lower)) {
+        flashMood('hint')
         reply(() => [
           {
             role: 'coach',
@@ -235,8 +410,26 @@ export function Coach() {
         return
       }
 
+      if (/smallest step|first step|where do i start|start me/.test(lower)) {
+        flashMood('hint')
+        reply(() => [{ role: 'coach', text: firstStep(current) }])
+        return
+      }
+
       if (/hint|stuck|help|nudge|clue/.test(lower)) {
+        flashMood('hint')
+        play('tap')
         reply(() => [{ role: 'coach', text: hintFor(current) }])
+        return
+      }
+
+      if (/another way|rephrase|say that again|in simpler|simpler words/.test(lower)) {
+        reply(() => [
+          {
+            role: 'coach',
+            text: `Shorter version: the answer is ${current.answer}. The move that gets you there is this: ${ONE_LINE(current)}`,
+          },
+        ])
         return
       }
 
@@ -245,12 +438,34 @@ export function Coach() {
         return
       }
 
-      if (/another|different|example|more practice|more practice/.test(lower)) {
+      if (/another|different|example|more practice/.test(lower)) {
         reply(() => [{ role: 'coach', text: similar(current) }])
         return
       }
 
-      if (/next|practi[cs]e next|focus|weak/.test(lower)) {
+      if (/harder|challenge me|stretch me|next level/.test(lower)) {
+        const next = harderQuestion()
+        if (next) {
+          play('level')
+          reply(() => [
+            {
+              role: 'coach',
+              text: `Here is a harder one from ${subjectById(next.subject)?.name}: “${next.prompt}” Try it on the card above before you ask for help.`,
+              tone: 'good',
+            },
+          ])
+        } else {
+          reply(() => [
+            {
+              role: 'coach',
+              text: `That question is already at the top band I hold for ${subject.name}. Try explaining your reasoning out loud instead — that is harder than it sounds.`,
+            },
+          ])
+        }
+        return
+      }
+
+      if (/next|practi[cs]e|focus|weak/.test(lower)) {
         reply(() => [
           {
             role: 'coach',
@@ -262,11 +477,17 @@ export function Coach() {
         return
       }
 
-      if (/test me|quiz me|new question|start over|harder|easier/.test(lower)) {
+      if (/test me|quiz me|new question|start over|make it easier/.test(lower)) {
         reply(() => {
           const question = newQuestion(subjectId, false)
           return [{ role: 'coach', text: `Fresh question: “${question.prompt}”` }]
         })
+        return
+      }
+
+      // One card, one answer: stop a second answer from logging twice.
+      if (picked) {
+        reply(() => [{ role: 'coach', text: 'This card is already answered. Say “next” and I will put a fresh one up.' }])
         return
       }
 
@@ -279,6 +500,9 @@ export function Coach() {
       if (answerMatch) {
         setPicked(current.answer)
         recordAnswer(current, true)
+        bump(true, current.xp)
+        flashMood('happy')
+        play('correct')
         reply(() => [
           { role: 'coach', text: `Yes — ${current.answer}. ${ONE_LINE(current)}`, tone: 'good' },
           { role: 'coach', text: 'Say “next” when you want another one, or ask me to explain the full reasoning.' },
@@ -290,8 +514,14 @@ export function Coach() {
         const mine = Number(guess.replace(/[^0-9.-]/g, ''))
         const real = Number(answerText.replace(/[^0-9.-]/g, ''))
         if (Number.isFinite(mine) && Number.isFinite(real) && real !== 0 && Math.abs(mine - real) / Math.abs(real) <= 0.15) {
+          flashMood('oops')
+          play('wrong')
           reply(() => [
-            { role: 'coach', text: `You're close — ${guess} is near, not exact. Check the last operation once more, then lock it in.`, tone: 'nudge' },
+            {
+              role: 'coach',
+              text: `You're close — ${guess} is near, not exact. Check the last operation once more, then lock it in.`,
+              tone: 'nudge',
+            },
           ])
           return
         }
@@ -309,30 +539,59 @@ export function Coach() {
       }
 
       if (/^(what|why|how|who|when|where|is|are|can|could|do|does|did|should|would)\b/.test(lower)) {
+        flashMood('hint')
         reply(() => [
           {
             role: 'coach',
-            text: `That one is outside this lab, ${nameRef.current}. I can help with the question on the card and with any word or idea in the ${SUBJECTS.length} labs - a hint, the reasoning, another example, or what to practice next.`,
+            text: `I do not know that one, ${nameRef.current}. Let's stay with the card: ${firstStep(current)}`,
           },
         ])
         return
       }
 
       if (guess.split(' ').length <= 4 && guess.length <= 24) {
+        flashMood('oops')
+        play('wrong')
         reply(() => [
           { role: 'coach', text: `Not quite. You're looking for ${current.answer.length > 18 ? 'a phrase' : 'a short answer'} here — want hint 1?`, tone: 'nudge' },
         ])
         return
       }
 
+      flashMood('hint')
       reply(() => [
         {
           role: 'coach',
-          text: `That's outside what I can check, ${nameRef.current}. I'm your tutor for this academy, so I stay with the question on the card and the words in the ${SUBJECTS.length} labs. Ask me for a hint, the reasoning, another example, or what to practice next.`,
+          text: `I do not know that one, ${nameRef.current}. I stay with the question on the card. Here is the smallest step: ${firstStep(current)}`,
         },
       ])
     },
-    [current, draft, explain, hintFor, index, newQuestion, push, questions.length, recordAnswer, reply, scores, searchBank, similar, subject.name, subjectId, weakest],
+    [
+      advance,
+      current,
+      draft,
+      explain,
+      firstStep,
+      harderQuestion,
+      hintFor,
+      index,
+      newQuestion,
+      picked,
+      play,
+      push,
+      questions.length,
+      recordAnswer,
+      bump,
+      reply,
+      scores,
+      searchBank,
+      session.answered,
+      similar,
+      flashMood,
+      subject.name,
+      subjectId,
+      weakest,
+    ],
   )
 
   const choose = useCallback(
@@ -341,6 +600,9 @@ export function Coach() {
       const correct = option === current.answer
       setPicked(option)
       recordAnswer(current, correct)
+      bump(correct, current.xp)
+      flashMood(correct ? 'happy' : 'oops')
+      play(correct ? 'correct' : 'wrong')
       push({ role: 'learner', text: option })
       reply(() =>
         correct
@@ -354,12 +616,14 @@ export function Coach() {
             ],
       )
     },
-    [current, hintFor, picked, push, recordAnswer, reply],
+    [bump, current, flashMood, hintFor, picked, play, push, recordAnswer, reply],
   )
 
   if (!profile) return null
 
   const options = current ? current.options.slice(0, 4) : []
+  const tips = tipsFor(subject.id)
+  const tip = tips[(index + session.answered) % tips.length]
 
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4">
@@ -411,15 +675,21 @@ export function Coach() {
 
       {current && (
         <Patch flat className="p-4 sm:p-5">
-          <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-faint">{subject.name}</p>
-          <p className="mt-1.5 text-[17px] font-bold leading-snug">{current.prompt}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-faint">{subject.name}</p>
+              <p className="mt-1.5 max-w-[620px] text-[17px] font-bold leading-snug">{current.prompt}</p>
+            </div>
+            <KipMascot mood={mood} className="hidden w-16 shrink-0 sm:block" />
+          </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {options.map((option, optionIndex) => {
               const isAnswer = option === current.answer
               const isPicked = picked === option
               return (
                 <button
-                  key={option}
+                  // Two options can carry the same text in a numeric set; the position keeps the key unique.
+                  key={`${option}-${optionIndex}`}
                   type="button"
                   disabled={Boolean(picked)}
                   onClick={() => choose(option)}
@@ -441,6 +711,15 @@ export function Coach() {
               )
             })}
           </div>
+
+          <div className="mt-3 flex items-start gap-2 rounded-[11px] border-2 border-dashed border-ink/25 bg-lime/25 px-3 py-2">
+            <Lightbulb className="mt-0.5 size-4 shrink-0" strokeWidth={3} />
+            <p className="text-[11.5px] font-semibold leading-relaxed">
+              <span className="font-extrabold uppercase tracking-[0.08em]">Kip’s tip · </span>
+              {tip}
+            </p>
+          </div>
+
           {picked && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[11px] border-2 border-ink/15 bg-paper px-3 py-2">
               <p className="text-[12px] font-semibold text-ink-soft">
@@ -448,11 +727,8 @@ export function Coach() {
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  const next = loadQuestion(Math.min(index + 1, questions.length - 1))
-                  if (next) push({ role: 'coach', text: `Next question: “${next.prompt}”` })
-                }}
-                className="inline-flex items-center gap-1 text-[12px] font-extrabold text-ink underline decoration-2 underline-offset-2"
+                onClick={advance}
+                className="inline-flex items-center gap-1 rounded-[9px] border-2 border-ink bg-lime px-2.5 py-1 text-[12px] font-extrabold"
               >
                 Next question
                 <ArrowRight className="size-3.5" strokeWidth={3} />
@@ -463,12 +739,36 @@ export function Coach() {
       )}
 
       <Patch flat className="overflow-hidden p-0">
-        <div className="flex items-center gap-2 border-b-[2.5px] border-ink bg-lime px-4 py-2">
-          <span className="grid size-7 place-items-center rounded-full border-2 border-ink bg-card">
-            <KipMascot mood="hint" className="w-5" />
+        <div className="flex flex-wrap items-center gap-2 border-b-[2.5px] border-ink bg-lime px-3 py-2">
+          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-ink bg-card">
+            <KipMascot mood={mood} className="w-11 translate-y-1.5" />
           </span>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.12em]">Kip · {subject.short}</p>
-          <span className="ml-auto text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink/60">Session</span>
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.12em]">Kip · {subject.short}</p>
+            <p className="text-[10.5px] font-bold text-ink/60" aria-live="polite">
+              {MOOD_LINE[mood]}
+            </p>
+          </div>
+          <div className="ml-auto flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.06em]">
+            <span
+              className="inline-flex items-center gap-1 rounded-[8px] border-2 border-ink bg-card px-2 py-0.5 tabular-nums"
+              title="Correct answers this session"
+            >
+              {session.correct}/{session.answered}
+            </span>
+            <span
+              className="hidden items-center gap-1 rounded-[8px] border-2 border-ink bg-card px-2 py-0.5 tabular-nums sm:inline-flex"
+              title="Current correct-answer streak"
+            >
+              <Flame className="size-3" strokeWidth={3} /> {session.streak}
+            </span>
+            <span
+              className="hidden items-center gap-1 rounded-[8px] border-2 border-ink bg-card px-2 py-0.5 tabular-nums sm:inline-flex"
+              title="XP earned this session"
+            >
+              {session.xp} XP
+            </span>
+          </div>
         </div>
 
         <div ref={listRef} className="flex max-h-[420px] min-h-[280px] flex-col gap-3 overflow-y-auto p-4">
@@ -511,25 +811,32 @@ export function Coach() {
 
         <div className="border-t-[2.5px] border-ink bg-paper p-3">
           <div className="mb-2 flex flex-wrap gap-1.5">
-            {[
-              ['I need a hint', Lightbulb],
-              ['Explain the answer', Sparkles],
-              ['Another example', BookOpen],
-              ['What should I practice next?', ArrowRight],
-            ].map(([label, Icon]) => {
-              const QuickIcon = Icon as typeof Lightbulb
+            {ACTIONS.map((action, actionIndex) => {
+              const Icon = action.Icon
               return (
                 <button
-                  key={label as string}
+                  key={action.label}
                   type="button"
-                  onClick={() => handleSend(label as string)}
-                  className="inline-flex items-center gap-1.5 rounded-[9px] border-2 border-ink bg-card px-2.5 py-1 text-[11px] font-extrabold hover:bg-lime"
+                  onClick={() => handleSend(action.label)}
+                  className={cx(
+                    'inline-flex items-center gap-1.5 rounded-[9px] border-2 border-ink bg-card px-2.5 py-1 text-[11px] font-extrabold hover:bg-lime',
+                    actionIndex >= 3 && !showAllActions && 'hidden sm:inline-flex',
+                  )}
                 >
-                  <QuickIcon className="size-3" strokeWidth={3} />
-                  {label as string}
+                  <Icon className="size-3" strokeWidth={3} />
+                  {action.label}
                 </button>
               )
             })}
+            <button
+              type="button"
+              onClick={() => setShowAllActions((value) => !value)}
+              aria-expanded={showAllActions}
+              className="inline-flex items-center gap-1 rounded-[9px] border-2 border-ink bg-card px-2.5 py-1 text-[11px] font-extrabold hover:bg-lime sm:hidden"
+            >
+              {showAllActions ? <ChevronUp className="size-3" strokeWidth={3} /> : <ChevronDown className="size-3" strokeWidth={3} />}
+              {showAllActions ? 'Fewer' : 'More'}
+            </button>
           </div>
           <form
             className="flex gap-2"

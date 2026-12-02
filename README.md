@@ -68,6 +68,7 @@ bun run typecheck
 bun test
 bun run verify:bank
 bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, supply
+bun run audit:bands             # every question checked against its grade-band rules
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -267,7 +268,13 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank, and
   the local-first progress store.
 - `src/app/pages/` — Welcome, Home, Quest, Progress, Play, Flashcards,
-  Builder, Parent, Worksheet, Coach, Rewards, Plan, Certificate.
+  Builder, Parent, Worksheet, Coach, Rewards, Plan, Certificate, Trace, Art,
+  Music, Projects and Session (the 20-minute block).
+- `src/app/academy/bank/band-rules.ts` — the grade-band rules the bank and the
+  audit share; a question that breaks its band's rules is lifted a band, never
+  lowered.
+- `src/app/academy/projects.ts` — the Learn & Build library, 36 household-only
+  projects across four grade bands.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts` and
   `postbuild.mjs`.
 - `src/app/components/KipMascot.tsx` — Kip's reaction states and Sprout.

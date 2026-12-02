@@ -1,63 +1,101 @@
 import { Flame, Sparkles } from 'lucide-react'
 
 import { computeRank } from '../academy/curriculum'
+import { cx } from '../lib/cx'
 
-// A voxel "campus tile" streak card in the spirit of the attached reference:
-// isometric blocks, a floating data cube, and hard numbers on the right.
+// A voxel "campus tile" streak card: a 4 x 4 isometric plate that gains one
+// stacked block for every answer logged today. Ten answers (the daily goal)
+// fill the first three layers; the newest block drops in and the flag rides the
+// highest column. The art is generated from the same number the card reports,
+// so it can never show a stack the learner did not earn.
 
-interface Tile {
+type Kind = 'grass' | 'dirt' | 'stone' | 'sky'
+
+interface Block {
   x: number
   y: number
   z: number
-  kind: 'grass' | 'dirt' | 'stone'
+  kind: Kind
+  /** Marks the block earned last, before the depth sort moves it. */
+  fresh?: boolean
 }
 
-const TILES: Tile[] = [
-  { x: 0, y: 0, z: 0, kind: 'grass' },
-  { x: 1, y: 0, z: 0, kind: 'grass' },
-  { x: 2, y: 0, z: 0, kind: 'grass' },
-  { x: 3, y: 0, z: 0, kind: 'grass' },
-  { x: 0, y: 1, z: 0, kind: 'grass' },
-  { x: 1, y: 1, z: 0, kind: 'grass' },
-  { x: 2, y: 1, z: 0, kind: 'grass' },
-  { x: 3, y: 1, z: 0, kind: 'grass' },
-  { x: 0, y: 0, z: -1, kind: 'dirt' },
-  { x: 1, y: 0, z: -1, kind: 'dirt' },
-  { x: 2, y: 0, z: -1, kind: 'dirt' },
-  { x: 3, y: 0, z: -1, kind: 'dirt' },
-  { x: 0, y: 1, z: -1, kind: 'dirt' },
-  { x: 1, y: 1, z: -1, kind: 'dirt' },
-  { x: 2, y: 1, z: -1, kind: 'dirt' },
-  { x: 3, y: 1, z: -1, kind: 'dirt' },
-  { x: 1, y: 1, z: 1, kind: 'stone' },
-  { x: 2, y: 0, z: 1, kind: 'stone' },
-]
+const CUBE = 22
+const MAX_BLOCKS = 16
+const SLOTS = [
+  [1, 1],
+  [2, 1],
+  [2, 2],
+  [1, 2],
+] as const
 
-const TOPS = { grass: '#b9ef52', dirt: '#a2714a', stone: '#cfd6db' }
-const LEFT = { grass: '#86c02f', dirt: '#7d5334', stone: '#a7b1b8' }
-const RIGHT = { grass: '#5f8f1f', dirt: '#5c3c26', stone: '#87919a' }
+const TOPS: Record<Kind, string> = { grass: '#b9ef52', dirt: '#a2714a', stone: '#cfd6db', sky: '#35d8f0' }
+const LEFT: Record<Kind, string> = { grass: '#86c02f', dirt: '#7d5334', stone: '#a7b1b8', sky: '#1aa7c4' }
+const RIGHT: Record<Kind, string> = { grass: '#5f8f1f', dirt: '#5c3c26', stone: '#87919a', sky: '#0f7f97' }
 
 function project(x: number, y: number, z: number) {
-  return { sx: (x - y) * 34, sy: (x + y) * 17 - z * 22 }
+  return { sx: (x - y) * 34, sy: (x + y) * 17 - z * CUBE }
 }
 
-function TileShape({ tile }: { tile: Tile }) {
-  const { sx, sy } = project(tile.x, tile.y, tile.z)
-  const top = TOPS[tile.kind]
-  const left = LEFT[tile.kind]
-  const right = RIGHT[tile.kind]
+function Cube({ block, fresh }: { block: Block; fresh?: boolean }) {
+  const { sx, sy } = project(block.x, block.y, block.z)
+  const top = TOPS[block.kind]
+  const left = LEFT[block.kind]
+  const right = RIGHT[block.kind]
   return (
-    <g transform={`translate(${sx + 170} ${sy + 44})`}>
-      <polygon points={`0,-17 34,0 0,17 -34,0`} fill={top} stroke="var(--color-ink)" strokeWidth="2.2" strokeLinejoin="round" />
-      <polygon points={`-34,0 0,17 0,31 -34,14`} fill={left} stroke="var(--color-ink)" strokeWidth="2.2" strokeLinejoin="round" />
-      <polygon points={`34,0 0,17 0,31 34,14`} fill={right} stroke="var(--color-ink)" strokeWidth="2.2" strokeLinejoin="round" />
+    <g transform={`translate(${sx + 170} ${sy + 100})`}>
+      <g className={cx(fresh && 'tile-drop')}>
+        <polygon
+          points="0,-17 34,0 0,17 -34,0"
+          fill={top}
+          stroke={fresh ? '#f6f2e7' : 'var(--color-ink)'}
+          strokeWidth={fresh ? '2.8' : '2.2'}
+          strokeLinejoin="round"
+        />
+        <polygon points="-34,0 0,17 0,39 -34,22" fill={left} stroke="var(--color-ink)" strokeWidth="2.2" strokeLinejoin="round" />
+        <polygon points="34,0 0,17 0,39 34,22" fill={right} stroke="var(--color-ink)" strokeWidth="2.2" strokeLinejoin="round" />
+      </g>
     </g>
   )
+}
+
+const PLATE: Block[] = [
+  ...Array.from({ length: 16 }, (_, index) => ({
+    x: index % 4,
+    y: Math.floor(index / 4),
+    z: -1,
+    kind: 'dirt' as Kind,
+  })),
+  ...Array.from({ length: 16 }, (_, index) => ({
+    x: index % 4,
+    y: Math.floor(index / 4),
+    z: 0,
+    kind: 'grass' as Kind,
+  })),
+].sort((a, b) => a.x + a.y - (b.x + b.y) || a.z - b.z)
+
+/** The layer a block lands on: the first four answers are the ground floor. */
+function kindForLevel(level: number): Kind {
+  if (level >= 3) return 'sky'
+  if (level === 2) return 'stone'
+  return 'grass'
+}
+
+function blocksFor(today: number): Block[] {
+  const count = Math.min(MAX_BLOCKS, Math.max(0, Math.floor(today)))
+  return Array.from({ length: count }, (_, index) => {
+    const [x, y] = SLOTS[index % SLOTS.length]
+    const level = Math.floor(index / SLOTS.length) + 1
+    return { x, y, z: level, kind: kindForLevel(level), fresh: index === count - 1 }
+  }).sort((a, b) => a.x + a.y - (b.x + b.y) || a.z - b.z)
 }
 
 export function StreakCard({ streak, xp, days, goal, today }: { streak: number; xp: number; days: number; goal: number; today: number }) {
   const rank = computeRank(xp)
   const progress = Math.min(100, Math.round((today / Math.max(1, goal)) * 100))
+  const blocks = blocksFor(today)
+  const newest = blocks.find((block) => block.fresh)
+  const top = newest ? project(newest.x, newest.y, newest.z) : null
 
   return (
     <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-ink bg-[#201f26] text-paper shadow-[6px_6px_0_var(--color-ink)]">
@@ -77,7 +115,7 @@ export function StreakCard({ streak, xp, days, goal, today }: { streak: number; 
             <span className="text-lime">{`${days} ${days === 1 ? 'question' : 'questions'} logged.`}</span>
           </h2>
           <p className="mt-2 max-w-[360px] text-[12.5px] font-semibold leading-relaxed text-paper/70">
-            Every answer stacks another block. Ten a day keeps the tile lit and the streak alive.
+            Every answer stacks another block. Ten a day keeps the streak alive, and sixteen fill the tile.
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -88,6 +126,9 @@ export function StreakCard({ streak, xp, days, goal, today }: { streak: number; 
             <span className="inline-flex items-center gap-1.5 rounded-[10px] border-2 border-paper/25 bg-paper/10 px-2.5 py-1 text-[12px] font-extrabold tabular-nums">
               <Sparkles className="size-3.5 text-lime" strokeWidth={3} />
               {xp} XP · level {rank.level}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-[10px] border-2 border-paper/25 bg-paper/10 px-2.5 py-1 text-[12px] font-extrabold tabular-nums">
+              {blocks.length} block{blocks.length === 1 ? '' : 's'} stacked
             </span>
           </div>
 
@@ -104,36 +145,40 @@ export function StreakCard({ streak, xp, days, goal, today }: { streak: number; 
           </div>
         </div>
 
-        <svg viewBox="0 0 340 210" className="mx-auto w-full max-w-[320px]" role="img" aria-label="Isometric voxel campus tile">
-          <g opacity="0.9">
-            {TILES.filter((tile) => tile.z === -1).map((tile) => (
-              <TileShape key={`${tile.x}-${tile.y}-${tile.z}`} tile={tile} />
+        <svg
+          viewBox="0 0 340 260"
+          className="mx-auto w-full max-w-[320px]"
+          role="img"
+          aria-label={`Voxel campus tile with ${blocks.length} block${blocks.length === 1 ? '' : 's'} stacked from today's answers`}
+        >
+          <g opacity="0.92">
+            {PLATE.map((tile) => (
+              <Cube key={`plate-${tile.x}-${tile.y}-${tile.z}`} block={tile} />
             ))}
-            {TILES.filter((tile) => tile.z === 0).map((tile) => (
-              <TileShape key={`${tile.x}-${tile.y}-${tile.z}`} tile={tile} />
-            ))}
-            {TILES.filter((tile) => tile.z === 1).map((tile) => (
-              <TileShape key={`${tile.x}-${tile.y}-${tile.z}`} tile={tile} />
+            {blocks.map((block) => (
+              <Cube key={`block-${block.x}-${block.y}-${block.z}`} block={block} fresh={block.fresh} />
             ))}
           </g>
 
-          {/* floating data cube */}
-          <g transform="translate(250 52)">
-            <polygon points="0,-13 22,0 0,13 -22,0" fill="#35d8f0" stroke="var(--color-ink)" strokeWidth="2.4" strokeLinejoin="round" />
-            <polygon points="-22,0 0,13 0,27 -22,14" fill="#1aa7c4" stroke="var(--color-ink)" strokeWidth="2.4" strokeLinejoin="round" />
-            <polygon points="22,0 0,13 0,27 22,14" fill="#0f7f97" stroke="var(--color-ink)" strokeWidth="2.4" strokeLinejoin="round" />
-          </g>
-          <g transform="translate(92 120)">
-            <polygon points="0,-9 15,0 0,9 -15,0" fill="#f2a878" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="-15,0 0,9 0,19 -15,10" fill="#c67a45" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="15,0 0,9 0,19 15,10" fill="#9d5b30" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
+          {/* floating data cube, the only thing on the tile that is not earned */}
+          <g transform="translate(285 44)" opacity={blocks.length ? 1 : 0.5}>
+            <polygon points="0,-10 16,0 0,10 -16,0" fill="#35d8f0" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
+            <polygon points="-16,0 0,10 0,21 -16,11" fill="#1aa7c4" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
+            <polygon points="16,0 0,10 0,21 16,11" fill="#0f7f97" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
           </g>
 
-          {/* flag */}
-          <g transform="translate(246 104)">
-            <rect x="-1.5" y="0" width="3" height="44" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6" />
-            <polygon points="2,4 30,12 2,20" fill="#b9ef52" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
-          </g>
+          {top && (
+            <g transform={`translate(${top.sx + 170} ${top.sy + 100})`}>
+              <rect x="-1.5" y="-52" width="3" height="52" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6" />
+              <polygon
+                points="2,-48 30,-40 2,-32"
+                fill="#b9ef52"
+                stroke="var(--color-ink)"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
         </svg>
       </div>
     </section>

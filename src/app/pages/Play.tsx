@@ -1,12 +1,40 @@
-import { ArrowUpRight, Blocks, Layers, MessagesSquare, Printer, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Blocks, Brush, Hammer, Layers, MessagesSquare, Music2, PenLine, Printer, Sparkles, Timer } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
 import { BUILD_WORDS } from '../academy/words'
 import { KipMascot, Sprout } from '../components/KipMascot'
+import { Reveal } from '../components/Reveal'
 import { Button, Chip, Patch, SectionTitle } from '../components/ui'
 
 const TOOLS = [
+  {
+    to: '/trace',
+    title: 'Trace lab',
+    icon: PenLine,
+    tone: 'bg-cyan',
+    light: false,
+    blurb: 'Trace capitals, lowercase, digits and every number to 100 with a finger or a mouse. Coverage is scored, nothing is timed.',
+    meta: 'On-screen tracing',
+  },
+  {
+    to: '/art',
+    title: 'Art Studio',
+    icon: Brush,
+    tone: 'bg-berry',
+    light: false,
+    blurb: 'Brush, fill, stamps and coloring pages from the academy crest. Keep six pieces on this device.',
+    meta: 'Paint and print',
+  },
+  {
+    to: '/music',
+    title: 'Music lab',
+    icon: Music2,
+    tone: 'bg-blue',
+    light: true,
+    blurb: 'Echo a four-beat rhythm, compare two tones, then build a bar that adds up to four beats.',
+    meta: 'Rhythm and pitch',
+  },
   {
     to: '/flashcards',
     title: 'Flashcards',
@@ -65,15 +93,22 @@ export function Play() {
               nothing leaves this device.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link to="/flashcards">
+              <Link to="/session">
                 <Button variant="ink" size="lg">
-                  Start flashcards
-                  <ArrowUpRight className="size-4" strokeWidth={3} />
+                  <Timer className="size-4" strokeWidth={3} />
+                  Start 20 minutes
                 </Button>
               </Link>
-              <Link to="/builder">
+              <Link to="/projects">
                 <Button variant="paper" size="lg">
-                  Build a word
+                  <Hammer className="size-4" strokeWidth={3} />
+                  Learn &amp; Build
+                </Button>
+              </Link>
+              <Link to="/flashcards">
+                <Button variant="paper" size="lg">
+                  Start flashcards
+                  <ArrowUpRight className="size-4" strokeWidth={3} />
                 </Button>
               </Link>
             </div>
@@ -86,11 +121,11 @@ export function Play() {
       </Patch>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {TOOLS.map((tool) => {
+        {TOOLS.map((tool, position) => {
           const Icon = tool.icon
           return (
+            <Reveal key={tool.to} delay={position * 55}>
             <Link
-              key={tool.to}
               to={tool.to}
               className="group flex flex-col rounded-[20px] border-[2.5px] border-ink bg-card shadow-[5px_5px_0_var(--color-ink)] transition-transform duration-150 hover:-translate-y-1 hover:shadow-[7px_7px_0_var(--color-ink)]"
             >
@@ -108,6 +143,7 @@ export function Play() {
                 </span>
               </div>
             </Link>
+            </Reveal>
           )
         })}
       </div>

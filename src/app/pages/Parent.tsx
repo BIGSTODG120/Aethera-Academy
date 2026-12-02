@@ -36,6 +36,7 @@ import {
   useAcademy,
   weeklySummary,
 } from '../academy/store'
+import { BUILD_PROJECTS } from '../academy/projects'
 import { Button, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -175,7 +176,7 @@ export function Parent() {
   )[0]
   const untouched = SUBJECTS.filter((subject) => scores[subject.id].answered === 0)
   const labsCovered = new Set(data.answers.map((answer) => answer.standard)).size
-  const missed = data.answers.filter((answer) => !answer.correct).slice(-8).reverse()
+  const missed = data.answers.filter((answer) => !answer.correct).slice(-40).reverse()
 
   return (
     <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5">
@@ -212,6 +213,23 @@ export function Parent() {
         <Stat label="Accuracy" value={`${accuracy}%`} note={`${correct}/${answered} correct`} tone="paper" />
         <Stat label="Streak" value={`${data.streak}d`} note={`Best ${data.longestStreak}d`} tone="clay" />
         <Stat label="This week" value={`${week.minutes}m`} note={`${week.answers} answers · ${week.activeDays} days`} tone="paper" />
+      </div>
+
+      <div className="no-print grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Stat
+          label="Models traced"
+          value={data.traces.length}
+          note={`${data.traces.length ? Math.round(data.traces.reduce((sum, entry) => sum + entry.accuracy, 0) / data.traces.length) : 0}% average coverage`}
+          tone="paper"
+        />
+        <Stat label="Art kept" value={data.artworks.length} note="Six slots, this device" tone="clay" />
+        <Stat label="Projects built" value={data.built.length} note={`${BUILD_PROJECTS.length} in the library`} tone="lime" />
+        <Stat
+          label="20-minute blocks"
+          value={data.sessionLog.filter((entry) => entry.blocks?.length).length}
+          note="Warm up, mission, make, close"
+          tone="paper"
+        />
       </div>
 
       {/* tabs */}
@@ -315,7 +333,7 @@ export function Parent() {
                 <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-faint">Missed lately</p>
                 <ul className="mt-1.5 flex flex-col gap-1.5">
                   {missed.length === 0 && <li className="text-[12px] font-semibold text-ink-soft">Nothing missed yet.</li>}
-                  {missed.slice(0, 3).map((entry) => (
+                  {missed.slice(0, 6).map((entry) => (
                     <li key={entry.id} className="text-[11.5px] font-semibold leading-snug">
                       <span className="font-black text-clay-deep">✕</span> {entry.prompt}
                       <span className="text-ink-faint"> · {subjectById(entry.subject)?.short}</span>
@@ -400,7 +418,7 @@ export function Parent() {
                 Labs covered
               </SectionTitle>
               <ul className="mt-2.5 flex flex-col gap-1">
-                {[...new Set(data.answers.map((answer) => answer.standard))].slice(0, 8).map((label) => (
+                {[...new Set(data.answers.map((answer) => answer.standard))].map((label) => (
                   <li key={label} className="truncate border-b border-dotted border-ink/20 pb-1 text-[11.5px] font-semibold text-ink-soft">
                     {label}
                   </li>
@@ -504,14 +522,20 @@ export function Parent() {
 
           <Patch flat className="overflow-hidden p-0">
             <div className="border-b-[2.5px] border-ink px-5 py-3">
-              <SectionTitle right={<span className="text-[11.5px] font-bold text-ink-faint">{filtered.length} entries</span>}>
+              <SectionTitle
+                right={
+                  <span className="text-[11.5px] font-bold text-ink-faint">
+                    {filtered.length > 1000 ? `latest 1,000 of ${filtered.length.toLocaleString()}` : `${filtered.length} entries`}
+                  </span>
+                }
+              >
                 Work samples
               </SectionTitle>
             </div>
             {filtered.length === 0 ? (
               <p className="px-5 py-8 text-center text-[13px] font-semibold text-ink-soft">Nothing recorded yet.</p>
             ) : (
-              <div className="max-h-[420px] overflow-y-auto">
+              <div className="max-h-[70vh] overflow-y-auto">
                 <table className="w-full border-collapse text-left">
                   <thead className="sticky top-0 bg-card">
                     <tr className="border-b-2 border-ink/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">
@@ -523,7 +547,7 @@ export function Parent() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ink/10">
-                    {filtered.slice(0, 120).map((entry) => (
+                    {filtered.slice(0, 1000).map((entry) => (
                       <tr key={entry.id} className="text-[12px] font-semibold">
                         <td className="whitespace-nowrap px-4 py-2 tabular-nums text-ink-soft">
                           {new Date(entry.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -555,7 +579,7 @@ export function Parent() {
               <p className="px-5 py-6 text-[12.5px] font-semibold text-ink-soft">No completed quests yet.</p>
             ) : (
               <ul className="divide-y divide-ink/10">
-                {[...data.sessionLog].reverse().slice(0, 12).map((session) => (
+                {[...data.sessionLog].reverse().slice(0, 60).map((session) => (
                   <li key={`${session.at}-${session.subject}`} className="flex items-center gap-3 px-4 py-2 text-[12px] font-semibold">
                     <span className="w-24 shrink-0 tabular-nums text-ink-faint">
                       {new Date(session.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -846,7 +870,7 @@ export function Parent() {
           <tbody>
             {[...data.answers]
               .reverse()
-              .slice(0, 18)
+              .slice(0, 40)
               .map((entry) => (
                 <tr key={entry.id}>
                   <td className="border-b border-ink/20 py-1 pr-2 whitespace-nowrap">

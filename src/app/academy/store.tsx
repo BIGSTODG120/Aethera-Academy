@@ -9,8 +9,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { AgeBandId, Question, SubjectId } from './curriculum'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 
-const STORAGE_KEY = 'aethera-academy/v4'
-const LEGACY_KEYS = ['aethera-academy/v3', 'aethera-academy/v2']
+const STORAGE_KEY = 'aethera-academy/v5'
+const LEGACY_KEYS = ['aethera-academy/v4', 'aethera-academy/v3', 'aethera-academy/v2']
 export const DEFAULT_PIN = '2026'
 
 export interface Profile {
@@ -36,6 +36,26 @@ export interface SessionLog {
   subject: SubjectId
   score: number
   total: number
+  /** Block breakdown for a 20-minute session; absent on a plain quest. */
+  blocks?: { block: string; seconds: number }[]
+  /** How the child said the block felt. */
+  feel?: 'easy' | 'ok' | 'hard'
+}
+
+/** One tracing attempt: which glyph, how close to the model, how many reps. */
+export interface TraceLog {
+  letter: string
+  accuracy: number
+  reps: number
+  at: number
+}
+
+/** A kept artwork. The image is a small WebP data URL, never uploaded. */
+export interface Artwork {
+  id: string
+  title: string
+  dataUrl: string
+  at: number
 }
 
 export interface Learner {
@@ -56,23 +76,36 @@ export interface Learner {
   avatar: string | null
   /** Name-style reward; null uses the academy face. */
   nameStyle: string | null
+  /** On-screen tracing attempts, newest last. */
+  traces: TraceLog[]
+  /** Art kept in the local gallery, newest last. */
+  artworks: Artwork[]
+  /** Learn & Build projects finished on this device. */
+  built: string[]
+  /** One line per built project: what the child would change next time. */
+  buildNotes: Record<string, string>
 }
 
 interface Vault {
-  version: 4
+  version: 5
   learners: Learner[]
   activeId: string | null
   pin: string
   dailyGoal: number
+  /** Device-level sound preference: off until a learner turns it on. */
+  sound: boolean
+  volume: number
 }
 
 /** The active learner plus the device-wide settings. */
 export interface AcademyData extends Omit<Learner, 'id' | 'profile'> {
   /** Null until a learner exists, so the guard can send a new device to onboarding. */
   profile: Profile | null
-  version: 4
+  version: 5
   pin: string
   dailyGoal: number
+  sound: boolean
+  volume: number
   /** Spendable tokens, derived from lifetime XP minus Field Kit purchases. */
   tokens: number
   tokensEarned: number
@@ -96,6 +129,10 @@ const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
   equipped: null,
   avatar: null,
   nameStyle: null,
+  traces: [],
+  artworks: [],
+  built: [],
+  buildNotes: {},
 }
 
 /** v4 vaults written before grade bands still carry the old age tracks. */
@@ -113,11 +150,13 @@ function coerceGrade(value: unknown): AgeBandId {
 }
 
 const EMPTY_VAULT: Vault = {
-  version: 4,
+  version: 5,
   learners: [],
   activeId: null,
   pin: DEFAULT_PIN,
   dailyGoal: 10,
+  sound: false,
+  volume: 0.5,
 }
 
 function newId(): string {
@@ -175,6 +214,17 @@ function coerceLearner(raw: unknown): Learner | null {
     equipped: typeof value.equipped === 'string' && REWARDS.some((reward) => reward.id === value.equipped) ? value.equipped : null,
     avatar: typeof value.avatar === 'string' && REWARDS.some((reward) => reward.id === value.avatar && reward.kind === 'avatar') ? value.avatar : null,
     nameStyle: typeof value.nameStyle === 'string' && REWARDS.some((reward) => reward.id === value.nameStyle && reward.kind === 'type') ? value.nameStyle : null,
+    traces: Array.isArray(value.traces)
+      ? value.traces.filter((entry): entry is TraceLog => !!entry && typeof entry === 'object' && typeof entry.letter === 'string').slice(-200)
+      : [],
+    artworks: Array.isArray(value.artworks)
+      ? value.artworks.filter((entry): entry is Artwork => !!entry && typeof entry === 'object' && typeof entry.dataUrl === 'string').slice(-6)
+      : [],
+    built: Array.isArray(value.built) ? value.built.filter((id): id is string => typeof id === 'string') : [],
+    buildNotes:
+      value.buildNotes && typeof value.buildNotes === 'object'
+        ? Object.fromEntries(Object.entries(value.buildNotes).filter(([, note]) => typeof note === 'string'))
+        : {},
   }
 }
 
@@ -190,11 +240,13 @@ function load(): Vault {
         ? (parsed.activeId as string)
         : (learners[0]?.id ?? null)
       return {
-        version: 4,
+        version: 5,
         learners,
         activeId,
         pin: typeof parsed.pin === 'string' && parsed.pin.length === 4 ? parsed.pin : DEFAULT_PIN,
         dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 10,
+        sound: parsed.sound === true,
+        volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : 0.5,
       }
     }
 
@@ -206,11 +258,13 @@ function load(): Vault {
       const learner = coerceLearner(legacy)
       if (!learner) continue
       return {
-        version: 4,
+        version: 5,
         learners: [learner],
         activeId: learner.id,
         pin: typeof legacy.pin === 'string' && legacy.pin.length === 4 ? legacy.pin : DEFAULT_PIN,
         dailyGoal: typeof legacy.dailyGoal === 'number' ? legacy.dailyGoal : 10,
+        sound: false,
+        volume: 0.5,
       }
     }
   } catch {
@@ -249,11 +303,23 @@ interface AcademyContextValue {
   switchLearner: (id: string) => void
   removeLearner: (id: string) => void
   recordAnswer: (question: Question, correct: boolean) => void
-  finishSession: (subject: SubjectId, score: number, total: number, seconds: number) => void
+  finishSession: (
+    subject: SubjectId,
+    score: number,
+    total: number,
+    seconds: number,
+    extra?: { blocks?: { block: string; seconds: number }[]; feel?: 'easy' | 'ok' | 'hard' },
+  ) => void
   unlockReward: (id: string) => void
   equipReward: (id: string | null) => void
   setPin: (pin: string) => void
   setDailyGoal: (goal: number) => void
+  setSound: (on: boolean) => void
+  setVolume: (next: number) => void
+  saveTrace: (entry: Omit<TraceLog, 'at'>) => void
+  keepArtwork: (art: Omit<Artwork, 'at'>) => void
+  removeArtwork: (id: string) => void
+  markBuilt: (id: string, note?: string) => void
   resetProgress: () => void
   resetEverything: () => void
 }
@@ -261,11 +327,13 @@ interface AcademyContextValue {
 const AcademyContext = createContext<AcademyContextValue | null>(null)
 
 const EMPTY_DATA: AcademyData = {
-  version: 4,
+  version: 5,
   profile: null,
   ...EMPTY_PROFILE_FIELDS,
   pin: DEFAULT_PIN,
   dailyGoal: 10,
+  sound: false,
+  volume: 0.5,
   tokens: 0,
   tokensEarned: 0,
 }
@@ -344,18 +412,27 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
-  const finishSession = useCallback((subject: SubjectId, score: number, total: number, seconds: number) => {
-    setVault((prev) =>
-      updateActive(prev, (learner) => ({
-        ...learner,
-        sessions: learner.sessions + 1,
-        sessionLog: [
-          ...learner.sessionLog,
-          { at: Date.now(), seconds: Math.max(1, Math.round(seconds)), subject, score, total },
-        ].slice(-200),
-      })),
-    )
-  }, [])
+  const finishSession = useCallback(
+    (
+      subject: SubjectId,
+      score: number,
+      total: number,
+      seconds: number,
+      extra?: { blocks?: { block: string; seconds: number }[]; feel?: 'easy' | 'ok' | 'hard' },
+    ) => {
+      setVault((prev) =>
+        updateActive(prev, (learner) => ({
+          ...learner,
+          sessions: learner.sessions + 1,
+          sessionLog: [
+            ...learner.sessionLog,
+            { at: Date.now(), seconds: Math.max(1, Math.round(seconds)), subject, score, total, ...extra },
+          ].slice(-200),
+        })),
+      )
+    },
+    [],
+  )
 
   const unlockReward = useCallback((id: string) => {
     const reward = REWARDS.find((item) => item.id === id)
@@ -398,6 +475,48 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     setVault((prev) => ({ ...prev, dailyGoal: safe }))
   }, [])
 
+  const setSound = useCallback((on: boolean) => {
+    setVault((prev) => ({ ...prev, sound: on }))
+  }, [])
+
+  const setVolume = useCallback((next: number) => {
+    const safe = Math.max(0, Math.min(1, next))
+    setVault((prev) => ({ ...prev, volume: safe }))
+  }, [])
+
+  const saveTrace = useCallback((entry: Omit<TraceLog, 'at'>) => {
+    setVault((prev) =>
+      updateActive(prev, (learner) => ({
+        ...learner,
+        traces: [...learner.traces, { ...entry, at: Date.now() }].slice(-200),
+      })),
+    )
+  }, [])
+
+  const keepArtwork = useCallback((art: Omit<Artwork, 'at'>) => {
+    setVault((prev) =>
+      updateActive(prev, (learner) => ({
+        ...learner,
+        // Six kept pieces: the newest replaces the oldest, never the vault limit.
+        artworks: [...learner.artworks.filter((item) => item.id !== art.id), { ...art, at: Date.now() }].slice(-6),
+      })),
+    )
+  }, [])
+
+  const removeArtwork = useCallback((id: string) => {
+    setVault((prev) => updateActive(prev, (learner) => ({ ...learner, artworks: learner.artworks.filter((item) => item.id !== id) })))
+  }, [])
+
+  const markBuilt = useCallback((id: string, note?: string) => {
+    setVault((prev) =>
+      updateActive(prev, (learner) => ({
+        ...learner,
+        built: learner.built.includes(id) ? learner.built : [...learner.built, id],
+        buildNotes: note ? { ...learner.buildNotes, [id]: note.slice(0, 140) } : learner.buildNotes,
+      })),
+    )
+  }, [])
+
   const resetProgress = useCallback(() => {
     // A reset clears work, not what the child already earned in the Field Kit.
     setVault((prev) =>
@@ -418,7 +537,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     const active = activeLearner(vault)
     if (!active) return { ...EMPTY_DATA, pin: vault.pin, dailyGoal: vault.dailyGoal }
     return {
-      version: 4,
+      version: 5,
       profile: active.profile,
       xp: active.xp,
       streak: active.streak,
@@ -431,8 +550,14 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       equipped: active.equipped,
       avatar: active.avatar,
       nameStyle: active.nameStyle,
+      traces: active.traces,
+      artworks: active.artworks,
+      built: active.built,
+      buildNotes: active.buildNotes,
       pin: vault.pin,
       dailyGoal: vault.dailyGoal,
+      sound: vault.sound,
+      volume: vault.volume,
       tokens: tokensAvailable(active.xp, active.unlocked),
       tokensEarned: tokensAvailable(active.xp, []),
     }
@@ -454,6 +579,12 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       equipReward,
       setPin,
       setDailyGoal,
+      setSound,
+      setVolume,
+      saveTrace,
+      keepArtwork,
+      removeArtwork,
+      markBuilt,
       resetProgress,
       resetEverything,
     }),
@@ -472,6 +603,12 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       equipReward,
       setPin,
       setDailyGoal,
+      setSound,
+      setVolume,
+      saveTrace,
+      keepArtwork,
+      removeArtwork,
+      markBuilt,
       resetProgress,
       resetEverything,
     ],
@@ -506,6 +643,7 @@ const SUBJECT_KEYS: SubjectId[] = [
   'debate',
   'construction',
   'logistics',
+  'music',
 ]
 
 export function scoreBySubject(answers: AnswerLog[]): Record<SubjectId, SubjectScore> {

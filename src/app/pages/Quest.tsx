@@ -5,7 +5,9 @@ import { Link, Navigate, useParams } from 'react-router'
 import { buildQuest, computeRank, labsForGrade, QUEST_LENGTH, subjectById, subjectOpensFor, subjectStartGrade, type Question } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
+import { Celebration } from '../components/Celebration'
 import { KipMascot, Sprout } from '../components/KipMascot'
+import { useCue } from '../components/SoundProvider'
 import { Button, Chip, Meter, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -35,6 +37,7 @@ export function Quest() {
   const params = useParams()
   const subject = subjectById(params.trackId)
   const { data, recordAnswer, finishSession } = useAcademy()
+  const play = useCue()
   const profile = data.profile
   const standard = profile ? getStandard(profile.stateCode) : null
 
@@ -60,11 +63,12 @@ export function Quest() {
       if (!current || selected !== null) return
       const correct = option === current.answer
       setSelected(option)
+      play(correct ? 'correct' : 'wrong')
       if (correct) setScore((value) => value + 1)
       setEarned((value) => value + (correct ? current.xp : 0))
       recordAnswer(current, correct)
     },
-    [current, recordAnswer, selected],
+    [current, play, recordAnswer, selected],
   )
 
   const next = useCallback(() => {
@@ -154,6 +158,7 @@ export function Quest() {
     const perfect = score === questions.length
     return (
       <div className="mx-auto flex w-full max-w-[620px] flex-col gap-5">
+        <Celebration run={perfect ? 1 : 0} variant={perfect ? 'run' : 'small'} />
         <Patch className="overflow-hidden p-0">
           <div className={cx('flex items-center justify-between border-b-[2.5px] border-ink px-5 py-3', ACCENTS[subject.accent])}>
             <span className={cx('text-[11px] font-extrabold uppercase tracking-[0.16em]', light && 'text-white')}>Quest complete</span>

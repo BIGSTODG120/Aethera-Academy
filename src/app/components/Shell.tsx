@@ -1,9 +1,10 @@
-import { Flame, Sparkles } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { Flame, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 
 import { computeRank } from '../academy/curriculum'
 import { useAcademy } from '../academy/store'
 import { cx } from '../lib/cx'
+import { useSound } from './SoundProvider'
 import { KipMark } from './Crest'
 
 const navLink =
@@ -20,6 +21,8 @@ export function Wordmark({ compact }: { compact?: boolean }) {
 
 export function Shell() {
   const { data } = useAcademy()
+  const { on: soundOn, toggle: toggleSound } = useSound()
+  const location = useLocation()
   const rank = computeRank(data.xp)
 
   return (
@@ -54,6 +57,19 @@ export function Shell() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
+              title={soundOn ? 'Sound on' : 'Sound off'}
+              className={cx(
+                'grid size-9 place-items-center rounded-[11px] border-[2.5px] border-ink transition-colors',
+                soundOn ? 'bg-lime' : 'bg-card text-ink-faint hover:text-ink',
+              )}
+            >
+              {soundOn ? <Volume2 className="size-4" strokeWidth={2.8} /> : <VolumeX className="size-4" strokeWidth={2.8} />}
+            </button>
             <span className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border-[2.5px] border-ink bg-card px-2.5 text-[13px] font-extrabold tabular-nums">
               <Flame className="size-4 text-clay-deep" strokeWidth={2.6} />
               {data.streak}
@@ -75,7 +91,9 @@ export function Shell() {
       </header>
 
       <main className="mx-auto w-full max-w-[1080px] px-4 py-7 sm:px-7 sm:py-10">
-        <Outlet />
+        <div key={location.pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
 
       <footer className="no-print mx-auto hidden max-w-[1080px] items-center justify-between gap-3 px-7 pb-10 text-[11.5px] font-semibold text-ink-faint sm:flex">

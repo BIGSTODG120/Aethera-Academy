@@ -1,4 +1,4 @@
-import { ArrowUpRight, Award, Blocks, BookOpenCheck, Check, ClipboardList, FileSpreadsheet, Gift, Layers, Lock, MessagesSquare, Minus, Printer, ShieldCheck, Sparkles, Target, Users } from 'lucide-react'
+import { ArrowUpRight, Award, Blocks, BookOpenCheck, Brush, Check, ClipboardList, FileSpreadsheet, Gift, Layers, Lock, MessagesSquare, Minus, Music2, Pencil, Printer, ShieldCheck, Sparkles, Target, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -109,8 +109,8 @@ const SERVICES: Record<TabId, Service[]> = {
       icon: Layers,
       tone: 'bg-clay',
       title: 'Flashcards',
-      body: 'Twenty cards a round for the lab you are weakest in. Flip, rate yourself, repeat — no score penalty anywhere.',
-      meta: '20 cards per deck',
+      body: 'Twenty cards a round drawn from your own grade band. No card repeats inside a deck. Flip, rate yourself, repeat — no score penalty anywhere.',
+      meta: '20 cards · no repeats',
       to: '/flashcards',
       cta: 'Open flashcards',
     },
@@ -135,11 +135,38 @@ const SERVICES: Record<TabId, Service[]> = {
       cta: 'Make a sheet',
     },
     {
+      icon: Brush,
+      tone: 'bg-berry',
+      title: 'Art studio and coloring pages',
+      body: 'A real canvas with brush, fill, shapes and stamps, plus ten vector coloring pages. Fill stops at the outline, undo is lossless, and a page prints as a full Letter sheet at 100%.',
+      meta: '10 pages · vector print',
+      to: '/art',
+      cta: 'Open the studio',
+    },
+    {
+      icon: Pencil,
+      tone: 'bg-cyan',
+      title: 'Trace lab',
+      body: '62 single-stroke capitals, lowercase letters and digits, plus every number from 10 to 100. The page samples the real path and scores how much of the model your line covers — three tries, then freehand.',
+      meta: '62 glyphs · 91 numbers',
+      to: '/trace',
+      cta: 'Trace a model',
+    },
+    {
+      icon: Music2,
+      tone: 'bg-berry',
+      title: 'Music lab',
+      body: 'Rhythm echo, pitch, meter, six synthesized instruments and five drums. Every voice is built from partials and filtered noise on the device — no audio files, no streaming.',
+      meta: '6 instruments · 5 drums',
+      to: '/music',
+      cta: 'Open the music lab',
+    },
+    {
       icon: ClipboardList,
       tone: 'bg-ink',
       light: true,
       title: 'Print packs',
-      body: 'Print the sheet, keep the key. Built to the Print Quality Kit: Letter, 0.5 in safe margin, binding edge, vector type at 100%.',
+      body: 'Print the sheet, keep the key. Built to the Print Quality Kit: Letter, 0.5 in safe margin, binding edge, vector type at 100%. Coloring pages and tracing models print as vectors too.',
       meta: 'Letter · no bleed',
       to: '/worksheet',
       cta: 'Open studio',

@@ -79,12 +79,14 @@ export function Patch({
   )
 }
 
-type ChipTone = 'lime' | 'blue' | 'clay' | 'ink' | 'paper'
+type ChipTone = 'lime' | 'blue' | 'clay' | 'berry' | 'cyan' | 'ink' | 'paper'
 
 const chipTones: Record<ChipTone, string> = {
   lime: 'bg-lime text-ink',
   blue: 'bg-blue text-white',
   clay: 'bg-clay text-ink',
+  berry: 'bg-berry text-ink',
+  cyan: 'bg-cyan text-ink',
   ink: 'bg-ink text-paper',
   paper: 'bg-paper text-ink',
 }

@@ -21,7 +21,7 @@ export function earlyMath(): Draft[] {
   for (let a = 1; a <= 10; a += 1) {
     for (let b = 1; b + a <= 20; b += 1) {
       out.push({
-        ...numeric(`e-add:${a}:${b}`, `What is ${a} + ${b}?`, a + b, [1, -1, 2], `${a} + ${b} = ${a + b}.`),
+        ...numeric(`e-add:${a}:${b}`, `What is ${a} + ${b}?`, a + b, [1, -1, 2], `${a} + ${b} = ${a + b}. Start at ${a} and count on ${b} more.`),
         band: BAND,
       })
     }
@@ -31,7 +31,7 @@ export function earlyMath(): Draft[] {
   for (let a = 2; a <= 20; a += 1) {
     for (let b = 1; b < a; b += 1) {
       out.push({
-        ...numeric(`e-sub:${a}:${b}`, `What is ${a} − ${b}?`, a - b, [1, -1, 2], `${a} − ${b} = ${a - b}.`),
+        ...numeric(`e-sub:${a}:${b}`, `What is ${a} − ${b}?`, a - b, [1, -1, 2], `${a} − ${b} = ${a - b}. Start at ${a} and count back ${b}.`),
         band: BAND,
       })
     }

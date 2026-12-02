@@ -51,14 +51,14 @@ const PINS: Spec[] = [
   ['badge-star', 'Gold Star', 1, 'clay', 'A small gold star, no fuss.'],
   ['badge-compass', 'Compass', 2, 'blue', 'Points at the next lab you have not opened.'],
   ['badge-leaf', 'Leaf', 2, 'lime', 'For steady, quiet progress.'],
-  ['badge-bolt', 'Bolt', 3, 'cyan', 'A bolt for a perfect run.'],
+  ['badge-bolt', 'Bolt Pin', 3, 'cyan', 'A bolt for a perfect run.'],
   ['badge-key', 'Key', 3, 'ink', 'A key for unlocking a hard lab.'],
   ['badge-anchor', 'Anchor', 4, 'blue', 'For finishing what you started.'],
   ['badge-gear', 'Gear', 3, 'ink', 'A gear for the engineering lab.'],
   ['badge-rocket', 'Rocket', 4, 'clay', 'For a streak that took off.'],
-  ['badge-wave', 'Wave', 4, 'cyan', 'For riding a hard week out.'],
-  ['badge-prism', 'Prism', 5, 'berry', 'A prism for seeing it another way.'],
-  ['badge-crown', 'Crown', 6, 'clay', 'For a top-three finish in the household.'],
+  ['badge-wave', 'Wave Pin', 4, 'cyan', 'For riding a hard week out.'],
+  ['badge-prism', 'Prism Pin', 5, 'berry', 'A prism for seeing it another way.'],
+  ['badge-crown', 'Crown Pin', 6, 'clay', 'For a top-three finish in the household.'],
   ['badge-shield', 'Shield', 5, 'blue', 'A shield for the cyber lab.'],
 ]
 

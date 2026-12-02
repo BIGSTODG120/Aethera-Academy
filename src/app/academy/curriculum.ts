@@ -12,7 +12,7 @@ export interface Subject {
   short: string
   blurb: string
   skill: string
-  accent: 'lime' | 'blue' | 'clay' | 'ink'
+  accent: 'lime' | 'blue' | 'clay' | 'berry' | 'ink'
   /** K-12 grade span this lab's bank actually covers. */
   grades: string
   group: 'core' | 'future'
@@ -51,7 +51,7 @@ export const SUBJECTS: Subject[] = [
     accent: 'lime',
     group: 'core',
     label: 'Science',
-    grades: '3-12',
+    grades: 'K-12',
   },
   {
     id: 'social',
@@ -62,7 +62,7 @@ export const SUBJECTS: Subject[] = [
     accent: 'ink',
     group: 'core',
     label: 'Social studies',
-    grades: '3-12',
+    grades: 'K-12',
   },
   {
     id: 'health',
@@ -84,7 +84,7 @@ export const SUBJECTS: Subject[] = [
     accent: 'lime',
     group: 'future',
     label: 'Financial literacy',
-    grades: '4-12',
+    grades: 'K-12',
   },
   {
     id: 'cyber',
@@ -117,7 +117,18 @@ export const SUBJECTS: Subject[] = [
     accent: 'blue',
     group: 'core',
     label: 'Communication',
-    grades: '4-12',
+    grades: 'K-12',
+  },
+  {
+    id: 'music',
+    name: 'Music',
+    short: 'Music',
+    blurb: 'Beat, rhythm, pitch and the instruments that make them.',
+    skill: 'Rhythm and listening',
+    accent: 'berry',
+    group: 'core',
+    label: 'Music',
+    grades: 'K-12',
   },
   {
     id: 'engineering',
@@ -128,7 +139,7 @@ export const SUBJECTS: Subject[] = [
     accent: 'ink',
     group: 'future',
     label: 'Engineering',
-    grades: '3-12',
+    grades: 'K-12',
   },
   {
     id: 'trades',

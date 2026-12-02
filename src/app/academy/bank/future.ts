@@ -302,7 +302,7 @@ export function buildCyber(): Draft[] {
         out.push(
           draft(
             `pw:${word}:${year}:${person}`,
-            `${person} is choosing a password for a ${account}. Which option is strongest?`,
+            `${person} is choosing a password for ${/^[aeiou]/i.test(account) ? 'an' : 'a'} ${account}. Which option is strongest?`,
             strong,
             [weak, medium, '123456', `${word}!`],
             `Length plus mixed characters matters most: “${strong}” beats shorter or simpler options.`,

@@ -51,6 +51,48 @@ const TONES: [string, string][] = [
   ['Three hundred tickets sold in the first hour alone. ', 'Matter-of-fact'],
 ]
 
+/** Middle-grade academic vocabulary: the words a 6-8 reader meets in science
+ * and social studies text, banded 6-8 so that band is not nearly empty. */
+const MIDDLE_WORDS: Word[] = [
+  ['analyze', 'to break something into parts and study them', 'examine', 'ignore', 'Scientists ___ the sample before drawing a conclusion.'],
+  ['contrast', 'to show how two things differ', 'compare', 'equate', 'The essay will ___ the two plans.'],
+  ['evidence', 'facts that support a claim', 'proof', 'guess', 'The report cites ___ from three studies.'],
+  ['relevant', 'closely connected to the topic', 'related', 'unrelated', 'Only ___ details belong in the summary.'],
+  ['paraphrase', 'to restate in your own words', 'reword', 'quote', '___ the paragraph instead of copying it.'],
+  ['summarize', 'to state the main points briefly', 'condense', 'expand', '___ the chapter in three sentences.'],
+  ['emphasize', 'to give special importance to', 'stress', 'downplay', 'The diagram ___ the water cycle.'],
+  ['convey', 'to communicate an idea', 'communicate', 'conceal', 'The chart must ___ the trend clearly.'],
+  ['sequence', 'the order in which things happen', 'order', 'randomness', 'List the steps in the correct ___.'],
+  ['claim', 'a statement presented as true', 'assertion', 'denial', 'Support the ___ with two details.'],
+  ['interpret', 'to explain the meaning of something', 'explain', 'misread', 'How do you ___ the final stanza?'],
+  ['sufficient', 'enough for the purpose', 'adequate', 'insufficient', 'The sample was not ___ to prove the point.'],
+  ['precise', 'exact and clearly stated', 'exact', 'vague', 'Use a ___ number, not "some".'],
+  ['structure', 'the way parts are arranged', 'arrangement', 'disorder', 'The text ___ moves from problem to solution.'],
+  ['connotation', 'the feeling a word carries', 'undertone', 'literal meaning', 'The word "cheap" has a negative ___.'],
+  ['cite', 'to name the source of information', 'reference', 'plagiarize', 'Remember to ___ the article.'],
+  ['develop', 'to build an idea in detail', 'elaborate', 'abandon', 'The writer ___ the argument across two paragraphs.'],
+  ['counterargument', 'the opposing point of view', 'rebuttal', 'agreement', 'Answer the ___ before concluding.'],
+  ['objective', 'based on facts, not feelings', 'factual', 'biased', 'A lab report should stay ___.'],
+  ['tone', 'the writer’s attitude toward the subject', 'attitude', 'neutrality', 'The ___ shifts from hopeful to resigned.'],
+]
+
+export function middleReading(): Draft[] {
+  const out: Draft[] = []
+  const meanings = MIDDLE_WORDS.map((entry) => entry[1])
+  const synonyms = MIDDLE_WORDS.map((entry) => entry[2])
+  const antonyms = MIDDLE_WORDS.map((entry) => entry[3])
+  const lexicon = MIDDLE_WORDS.map((entry) => entry[0])
+  const BAND_MIDDLE = '6-8' as const
+
+  for (const [word, meaning, synonym, antonym, sentence] of MIDDLE_WORDS) {
+    out.push({ ...draft(`mid-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-syn:${word}`, `Which word is closest in meaning to “${word}”?`, synonym, synonyms, `“${synonym}” is closest to “${word}”.`), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, antonyms, `“${antonym}” is the opposite of “${word}”.`), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-fill:${word}`, sentence, word, lexicon, `“${word}” fits: ${sentence}`), band: BAND_MIDDLE })
+  }
+  return out
+}
+
 export function advancedReading(): Draft[] {
   const out: Draft[] = []
   const meanings = WORDS.map((entry) => entry[1])
