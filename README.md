@@ -284,8 +284,8 @@ The layout follows the attached Print Quality Kit:
 - Vector text and rules only — no raster art, so nothing softens at print DPI.
 - Instructions and stems sized in points (10 pt stems, 8.5 pt options) so the
   printed sheet matches the screen.
-- Print at Actual Size / 100%, economy mode off. Every lab is measured to keep
-  page 1 under the 10 in printable height, so the answer key always starts on
+- Print at Actual Size / 100%, economy mode off. Page 1 fits inside Letter's
+  10 in printable height, and `break-after: page` starts the answer key on
   page 2.
 
 ## Services
