@@ -62,6 +62,14 @@ The work is the argument. Real screens, real print, no mockups.
 | --- | --- |
 | ![Kip Coach session](docs/screenshots/coach.png) | ![Phone](docs/screenshots/mobile-home.png) |
 
+## Watch the walkthrough
+
+Seventy-five seconds across the whole academy: home, the labs, Trace, Art, Music,
+Learn & Build, the 20-minute session, progress, the parent corner and a one-page
+certificate.
+
+![Aethera Academy walkthrough](docs/walkthrough.gif)
+
 ## Take it
 
 No install. No account. No download.
