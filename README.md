@@ -64,8 +64,8 @@ The work is the argument. Real screens, real print, no mockups.
 
 ## Watch the walkthrough
 
-Seventy-five seconds across the whole academy: home, the labs, Trace, Art, Music,
-Learn & Build, the 20-minute session, progress, the parent corner and a one-page
+A minute across the whole academy: home, the labs, Trace, Art, Music, Learn &
+Build, the 20-minute session, progress, the parent corner and a one-page
 certificate.
 
 ![Aethera Academy walkthrough](docs/walkthrough.gif)
