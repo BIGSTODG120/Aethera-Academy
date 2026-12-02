@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { QUESTION_BAND, QUESTION_BANK } from '../src/app/academy/bank'
-import { distractorHint, mistakeKind } from '../src/app/academy/coach-lines'
+import { distractorHint, hintLadder, mistakeKind } from '../src/app/academy/coach-lines'
 import { buildFocusedQuest } from '../src/app/academy/curriculum'
 import { diagnose } from '../src/app/academy/diagnose'
 import { skillKey, skillLabel } from '../src/app/academy/skills'
@@ -86,6 +86,38 @@ describe('a focused mission', () => {
     expect(new Set(deck.map((question) => question.id)).size).toBe(10)
     expect(deck.every((question) => question.family === 'frac')).toBe(true)
     expect(deck.every((question) => QUESTION_BAND[question.id] === '3-5')).toBe(true)
+  })
+})
+
+describe('the three-step ladder', () => {
+  const question = {
+    prompt: 'What is 3 × 4?',
+    answer: '12',
+    explanation: '3 groups of 4 make 12. Check by adding 4 three times.',
+  }
+
+  test('step 1 names the chosen option and later steps blank the answer', () => {
+    const one = hintLadder(question, { step: 1, picked: '7' })
+    expect(one).toContain('added')
+    expect(one).not.toContain('12')
+    expect(one.trim().endsWith('?')).toBe(true)
+
+    const two = hintLadder(question, { step: 2, picked: '7' })
+    expect(two).toContain('7')
+    expect(two).toContain('____')
+    expect(two).not.toContain('12')
+    expect(two.trim().endsWith('?')).toBe(true)
+
+    const three = hintLadder(question, { step: 3, picked: '7' })
+    expect(three).toContain('____')
+    expect(three).not.toContain('12')
+    expect(three).not.toMatch(/the answer is/i)
+  })
+
+  test('with no logged pick the ladder still opens on the question', () => {
+    const one = hintLadder(question, { step: 1 })
+    expect(one).toContain('Read it once more')
+    expect(one.trim().endsWith('?')).toBe(true)
   })
 })
 

@@ -204,3 +204,51 @@ export function distractorHint(question: { prompt: string; answer: string }, pic
     ? `You picked “${picked}”. ${DISTRACTOR_LINES[kind]}`
     : `You picked ${picked} — that is ${DISTRACTOR_LINES[kind]}`
 }
+
+/** The first sentence of a worked explanation, on one line. */
+export function firstSentence(text: string): string {
+  const first = text.split(/(?<=\.)\s/)[0] ?? text
+  return first.replace(/\s+/g, ' ').trim()
+}
+
+/** The opening push, used whenever there is no chosen option to name yet. */
+export const openingStep = (prompt: string) =>
+  `Read it once more: “${prompt}” Which numbers matter, and what is the question asking you to find?`
+
+/** The question's own reasoning with the answer taken out, so a hint never hands it over. */
+export function blankOut(text: string, answer: string): string {
+  let out = text
+  for (const variant of new Set([answer.trim(), answer.trim().replace(/^\$/, ''), answer.trim().replace(/,/g, '')])) {
+    if (!variant) continue
+    const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    out = out.replace(new RegExp(`(?<![\\w.])${escaped}(?![\\w])`, 'g'), '____')
+  }
+  return out
+}
+
+export interface HintContext {
+  /** Ladder step, 1 to 3. */
+  step: number
+  /** The option the child actually chose, when there is one in the log. */
+  picked?: string | null
+}
+
+/**
+ * The three-step ladder as one pure function: 1 names the chosen mistake, 2
+ * blanks the answer in the question's own idea, 3 blanks it in the whole chain.
+ * Every step asks a question; none of them prints the answer.
+ */
+export function hintLadder(
+  question: { prompt: string; answer: string; explanation: string },
+  context: HintContext,
+): string {
+  const wrong = context.picked ?? null
+  if (context.step <= 1) {
+    return wrong ? `Hint 1 — ${distractorHint(question, wrong)}` : `Hint 1 — ${openingStep(question.prompt)}`
+  }
+  if (context.step === 2) {
+    const lead = wrong ? `You picked ${wrong}, so start there. ` : ''
+    return `Hint 2 — ${lead}The idea, with the answer blanked: ${blankOut(firstSentence(question.explanation), question.answer)} What goes in the blank?`
+  }
+  return `Hint 3 — the whole chain, answer blanked: ${blankOut(question.explanation, question.answer)} Fill the blanks yourself, then choose the card.`
+}

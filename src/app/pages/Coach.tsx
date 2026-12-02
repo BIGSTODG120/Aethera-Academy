@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { QUESTION_BAND, QUESTION_BANK } from '../academy/bank'
-import { distractorHint, JOKES, tipsFor } from '../academy/coach-lines'
+import { distractorHint, firstSentence, hintLadder, JOKES, openingStep, tipsFor } from '../academy/coach-lines'
 import { buildQuest, gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
 import { scoreBySubject, useAcademy } from '../academy/store'
@@ -41,21 +41,7 @@ interface Message {
   tone?: 'plain' | 'good' | 'nudge'
 }
 
-const ONE_LINE = (question: Question) => {
-  const first = question.explanation.split(/(?<=\.)\s/)[0] ?? question.explanation
-  return first.replace(/\s+/g, ' ').trim()
-}
-
-/** The question's own reasoning with the answer taken out, so a hint never hands it over. */
-const blankOut = (text: string, answer: string) => {
-  let out = text
-  for (const variant of new Set([answer.trim(), answer.trim().replace(/^\$/, ''), answer.trim().replace(/,/g, '')])) {
-    if (!variant) continue
-    const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    out = out.replace(new RegExp(`(?<![\\w.])${escaped}(?![\\w])`, 'g'), '____')
-  }
-  return out
-}
+const ONE_LINE = (question: Question) => firstSentence(question.explanation)
 
 const clean = (text: string) =>
   text
@@ -200,11 +186,7 @@ export function Coach() {
     [],
   )
 
-  const firstStep = useCallback(
-    (question: Question) =>
-      `Read it once more: “${question.prompt}” Which numbers matter, and what is the question asking you to find?`,
-    [],
-  )
+  const firstStep = useCallback((question: Question) => openingStep(question.prompt), [])
 
   /** The option the child actually chose on this card, read back from the local log. */
   const lastWrongPick = useCallback(
@@ -229,17 +211,9 @@ export function Coach() {
     (question: Question, chosen?: string) => {
       const step = hintStep.current + 1
       hintStep.current = step >= 3 ? 0 : step
-      const wrong = chosen ?? lastWrongPick(question)
-      if (step === 1) {
-        return wrong ? `Hint 1 — ${distractorHint(question, wrong)}` : `Hint 1 — ${firstStep(question)}`
-      }
-      if (step === 2) {
-        const lead = wrong ? `You picked ${wrong}, so start there. ` : ''
-        return `Hint 2 — ${lead}The idea, with the answer blanked: ${blankOut(ONE_LINE(question), question.answer)} What goes in the blank?`
-      }
-      return `Hint 3 — the whole chain, answer blanked: ${blankOut(question.explanation, question.answer)} Fill the blanks yourself, then choose the card.`
+      return hintLadder(question, { step, picked: chosen ?? lastWrongPick(question) })
     },
-    [firstStep, lastWrongPick],
+    [lastWrongPick],
   )
 
   const loadQuestion = useCallback(
