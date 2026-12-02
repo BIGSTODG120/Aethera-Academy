@@ -188,16 +188,28 @@ plus DC can be selected in onboarding or in Parent → Settings, and each
 question shows the grade band and framework it is mapped to. No per-question
 standard codes are claimed.
 
+## Diagnosis and trouble spots
+
+`/progress` ranks the weakest skills from the answer log on this device: a
+trouble-spot list with the skill, the lab, the framework label and the score, then
+a one-screen plan that links straight to a ten-question mission dealt from the
+weakest skill. Reading, adding, fractions and every other skill come from the
+question's own bank family, so the diagnosis names a real part of the bank rather
+than a guessed standard code. Nothing is uploaded, and the plan is computed only
+from answers already logged here.
+
 ## Kip Coach
 
 `/coach` is a real tutoring session on the device, not a language model. It
 greets the learner by name and grade band, shows one question at a time with
 four options, checks the answer, and responds in conversation: empathy when a
-child is frustrated, a three-step hint ladder, the full worked reasoning, a
-similar question, a what-next recommendation, and answer checking for typed
-responses. It names its own limit the way a teacher would - it stays inside the
-academy, says so, and never invents a source. Nothing is uploaded; a child can
-arrive from any quest through the "Ask Kip" strip and the subject carries over.
+child is frustrated, a three-step hint ladder that names the mistake behind the
+option the child actually chose (the answer stays blanked until they ask), the
+full worked reasoning, a similar question, a what-next recommendation, and
+answer checking for typed responses. It names its own limit the way a teacher
+would - it stays inside the academy, says so, and never invents a source.
+Nothing is uploaded; a child can arrive from any quest through the "Ask Kip"
+strip and the subject carries over.
 
 ## Grades, ranks and the Field Kit
 

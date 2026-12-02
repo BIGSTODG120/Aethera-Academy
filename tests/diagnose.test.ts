@@ -1,0 +1,122 @@
+import { describe, expect, test } from 'bun:test'
+
+import { distractorHint, mistakeKind } from '../src/app/academy/coach-lines'
+import { diagnose } from '../src/app/academy/diagnose'
+import { skillKey, skillLabel } from '../src/app/academy/skills'
+
+// Diagnosis reads only the local answer log. These tests build logs the way a
+// ten-question mission writes them and check the ranking and the links.
+
+const answer = (
+  subject: 'math' | 'reading' | 'science' | 'money',
+  family: string,
+  correct: boolean,
+  at = 0,
+) => ({ subject, family, correct, at, standard: 'US National Standards · Math' })
+
+describe('diagnose over the local log', () => {
+  test('a mission names the exact weak skill and links to a mission for it', () => {
+    const log = [
+      // Two misses on fractions of a whole, one on adding, the rest right.
+      answer('math', 'frac', false, 10),
+      answer('math', 'x-frac', false, 11),
+      answer('math', 'add', false, 12),
+      answer('math', 'mul', true, 13),
+      answer('math', 'mul2', true, 14),
+      answer('math', 'area', true, 15),
+      answer('math', 'perim', true, 16),
+      answer('math', 'dec', true, 17),
+      answer('math', 'place', true, 18),
+      answer('math', 'e-add', true, 19),
+    ]
+    const result = diagnose(log)
+
+    expect(result.answers).toBe(10)
+    expect(result.weakest?.family).toBe('frac')
+    expect(result.weakest?.label).toBe('fractions of a whole')
+    expect(result.weakest?.attempts).toBe(2)
+    expect(result.weakest?.misses).toBe(2)
+    expect(result.weakest?.accuracy).toBe(0)
+    expect(result.weakest?.href).toBe('/quest/math?focus=frac')
+    expect(result.spots.map((spot) => spot.family)).toEqual(['frac', 'add'])
+
+    expect(result.plan[0].to).toBe('/quest/math?focus=frac')
+    expect(result.plan[0].cta).toBe('Start the focused mission')
+    expect(result.plan.every((step) => step.to && step.title && step.detail)).toBe(true)
+    // One screen: never more than three steps.
+    expect(result.plan.length).toBeLessThanOrEqual(3)
+  })
+
+  test('generator variants teach one skill, not three', () => {
+    const result = diagnose([
+      answer('money', 'interest', false, 1),
+      answer('money', 'x-interest', false, 2),
+      answer('money', 'y-interest', true, 3),
+    ])
+    expect(result.spots.length).toBe(1)
+    expect(result.spots[0].family).toBe('interest')
+    expect(result.spots[0].attempts).toBe(3)
+    expect(result.spots[0].correct).toBe(1)
+  })
+
+  test('a correct log is never called weak', () => {
+    const result = diagnose([answer('math', 'frac', true, 1), answer('math', 'add', true, 2)])
+    expect(result.spots).toEqual([])
+    expect(result.weakest).toBeNull()
+    expect(result.plan[0].to).toBe('/plan')
+  })
+
+  test('an empty log asks for one mission instead of inventing a spot', () => {
+    const result = diagnose([], 'K-2')
+    expect(result.answers).toBe(0)
+    expect(result.weakest).toBeNull()
+    expect(result.plan.length).toBe(1)
+    expect(result.plan[0].to).toMatch(/^\/quest\//)
+  })
+})
+
+describe('hints read the chosen distractor', () => {
+  test('variants collapse to one readable skill name', () => {
+    expect(skillKey('x-interest')).toBe('interest')
+    expect(skillKey('adv-def')).toBe('def')
+    expect(skillKey('k2-coin-sum')).toBe('k2-coin-sum')
+    expect(skillLabel('math', 'x-frac')).toBe('fractions of a whole')
+    expect(skillLabel('reading', 'adv-def')).toBe('word meanings')
+    expect(skillLabel('math', 'unit')).toBe('unit price')
+    expect(skillLabel('science', 'unit')).toBe('choosing units')
+  })
+
+  test('an added pair in a multiplication question is named as the sum', () => {
+    const question = { prompt: 'What is 3 × 4?', answer: '12' }
+    expect(mistakeKind(question, '7')).toBe('sum-for-product')
+    const line = distractorHint(question, '7')
+    expect(line).toContain('7')
+    expect(line).toContain('added')
+    // The hint asks the next question; it never states the answer.
+    expect(line).not.toContain('12')
+    expect(line.endsWith('?')).toBe(true)
+  })
+
+  test('an off-by-one answer is named as one step away', () => {
+    const question = { prompt: 'What is 120 + 135?', answer: '255' }
+    expect(mistakeKind(question, '256')).toBe('off-by-one')
+    expect(distractorHint(question, '256')).toContain('one step off')
+  })
+
+  test('a place-value slip and a reversed subtraction are told apart', () => {
+    expect(mistakeKind({ prompt: 'What is 420 − 125?', answer: '295' }, '2950')).toBe('decimal-point')
+    expect(mistakeKind({ prompt: 'What is 9 − 4?', answer: '5' }, '4')).toBe('off-by-one')
+    expect(mistakeKind({ prompt: 'What is 420 − 125?', answer: '295' }, '125')).not.toBe('off-by-one')
+  })
+
+  test('a word option is quoted back instead of guessed at', () => {
+    const question = {
+      prompt: 'What does “abundant” mean?',
+      answer: 'more than enough',
+    }
+    expect(mistakeKind(question, 'rare')).toBe('word-choice')
+    const line = distractorHint(question, 'rare')
+    expect(line).toContain('“rare”')
+    expect(line).not.toContain('more than enough')
+  })
+})

@@ -1,7 +1,8 @@
-import { Check, Flame, Trophy, X } from 'lucide-react'
+import { ArrowRight, Check, Flame, Trophy, X } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, RANKS, SUBJECTS, computeRank, subjectById } from '../academy/curriculum'
+import { diagnose } from '../academy/diagnose'
 import { activityByDay, scoreBySubject, useAcademy } from '../academy/store'
 import { Button, Chip, Meter, Patch, SectionTitle, Stat } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -13,6 +14,8 @@ export function Progress() {
   if (!profile) return null
 
   const rank = computeRank(data.xp)
+  // Every weak spot and plan step below comes from the local answer log alone.
+  const diagnosis = diagnose(data.answers, profile.ageBand)
   const scores = scoreBySubject(data.answers)
   const answered = data.answers.length
   const correct = data.answers.filter((answer) => answer.correct).length
@@ -47,6 +50,78 @@ export function Progress() {
         <Stat label="Accuracy" value={`${accuracy}%`} note={`${correct}/${answered} correct`} tone="paper" />
         <Stat label="Streak" value={`${data.streak}d`} note={`Best ${data.longestStreak}d`} tone="clay" />
         <Stat label="Answers" value={answered} note={`of ${BANK_SIZE.toLocaleString()} in the bank`} tone="paper" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <Patch flat className="p-5">
+          <SectionTitle
+            right={
+              <span className="text-[11.5px] font-bold text-ink-faint">
+                {diagnosis.spots.length ? 'weakest first' : 'nothing weak logged'}
+              </span>
+            }
+          >
+            Trouble spots
+          </SectionTitle>
+          {diagnosis.spots.length === 0 ? (
+            <p className="mt-3 text-[12.5px] font-semibold leading-relaxed text-ink-soft">
+              {diagnosis.answers
+                ? 'Every logged answer is correct, so there is no trouble spot to name. Try a harder grade band or a lab you have not opened.'
+                : 'Answer one ten-question mission and this list names the skill behind the misses.'}
+            </p>
+          ) : (
+            <ol className="mt-3 flex flex-col gap-2.5">
+              {diagnosis.spots.slice(0, 3).map((spot) => (
+                <li key={`${spot.subject}-${spot.family}`} className="rounded-[12px] border-2 border-ink/20 bg-paper px-3 py-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="min-w-0 truncate text-[13px] font-extrabold">{spot.label}</span>
+                    <span className="shrink-0 text-[12px] font-bold tabular-nums text-ink-soft">
+                      {spot.correct}/{spot.attempts} · {spot.accuracy}%
+                    </span>
+                  </div>
+                  <Meter value={spot.accuracy} tone="berry" className="mt-1.5" />
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[10.5px] font-semibold text-ink-faint">
+                      {spot.subjectName}
+                      {spot.standard ? ` · ${spot.standard}` : ''}
+                    </span>
+                    <Link
+                      to={spot.href}
+                      className="inline-flex shrink-0 items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.06em] underline decoration-2 underline-offset-2"
+                    >
+                      Practice
+                      <ArrowRight className="size-3" strokeWidth={3} />
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Patch>
+
+        <Patch flat className="p-5">
+          <SectionTitle right={<Chip tone="lime">Next 20 minutes</Chip>}>Action plan</SectionTitle>
+          <ol className="mt-3 flex flex-col gap-2">
+            {diagnosis.plan.map((step, index) => (
+              <li key={`${step.to}-${step.title}`} className="flex gap-2.5 rounded-[12px] border-2 border-ink bg-card px-3 py-2.5">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[7px] border-2 border-ink bg-lime text-[11px] font-black">
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-extrabold leading-tight">{step.title}</p>
+                  <p className="mt-0.5 text-[11.5px] font-semibold leading-relaxed text-ink-soft">{step.detail}</p>
+                  <Link
+                    to={step.to}
+                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.06em] underline decoration-2 underline-offset-2"
+                  >
+                    {step.cta}
+                    <ArrowRight className="size-3" strokeWidth={3} />
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Patch>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.15fr]">

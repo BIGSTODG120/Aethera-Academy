@@ -340,7 +340,15 @@ The repo is the source of truth; the next chat needs nothing from this one.
 **State at this file's last edit:** `bun run typecheck` and `bun test tests`
 pass, `bun run verify:bank` prints `BANK OK`, `bun run audit:bands` reports
 **0 violations and 0 thin pools**, and the tallest print sheet measures 9.28 in
-against the 10 in bound. `main` is clean.
+against the 10 in bound.
+
+**Shipped since:** item 1 (the Pages job now runs `bun run typecheck` and
+`bun test tests` before the build), job K (the hint ladder reads the chosen
+option from `learner.answers` and names that mistake; steps 2 and 3 blank the
+answer instead of printing it) and job A (`diagnose()` in
+`src/app/academy/diagnose.ts`, trouble spots and a one-screen plan on
+`/progress`, and a `?focus=` mission that deals from the weak skill). `main` is
+clean.
 
 **Order of work:** 1) item 1, the CI gate (it protects everything after it);
 2) job K; 3) job A. One commit each, pushed to `main`.

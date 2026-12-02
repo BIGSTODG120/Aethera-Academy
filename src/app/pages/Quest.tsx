@@ -1,8 +1,19 @@
 import { Check, ChevronRight, Clock, Flame, Trophy, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 
-import { buildQuest, computeRank, labsForGrade, QUEST_LENGTH, subjectById, subjectOpensFor, subjectStartGrade, type Question } from '../academy/curriculum'
+import {
+  buildFocusedQuest,
+  buildQuest,
+  computeRank,
+  labsForGrade,
+  QUEST_LENGTH,
+  subjectById,
+  subjectOpensFor,
+  subjectStartGrade,
+  type Question,
+} from '../academy/curriculum'
+import { skillLabel } from '../academy/skills'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
 import { Celebration } from '../components/Celebration'
@@ -35,6 +46,9 @@ const COMPANION_LINES = [
 
 export function Quest() {
   const params = useParams()
+  const [query] = useSearchParams()
+  // A trouble-spot link asks for one skill: the mission leans on that family.
+  const focus = query.get('focus')
   const subject = subjectById(params.trackId)
   const { data, recordAnswer, finishSession } = useAcademy()
   const play = useCue()
@@ -44,9 +58,15 @@ export function Quest() {
   const band = profile?.ageBand ?? '3-5'
   const opens = subject ? subjectOpensFor(subject, band) : true
 
-  const [questions, setQuestions] = useState<Question[]>(() =>
-    subject && standard && opens ? buildQuest(subject.id, standard, QUEST_LENGTH, [], band) : [],
+  const deal = useCallback(
+    (count: number): Question[] => {
+      if (!subject || !standard || !opens) return []
+      return focus ? buildFocusedQuest(subject.id, standard, focus, count, band) : buildQuest(subject.id, standard, count, [], band)
+    },
+    [band, focus, opens, standard, subject],
   )
+
+  const [questions, setQuestions] = useState<Question[]>(() => deal(QUEST_LENGTH))
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [score, setScore] = useState(0)
@@ -86,7 +106,7 @@ export function Quest() {
 
   const restart = useCallback(() => {
     if (!subject || !standard) return
-    setQuestions(buildQuest(subject.id, standard, questions.length, [], band))
+    setQuestions(deal(questions.length))
     setIndex(0)
     setSelected(null)
     setScore(0)
@@ -94,7 +114,7 @@ export function Quest() {
     setDone(false)
     setElapsed(0)
     startedAt.current = Date.now()
-  }, [questions.length, standard, subject, band])
+  }, [deal, questions.length, standard, subject])
 
   useEffect(() => {
     if (done || !subject) return
@@ -280,7 +300,10 @@ export function Quest() {
 
       <Patch className="overflow-hidden p-0">
         <div className={cx('flex items-center justify-between border-b-[2.5px] border-ink px-4 py-2.5', ACCENTS[subject.accent])}>
-          <span className={cx('text-[10.5px] font-extrabold uppercase tracking-[0.16em]', light && 'text-white')}>{subject.name}</span>
+          <span className={cx('text-[10.5px] font-extrabold uppercase tracking-[0.16em]', light && 'text-white')}>
+            {subject.name}
+            {focus ? ` · focus: ${skillLabel(subject.id, focus)}` : ''}
+          </span>
           <span className={cx('text-[10.5px] font-extrabold uppercase tracking-[0.1em] opacity-70', light && 'text-white')}>
             +{current.xp} XP
           </span>

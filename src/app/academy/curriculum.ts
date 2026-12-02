@@ -1,7 +1,9 @@
 // The curriculum layer on top of the question bank: subjects, ranks, age
 // bands and quest assembly.
 
-import { drawQuestions, QUESTION_BANK, type BankQuestion, type SubjectId } from './bank'
+import { drawQuestions, QUESTION_BAND, QUESTION_BANK, type BankQuestion, type SubjectId } from './bank'
+import { shuffleWith } from './bank/core'
+import { skillKey } from './skills'
 export type { QuestionBand } from './bank/difficulty'
 
 export type { SubjectId }
@@ -360,6 +362,50 @@ export function buildQuest(
   const subject = subjectById(subjectId) ?? SUBJECTS[0]
   const label = labelFor(subject, standard)
   return drawQuestions(subjectId, count, Date.now(), exclude, band).map((question) => ({ ...question, standardLabel: label }))
+}
+
+/**
+ * A mission dealt from one skill family, in the learner's band first, then
+ * topped up from the rest of the lab when that family is short. The
+ * trouble-spot links use this, so "practice this" really is a mission on it.
+ */
+export function buildFocusedQuest(
+  subjectId: SubjectId,
+  standard: StandardRef,
+  family: string,
+  count = QUEST_LENGTH,
+  band?: GradeBandId,
+): Question[] {
+  const subject = subjectById(subjectId) ?? SUBJECTS[0]
+  const label = labelFor(subject, standard)
+  const wanted = skillKey(family)
+  const pool = QUESTION_BANK.filter(
+    (question) => question.subject === subjectId && question.family && skillKey(question.family) === wanted,
+  )
+  if (!pool.length) return buildQuest(subjectId, standard, count, [], band)
+
+  const inBand = band ? pool.filter((question) => QUESTION_BAND[question.id] === band) : []
+  const ordered = shuffleWith(
+    [...inBand, ...pool.filter((question) => !inBand.includes(question))],
+    `focus:${subjectId}:${wanted}:${Date.now()}`,
+  )
+
+  // Same skill, not the same stem ten times: two of a shape, then move on.
+  const shape = (prompt: string) => prompt.toLowerCase().replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 64)
+  const shapes = new Map<string, number>()
+  const deck: BankQuestion[] = []
+  for (const item of ordered) {
+    if (deck.length >= count) break
+    const key = shape(item.prompt)
+    const used = shapes.get(key) ?? 0
+    if (used >= 2) continue
+    shapes.set(key, used + 1)
+    deck.push(item)
+  }
+  if (deck.length < count) {
+    deck.push(...drawQuestions(subjectId, count - deck.length, Date.now(), deck.map((item) => item.id), band))
+  }
+  return deck.map((question) => ({ ...question, standardLabel: label }))
 }
 
 export const BANK_SIZE = QUESTION_BANK.length
