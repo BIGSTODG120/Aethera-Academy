@@ -3,8 +3,9 @@
 
 import { drawQuestions, QUESTION_BAND, QUESTION_BANK, type BankQuestion, type SubjectId } from './bank'
 import { shuffleWith } from './bank/core'
+import { bandIndex, type QuestionBand } from './bank/difficulty'
 import { skillKey } from './skills'
-export type { QuestionBand } from './bank/difficulty'
+export type { QuestionBand }
 
 export type { SubjectId }
 
@@ -384,22 +385,31 @@ export function buildFocusedQuest(
   )
   if (!pool.length) return buildQuest(subjectId, standard, count, [], band)
 
-  const inBand = band ? pool.filter((question) => QUESTION_BAND[question.id] === band) : []
-  const ordered = shuffleWith(
-    [...inBand, ...pool.filter((question) => !inBand.includes(question))],
-    `focus:${subjectId}:${wanted}:${Date.now()}`,
-  )
+  // Shuffle inside each group, never across them: the learner's band stays
+  // first, and a short pool reaches only as far as the nearest band.
+  const target = band ? bandIndex(band) : null
+  const inBand = target === null ? [] : pool.filter((question) => QUESTION_BAND[question.id] === band)
+  const rest = target === null ? pool : pool.filter((question) => !inBand.includes(question))
+  const seed = `focus:${subjectId}:${wanted}:${Date.now()}`
+  const ordered = [...shuffleWith(inBand, `${seed}:band`)]
+  const rows = new Map<number, BankQuestion[]>()
+  for (const item of rest) {
+    const distance = target === null ? 0 : Math.abs(bandIndex(QUESTION_BAND[item.id] ?? '3-5') - target)
+    rows.set(distance, [...(rows.get(distance) ?? []), item])
+  }
+  for (const distance of [...rows.keys()].sort((a, b) => a - b)) {
+    ordered.push(...shuffleWith(rows.get(distance) ?? [], `${seed}:${distance}`))
+  }
 
-  // Same skill, not the same stem ten times: two of a shape, then move on.
-  const shape = (prompt: string) => prompt.toLowerCase().replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 64)
-  const shapes = new Map<string, number>()
+  // The mission is on this skill, so every card may share its shape: variety
+  // comes from the numbers. Duplicate prompts are the only thing skipped.
   const deck: BankQuestion[] = []
+  const prompts = new Set<string>()
   for (const item of ordered) {
     if (deck.length >= count) break
-    const key = shape(item.prompt)
-    const used = shapes.get(key) ?? 0
-    if (used >= 2) continue
-    shapes.set(key, used + 1)
+    const key = item.prompt.toLowerCase()
+    if (prompts.has(key)) continue
+    prompts.add(key)
     deck.push(item)
   }
   if (deck.length < count) {

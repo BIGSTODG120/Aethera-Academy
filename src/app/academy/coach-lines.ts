@@ -106,7 +106,7 @@ export const DISTRACTOR_LINES = {
   'perimeter-as-area': 'the space inside the shape — this one walks the edge. How many sides are there, and how long is each?',
   sign: 'the right size with the wrong sign — which direction is the change going, up or down?',
   rounded: 'a rounded value — the question asks for the exact one. What did the rounding drop?',
-  'near-miss': 'close but not exact — rerun the last step without rounding and see what changes.',
+  'near-miss': 'close but not exact — rerun that last step without rounding: what changes?',
   'numeric-other': 'a number from some other step — which step in your working produced it, and is that the step the question asks for?',
   'word-choice': 'a word that has to fit the sentence — read the sentence with it in place. Does it mean what the question needs?',
 } as const

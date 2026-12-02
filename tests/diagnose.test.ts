@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 
+import { QUESTION_BAND, QUESTION_BANK } from '../src/app/academy/bank'
 import { distractorHint, mistakeKind } from '../src/app/academy/coach-lines'
+import { buildFocusedQuest } from '../src/app/academy/curriculum'
 import { diagnose } from '../src/app/academy/diagnose'
 import { skillKey, skillLabel } from '../src/app/academy/skills'
+import { getStandard } from '../src/app/academy/standards'
 
 // Diagnosis reads only the local answer log. These tests build logs the way a
 // ten-question mission writes them and check the ranking and the links.
@@ -75,6 +78,17 @@ describe('diagnose over the local log', () => {
   })
 })
 
+describe('a focused mission', () => {
+  test('deals ten cards from the weak skill inside the learner band', () => {
+    // The bug this guards: a shape cap left a one-shape skill with 2 of 10 cards.
+    const deck = buildFocusedQuest('math', getStandard('US'), 'frac', 10, '3-5')
+    expect(deck.length).toBe(10)
+    expect(new Set(deck.map((question) => question.id)).size).toBe(10)
+    expect(deck.every((question) => question.family === 'frac')).toBe(true)
+    expect(deck.every((question) => QUESTION_BAND[question.id] === '3-5')).toBe(true)
+  })
+})
+
 describe('hints read the chosen distractor', () => {
   test('variants collapse to one readable skill name', () => {
     expect(skillKey('x-interest')).toBe('interest')
@@ -107,6 +121,30 @@ describe('hints read the chosen distractor', () => {
     expect(mistakeKind({ prompt: 'What is 420 − 125?', answer: '295' }, '2950')).toBe('decimal-point')
     expect(mistakeKind({ prompt: 'What is 9 − 4?', answer: '5' }, '4')).toBe('off-by-one')
     expect(mistakeKind({ prompt: 'What is 420 − 125?', answer: '295' }, '125')).not.toBe('off-by-one')
+  })
+
+  test('no wrong option in the bank gets a hint that prints the answer', () => {
+    // The ladder's whole rule: name the chosen slip, never hand over the answer.
+    const failures: string[] = []
+    for (const question of QUESTION_BANK) {
+      const { answer } = question
+      // Only a numeric answer is unambiguous: a word answer ("has") also occurs
+      // in ordinary prose, which is not the hint handing it over.
+      const numeric = /^-?\$?[\d,]+(?:\.\d+)?$/.test(answer.trim())
+      const pattern = numeric
+        ? new RegExp(`(?<![\\w.$])${answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w%.,])`)
+        : null
+      for (const option of question.options) {
+        if (option === answer) continue
+        const line = distractorHint(question, option)
+        if (!line.includes(option)) failures.push(`does not name ${option}: ${line}`)
+        if (!line.trim().endsWith('?')) failures.push(`no question asked: ${line}`)
+        if (/the answer is/i.test(line)) failures.push(`states the answer: ${line}`)
+        if (pattern && pattern.test(line)) failures.push(`prints the answer: ${line}`)
+      }
+    }
+    expect(failures.slice(0, 5)).toEqual([])
+    expect(failures.length).toBe(0)
   })
 
   test('a word option is quoted back instead of guessed at', () => {
