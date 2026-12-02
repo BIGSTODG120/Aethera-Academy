@@ -27,6 +27,14 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      # A broken type or a broken bank rule must fail the job here, before a
+      # deploy can ship it. Both steps exit non-zero on the first failure.
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun test tests
+
       - name: Build for /Aethera-Academy/
         run: bun run build
         env:
