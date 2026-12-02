@@ -323,7 +323,7 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   the local-first progress store.
 - `src/app/pages/` — Welcome, Home, Quest, Progress, Play, Flashcards,
   Builder, Parent, Worksheet, Coach, Rewards, Plan, Certificate, Trace, Art,
-  Music, Projects and Session (the 20-minute block).
+  Music, Projects, Session (the 20-minute block) and Services.
 - `src/app/academy/bank/band-rules.ts` — the grade-band rules the bank and the
   audit share; a question that breaks its band's rules is lifted a band, never
   lowered.

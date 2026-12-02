@@ -13,7 +13,7 @@ gate a deploy.
 - **14 labs**: math, reading, science, social, health, money, cyber, ai, debate,
   music, engineering, trades, construction, logistics.
 - **20,000 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
-  **4 print formats**, **18 pages**, **7 bun tests**, **9 bun scripts**.
+  **4 print formats**, **19 pages**, **7 bun tests**, **9 bun scripts**.
 - Commands: `bun run dev`, `build`, `typecheck`, `test`, `verify:bank`,
   `audit:bank`, `audit:bands`, plus `check:trace`.
 - Current state: `bun run verify:bank` prints **BANK OK**; `bun run audit:bands`
@@ -209,12 +209,114 @@ the file and the README, with the refresh command beside it.
 **Done when:** a fresh clone plus `audit:bands` either produces no diff or the diff
 is expected.
 
+## Jobs worth copying (from the app comparison)
+
+A comparison of the strongest kids' apps. There is no single best kids' app;
+the leaders each own a different job. Reproduced below, then mapped onto what
+this repo can build with no server and no accounts. Labelled A–K so they can be
+scheduled without renumbering the ranked list above.
+
+| Job | Strongest examples | Mechanic worth learning from |
+|---|---|---|
+| Mastery and diagnosis | Khan Academy, IXL | Mastery levels, hints/rationales, real-time diagnostic, action plans, trouble-spot reports |
+| Game-based math | Prodigy | RPG world, placement test, adaptive zone-of-proximal-development sequencing |
+| Early literacy | Duolingo ABC, Khan Academy Kids | Systematic phonics, nine entry levels, tracing with guardrails, decodable stories, read-aloud |
+| Reading volume | Epic | 40,000+ books, Read-to-Me narration with word highlighting, offline downloads |
+| Visual math | ST Math | Visual models before symbols, spatial-temporal puzzles, animated feedback, mastery gates |
+| Science inquiry | PhET | Manipulate variables, linked representations, make the invisible visible, guided challenge prompts |
+| Classroom energy | Blooket, Gimkit, Kahoot | Many game modes, economies, teams, self-paced versus live play |
+| Writing revision | Quill | Sentence combining, proofreading, five attempts, targeted skill feedback |
+| Creation and coding | ScratchJr, Code.org | Icon blocks for pre-readers, sequencing and loops, open projects |
+| Family visibility | Seesaw | Portfolios of real work, reflections, progress over time |
+| AI tutoring | Khanmigo | Socratic hints grounded in the student's work |
+
+### Where each lands here
+
+**A. Mastery and diagnosis.** Already have: mastery bands, a three-step hint
+ladder in `Coach.tsx`, an explanation after every answer, and `learner.answers`
+in the store. Build: a `diagnose()` over `answers` that ranks the weakest
+standards, a trouble-spot list and a one-screen action plan on `Progress.tsx`.
+Done when: after one 10-question mission, Progress names the exact weak standard
+and links to a mission for it, computed only from the local log. *Wave 5.*
+
+**B. Game-based math.** Already have: XP, streak, 60 rank titles (`RANKS`) as
+the RPG world. Build: a short placement run that sets the start band from answers
+given, not from the profile guess, then serves the next question one band up
+after three in a row. Done when: a new learner's band comes from the placement
+run and persists in the v5 store. *Wave 5.*
+
+**C. Early literacy.** Already have: vector tracing sheets with guardrails and
+five reading question shapes. Build: one phonics order in the reading bank
+(short vowels → blends → digraphs) for K-2, decodable one-line prompts, and a
+read-aloud button using `speechSynthesis` (no dependency). Done when: K-2
+reading questions follow one sequence and the button speaks the prompt. *Wave 5.*
+
+**D. Reading volume.** Cannot host books offline or serve licensed text. Take
+the two mechanics that fit: read-aloud with word highlighting via
+`speechSynthesis` boundary events, and offline availability via expansion #3.
+Done when: a spoken prompt highlights the word being read and the app runs
+offline. *Wave 5.*
+
+**E. Visual math.** Already have: the K-2 math set in `bank/early-labs.ts`.
+Build: SVG ten-frames, number lines and fraction bars generated from the
+question's own numbers and shown before the symbols, one "what comes next"
+pattern family, and animated feedback already implied by mastery gates. Done
+when: the model is generated from the same numbers as the answer. *Wave 5, first.*
+
+**F. Science inquiry.** Build: "what happens when X doubles" families in
+`bank/science.ts`, a small SVG diagram (force arrows, circuit, food chain)
+generated from the same numbers, and a three-step guided explanation. Done
+when: a science diagram is generated from its own numbers and its explanation
+walks three steps. *Wave 5.*
+
+**G. Classroom energy.** Live play needs a server, which this repo forbids.
+Take modes, teams and economies: pass-and-play teams on one device, coins from
+correct answers on top of the existing XP economy, and a speed mode that only
+changes the timer in `Session.tsx`. Done when: two players share one device in a
+team round and the score splits per player. *Wave 5.*
+
+**H. Writing revision.** Build: sentence-combining and proofreading families in
+`bank/reading.ts` for 3-5 and 6-8, five attempts through the existing hint
+ladder, and feedback that names the missed rule. Done when: a wrong combine
+keeps the sentence intact and names the rule that broke. *Wave 5, first.*
+
+**I. Creation and coding.** No code execution. Build: an unplugged
+block-sequencing puzzle (order the steps, spot the loop) as engineering
+families, icon-only for pre-readers; "open projects" already exist as `built`
+and `buildNotes` in the store. Done when: the answer is a sequence of icon
+blocks, not syntax. *Wave 5.*
+
+**J. Family visibility.** Already have: `artworks`, `traces`, `built` and
+`buildNotes` persist locally. Build: a `reflections` field (the Close block
+already asks for one line) and a printable portfolio for the parent page. Done
+when: a parent can print a term of work with the child's own reflections.
+*Wave 5.*
+
+**K. AI tutoring.** No model call (no server, no key). Ground the existing
+three-step hint ladder in the child's actual answer: read the chosen distractor
+from `learner.answers`, pick the matching line from `coach-lines.ts`, and ask
+the next question instead of revealing the answer. Done when: a wrong answer
+gets a hint that names that specific mistake. *Wave 5.*
+
+### These still obey the bank rules
+
+- Adding question families changes the 20,000 count: either retire the same
+  number of questions in the same lab and band, or change the README count and
+  `scripts/verify-bank.ts` in the same commit.
+- `bun run audit:bands` must stay at 0 violations, and no cell a lab opens at
+  may drop below the 40-question floor.
+- No new lab: I extends engineering, and C, D, F, H extend reading, science
+  and the existing labs.
+
 ## Suggested waves
 
 1. **Cheap, same session:** #1 CI gate, #4 sheet tests, #5 error boundary.
 2. **Product depth:** #2 supply, then #3 PWA.
 3. **Polish:** #7 a11y/keys, #8 search, #9 session options, #10 docs.
 4. **When CI budget allows:** #6 print guard.
+5. **Jobs worth copying (A–K above):** E and H first (new question families
+   are the product's depth), then A, C, D, K (small UI and bank work), then B,
+   F, J, G, I.
 
 ## Guardrails for every expansion
 
