@@ -42,6 +42,14 @@ Then the work leaves the screen: tracing letters, digits and numbers to 100; a r
 - **The print stack:** practice sheets, tracing, word builder, cut-out cards, certificates, the portfolio report.
 - **The family corner:** local profiles, a PIN, work samples, a printable report.
 
+## Watch the walkthrough
+
+A minute across the whole academy: home, the labs, Trace, Art, Music, Learn &
+Build, the 20-minute session, progress, the parent corner and a one-page
+certificate.
+
+![Aethera Academy walkthrough](docs/walkthrough.gif)
+
 ## The proof wall
 
 The work is the argument. Real screens, real print, no mockups.
@@ -62,13 +70,34 @@ The work is the argument. Real screens, real print, no mockups.
 | --- | --- |
 | ![Kip Coach session](docs/screenshots/coach.png) | ![Phone](docs/screenshots/mobile-home.png) |
 
-## Watch the walkthrough
+### The showcase
 
-A minute across the whole academy: home, the labs, Trace, Art, Music, Learn &
-Build, the 20-minute session, progress, the parent corner and a one-page
-certificate.
+The screens behind the product PDF: the labs, the studios, the plans and the
+family corner.
 
-![Aethera Academy walkthrough](docs/walkthrough.gif)
+| Core and practical skills | The 20-minute learning block |
+| --- | --- |
+| ![Core and practical skills](docs/screenshots/core-skills.png) | ![The 20-minute learning block](docs/screenshots/session-block.png) |
+
+| Trace Lab | Art Studio |
+| --- | --- |
+| ![Trace Lab](docs/screenshots/trace-lab.png) | ![Art Studio](docs/screenshots/art-studio.png) |
+
+| Music Lab | Learn & Build |
+| --- | --- |
+| ![Music Lab](docs/screenshots/music-lab.png) | ![Learn & Build](docs/screenshots/learn-build.png) |
+
+| Project Spotlight | Learning missions |
+| --- | --- |
+| ![Project Spotlight](docs/screenshots/project-spotlight.png) | ![Learning missions](docs/screenshots/missions.png) |
+
+| Practice and print | Grade plans |
+| --- | --- |
+| ![Practice and print](docs/screenshots/practice-print.png) | ![Grade plans](docs/screenshots/grade-plans.png) |
+
+| One academy |
+| --- |
+| ![One academy](docs/screenshots/one-academy.png) |
 
 ## Take it
 
