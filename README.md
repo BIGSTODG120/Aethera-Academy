@@ -1,52 +1,56 @@
-# Aethera Academy
+# AETHERA ACADEMY
 
-A free K–12 practice academy. Thirteen labs — Math, Reading & Language, Science,
-Social Studies, Health & Body, Communication & Debate, Money & Ownership, Cyber
-Defense, AI Logic, Engineering & Making, Trades & Repair, Construction & Site and
-Logistics & Trade — driven by a **20,000-question bank** whose questions are all
-unique, banded to a grade (K–2, 3–5, 6–8, 9–12) and saved on the device.
+**The academy that refuses the login screen.**
 
-Each lab opens at the grade where its questions start to make sense, and a quest
-draws from the learner's own band. Labels name the framework a lab is mapped to;
-the app does not claim per-question standard codes.
+20,000 questions. 14 labs. Zero accounts. Zero ads. Zero uploads.
 
-No accounts, no ads, no uploads, no server: progress lives in `localStorage`, and
-the built app is served by a static Worker.
+A free K–12 academy that runs in the browser, keeps the work on the device, and prints the page in front of you. No permission slip. No cloud profile. No "upgrade to keep learning."
 
-A product of **NYTHIS OBSIDIAN AI, INC**, released under AGPL-3.0.
+**[Open Aethera Academy →](https://bigstodg120.github.io/Aethera-Academy/)**
 
-## Play it now
+## Read this first
 
-**[Open Aethera Academy in your browser →](https://bigstodg120.github.io/Aethera-Academy/)**
+Most learning software asks for an account before it teaches. Aethera asks for a name and a grade band. That is the whole onboarding.
 
-The whole academy runs as a static site on GitHub Pages: no install, no account,
-no download. It is the same build as this repository, so a parent can try the
-20,000-question bank before cloning anything.
+The answer log, the streak, the artwork, the traced page, the parent report — all of it stays here. The app loads once. After that, it works without a network.
 
-Every other way to run it, for anyone who prefers it:
+## No.
 
-- **Browser** — the link above, on any phone, tablet or laptop.
-- **Download** — `Code → Download ZIP`, unzip, then open the folder and run the
-  commands below.
-- **Clone** — `git clone https://github.com/BIGSTODG120/Aethera-Academy.git`.
-- **Your own host** — `bun run build` and serve `dist/client` from any static
-  host, a CDN, or a Cloudflare Worker.
-- **Offline** — the browser build keeps working after the first load; progress is
-  stored on the device.
+No login.
+No ads.
+No uploads.
+No account database.
+No subscription for the next lesson.
+No public leaderboard.
+No dashboard that tells a parent nothing.
 
-## Walkthrough
+## The work
 
-![Aethera Academy walkthrough: home, services, a real question answered, the family comparison](docs/walkthrough.gif)
+A question is not a worksheet. It is a decision.
 
-The walkthrough is a real 16-second capture of the running app: the grade-banded home, the services page, a live question from the bank answered with its reasoning, the Practice tab and the family comparison.
+Every question gets four options and a worked explanation. A ten-question mission records the answer, the time and the reasoning. Kip Coach stays on the device and walks the child through a hint ladder, a similar question and a next step.
 
-## Screenshots
+Then the work leaves the screen: tracing letters, digits and numbers to 100; a real paint surface; a music room; 36 household-material builds; a 20-minute block; a printable worksheet; a one-page certificate.
 
-| Home | Services, one tab for everything |
+## What is inside
+
+- **14 labs:** Math, Reading & Language, Science, Social Studies, Health & Body, Money & Ownership, Cyber Defense, AI Logic, Communication & Debate, Music, Engineering & Making, Trades & Repair, Construction & Site, Logistics & Trade.
+- **20,000 questions**, banded K–2 through 9–12.
+- **Missions and momentum:** ten-question missions, XP, streaks, ranks, the Field Kit.
+- **Kip Coach:** an on-device tutor, not a cloud model.
+- **The studios:** Trace, Art, Music, Learn & Build projects, the 20-minute Session.
+- **The print stack:** practice sheets, tracing, word builder, cut-out cards, certificates, the portfolio report.
+- **The family corner:** local profiles, a PIN, work samples, a printable report.
+
+## The proof wall
+
+The work is the argument. Real screens, real print, no mockups.
+
+| Home | Services |
 | --- | --- |
 | ![Home](docs/screenshots/home.png) | ![Services](docs/screenshots/services.png) |
 
-| Try a real question, answered | A ten-question mission |
+| A real question, answered | A ten-question mission |
 | --- | --- |
 | ![A real question from the bank, marked and explained](docs/screenshots/question.png) | ![Quest](docs/screenshots/quest.png) |
 
@@ -57,6 +61,18 @@ The walkthrough is a real 16-second capture of the running app: the grade-banded
 | Kip Coach | On a phone |
 | --- | --- |
 | ![Kip Coach session](docs/screenshots/coach.png) | ![Phone](docs/screenshots/mobile-home.png) |
+
+## Take it
+
+No install. No account. No download.
+
+**[Open the academy →](https://bigstodg120.github.io/Aethera-Academy/)**
+
+- **Browser** — the link above, on any phone, tablet or laptop.
+- **Download** — `Code → Download ZIP`, unzip, then run the commands below.
+- **Clone** — `git clone https://github.com/BIGSTODG120/Aethera-Academy.git`.
+- **Your own host** — `bun run build`, then serve `dist/client` from any static host, CDN, or Cloudflare Worker.
+- **Offline** — after the first load, the browser build keeps working. Progress stays on the device.
 
 ## Run it
 
@@ -115,6 +131,8 @@ templates, so every device generates the identical set:
   counts, lumber and labour costs, trim, tool/safety/fastener/material facts.
 - `debate.ts` — claims and evidence, fallacies, speech structure, listening,
   negotiation, tone, speaking pace and real conversation scenarios.
+- `music.ts` — beat counting, note and rest values, instrument families,
+  dynamics, tempo and rhythm word problems.
 - `construction.ts` / `logistics.ts` — the two industry labs: concrete, framing,
   drawings, inspections and site safety; pallets, routes, lead times, freight
   cost and customs.
@@ -122,8 +140,8 @@ templates, so every device generates the identical set:
   existing labs plus the construction and logistics generators. Random families
   use a seeded PRNG; the second wave derives every parameter from the item index
   so each combination is used once and supply is predictable.
-- `index.ts` — de-duplicates by prompt text, round-robins the thirteen subjects
-  and trims to exactly 20,000.
+- `index.ts` — de-duplicates by prompt text, round-robins the subjects and
+  trims to exactly 20,000.
 
 ## Missions and standards
 
