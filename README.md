@@ -309,7 +309,7 @@ returns to the app home, and the footer links to the marketing page
 Several learners share one device. Each has their own name, grade band, XP,
 streak, answer log and report; switching happens on Home or in Parent → Settings,
 and the active learner's data is what every page shows. The store is at
-`aethera-academy/v4` (`learners[]`, `activeId`, `pin`, `dailyGoal`); v3 and v2
+`aethera-academy/v5` (`learners[]`, `activeId`, `pin`, `dailyGoal`); v3 and v2
 vaults migrate into a single learner on first load.
 
 Behind a 4-digit PIN (default 2026, changeable): week at a glance, today's
