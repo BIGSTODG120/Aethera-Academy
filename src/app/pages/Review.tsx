@@ -185,7 +185,7 @@ export function Review() {
             <KipMascot mood={perfect ? 'happy' : score > 0 ? 'idle' : 'hint'} className="w-[120px]" />
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink-soft">
-                {perfect ? 'Every card right' : 'Misses cleared'}
+                {perfect ? 'Every card right' : score > 0 ? 'Misses cleared' : 'Another look soon'}
               </p>
               <h1 className="mt-1 text-[42px] font-black leading-none tracking-[-0.04em] tabular-nums">
                 {score}
@@ -270,7 +270,7 @@ export function Review() {
 
         <div className="p-5 sm:p-7">
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">
-            Grade {band} · {current.standardLabel}
+            {current.standardLabel}
           </p>
           <h1 className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]">
             <ReadAlongText text={current.prompt} activeChar={promptChar} />
