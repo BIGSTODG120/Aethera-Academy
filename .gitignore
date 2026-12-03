@@ -8,6 +8,7 @@ dist
 
 # local build and scratch output
 .tmp
+__pycache__/
 .cloud-attachments
 *.local.png
 

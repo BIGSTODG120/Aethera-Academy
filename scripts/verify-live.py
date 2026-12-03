@@ -86,9 +86,10 @@ def main() -> int:
         try:
             response = page.goto(f"{APP_URL}/?build={cache_bust}", wait_until="load", timeout=30000)
             status = response.status if response else 0
-            page.wait_for_function(
-                "() => (document.getElementById('root')?.childElementCount ?? 0) > 0", timeout=20000
-            )
+            # Wait for painted text, not just a mounted root: reading innerText
+            # the moment React inserts its first node returns nothing on a fast
+            # machine and made this check fail while the app was fine.
+            page.wait_for_function("() => document.body.innerText.trim().length > 100", timeout=20000)
             first_run_text = page.evaluate("document.body.innerText.trim().length")
         except Exception as error:
             print(f"first visit did not render: {error}")
