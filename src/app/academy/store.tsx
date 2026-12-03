@@ -4,14 +4,18 @@
 // v4 stores a list of learners so a family, tutor or co-op can keep several
 // children on one device. v3 and v2 vaults migrate into a single learner.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import type { AgeBandId, Question, SubjectId } from './curriculum'
+import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
-import { DEFAULT_VOICE, type VoicePrefs } from './voice'
+import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
 
 const STORAGE_KEY = 'aethera-academy/v5'
-const LEGACY_KEYS = ['aethera-academy/v4', 'aethera-academy/v3', 'aethera-academy/v2']
+/** v4 kept the same learner list as v5, under its own key. */
+const V4_KEY = 'aethera-academy/v4'
+/** v3 and v2 stored one learner with the PIN and goal beside it. */
+const LEGACY_KEYS = ['aethera-academy/v3', 'aethera-academy/v2']
 export const DEFAULT_PIN = '2026'
 
 export interface Profile {
@@ -102,6 +106,8 @@ interface Vault {
   volume: number
   /** Device-level read-aloud choice: voices come from this browser. */
   voice: VoicePrefs
+  /** Optional background music: off until a grown-up turns it on. */
+  music: MusicPrefs
 }
 
 /** The active learner plus the device-wide settings. */
@@ -115,6 +121,8 @@ export interface AcademyData extends Omit<Learner, 'id' | 'profile'> {
   volume: number
   /** Device-level read-aloud choice: voices come from this browser. */
   voice: VoicePrefs
+  /** Optional background music: off until a grown-up turns it on. */
+  music: MusicPrefs
   /** Spendable tokens, derived from lifetime XP minus Field Kit purchases. */
   tokens: number
   tokensEarned: number
@@ -167,13 +175,14 @@ const EMPTY_VAULT: Vault = {
   sound: false,
   volume: 0.5,
   voice: DEFAULT_VOICE,
+  music: DEFAULT_MUSIC,
 }
 
 function coerceVoice(raw: unknown): VoicePrefs {
   const value = (raw && typeof raw === 'object' ? raw : {}) as Partial<VoicePrefs>
   return {
     autoRead: value.autoRead === true,
-    narrator: value.narrator === 'sprout' ? 'sprout' : 'kip',
+    narrator: isNarrator(value.narrator) ? value.narrator : DEFAULT_VOICE.narrator,
     rate:
       typeof value.rate === 'number' && Number.isFinite(value.rate)
         ? Math.max(0.6, Math.min(1.4, value.rate))
@@ -251,51 +260,79 @@ function coerceLearner(raw: unknown): Learner | null {
   }
 }
 
-function load(): Vault {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Vault>
-      const learners = Array.isArray(parsed.learners)
-        ? (parsed.learners.map(coerceLearner).filter(Boolean) as Learner[])
-        : []
-      const activeId = learners.some((learner) => learner.id === parsed.activeId)
-        ? (parsed.activeId as string)
-        : (learners[0]?.id ?? null)
-      return {
-        version: 5,
-        learners,
-        activeId,
-        pin: typeof parsed.pin === 'string' && parsed.pin.length === 4 ? parsed.pin : DEFAULT_PIN,
-        dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 10,
-        sound: parsed.sound === true,
-        volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : 0.5,
-        voice: coerceVoice(parsed.voice),
-      }
-    }
-
-    // Migrate a single-learner v3/v2 vault.
-    for (const key of LEGACY_KEYS) {
-      const legacyRaw = localStorage.getItem(key)
-      if (!legacyRaw) continue
-      const legacy = JSON.parse(legacyRaw) as Partial<Learner> & { pin?: string; dailyGoal?: number }
-      const learner = coerceLearner(legacy)
-      if (!learner) continue
-      return {
-        version: 5,
-        learners: [learner],
-        activeId: learner.id,
-        pin: typeof legacy.pin === 'string' && legacy.pin.length === 4 ? legacy.pin : DEFAULT_PIN,
-        dailyGoal: typeof legacy.dailyGoal === 'number' ? legacy.dailyGoal : 10,
-        sound: false,
-        volume: 0.5,
-        voice: DEFAULT_VOICE,
-      }
-    }
-  } catch {
-    // A corrupt vault should never stop the app booting.
+/** A parsed learner list plus the settings stored beside it. */
+function vaultFrom(learners: Learner[], parsed: Partial<Vault>): Vault {
+  return {
+    version: 5,
+    learners,
+    activeId: learners.some((learner) => learner.id === parsed.activeId)
+      ? (parsed.activeId as string)
+      : (learners[0]?.id ?? null),
+    pin: typeof parsed.pin === 'string' && parsed.pin.length === 4 ? parsed.pin : DEFAULT_PIN,
+    dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 10,
+    sound: parsed.sound === true,
+    volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : 0.5,
+    voice: coerceVoice(parsed.voice),
+    music: coerceMusic(parsed.music),
   }
+}
+
+function learnersFrom(value: unknown): Learner[] {
+  return Array.isArray(value) ? (value.map(coerceLearner).filter(Boolean) as Learner[]) : []
+}
+
+/**
+ * Read the vault through a reader, so a migration can be tested without a
+ * browser. A v5 key wins even when it is empty (that is a learner who deleted
+ * everything); v4 is the same learner list under its old key; v3 and v2 hold a
+ * single learner. Nothing older is ever thrown away while a newer store is
+ * missing, because the mount effect would otherwise write an empty vault over
+ * a child's work.
+ */
+export function readVault(read: (key: string) => string | null): Vault {
+  const raw = read(STORAGE_KEY)
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<Vault>
+      if (Array.isArray(parsed.learners)) return vaultFrom(learnersFrom(parsed.learners), parsed)
+    } catch {
+      // A corrupt vault falls through to the older keys, then boots empty.
+    }
+  }
+
+  const v4 = read(V4_KEY)
+  if (v4) {
+    try {
+      const parsed = JSON.parse(v4) as Partial<Vault>
+      const learners = learnersFrom(parsed.learners)
+      if (learners.length) return vaultFrom(learners, parsed)
+    } catch {
+      // Try the single-learner keys next.
+    }
+  }
+
+  for (const key of LEGACY_KEYS) {
+    const legacyRaw = read(key)
+    if (!legacyRaw) continue
+    let legacy: Partial<Learner> & { pin?: string; dailyGoal?: number }
+    try {
+      legacy = JSON.parse(legacyRaw)
+    } catch {
+      continue
+    }
+    const learner = coerceLearner(legacy)
+    if (!learner) continue
+    return {
+      ...vaultFrom([learner], { pin: legacy.pin, dailyGoal: legacy.dailyGoal }),
+      voice: DEFAULT_VOICE,
+    }
+  }
+
   return { ...EMPTY_VAULT, learners: [] }
+}
+
+function load(): Vault {
+  return readVault((key) => localStorage.getItem(key))
 }
 
 function persist(vault: Vault) {
@@ -342,6 +379,7 @@ interface AcademyContextValue {
   setSound: (on: boolean) => void
   setVolume: (next: number) => void
   setVoice: (patch: Partial<VoicePrefs>) => void
+  setMusic: (patch: Partial<MusicPrefs>) => void
   saveTrace: (entry: Omit<TraceLog, 'at'>) => void
   keepArtwork: (art: Omit<Artwork, 'at'>) => void
   removeArtwork: (id: string) => void
@@ -361,14 +399,23 @@ const EMPTY_DATA: AcademyData = {
   sound: false,
   volume: 0.5,
   voice: DEFAULT_VOICE,
+  music: DEFAULT_MUSIC,
   tokens: 0,
   tokensEarned: 0,
 }
 
 export function AcademyProvider({ children }: { children: ReactNode }) {
   const [vault, setVault] = useState<Vault>(load)
+  const booted = useRef(false)
 
   useEffect(() => {
+    // An empty vault on the first render means nothing was read, not that the
+    // learner deleted everything: writing it now would bury a vault this build
+    // failed to migrate. The first real change still persists normally.
+    if (!booted.current) {
+      booted.current = true
+      if (!vault.learners.length) return
+    }
     persist(vault)
   }, [vault])
 
@@ -518,6 +565,10 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     setVault((prev) => ({ ...prev, voice: coerceVoice({ ...prev.voice, ...patch }) }))
   }, [])
 
+  const setMusic = useCallback((patch: Partial<MusicPrefs>) => {
+    setVault((prev) => ({ ...prev, music: coerceMusic({ ...prev.music, ...patch }) }))
+  }, [])
+
   const saveTrace = useCallback((entry: Omit<TraceLog, 'at'>) => {
     setVault((prev) =>
       updateActive(prev, (learner) => ({
@@ -593,6 +644,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       sound: vault.sound,
       volume: vault.volume,
       voice: vault.voice,
+      music: vault.music,
       tokens: tokensAvailable(active.xp, active.unlocked),
       tokensEarned: tokensAvailable(active.xp, []),
     }
@@ -617,6 +669,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       setSound,
       setVolume,
       setVoice,
+      setMusic,
       saveTrace,
       keepArtwork,
       removeArtwork,
@@ -642,6 +695,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       setSound,
       setVolume,
       setVoice,
+      setMusic,
       saveTrace,
       keepArtwork,
       removeArtwork,

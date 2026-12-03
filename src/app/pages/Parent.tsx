@@ -6,6 +6,7 @@ import {
   Download,
   KeyRound,
   Lock,
+  Music,
   Printer,
   RotateCcw,
   Save,
@@ -29,7 +30,8 @@ import {
   type SubjectId,
 } from '../academy/curriculum'
 import { getStandard, STATE_LIST } from '../academy/standards'
-import { NARRATORS } from '../academy/voice'
+import { MUSIC_TRACKS, musicTrack } from '../academy/music'
+import { NARRATORS, narratorName, voiceOptions } from '../academy/voice'
 import {
   activityByDay,
   dayKey,
@@ -40,6 +42,7 @@ import {
 } from '../academy/store'
 import { BUILD_PROJECTS } from '../academy/projects'
 import { Button, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
+import { useMusic } from '../components/MusicProvider'
 import { useVoice } from '../components/VoiceProvider'
 import { cx } from '../lib/cx'
 
@@ -83,6 +86,8 @@ export function Parent() {
     setPrefs: setVoicePrefs,
     speak: speakVoice,
   } = useVoice()
+  const music = useMusic()
+  const musicChosen = musicTrack(music.prefs.track)
   const [pin, setPinInput] = useState('')
   const [unlocked, setUnlocked] = useState(false)
   const [error, setError] = useState(false)
@@ -749,7 +754,8 @@ export function Parent() {
               Read aloud
             </SectionTitle>
             <p className="mt-1.5 text-[12px] font-semibold leading-relaxed text-ink-soft">
-              Kip and Sprout read with the voices already installed in this browser. The words are the academy's own
+              Four narrators read with the voices already installed in this browser: Kip, Sprout, Nova and Bramble.
+              Each one looks for its own voice here, so they do not all sound the same. The words are the academy's own
               questions and explanations — nothing is recorded, uploaded or written by a cloud model.
             </p>
 
@@ -823,7 +829,7 @@ export function Parent() {
                     label="Voice on this device"
                     hint={
                       voices.length
-                        ? `${voices.length} voices installed. The list comes from this browser.`
+                        ? `${voices.length} installed: natural voices first, other languages last. The list comes from this browser.`
                         : 'The browser is still loading its voice list.'
                     }
                   >
@@ -832,13 +838,11 @@ export function Parent() {
                       onChange={(event) => setVoicePrefs({ voiceURI: event.target.value || null })}
                     >
                       <option value="">Best available</option>
-                      {voices
-                        .filter((voice) => voice.lang.toLowerCase().startsWith('en'))
-                        .map((voice) => (
-                          <option key={voice.voiceURI} value={voice.voiceURI}>
-                            {voice.name} · {voice.lang}
-                          </option>
-                        ))}
+                      {voiceOptions(voices).map((option) => (
+                        <option key={option.uri} value={option.uri}>
+                          {option.label}
+                        </option>
+                      ))}
                     </Select>
                   </Field>
                   <div className="flex flex-col justify-end gap-1.5">
@@ -847,7 +851,7 @@ export function Parent() {
                       onClick={() =>
                         speakVoice(
                           [
-                            `Hi. I am ${voicePrefs.narrator === 'sprout' ? 'Sprout' : 'Kip'}. I can read the question, the choices and the reason. Nothing I say leaves this device.`,
+                            `Hi. I am ${narratorName(voicePrefs.narrator)}. I can read the question, the choices and the reason. Nothing I say leaves this device.`,
                           ],
                           { id: 'voice-test', band: profile.ageBand },
                         )
@@ -858,8 +862,62 @@ export function Parent() {
                     </Button>
                   </div>
                 </div>
+                <p className="mt-3 text-[11.5px] font-medium leading-relaxed text-ink-faint">
+                  Want more voices? Windows adds free language voice packs under Settings → Time &amp; Language →
+                  Speech → Manage voices → Add voices; iPhone, iPad and Mac have the best ones under
+                  Accessibility → Spoken Content → Voices. Reload this page afterwards. Step by step:{' '}
+                  <span className="font-bold">docs/voice-guide.md</span>.
+                </p>
               </>
             )}
+          </Patch>
+
+          <Patch flat className="p-5">
+            <SectionTitle right={<Chip tone={music.prefs.on ? 'lime' : 'paper'}>{music.prefs.on ? 'Playing' : 'Off'}</Chip>}>
+              Background music
+            </SectionTitle>
+            <p className="mt-1.5 text-[12px] font-semibold leading-relaxed text-ink-soft">
+              Two short, loopable tracks that ship with the academy and play from this device, so they work with the
+              network off. Off until you turn it on, with its own volume, separate from the sound effects.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink-soft">Music</span>
+                <Button variant={music.prefs.on ? 'lime' : 'paper'} aria-pressed={music.prefs.on} onClick={music.toggle}>
+                  <Music className="size-4" strokeWidth={2.8} />
+                  {music.prefs.on ? 'On — playing' : 'Off — silent'}
+                </Button>
+                <span className="text-[12px] font-medium text-ink-faint">Keeps playing while you move around the academy.</span>
+              </div>
+              <Field label="Track" hint={musicChosen.credit}>
+                <Select value={music.prefs.track} onChange={(event) => music.setPrefs({ track: event.target.value })}>
+                  {MUSIC_TRACKS.map((track) => (
+                    <option key={track.id} value={track.id}>
+                      {track.title}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Music volume" hint={`${Math.round(music.prefs.volume * 100)}% — separate from the sound effects.`}>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={music.prefs.volume}
+                  aria-label="Music volume"
+                  onChange={(event) => music.setPrefs({ volume: Number(event.target.value) })}
+                  className="h-2 w-full cursor-pointer"
+                  style={{ accentColor: 'var(--color-ink)' }}
+                />
+              </Field>
+              <div className="flex flex-col justify-end">
+                <p className="text-[11px] font-medium leading-relaxed text-ink-faint">
+                  {musicChosen.title} · {musicChosen.license}. Credit: <span className="font-bold">{musicChosen.credit}</span>.
+                  Every track and its source is listed in <span className="font-bold">docs/music-credits.md</span>.
+                </p>
+              </div>
+            </div>
           </Patch>
 
           <Patch flat className="p-5">

@@ -5,7 +5,7 @@
 // Everything in this module is pure so it can be tested without a browser; the
 // speech engine itself lives in `components/VoiceProvider.tsx`.
 
-export type NarratorId = 'kip' | 'sprout'
+export type NarratorId = 'kip' | 'sprout' | 'nova' | 'bramble'
 
 /** Which letter or number the listener hears before each option. */
 export type SpeechStyle = 'number' | 'letter'
@@ -30,7 +30,19 @@ export const DEFAULT_VOICE: VoicePrefs = {
 export const NARRATORS: { id: NarratorId; name: string; note: string }[] = [
   { id: 'kip', name: 'Kip', note: 'Warm and steady: the everyday read.' },
   { id: 'sprout', name: 'Sprout', note: 'Slower and higher: for the newest readers.' },
+  { id: 'nova', name: 'Nova', note: 'Bright and quick: for a reader who is flying.' },
+  { id: 'bramble', name: 'Bramble', note: 'Low and storybook-slow: the bedtime read.' },
 ]
+
+/** True for a narrator id this build knows, so a stored vault is never trusted. */
+export function isNarrator(value: unknown): value is NarratorId {
+  return NARRATORS.some((narrator) => narrator.id === value)
+}
+
+/** The name to show or say for a stored narrator id. */
+export function narratorName(id: NarratorId): string {
+  return NARRATORS.find((narrator) => narrator.id === id)?.name ?? NARRATORS[0].name
+}
 
 /** Younger bands hear a slower voice, and nobody is rushed. */
 const BAND_PACE: Record<string, number> = {
@@ -43,6 +55,8 @@ const BAND_PACE: Record<string, number> = {
 const PERSONA: Record<NarratorId, { rate: number; pitch: number }> = {
   kip: { rate: 1, pitch: 1.02 },
   sprout: { rate: 0.94, pitch: 1.3 },
+  nova: { rate: 1.08, pitch: 1.14 },
+  bramble: { rate: 0.9, pitch: 0.82 },
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
@@ -192,28 +206,118 @@ export function activeWordIndex(text: string, charIndex: number): number {
   return active
 }
 
-const PREFERRED_VOICES = [/samantha/i, /aria/i, /jenny/i, /zira/i, /google us english/i, /natural/i]
+/**
+ * A voice family to look for first, per narrator, so four readers do not come
+ * out as one voice with a different speed on a device that has several.
+ */
+const NARRATOR_VOICE_HINTS: Record<NarratorId, RegExp[]> = {
+  kip: [/samantha/i, /aria/i, /jenny/i, /google us english/i, /natural/i],
+  sprout: [/zira/i, /moira/i, /susan/i, /google uk english female/i],
+  nova: [/victoria/i, /tessa/i, /female/i, /google uk english/i],
+  bramble: [/daniel/i, /david/i, /george/i, /alex/i, /male/i],
+}
+
+/**
+ * Hand the installed voices out to the narrators so they sound different. Each
+ * one first takes the closest voice in its own family (Kip the warm read,
+ * Bramble the low one); whatever is left is spread over the rest, so no two
+ * narrators share a voice unless the device has fewer voices than narrators.
+ */
+export function narratorVoices(
+  voices: SpeechSynthesisVoice[],
+): Record<NarratorId, SpeechSynthesisVoice | null> {
+  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'))
+  const pool = english.length ? english : voices
+  const local = pool.filter((voice) => voice.localService)
+  const ranked = local.length ? local : pool
+  const used = new Set<string>()
+  const out = {} as Record<NarratorId, SpeechSynthesisVoice | null>
+
+  for (const narrator of NARRATORS) {
+    const hit = (NARRATOR_VOICE_HINTS[narrator.id] ?? [])
+      .map((pattern) => ranked.find((voice) => pattern.test(voice.name) && !used.has(voice.voiceURI)))
+      .find(Boolean)
+    if (hit) {
+      used.add(hit.voiceURI)
+      out[narrator.id] = hit
+    }
+  }
+
+  for (const narrator of NARRATORS) {
+    if (out[narrator.id] !== undefined) continue
+    const next = ranked.find((voice) => !used.has(voice.voiceURI)) ?? ranked[0] ?? null
+    if (next) used.add(next.voiceURI)
+    out[narrator.id] = next
+  }
+  return out
+}
 
 /**
  * Choose the voice for a narrator: the listener's pick if it is still
- * installed, otherwise the best English voice this browser offers.
+ * installed, otherwise the sharing above.
  */
 export function pickVoice(
   voices: SpeechSynthesisVoice[],
   voiceURI: string | null,
+  narrator: NarratorId = DEFAULT_VOICE.narrator,
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null
   if (voiceURI) {
     const chosen = voices.find((voice) => voice.voiceURI === voiceURI)
     if (chosen) return chosen
   }
-  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'))
-  const pool = english.length ? english : voices
-  for (const pattern of PREFERRED_VOICES) {
-    const hit = pool.find((voice) => pattern.test(voice.name))
-    if (hit) return hit
-  }
-  return pool.find((voice) => voice.localService) ?? pool[0] ?? null
+  return narratorVoices(voices)[narrator] ?? null
+}
+
+/**
+ * Voices the engine itself calls natural, neural, premium or enhanced sound far
+ * better than the old formant ones, so they are offered first.
+ */
+const NATURAL_HINT = /natural|neural|premium|enhanced|siri/i
+
+export function isNaturalVoice(voice: { name: string }): boolean {
+  return NATURAL_HINT.test(voice.name)
+}
+
+export interface VoiceOption {
+  uri: string
+  /** "Samantha · en-US · natural" — what the parent picker shows. */
+  label: string
+  lang: string
+  natural: boolean
+  /** Installed on this device, so it works with the network off. */
+  local: boolean
+}
+
+/**
+ * Every installed voice for the parent picker, best first: natural, then
+ * English, then local, then by name. Every language is listed, because a
+ * family that installed another language should still be able to pick it.
+ */
+export function voiceOptions(voices: SpeechSynthesisVoice[]): VoiceOption[] {
+  const rank = (voice: SpeechSynthesisVoice) => [
+    isNaturalVoice(voice) ? 0 : 1,
+    voice.lang.toLowerCase().startsWith('en') ? 0 : 1,
+    voice.localService ? 0 : 1,
+  ]
+  return [...voices]
+    .sort((left, right) => {
+      const a = rank(left)
+      const b = rank(right)
+      for (let index = 0; index < a.length; index += 1) {
+        if (a[index] !== b[index]) return a[index] - b[index]
+      }
+      return left.name.localeCompare(right.name)
+    })
+    .map((voice) => ({
+      uri: voice.voiceURI,
+      lang: voice.lang,
+      natural: isNaturalVoice(voice),
+      local: voice.localService,
+      label: [voice.name, voice.lang, isNaturalVoice(voice) ? 'natural' : null, voice.localService ? null : 'online']
+        .filter(Boolean)
+        .join(' · '),
+    }))
 }
 
 /** True when this browser exposes the on-device speech engine. */

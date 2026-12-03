@@ -36,8 +36,8 @@ export function Welcome() {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3 px-4 py-5 sm:px-7">
-        <div className="flex items-center gap-3">
+      <header className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-7">
+        <div className="flex min-w-0 items-center gap-3">
           <Crest className="h-12 w-auto" wordmark={false} />
           <div className="leading-none">
             <p className="text-[17px] font-black tracking-[0.14em]">AETHERA</p>
@@ -53,7 +53,9 @@ export function Welcome() {
               </Button>
             </Link>
           )}
-          <Chip tone="lime">Free forever</Chip>
+          <Chip tone="lime" className="hidden sm:inline-flex">
+            Free forever
+          </Chip>
           <Chip tone="paper" className="hidden sm:inline-flex">
             No ads · no accounts
           </Chip>

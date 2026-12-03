@@ -143,12 +143,14 @@ export function Session() {
   }, [phase, progress?.blockIndex, subject, standard, band])
 
   const finish = useCallback(
-    (feel: SessionFeel) => {
-      if (!progress) return
-      const blocks = SESSION_BLOCKS.map((entry) => ({ block: entry.id, seconds: progress.blockSeconds[entry.id] ?? 0 }))
+    // `final` lets the auto-finish bank the close block first and finish from
+    // that same snapshot; reading the old `progress` there lost its seconds.
+    (feel: SessionFeel, final: SessionProgress | null = progress) => {
+      if (!final) return
+      const blocks = SESSION_BLOCKS.map((entry) => ({ block: entry.id, seconds: final.blockSeconds[entry.id] ?? 0 }))
       const minutes = Math.max(1, Math.round(blocks.reduce((sum, entry) => sum + entry.seconds, 0) / 60))
-      finishSession(subject, progress.missionScore, progress.missionTotal || 10, minutes * 60, { blocks, feel })
-      setSummary({ score: progress.missionScore, total: progress.missionTotal || 10, feel, blocks, minutes })
+      finishSession(subject, final.missionScore, final.missionTotal || 10, minutes * 60, { blocks, feel })
+      setSummary({ score: final.missionScore, total: final.missionTotal || 10, feel, blocks, minutes })
       clearSession()
       setProgress(null)
       setPhase('done')
@@ -168,9 +170,11 @@ export function Session() {
       const missionTotal = current.id === 'mission' ? progress.missionTotal || questions.length : progress.missionTotal
 
       if (progress.blockIndex + 1 >= SESSION_BLOCKS.length) {
-        // The close has run out: bank the block and finish with what we have.
-        setProgress({ ...progress, completed: blocksDone, blockSeconds, missionScore, missionTotal, blockStartedAt: null })
-        finish(progress.feel ?? 'ok')
+        // The close has run out: bank the block and finish from the same
+        // snapshot, so its seconds and the mission totals are the real ones.
+        const banked = { ...progress, completed: blocksDone, blockSeconds, missionScore, missionTotal, blockStartedAt: null }
+        setProgress(banked)
+        finish(progress.feel ?? 'ok', banked)
         return
       }
       setProgress({
@@ -298,6 +302,35 @@ export function Session() {
   }, [spokenCard?.id, voicePrefs.autoRead])
 
   useEffect(() => () => stop(), [stop])
+
+  // The same 1–4 and Enter keys as a mission, so the 20-minute block is not
+  // the one question surface that needs a mouse.
+  useEffect(() => {
+    if (phase !== 'run' || !progress) return
+    const blockId = SESSION_BLOCKS[progress.blockIndex]?.id
+    if (blockId !== 'warm' && blockId !== 'mission') return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      if (event.key === 'Enter') {
+        if (picked !== null) {
+          event.preventDefault()
+          nextQuestion()
+        }
+        return
+      }
+      const slot = Number(event.key)
+      if (slot < 1 || slot > 4 || picked !== null) return
+      const option = questions[qIndex]?.options[slot - 1]
+      if (!option) return
+      event.preventDefault()
+      answer(option)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, progress?.blockIndex, qIndex, picked, questions])
 
   if (!profile) return null
 

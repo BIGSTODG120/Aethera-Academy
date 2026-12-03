@@ -38,10 +38,11 @@ Then the work leaves the screen: tracing letters, digits and numbers to 100; a r
 - **20,000 questions**, banded K–2 through 9–12.
 - **Missions and momentum:** ten-question missions, XP, streaks, ranks, the Field Kit.
 - **Kip Coach:** an on-device tutor, not a cloud model.
-- **Read aloud:** Kip and Sprout narrate every question, option and reason with the device's own voices.
+- **Read aloud:** four narrators — Kip, Sprout, Nova and Bramble — read every question, option and reason with the device's own voices. The voice picker lists every voice installed on the device, natural ones first; `docs/voice-guide.md` shows how to add more for free, without the generic defaults.
 - **The studios:** Trace, Art, Music, Learn & Build projects, the 20-minute Session.
 - **The print stack:** practice sheets, tracing, word builder, cut-out cards, certificates, the portfolio report.
 - **The family corner:** local profiles, a PIN, work samples, a printable report.
+- **Optional background music:** two looped tracks that ship with the build, off until a grown-up turns them on in the parent corner, with their own volume. Sources and licences are in `docs/music-credits.md`.
 
 ## Watch the walkthrough
 
@@ -102,7 +103,7 @@ running app.
 
 ## Take it
 
-No install. No account. No download.
+No app store. No account. No sign-up.
 
 **[Open the academy →](https://bigstodg120.github.io/Aethera-Academy/)**
 
@@ -110,7 +111,9 @@ No install. No account. No download.
 - **Download** — `Code → Download ZIP`, unzip, then run the commands below.
 - **Clone** — `git clone https://github.com/BIGSTODG120/Aethera-Academy.git`.
 - **Your own host** — `bun run build`, then serve `dist/client` from any static host, CDN, or Cloudflare Worker.
-- **Offline** — after the first load, the browser build keeps working. Progress stays on the device.
+- **Offline** — the built copy is an installable app: one online visit, then the service worker keeps the
+  shell, the fonts and every asset on the device. It opens, runs a mission and prints with the network
+  off, and *Add to Home Screen* puts it on a tablet like any other app. Progress stays on the device.
 
 ## Run it
 
@@ -220,12 +223,15 @@ strip and the subject carries over.
 
 ## Read aloud
 
-Kip and Sprout can read the academy to a child who cannot read it yet.
+Four narrators can read the academy to a child who cannot read it yet.
 
 - **Every question surface has a listen button:** missions, the 20-minute
   block, Kip Coach, flashcards, and the public try-a-question demo.
-- **Two narrators.** Kip is warm and steady; Sprout is slower and higher for
-  the newest readers. The parent corner picks between them and tests the voice.
+- **Four narrators.** Kip is warm and steady, Sprout is slower and higher for
+  the newest readers, Nova is bright and quick, and Bramble is low and
+  storybook-slow. Each one claims a different installed voice, so they do not
+  all come out as one voice with a different speed. The parent corner picks
+  between them, tests the voice and can pin one specific device voice.
 - **The whole item, not just the stem.** The options are read with their
   numbers or letters, and after an answer the reason is read too, so a child
   who cannot decode the explanation still hears why.
@@ -384,7 +390,15 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   gate first, then jobs K and A, with the verified counts, the A–K
   value/cost ranking and a ready prompt for the next chat.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts` and
-  `postbuild.mjs`.
+  `postbuild.mjs` (which also stamps the offline worker with its build id and
+  the list of files to keep).
+- `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`,
+  `public/icon-maskable-512.png` — the install metadata and icons.
+- `src/app/academy/music.ts` — the background tracks, their credits and licences, and the stored music preference; the player is `src/app/components/MusicProvider.tsx`.
+- `docs/voice-guide.md` — how to install more female and male voices on Windows, Mac, iPhone and Android, and which of them this app can actually see.
+- `public/sw.js` — the offline worker, registered from `src/main.tsx` only in a
+  built copy: page loads go to the network first, hashed assets come from the
+  cache, and nothing but a GET is ever touched.
 - `src/app/components/KipMascot.tsx` — Kip's reaction states and Sprout.
 - `src/app/academy/words.ts` — the word-builder deck (word + clue).
 - `src/app/components/Crest.tsx` — the crest, wordmark lockup and Kip line art

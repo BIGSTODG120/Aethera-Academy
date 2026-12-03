@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { AcademyProvider, useAcademy } from './academy/store'
 import { Shell } from './components/Shell'
+import { MusicProvider } from './components/MusicProvider'
 import { SoundProvider } from './components/SoundProvider'
 import { VoiceProvider } from './components/VoiceProvider'
 import { Art } from './pages/Art'
@@ -40,6 +41,7 @@ export function App() {
   return (
     <AcademyProvider>
       <SoundProvider>
+      <MusicProvider>
       <VoiceProvider>
       <BrowserRouter basename={basename}>
         <Routes>
@@ -74,6 +76,7 @@ export function App() {
         </Routes>
       </BrowserRouter>
       </VoiceProvider>
+      </MusicProvider>
       </SoundProvider>
     </AcademyProvider>
   )

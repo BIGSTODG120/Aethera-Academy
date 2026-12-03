@@ -4,12 +4,16 @@ import {
   activeWordIndex,
   cleanForSpeech,
   DEFAULT_VOICE,
+  isNarrator,
   narrationTone,
+  NARRATORS,
+  narratorVoices,
   pickVoice,
   speechChunks,
   spokenOptions,
   spokenQuestion,
   spokenResult,
+  voiceOptions,
 } from '../src/app/academy/voice'
 
 const QUESTION = {
@@ -109,6 +113,14 @@ describe('narrator tone', () => {
     expect(sprout.rate).toBeLessThan(kip.rate)
   })
 
+  test('every narrator reads at its own pace and pitch', () => {
+    const tones = NARRATORS.map((narrator) => {
+      const tone = narrationTone(narrator.id, '3-5')
+      return `${tone.rate}/${tone.pitch}`
+    })
+    expect(new Set(tones).size).toBe(NARRATORS.length)
+  })
+
   test('the pace setting is clamped, so no voice is unusable', () => {
     expect(narrationTone('kip', '3-5', 9).rate).toBeLessThanOrEqual(1.6)
     expect(narrationTone('kip', '3-5', 0).rate).toBeGreaterThanOrEqual(0.5)
@@ -133,8 +145,62 @@ describe('voice picking', () => {
     expect(pickVoice([], null)).toBeNull()
   })
 
+  test('four narrators do not share one installed voice', () => {
+    const voices = ['Alpha', 'Bravo', 'Charlie', 'Delta'].map((name) => fake(name, 'en-US'))
+    const picked = NARRATORS.map((narrator) => pickVoice(voices, null, narrator.id)?.name)
+    expect(new Set(picked).size).toBe(NARRATORS.length)
+  })
+
+  test('each narrator takes the voice family it is written for', () => {
+    const voices = ['Daniel', 'Samantha', 'Karen', 'Fred'].map((name, index) =>
+      fake(name, index === 0 ? 'en-GB' : 'en-US'),
+    )
+    const picked = narratorVoices(voices)
+    expect(picked.kip?.name).toBe('Samantha')
+    expect(picked.bramble?.name).toBe('Daniel')
+    expect(new Set(Object.values(picked).map((voice) => voice?.name)).size).toBe(NARRATORS.length)
+  })
+
   test('the default preferences are quiet until asked', () => {
     expect(DEFAULT_VOICE.autoRead).toBe(false)
     expect(DEFAULT_VOICE.narrator).toBe('kip')
+  })
+
+  test('a stored narrator is only trusted when this build knows it', () => {
+    expect(isNarrator('bramble')).toBe(true)
+    expect(isNarrator('sprout')).toBe(true)
+    expect(isNarrator('nope')).toBe(false)
+    expect(isNarrator(null)).toBe(false)
+  })
+})
+
+describe('the voice list a grown-up picks from', () => {
+  const voice = (name: string, lang: string, local = true) =>
+    ({ name, lang, localService: local, voiceURI: name, default: false }) as SpeechSynthesisVoice
+
+  test('natural voices come first, then English, then any other language', () => {
+    const options = voiceOptions([
+      voice('Microsoft David', 'en-US'),
+      voice('Google español', 'es-ES'),
+      voice('Ava (Premium)', 'en-US'),
+      voice('Microsoft Hazel', 'en-GB'),
+    ])
+    expect(options.map((option) => option.uri)).toEqual([
+      'Ava (Premium)',
+      'Microsoft David',
+      'Microsoft Hazel',
+      'Google español',
+    ])
+  })
+
+  test('each entry says its language and whether it needs the network', () => {
+    const [option] = voiceOptions([voice('Sonia Online (Natural)', 'en-GB', false)])
+    expect(option.natural).toBe(true)
+    expect(option.local).toBe(false)
+    expect(option.label).toBe('Sonia Online (Natural) · en-GB · natural · online')
+  })
+
+  test('no installed voices is an empty list, not a crash', () => {
+    expect(voiceOptions([])).toEqual([])
   })
 })

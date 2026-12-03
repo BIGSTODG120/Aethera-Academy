@@ -96,7 +96,7 @@ export function Flashcards() {
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-ink-faint">Play · Flashcards</p>
           <h1 className="mt-1 text-[30px] font-black leading-none tracking-[-0.03em]">Flip it till it sticks.</h1>
         </div>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <Field label="Lab">
             <Select
               value={subjectId}

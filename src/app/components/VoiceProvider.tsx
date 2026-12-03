@@ -110,7 +110,9 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
         options.band ?? data.profile?.ageBand ?? '3-5',
         prefs.rate,
       )
-      const voice = pickVoice(voices, prefs.voiceURI)
+      // The narrator asked for here wins: testing Sprout must sound like Sprout,
+      // not like whichever voice Kip was using.
+      const voice = pickVoice(voices, prefs.voiceURI, options.narrator ?? prefs.narrator)
       endRef.current = options.onEnd ?? null
 
       setSpeaking(true)

@@ -1,0 +1,257 @@
+AETHERA ACADEMY — WHAT IS IMPLEMENTED
+Plain text. Internal record. Not published with the site.
+Written 2026-12-03.
+
+This file lists only work that is in the repository and was checked. It does
+not repeat the strategy brief and does not claim anything that was not run.
+
+
+--------------------------------------------------------------------------
+1. WHAT THE PRODUCT IS (unchanged)
+--------------------------------------------------------------------------
+Free K-12 practice academy. 14 labs, 20,000 banked questions, four grade bands
+(K-2, 3-5, 6-8, 9-12), a print studio, an on-device tutor and a parent corner.
+
+Hard rules that still hold:
+- No accounts, no server, no analytics, no tracking.
+- Every learner profile, answer, streak and voice setting stays in this
+  browser's local storage.
+- The question bank is generated deterministically from source, so every
+  device builds the identical 20,000 questions.
+- Speech uses the voices already installed on the device. Nothing is recorded
+  and nothing is sent anywhere.
+
+
+--------------------------------------------------------------------------
+2. INSTALLABLE AND OFFLINE (build-plan item 3)
+--------------------------------------------------------------------------
+What was added:
+- public/manifest.webmanifest — name, short name, standalone display,
+  background/theme #f6f2e7, relative start_url and scope, three icons.
+- public/icon-192.png, public/icon-512.png, public/icon-maskable-512.png —
+  the fox mark from the favicon, drawn at 192, 512 and a maskable 512 with the
+  art inside the 80% safe zone.
+- public/sw.js — a hand-rolled service worker, no dependency, about 110 lines.
+  It precaches the app shell and every built asset, answers a page load from
+  the network first (so a deploy is picked up immediately and HTML is never
+  stale), answers hashed assets from the cache first, and returns early for
+  anything that is not a GET or is not same-origin.
+- src/main.tsx — one registration, under import.meta.env.BASE_URL, only in a
+  production build. The dev server is never cached.
+- index.html — manifest link, apple-touch-icon, apple mobile web app meta.
+- scripts/postbuild.mjs — after the build it stamps the worker with a hash of
+  the build plus the full list of files to keep. A new deploy therefore gets a
+  new cache name, and the old cache is deleted on activate.
+
+Paths: everything is relative to the manifest and the worker's own scope, so
+the same build works at the site root and under /Aethera-Academy/ on GitHub
+Pages. The precache list is written with the base prefix already applied.
+
+Offline behaviour:
+- First visit online: shell, JS, CSS, fonts and icons are stored (11 files).
+- Network off, reload: the app opens from the cache.
+- Network off, deep link (for example /Aethera-Academy/quest/math): the cached
+  shell loads and the router renders the route.
+- Network off, answer a question: it scores and saves locally.
+- A non-GET request is never intercepted and never stored. The app makes none.
+
+
+--------------------------------------------------------------------------
+3. READ ALOUD: FOUR NARRATORS
+--------------------------------------------------------------------------
+- src/app/academy/voice.ts — pure speech helpers plus four narrators:
+  Kip (warm, steady), Sprout (slow, higher), Nova (bright, quick),
+  Bramble (low, storybook-slow). Each has its own rate and pitch, still scaled
+  by grade band (K-2 is read slowest) and by the parent's pace setting.
+- narratorVoices() hands the installed voices out so the narrators sound
+  different: each narrator first claims a voice from its own family (Samantha
+  for Kip, Daniel for Bramble, and so on), and whatever is left is spread over
+  the rest. Four narrators never share one voice unless the device has fewer
+  than four voices.
+- pickVoice(voices, voiceURI, narrator) honours the narrator actually being
+  tested, so testing Sprout sounds like Sprout rather than like Kip.
+- Parent -> Settings -> Read aloud: four narrator cards, each one speaks when
+  tapped; auto-read on/off; pace Slow/Steady/Quick; a list of this device's
+  English voices plus "Best available"; and "Test the voice".
+- The chosen narrator is validated when the vault loads, so an unknown id falls
+  back to Kip instead of breaking the panel.
+- Offline suits speech: the device's own speech engine is used, so read-aloud
+  works with no network at all.
+
+
+--------------------------------------------------------------------------
+4. CODE REVIEW — FINDINGS AND FIXES IN THIS PASS
+--------------------------------------------------------------------------
+1) DATA LOSS (worst): a v4 vault was destroyed on first boot.
+   Version 4 stored the same learner list as version 5, under its own key, but
+   the loader fed the whole v4 vault to the single-learner migration, which
+   rejected it, then the mount effect wrote an empty vault over the v5 key.
+   A learner with 340 XP and a PIN vanished on one page load.
+   Fix: src/app/academy/store.tsx now reads v5, then v4 (same learner list),
+   then v3/v2 (single learner), and only overwrites storage after something
+   real has changed. A corrupt v5 also falls back to the older key instead of
+   booting empty.
+   Guard: tests/store.test.ts, six tests, including "a v4 learner list
+   migrates instead of being wiped" and "an empty v5 vault stays empty instead
+   of resurrecting an old key".
+
+2) HEADER OVERFLOW, 640-890 px wide, on every page.
+   The six nav links turned on at 640 px and could not shrink, so the XP chip
+   was pushed past the edge (measured +136 px at 700, +143 px at 768).
+   Fix: src/app/components/Shell.tsx shows the desktop nav from lg (1024 px),
+   the bottom bar carries navigation below that, the rank chip waits for xl,
+   and the wordmark and right-hand group never shrink. Measured again: 0 px
+   overflow at 700, 1024 and 1280.
+
+3) THE PUBLIC LANDING PAGE OVERFLOWED ON A PHONE (112 px at 360).
+   Fix: src/app/pages/Welcome.tsx — the header wraps, the crest block can
+   shrink, and the "Free forever" chip is hidden below sm. Measured: 0 px
+   overflow at 360.
+
+4) ONE THROW WHITE-SCREENED THE WHOLE APP.
+   Fix: src/app/components/ErrorBoundary.tsx, wrapped around the routed view in
+   Shell, so the nav and footer survive. It shows what broke, a Reload button
+   and a Home link. Verified by making Services throw: the fallback rendered
+   with the nav intact; the throw was removed and the page rendered again.
+
+5) OFFLINE HOLE AT THE URL THE APP LINKS TO.
+   The Home link renders /Aethera-Academy (no trailing slash), which sits just
+   outside the worker's scope, so a refresh or a shared link at that URL could
+   not be answered offline.
+   Fix: src/main.tsx rewrites that one URL to /Aethera-Academy/ before the
+   router or the worker sees it.
+
+6) THE 20-MINUTE BLOCK WAS MOUSE-ONLY.
+   Fix: src/app/pages/Session.tsx accepts 1-4 to answer and Enter for the next
+   question, the same as a mission. Verified: key "1" answered a warm-up
+   question and Enter advanced to question 2.
+
+7) THE PUBLIC DEMO HAD NO KEYS.
+   Fix: src/app/components/TryQuestion.tsx accepts 1-4 and Enter.
+
+8) FLASHCARDS OVERFLOWED 10 px AT 360.
+   Fix: the lab picker row wraps.
+
+9) SESSION ACCOUNTING DRIFTED WHEN A BLOCK RAN OUT.
+   The auto-finish banked the close block and then finished from the previous
+   state, so the close's seconds and the mission totals could be stale.
+   Fix: finish() now takes the snapshot it should finish from, and the
+   auto-finish passes the banked one.
+
+10) NO SKIP LINK, NO LANDMARK TARGET.
+    Fix: Shell has a "Skip to content" link that appears on keyboard focus and
+    main now has id="main". Active nav items report aria-current="page" (the
+    router does this), confirmed in the browser.
+
+11) DUPLICATED NAV LIST.
+    The desktop and phone bars had two copies of the same six links.
+    Fix: one NAV list in Shell.tsx feeds both.
+
+12) REPEATED NARRATOR LOOKUP.
+    Fix: narratorName() in voice.ts, used by Parent and Quest instead of an
+    inline find in each.
+
+
+--------------------------------------------------------------------------
+5. OPTIONAL BACKGROUND MUSIC
+--------------------------------------------------------------------------
+What was added:
+- src/app/academy/music.ts — the track list with credit and licence per file,
+  and the stored music preference (on/off, track, volume). Off by default, and
+  a stored preference is validated on load like every other setting.
+- src/app/components/MusicProvider.tsx — one looped <audio> element, created
+  from the build itself. Volume is applied without restarting the track. If the
+  browser refuses to play, the switch turns itself back off instead of lying.
+- A music button in the header (next to the sound-effects switch) and a
+  Background music panel in Parent -> Settings: on/off, track picker, volume.
+  Music volume is its own setting, separate from sound effects.
+- The files live in public/music/, so they are precached by the offline worker
+  and play with the network off. No streaming, no tracking.
+- A fresh page load never autoplays. If the browser refuses to start the track
+  (what it does when there has been no tap), the switch returns to off instead
+  of showing music that is not playing. Pressing it again starts the track.
+
+Tracks included (the two whose licence can be shown):
+1. prettyjohn1-kids-kids-music-604448.mp3 — "Playground" — prettyjohn1 via
+   Pixabay — Pixabay Content License.
+2. bombinsound-happy-kids-background-music-15-second-499550.mp3 — "Happy kids
+   (15 seconds)" — BombinSound via Pixabay — Pixabay Content License.
+
+The Pixabay Content License allows free commercial and non-commercial use in a
+larger work, without attribution, and forbids distributing the audio on its own
+(a music pack, a stock library, or a product whose main value is the tracks).
+Background music behind lessons is the allowed use; credit is given in the app
+and in docs/music-credits.md anyway. Terms: pixabay.com/service/license-summary.
+
+Not included, and why: p_11260067_77.mp3, p_26188007_503.mp3 and
+p_26450272_672.mp3. Their names identify no source and their only ID3 tag is
+the encoder (Lavf59.27.100), so there is no way to prove they may be
+redistributed in a public repository. To add one: drop it in public/music/, add
+its entry to MUSIC_TRACKS with credit and licence, and add a row to
+docs/music-credits.md.
+
+
+--------------------------------------------------------------------------
+6. MORE FEMALE AND MALE VOICES
+--------------------------------------------------------------------------
+What changed:
+- Parent -> Settings -> "Voice on this device" now lists EVERY installed
+  voice, not only the English ones, best first: voices the engine calls
+  natural/neural/premium/enhanced, then English, then local, then by name.
+  Each row shows its language and whether it needs the network, so a family
+  that installed Spanish or British voices can actually pick them.
+- docs/voice-guide.md is the step-by-step way to install free extra voices per
+  platform, and says plainly which ones this app can and cannot see.
+
+What is actually available, honestly:
+- Windows: Settings -> Time & Language -> Speech -> Manage voices -> Add
+  voices installs free language packs (about 50 languages, female and male
+  each). These ARE visible to Chrome/Edge and therefore to the academy.
+- Windows "natural" voices (Jenny, Aria, Guy, Sonia, Ryan, Neerja, Prabhat)
+  install from Settings -> Accessibility -> Narrator -> Add natural voices and
+  work offline, but Microsoft does not publish them to SAPI 5, which is the
+  list browsers read. They normally do NOT appear here. That is a Windows
+  limit, not an academy bug.
+- iPhone/iPad/Mac: Accessibility -> Spoken Content -> Voices, then download
+  the Enhanced or Premium version of Ava, Samantha, Zoe, Tom, Alex, Daniel,
+  Karen, Moira, Tessa, Serena and others. These DO appear and are the best
+  free quality this app can use.
+- Android: Google Text-to-speech -> Install voice data, per language.
+- Windows third-party SAPI 5 voices (RHVoice free; IVONA, CereProc, Acapela,
+  VoicedByMe paid) also appear, because they register with SAPI 5.
+- No cloud voice was added. speechgen.io and similar are paid online services:
+  they would add a server, an account and a per-character cost, and break the
+  promise that nothing leaves the device.
+
+
+--------------------------------------------------------------------------
+7. CHECKS RUN
+--------------------------------------------------------------------------
+bun run typecheck                   0 errors
+bun test tests                      93 pass, 0 fail, 11 files
+bun run build                       0 errors, default base
+bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 13 assets precached
+Offline: built copy served like GitHub Pages, loaded once, then the server was
+stopped. Reload, deep link and a scored question all worked from the cache.
+Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.
+
+
+--------------------------------------------------------------------------
+8. NOT DONE / NOT VERIFIED
+--------------------------------------------------------------------------
+- Lighthouse was not run; "installable" is verified structurally (manifest,
+  icons, worker, scope, precache), not by its audit.
+- Real audio was not heard. The speech queue was verified against a stubbed
+  speech engine, which records text, voice, rate and pitch.
+- Print with the network off was not exercised.
+- Background music is wired for the two Pixabay tracks only; the three p_*
+  files stay out until their source is confirmed (see section 5).
+- Windows Narrator natural voices were not verified on this machine: they are
+  not exposed to browsers, so the guide says so instead of promising them.
+- Every route was opened and checked for errors in the built copy, but the
+  labs were not played to completion one by one; the keyboard path, scoring,
+  session finish and print routes were exercised.
+- No cloud text-to-speech was used. speechgen.io is a paid cloud service: it
+  would break the no-server rule and could not cover 20,000 questions. The four
+  narrators still speak with the device's own installed voices.
+- The brief (Aethera-Product-Brief.txt, project root) stays out of the site build.

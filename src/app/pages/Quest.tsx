@@ -16,7 +16,7 @@ import {
 import { skillLabel } from '../academy/skills'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
-import { spokenOptions, spokenResult } from '../academy/voice'
+import { narratorName, spokenOptions, spokenResult } from '../academy/voice'
 import { Celebration } from '../components/Celebration'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { ListenButton, ReadAlongText } from '../components/ReadAlong'
@@ -354,8 +354,8 @@ export function Quest() {
               />
               <span className="text-[11px] font-bold text-ink-faint">
                 {voicePrefs.autoRead
-                  ? `${voicePrefs.narrator === 'sprout' ? 'Sprout' : 'Kip'} reads every question here.`
-                  : 'Kip and Sprout can read the question, the options and the reason.'}
+                  ? `${narratorName(voicePrefs.narrator)} reads every question here.`
+                  : 'A narrator can read the question, the options and the reason.'}
               </span>
             </div>
           )}

@@ -425,6 +425,6 @@ link and it works."
   src/app/components/TryQuestion.tsx     public demo read-aloud
   src/app/pages/Home.tsx                 one-tap "Read to me" switch
   tests/voice.test.ts                    helper tests
-  docs/aethera-product-brief.txt         this file (repo only, not published)
+  Aethera-Product-Brief.txt              this file (repo only, not published)
 
 End of brief.

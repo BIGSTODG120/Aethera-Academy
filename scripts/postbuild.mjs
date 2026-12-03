@@ -1,7 +1,12 @@
 // Strips files the Sites uploader refuses (hidden files and source maps)
 // from the build output, so `deploy.json` can point straight at dist/.
-import { readdirSync, rmSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+//
+// Then stamps the build id and the precache list into dist/client/sw.js: the
+// worker needs to know every asset it must keep on the device, and a new id per
+// build is what retires the previous cache on the next visit.
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 function clean(dir) {
@@ -15,4 +20,38 @@ function clean(dir) {
   }
 }
 
-clean(fileURLToPath(new URL('../dist', import.meta.url)))
+const dist = fileURLToPath(new URL('../dist', import.meta.url))
+clean(dist)
+
+const client = join(dist, 'client')
+const htmlPath = join(client, 'index.html')
+const swPath = join(client, 'sw.js')
+
+if (existsSync(htmlPath) && existsSync(swPath)) {
+  const html = readFileSync(htmlPath, 'utf8')
+  // The same build is served from the site root and from /Aethera-Academy/, so
+  // the asset prefix is read back from the HTML instead of assumed.
+  const prefix = /(?:src|href)="([^"]*?)assets\//.exec(html)?.[1] ?? '/'
+
+  const files = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) {
+        walk(path)
+        continue
+      }
+      const built = relative(client, path).split(sep).join('/')
+      if (built === 'index.html' || built === 'sw.js') continue
+      files.push(prefix + built)
+    }
+  }
+  walk(client)
+
+  const precache = files.sort()
+  const build = createHash('sha256').update(html).update(precache.join('\n')).digest('hex').slice(0, 12)
+  const stamp = `self.__AETHERA__=${JSON.stringify({ build, precache })};\n`
+  const source = readFileSync(swPath, 'utf8')
+  writeFileSync(swPath, stamp + source, 'utf8')
+  console.log(`service worker: build ${build}, ${precache.length} assets precached`)
+}

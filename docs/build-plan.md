@@ -107,7 +107,7 @@ bands of math (151), science (58), money (44), engineering (43) and social (41)
 need hand-authored kindergarten content, not more variants of the same
 generators: that is the next content job.
 
-### 3. Offline / installable PWA
+### 3. Offline / installable PWA ✓ done
 
 **Why:** the pitch is on-device, no accounts, no tracking, yet the app needs the
 network on every launch: no manifest, no service worker. A kid on a school tablet
@@ -131,6 +131,21 @@ DevTools offline, reload, run one quest.
 dev dependency; a hand-rolled ~40-line worker avoids it), never cache stale HTML
 for the SPA fallback, bump the cache version on deploy.
 
+**Done.** No dependency was added. `public/manifest.webmanifest` is
+`display: standalone` on `#f6f2e7` with relative `start_url`/`scope` and three
+PNG icons (192, 512, maskable 512) drawn from the favicon's mark;
+`public/sw.js` precaches the shell plus every built asset, goes to the network
+first on a page load so a deploy lands at once, serves hashed assets from the
+cache, and returns early for anything that is not a GET or is not same-origin.
+`src/main.tsx` registers it under `import.meta.env.BASE_URL` and only in a
+build, so the dev server never serves its own modules from a cache.
+`scripts/postbuild.mjs` stamps a hash of the build and the full file list into
+the worker, so each deploy activates a new cache and deletes the old one.
+Verified with `VITE_BASE=/Aethera-Academy/ bun run build` served as GitHub Pages
+serves it: the precache list carries the sub-path, the worker activates at
+scope `/Aethera-Academy/`, and with the server stopped a reload, a deep link to
+`/quest/math` and a scored question all still worked. Lighthouse was not run.
+
 ### 4. Test the sheet ledger (`tests/sheets.test.ts`)
 
 **Why:** the README promises "Sheets never repeat" — `src/app/academy/sheets.ts`
@@ -146,7 +161,7 @@ is read and written.
 
 **Verify:** `bun test tests/sheets.test.ts`.
 
-### 5. Route-level error boundary
+### 5. Route-level error boundary ✓ done
 
 **Why:** one throw inside a page (a bad bank question, a null profile field)
 white-screens the whole app with no way back; the only `onerror` in the repo is an
@@ -159,6 +174,12 @@ with "Reload" and "Home" and a plain message; no Sentry, no network.
 work.
 
 **Verify:** temporarily throw in a page component, load it, remove the throw.
+
+**Done.** `src/app/components/ErrorBoundary.tsx`, wrapped around the routed view
+inside `Shell`, so the header, the nav and the way home survive. It names the
+error, offers Reload and Home, and reports nothing anywhere. Verified by making
+`/services` throw: the fallback rendered with the nav intact, then the throw was
+removed and the page rendered again.
 
 ### 6. Print-layout guard (page 1 ≤ 10 in)
 
@@ -178,7 +199,7 @@ cost.
 deploy job unless the CI minutes are accepted; do not weaken the README claim to
 make it pass.
 
-### 7. Accessibility and keyboard polish
+### 7. Accessibility and keyboard polish ✓ done
 
 **Why:** parts already exist: `aria-live="polite"` in `TryQuestion`, `Coach`,
 `Session`, `Trace`; `prefers-reduced-motion` in `styles.css` and `Services.tsx`;
@@ -192,6 +213,14 @@ Quest/Session/TryQuestion.
 
 **Done when:** every question surface is answerable with the keyboard alone and the
 nav announces the current page.
+
+**Done.** `Shell` has a "Skip to content" link that appears on keyboard focus and
+`main` has `id="main"`. Active nav items already carried `aria-current="page"`
+from the router, confirmed in the browser. `focus-visible` was already styled in
+`styles.css`. The 20-minute block and the public try-a-question demo now answer
+to 1–4 and Enter like a mission, so every question surface is keyboard-playable.
+Header navigation moved to `lg` with the phone bar carrying everything below it,
+which also removed the 640–890 px overflow measured on every route.
 
 ### 8. Search across standards and labs
 
@@ -303,14 +332,18 @@ offline. *Wave 5.*
 **Read-aloud shipped.** `src/app/academy/voice.ts` holds the pure text helpers
 (symbol expansion, 220-character chunking, numbered/lettered option scripts,
 per-band narrator tone) and `src/app/components/VoiceProvider.tsx` runs the
-speech queue against the device's installed voices. Two narrators, Kip and
-Sprout, read the prompt, the options and the explanation on Quest, the
+speech queue against the device's installed voices. Four narrators — Kip,
+Sprout, Nova and Bramble — read the prompt, the options and the explanation on
+Quest, the
 20-minute block, Coach, Flashcards and the public try-a-question demo; Parent →
 Settings picks the narrator and pace, picks among installed voices, tests one,
 and turns auto-read on or off (off by default, per device). The prompt marks
 the word the engine reports through `onboundary`, and browsers with no voice
 hide the control instead of offering a dead button. `tests/voice.test.ts`
-covers the helpers and the highlight mapping (76 tests total). Offline remains open as item 3.
+covers the helpers, the narrator voices and the highlight mapping (86 tests
+total, including six vault-migration tests in `tests/store.test.ts` after a
+review pass found that a v4 vault was wiped on first boot). Offline ships as
+item 3.
 
 **E. Visual math.** Already have: the K-2 math set in `bank/early-labs.ts`.
 Build: SVG ten-frames, number lines and fraction bars generated from the
@@ -379,14 +412,14 @@ answer instead of printing it), job A (`diagnose()` in
 `src/app/academy/diagnose.ts`, trouble spots and a one-screen plan on
 `/progress`, and a `?focus=` mission that deals from the weak skill), item 2
 (the 200-question floor in reading, cyber and debate) and the read-aloud half
-of job D (Kip and Sprout narrate every question surface, with word highlighting
-and device-level voice settings; offline is still item 3).
+of job D (four narrators read every question surface, with word highlighting
+and device-level voice settings; offline ships as item 3).
 
 **Order of work:** 1) item 1, the CI gate (it protects everything after it);
 2) job K; 3) job A. One commit each, pushed to `main`.
 
-**Then:** offline (item 3), visual math (E), then writing revision (H) and the
-rest of early literacy (C). Read-aloud (the other half of D) is shipped.
+**Then:** visual math (E), then writing revision (H) and the rest of early
+literacy (C). Read-aloud (the other half of D) and offline (item 3) are shipped.
 
 **Running before every push:** `bun run typecheck`, `bun test tests`,
 `bun run audit:bands` and `bun run verify:bank`.

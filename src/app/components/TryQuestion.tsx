@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { buildQuest, type GradeBandId } from '../academy/curriculum'
 import { getStandard } from '../academy/standards'
@@ -44,6 +44,31 @@ export function TryQuestion() {
 
   const answered = picked !== null
   const correct = picked === current.answer
+
+  // The public demo answers to the same keys as a mission: 1–4 to pick,
+  // Enter for the next question.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      if (event.key === 'Enter') {
+        if (answered) {
+          event.preventDefault()
+          next()
+        }
+        return
+      }
+      const slot = Number(event.key)
+      if (slot < 1 || slot > 4 || answered) return
+      const option = current.options[slot - 1]
+      if (!option) return
+      event.preventDefault()
+      setPicked(option)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [answered, current, next])
 
   return (
     <section className="overflow-hidden rounded-[22px] border-[2.5px] border-ink bg-card shadow-[5px_5px_0_var(--color-ink)]">
