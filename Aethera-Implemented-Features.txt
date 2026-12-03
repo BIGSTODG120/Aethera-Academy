@@ -235,22 +235,48 @@ Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.
 
+All 14 labs played to completion in the built copy at /Aethera-Academy/:
+math, reading, science, social, health, money, cyber, ai, debate, music,
+engineering, trades, construction, logistics. Ten of ten questions answered in
+each, the results screen reached in each, no error boundary and no stuck screen.
+The learner was set to grade band 9-12 for the run, the only band where all 14
+labs are open; Trades, Construction and Logistics are gated at younger bands by
+design. The run left 140 test answers in the preview profile's local vault.
+
+Lighthouse 13.7.0, headless Edge 157, built copy, landing route:
+performance 73, accessibility 100, best-practices 100, SEO 100.
+Fixed because of it: --color-ink-faint #7c828c -> #666c78 and --color-blue
+#4c8cf5 -> #346ad0, so small grey text reaches 4.5:1 and white labels on blue
+do too; the 9px step label lost its 0.8 opacity. The contrast audit is clean.
+Not fixed: total blocking time 1.65 s, time to interactive 8.5 s. The
+20,000-question bank is generated at startup; splitting generation per band is
+the fix and it was not attempted here. Lighthouse has no PWA category since
+v12, so "installable" is still verified structurally only.
+
+Speech on this machine: the browser exposes Microsoft David, Mark and Zira, and
+a real utterance at rate 0.88 / pitch 1.02 fired onstart — the device engine
+runs. Nobody heard it, and onend did not arrive within 4 s.
+
+Print with the network off: the server was killed, then /worksheet and
+/certificate were loaded from cache aethera-37e74e482c45. Both rendered, the
+Print / Save PDF button and the @media print block (@page letter, 0.5in
+margin) were present, and nine .no-print nodes were in the DOM. The print
+dialogue itself was not opened.
+
 
 --------------------------------------------------------------------------
 8. NOT DONE / NOT VERIFIED
 --------------------------------------------------------------------------
-- Lighthouse was not run; "installable" is verified structurally (manifest,
-  icons, worker, scope, precache), not by its audit.
-- Real audio was not heard. The speech queue was verified against a stubbed
-  speech engine, which records text, voice, rate and pitch.
-- Print with the network off was not exercised.
+- Nobody listened to the speech. The engine started an utterance; whether it
+  sounded right through speakers is unchecked.
+- The print dialogue was not opened, so paper output is unchecked.
+- Performance: TBT 1.65 s and TTI 8.5 s, mostly the question bank built at
+  startup. Not addressed in this pass.
+- This machine has only Microsoft David and Zira installed, so Kip, Sprout,
+  Nova and Bramble share voices here; docs/voice-guide.md lists the free packs
+  that add more. Windows "natural" voices stay invisible to browsers.
 - Background music is wired for the two Pixabay tracks only; the three p_*
   files stay out until their source is confirmed (see section 5).
-- Windows Narrator natural voices were not verified on this machine: they are
-  not exposed to browsers, so the guide says so instead of promising them.
-- Every route was opened and checked for errors in the built copy, but the
-  labs were not played to completion one by one; the keyboard path, scoring,
-  session finish and print routes were exercised.
 - No cloud text-to-speech was used. speechgen.io is a paid cloud service: it
   would break the no-server rule and could not cover 20,000 questions. The four
   narrators still speak with the device's own installed voices.

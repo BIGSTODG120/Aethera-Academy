@@ -9,11 +9,13 @@
   --color-card: #fffdf6;
   --color-ink: #15161a;
   --color-ink-soft: #454a53;
-  --color-ink-faint: #7c828c;
+  /* Dark enough for 4.5:1 on paper and card: this is body-size text, not decoration. */
+  --color-ink-faint: #666c78;
 
   --color-lime: #b9ef52;
   --color-lime-deep: #47700f;
-  --color-blue: #4c8cf5;
+  /* White text on this blue must reach 4.5:1, so the accent is a shade deeper. */
+  --color-blue: #346ad0;
   --color-blue-deep: #1d4ed8;
   --color-clay: #f2a878;
   --color-clay-deep: #a4551a;

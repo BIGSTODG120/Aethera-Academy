@@ -104,7 +104,7 @@ export function Welcome() {
                 { step: 'Keep it', body: '1 printed sheet + key', tone: 'bg-clay text-ink' },
               ].map((item) => (
                 <div key={item.step} className={`rounded-[12px] border-[2px] border-ink px-2.5 py-1.5 ${item.tone}`}>
-                  <p className="text-[9px] font-black uppercase tracking-[0.14em] opacity-80">{item.step}</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.14em]">{item.step}</p>
                   <p className="text-[12px] font-extrabold leading-tight">{item.body}</p>
                 </div>
               ))}
