@@ -126,6 +126,7 @@ bun test
 bun run verify:bank
 bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, supply
 bun run audit:bands             # every question checked against its grade-band rules
+bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (see below)
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -136,6 +137,13 @@ a `404.html` copy of the shell so deep links resolve.
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds
 supply per lab, answer-position balance and prompt-length checks.
+
+`time:mission` needs Python 3 with Playwright (`python -m pip install playwright`,
+then `python -m playwright install chromium`). It loads the app in a fresh
+profile, clicks the Math card on Home and reports the shell paint, the one-time
+bank build task and the time to question 1; `BASE_URL` picks the app root and
+`RUNS` the number of cold profiles. Point it at the deployed build with
+`BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run time:mission`.
 
 ## The question bank
 
@@ -389,7 +397,8 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `docs/build-plan.md` — the ranked plan for the next expansion: the CI
   gate first, then jobs K and A, with the verified counts, the A–K
   value/cost ranking and a ready prompt for the next chat.
-- `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts` and
+- `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
+  `time-first-mission.py` timing harness, `check-trace-add.py` and
   `postbuild.mjs` (which also stamps the offline worker with its build id and
   the list of files to keep).
 - `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`,
