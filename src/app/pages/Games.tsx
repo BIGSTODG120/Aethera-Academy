@@ -46,7 +46,7 @@ const GAMES: Game[] = [
     light: true,
     meta: 'Solo practice',
     blurb: 'A real table: cushions, six pockets, friction and ball-on-ball collisions. Clear the rack in as few shots as you can.',
-    detail: 'Drag from the cue ball to aim, the length of the drag sets the power, and release to shoot. A scratch re-spots the cue ball.',
+    detail: 'Drag from the cue ball to aim, the length of the drag sets the power, and release to shoot. A scratch leaves the cue ball in hand until you press Re-spot cue.',
   },
 ]
 

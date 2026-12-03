@@ -305,7 +305,13 @@ Fool's mate for chess, the seven-move opening, forced and maximal captures,
 double jumps and kings for checkers, and pocket capture, cushion containment,
 collision separation and a deterministic rack for pool. The browser driver is
 tracked as scripts/replay-games.py (bun run replay:games; BASE_URL picks the
-app root), so the run can be repeated rather than taken on trust.
+app root), so the run can be repeated rather than taken on trust, and
+.github/workflows/pages.yml runs it against the published build after the
+review replay, so a deploy that breaks the game room turns the run red. The
+step runs only when the checked-out source ships the page and its route, the
+same gate the review replay uses, so reverting the game room does not leave
+every later deploy red; like the review replay it reloads while Pages still
+serves the previous shell.
 
 --------------------------------------------------------------------------
 7. CHECKS RUN
@@ -408,4 +414,7 @@ dialogue itself was not opened.
 - No cloud text-to-speech was used. speechgen.io is a paid cloud service: it
   would break the no-server rule and could not cover 20,000 questions. The four
   narrators still speak with the device's own installed voices.
+- The game-room step added to .github/workflows/pages.yml has not run on a real
+  deploy: the replay itself was run against the built copy, but no push has
+  executed the gated post-deploy step yet.
 - The brief (Aethera-Product-Brief.txt, project root) stays out of the site build.

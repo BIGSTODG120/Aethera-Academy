@@ -128,3 +128,23 @@ jobs:
         env:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-review.py
+
+      # The game room is a claim of its own too, gated the same way so a revert
+      # of it does not leave every later deploy red.
+      - name: Does this build ship the game room?
+        id: games
+        run: |
+          if [ -f src/app/pages/Games.tsx ] && grep -q 'path="games"' src/app/App.tsx; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "the game room is not in this build; its replay is skipped"
+          fi
+
+      # A deploy that loses a game card, a reply or the 360 px fit turns the run
+      # red here, against the copy that is actually live.
+      - name: Replay the game room on the deployed build
+        if: steps.games.outputs.present == 'true'
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-games.py
