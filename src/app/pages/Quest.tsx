@@ -71,7 +71,10 @@ export function Quest() {
     [band, focus, opens, standard, subject],
   )
 
-  const [questions, setQuestions] = useState<Question[]>(() => deal(QUEST_LENGTH))
+  // The bank is built the first time a deck is dealt — this lab's first
+  // mission. Doing that inside the click froze the lab for ~200 ms before it
+  // could paint, so the deck is dealt after the shell is on screen instead.
+  const [questions, setQuestions] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [score, setScore] = useState(0)
@@ -79,6 +82,18 @@ export function Quest() {
   const [done, setDone] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const startedAt = useRef(Date.now())
+
+  // Deal once, on mount, the way the useState initialiser used to, but in a
+  // task of its own: passive effects run after the shell has painted, so the
+  // lab is on screen before the bank build starts.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setQuestions(deal(QUEST_LENGTH))
+      startedAt.current = Date.now()
+    }, 0)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const current = questions[index]
   const light = subject?.accent === 'blue' || subject?.accent === 'ink'
@@ -267,7 +282,33 @@ export function Quest() {
     )
   }
 
-  if (!current) return null
+  if (!current) {
+    return (
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[11px] px-2.5 text-[13px] font-bold text-ink-soft hover:bg-ink/6"
+          >
+            <ChevronRight className="size-4 rotate-180" strokeWidth={3} />
+            Exit
+          </Link>
+          <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-ink-soft">
+            Grade {band}
+          </span>
+        </div>
+        <Patch className="flex items-center gap-4 p-6">
+          <KipMascot mood="idle" className="w-[72px] shrink-0" />
+          <div>
+            <h1 className="text-[20px] font-black leading-tight tracking-[-0.02em]">{subject.name}</h1>
+            <p aria-live="polite" className="mt-1 text-[12.5px] font-semibold text-ink-soft">
+              Preparing {QUEST_LENGTH} questions for grade {band}…
+            </p>
+          </div>
+        </Patch>
+      </div>
+    )
+  }
   const answered = selected !== null
   const isCorrect = selected === current.answer
 
