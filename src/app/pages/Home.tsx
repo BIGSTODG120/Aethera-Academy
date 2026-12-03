@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Volume2, Wrench } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, Layers, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Volume2, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, CORE_SUBJECTS, FUTURE_SUBJECTS, QUEST_LENGTH, SUBJECTS, computeRank, subjectOpensFor, subjectStartGrade, type Subject } from '../academy/curriculum'
@@ -92,6 +92,15 @@ export function Home() {
   const suggested = attempted.length
     ? [...attempted].sort((a, b) => scores[a.id].accuracy - scores[b.id].accuracy)[0]
     : SUBJECTS[0]
+  const reviewLabs = new Set(data.review.map((entry) => entry.subject)).size
+  const reviewByLab = SUBJECTS.map((subject) => ({
+    subject,
+    count: data.review.filter((entry) => entry.subject === subject.id).length,
+  }))
+    .filter((row) => row.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4)
+  const reviewRound = Math.min(QUEST_LENGTH, data.review.length)
 
   return (
     <div className="flex flex-col gap-5">
@@ -207,6 +216,42 @@ export function Home() {
             <Crest className="relative w-[200px]" />
           </div>
         </div>
+      </Patch>
+
+      <Patch flat className="flex flex-wrap items-center gap-4 bg-card p-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-blue">
+          <Layers className="size-5 text-white" strokeWidth={2.6} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+            Review queue · {data.review.length} {data.review.length === 1 ? 'miss' : 'misses'}
+          </p>
+          <p className="text-[15px] font-black leading-tight">
+            {data.review.length
+              ? `Every wrong answer from any lab waits here — ${reviewLabs} ${reviewLabs === 1 ? 'lab' : 'labs'} to revisit.`
+              : 'Nothing queued — every wrong answer from any lab will land here.'}
+          </p>
+          {reviewByLab.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {reviewByLab.map(({ subject, count }) => (
+                <Chip key={subject.id} tone="paper">
+                  {subject.short} · {count}
+                </Chip>
+              ))}
+            </div>
+          )}
+        </div>
+        {data.review.length > 0 ? (
+          <Link to="/review">
+            <Button variant="ink">
+              Review {reviewRound} {reviewRound === 1 ? 'miss' : 'misses'}
+            </Button>
+          </Link>
+        ) : (
+          <Link to={`/quest/${suggested.id}`}>
+            <Button variant="paper">Start a mission</Button>
+          </Link>
+        )}
       </Patch>
 
       <div className="grid gap-4 sm:grid-cols-2">

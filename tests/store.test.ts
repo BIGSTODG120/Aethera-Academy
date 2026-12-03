@@ -54,6 +54,26 @@ describe('a stored vault is never trusted blindly', () => {
     expect(vault.learners[0].sessionLog[0].seconds).toBe(600)
   })
 
+  test('a vault written before the review queue loads with an empty one', () => {
+    expect(vaultWith({}).learners[0].review).toEqual([])
+  })
+
+  test('a review entry without a known lab or a real timestamp is dropped', () => {
+    const vault = vaultWith({
+      learners: [
+        {
+          ...learner('Ada', 12),
+          review: [
+            { id: 'q1', subject: 'math', prompt: 'p', at: 1 },
+            { id: 'q2', subject: 'gone', prompt: 'p', at: 2 },
+            { id: 'q3', subject: 'math', prompt: 'p' },
+          ],
+        },
+      ],
+    })
+    expect(vault.learners[0].review.map((item) => item.id)).toEqual(['q1'])
+  })
+
   test('a PIN that is not four digits falls back to the default', () => {
     expect(vaultWith({ pin: 'abcd' }).pin).toBe('2026')
     expect(vaultWith({ pin: '12' }).pin).toBe('2026')

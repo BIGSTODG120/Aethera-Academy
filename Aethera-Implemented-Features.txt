@@ -225,10 +225,48 @@ What is actually available, honestly:
 
 
 --------------------------------------------------------------------------
+7. CROSS-LAB REVIEW QUEUE
+--------------------------------------------------------------------------
+What was added:
+- One queue per learner, in the same local vault: every wrong answer from
+  any of the 14 labs (and Kip Coach) is kept as question id, lab, prompt
+  and time. A later right answer to that question, in a lab or in review,
+  removes it, so the queue is what is still to learn rather than a record
+  of mistakes. It keeps the newest 120 and one card per question.
+- Home shows the queue with its size, how many labs it spans and up to four
+  lab counts; its button opens the round.
+- /review deals 10 cards from the queue, newest miss first and round-robin
+  across the labs, so a queue that is mostly math still opens with the
+  other labs. Each card keeps its own lab's framework label, and a short
+  queue deals fewer than 10 cards.
+- A card uses the same bank, four options, explanation, XP and streak
+  update, read-aloud and 1-4 / Enter keys as a lab. A right answer says it
+  cleared the card; a wrong one says it stays. The results screen shows the
+  score, XP earned and how many misses are left, with another round when
+  any remain.
+- No accounts and no network: the queue lives in localStorage with the rest
+  of the vault, and a vault written before this build loads with an empty
+  queue.
+- The round counts as answers (XP, streak, per-lab accuracy, activity) but
+  not as a lab session, because it is not one lab; the parent report's
+  session list stays per lab.
+
+Checked, in the built copy at /Aethera-Academy/ with a seeded vault of 12
+real misses (6 math, 4 reading, 2 science), Edge through Playwright: Home
+read "Review queue - 12 misses" with all three lab chips. The round dealt
+10 cards in the order math, ELA, science, math, ELA, science, math, ELA,
+math, ELA. Eight cards answered with the known answer cleared, the two
+answered wrong stayed, the results screen read 8/10, and the queue, Home
+and the results screen all agreed on the 4 left. No console error and no
+page error. That driver was a scratch script and is not tracked; the deck
+builder and the queue helpers are covered by tests/review.test.ts.
+
+
+--------------------------------------------------------------------------
 7. CHECKS RUN
 --------------------------------------------------------------------------
 bun run typecheck                   0 errors
-bun test tests                      93 pass, 0 fail, 11 files
+bun test tests                      110 pass, 0 fail, 12 files
 bun run build                       0 errors, default base
 bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 13 assets precached
 Offline: built copy served like GitHub Pages, loaded once, then the server was
@@ -306,7 +344,7 @@ dialogue itself was not opened.
 
 
 --------------------------------------------------------------------------
-8. NOT DONE / NOT VERIFIED
+9. NOT DONE / NOT VERIFIED
 --------------------------------------------------------------------------
 - Nobody listened to the speech. The engine started an utterance; whether it
   sounded right through speakers is unchecked.

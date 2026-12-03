@@ -37,6 +37,7 @@ Then the work leaves the screen: tracing letters, digits and numbers to 100; a r
 - **14 labs:** Math, Reading & Language, Science, Social Studies, Health & Body, Money & Ownership, Cyber Defense, AI Logic, Communication & Debate, Music, Engineering & Making, Trades & Repair, Construction & Site, Logistics & Trade.
 - **20,000 questions**, banded K–2 through 9–12.
 - **Missions and momentum:** ten-question missions, XP, streaks, ranks, the Field Kit.
+- **Cross-lab review queue:** every wrong answer from any lab lands in one queue on Home. A ten-card round works through them, mixed across the labs they came from, and a right answer clears its card.
 - **Kip Coach:** an on-device tutor, not a cloud model.
 - **Read aloud:** four narrators — Kip, Sprout, Nova and Bramble — read every question, option and reason with the device's own voices. The voice picker lists every voice installed on the device, natural ones first; `docs/voice-guide.md` shows how to add more for free, without the generic defaults.
 - **The studios:** Trace, Art, Music, Learn & Build projects, the 20-minute Session.
@@ -403,9 +404,10 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 
 - `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank, and
   the local-first progress store.
-- `src/app/pages/` — Welcome, Home, Quest, Progress, Play, Flashcards,
-  Builder, Parent, Worksheet, Coach, Rewards, Plan, Certificate, Trace, Art,
-  Music, Projects, Session (the 20-minute block) and Services.
+- `src/app/pages/` — Welcome, Home, Quest, Review (the cross-lab queue),
+  Progress, Play, Flashcards, Builder, Parent, Worksheet, Coach, Rewards, Plan,
+  Certificate, Trace, Art, Music, Projects, Session (the 20-minute block) and
+  Services.
 - `src/app/academy/bank/band-rules.ts` — the grade-band rules the bank and the
   audit share; a question that breaks its band's rules is lifted a band, never
   lowered.

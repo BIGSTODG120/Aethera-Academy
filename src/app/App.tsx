@@ -23,6 +23,7 @@ import { Services } from './pages/Services'
 import { Parent } from './pages/Parent'
 import { Progress } from './pages/Progress'
 import { Quest } from './pages/Quest'
+import { Review } from './pages/Review'
 import { Welcome } from './pages/Welcome'
 import { Worksheet } from './pages/Worksheet'
 
@@ -55,6 +56,7 @@ export function App() {
           >
             <Route index element={<Home />} />
             <Route path="quest/:trackId" element={<Quest />} />
+            <Route path="review" element={<Review />} />
             <Route path="progress" element={<Progress />} />
             <Route path="play" element={<Play />} />
             <Route path="services" element={<Services />} />

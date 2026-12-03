@@ -39,6 +39,15 @@ export interface AnswerLog {
   at: number
 }
 
+/** One question waiting in the cross-lab review queue. */
+export interface ReviewItem {
+  id: string
+  subject: SubjectId
+  /** Short copy of the prompt, so Home can name a miss without building the bank. */
+  prompt: string
+  at: number
+}
+
 export interface SessionLog {
   at: number
   seconds: number
@@ -77,6 +86,11 @@ export interface Learner {
   sessions: number
   sessionLog: SessionLog[]
   answers: AnswerLog[]
+  /**
+   * Every question the learner got wrong and has not since answered right,
+   * newest last. One shared queue across all fourteen labs.
+   */
+  review: ReviewItem[]
   /** Field Kit rewards bought with earned tokens. */
   unlocked: string[]
   /** Reward currently worn on the home page. */
@@ -142,6 +156,7 @@ const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
   sessions: 0,
   sessionLog: [],
   answers: [],
+  review: [],
   unlocked: [],
   equipped: null,
   avatar: null,
@@ -150,6 +165,27 @@ const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
   artworks: [],
   built: [],
   buildNotes: {},
+}
+
+/** Ten cards make a round; a longer queue only costs space in the vault. */
+export const REVIEW_LIMIT = 120
+
+/**
+ * Add a miss to the review queue. One card per question: a question missed
+ * twice moves to the newest end instead of appearing twice.
+ */
+export function withMiss(
+  review: ReviewItem[],
+  question: { id: string; subject: SubjectId; prompt: string },
+  at = Date.now(),
+): ReviewItem[] {
+  const entry: ReviewItem = { id: question.id, subject: question.subject, prompt: question.prompt.slice(0, 160), at }
+  return [...review.filter((item) => item.id !== entry.id), entry].slice(-REVIEW_LIMIT)
+}
+
+/** A right answer clears that question from the queue, wherever it was missed. */
+export function withoutMiss(review: ReviewItem[], id: string): ReviewItem[] {
+  return review.filter((item) => item.id !== id)
 }
 
 /** v4 vaults written before grade bands still carry the old age tracks. */
@@ -271,6 +307,23 @@ function coerceLearner(raw: unknown): Learner | null {
             SUBJECTS.some((subject) => subject.id === answer.subject)
           )
         })
+      : [],
+    review: Array.isArray(value.review)
+      ? value.review
+          .filter((entry): entry is ReviewItem => {
+            const item = entry as Partial<ReviewItem> | null
+            return (
+              !!item &&
+              typeof item === 'object' &&
+              typeof item.id === 'string' &&
+              typeof item.prompt === 'string' &&
+              typeof item.at === 'number' &&
+              Number.isFinite(item.at) &&
+              typeof item.subject === 'string' &&
+              SUBJECTS.some((subject) => subject.id === item.subject)
+            )
+          })
+          .slice(-REVIEW_LIMIT)
       : [],
     unlocked: Array.isArray(value.unlocked)
       ? value.unlocked.filter((id): id is string => typeof id === 'string' && REWARDS.some((reward) => reward.id === id))
@@ -520,6 +573,8 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
           longestStreak: Math.max(learner.longestStreak, streak),
           lastDay: today,
           answers: [...learner.answers, entry].slice(-600),
+          // Every miss joins the one review queue; a right answer clears it.
+          review: correct ? withoutMiss(learner.review, question.id) : withMiss(learner.review, question),
         }
       }),
     )
@@ -676,6 +731,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       sessions: active.sessions,
       sessionLog: active.sessionLog,
       answers: active.answers,
+      review: active.review,
       unlocked: active.unlocked,
       equipped: active.equipped,
       avatar: active.avatar,

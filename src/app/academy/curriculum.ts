@@ -420,3 +420,57 @@ export function buildFocusedQuest(
   return deck.map((question) => ({ ...question, standardLabel: label }))
 }
 
+
+/** One missed question as the vault stores it; only the id and time matter here. */
+export interface ReviewMiss {
+  id: string
+  subject: SubjectId
+  at: number
+}
+
+/**
+ * A review round dealt from the misses themselves: up to `count` cards, mixed
+ * across the labs they came from and newest first inside each lab. Each card
+ * keeps its own lab's label, and a miss whose id no longer exists in the bank
+ * is skipped rather than replaced — a review never shows a question nobody
+ * missed.
+ */
+export function buildReviewQuest(misses: ReviewMiss[], standard: StandardRef, count = QUEST_LENGTH): Question[] {
+  const newest = [...misses].sort((a, b) => b.at - a.at)
+  const wanted = new Set(newest.map((entry) => entry.id))
+  const found = new Map<string, BankQuestion>()
+  for (const question of QUESTION_BANK) {
+    if (!wanted.has(question.id)) continue
+    found.set(question.id, question)
+    if (found.size === wanted.size) break
+  }
+
+  const groups = new Map<SubjectId, Question[]>()
+  for (const miss of newest) {
+    const question = found.get(miss.id)
+    if (!question) continue
+    const group = groups.get(question.subject) ?? []
+    // One card per question, even if the vault somehow holds it twice.
+    if (group.some((card) => card.id === question.id)) continue
+    const lab = subjectById(question.subject) ?? SUBJECTS[0]
+    group.push({ ...question, standardLabel: labelFor(lab, standard) })
+    groups.set(question.subject, group)
+  }
+
+  // Round-robin across labs, so a queue that is mostly math still opens with
+  // the other labs the learner missed rather than ten math cards in a row.
+  const deck: Question[] = []
+  const queues = [...groups.values()]
+  let added = true
+  while (deck.length < count && added) {
+    added = false
+    for (const queue of queues) {
+      if (deck.length >= count) break
+      const next = queue.shift()
+      if (!next) continue
+      deck.push(next)
+      added = true
+    }
+  }
+  return deck
+}
