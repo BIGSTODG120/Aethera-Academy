@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { QUESTION_BAND, QUESTION_BANK, drawQuestions } from '../src/app/academy/bank'
+import { BANK_SIZE, QUESTION_BAND, QUESTION_BANK, drawQuestions, questionBank } from '../src/app/academy/bank'
 import type { QuestionBand } from '../src/app/academy/bank/difficulty'
 import { GRADE_BANDS, SUBJECTS, labsForGrade, subjectOpensFor } from '../src/app/academy/curriculum'
 import { getStandard } from '../src/app/academy/standards'
@@ -25,6 +25,22 @@ function broken(question: (typeof QUESTION_BANK)[number]): string | null {
   if (MISSING.test(`${question.prompt} ${question.answer} ${question.explanation}`)) return 'placeholder text'
   return null
 }
+
+describe('the bank itself', () => {
+  test('it still fills to the published size, with unique ids', () => {
+    // The headline number is a constant now, so this is what keeps it honest.
+    const bank = questionBank()
+    expect(BANK_SIZE).toBe(20000)
+    expect(bank.length).toBe(BANK_SIZE)
+    expect(new Set(bank.map((question) => question.id)).size).toBe(BANK_SIZE)
+  })
+
+  test('the lazy array behaves like the array it replaced', () => {
+    expect(QUESTION_BANK.length).toBe(BANK_SIZE)
+    expect(QUESTION_BANK.filter((question) => question.subject === 'math').length).toBeGreaterThan(0)
+    expect([...QUESTION_BANK].length).toBe(BANK_SIZE)
+  })
+})
 
 describe('every age band, every lab', () => {
   for (const band of BANDS) {

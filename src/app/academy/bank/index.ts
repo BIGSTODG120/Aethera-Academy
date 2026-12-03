@@ -2,7 +2,7 @@
 // module de-duplicates by prompt text and takes a balanced 20,000.
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
-import { absoluteBand, assignBands, bandIndex, difficultyScore, QUESTION_BANDS, type QuestionBand } from './difficulty'
+import { absoluteBand, assignBands, bandIndex, difficultyScore, type QuestionBand } from './difficulty'
 import { liftBand } from './band-rules'
 import { buildEngineering } from './engineering'
 import { buildTrades } from './trades'
@@ -121,9 +121,19 @@ function prepare(subject: SubjectId, drafts: Draft[], cap: number, xp: number): 
   return out
 }
 
-const POOLS = Object.fromEntries(
-  SUBJECT_BUILDS.map((entry) => [entry.id, prepare(entry.id, entry.build(), entry.cap, entry.xp)]),
-) as Record<SubjectId, BankQuestion[]>
+// Nothing below runs at import: a page that never asks a question never pays
+// for the bank. The pools are built once, the first time one is needed, and a
+// lab's band map is built for that lab alone.
+let poolsCache: Record<SubjectId, BankQuestion[]> | null = null
+
+function pools(): Record<SubjectId, BankQuestion[]> {
+  if (!poolsCache) {
+    poolsCache = Object.fromEntries(
+      SUBJECT_BUILDS.map((entry) => [entry.id, prepare(entry.id, entry.build(), entry.cap, entry.xp)]),
+    ) as Record<SubjectId, BankQuestion[]>
+  }
+  return poolsCache
+}
 
 /** Round-robin across subjects so no single subject swallows the bank. */
 function assemble(total: number): BankQuestion[] {
@@ -135,7 +145,7 @@ function assemble(total: number): BankQuestion[] {
     progressed = false
     for (const subject of SUBJECT_IDS) {
       if (out.length >= total) break
-      const pool = POOLS[subject]
+      const pool = pools()[subject]
       let cursor = cursors[subject]
       while (cursor < pool.length) {
         const candidate = pool[cursor]
@@ -153,15 +163,63 @@ function assemble(total: number): BankQuestion[] {
   return out
 }
 
-export const QUESTION_BANK: BankQuestion[] = assemble(TARGET_TOTAL)
+let bankCache: BankQuestion[] | null = null
 
-export const BANK_COUNTS = Object.fromEntries(
-  SUBJECT_IDS.map((id) => [id, QUESTION_BANK.filter((question) => question.subject === id).length]),
-) as Record<SubjectId, number>
+/** The assembled bank: built on first use, kept for the rest of the session. */
+export function questionBank(): BankQuestion[] {
+  if (!bankCache) bankCache = assemble(TARGET_TOTAL)
+  return bankCache
+}
 
-export const SUPPLY_COUNTS = Object.fromEntries(
-  SUBJECT_IDS.map((id) => [id, POOLS[id].length]),
-) as Record<SubjectId, number>
+/**
+ * Behave like the array it used to be, so every reader (filter, find, length,
+ * spread, iteration) is unchanged, but the 20,000 questions only exist once a
+ * page actually reads them.
+ */
+export const QUESTION_BANK: BankQuestion[] = new Proxy([] as BankQuestion[], {
+  get(_target, property) {
+    const bank = questionBank()
+    const value = Reflect.get(bank, property, bank)
+    return typeof value === 'function' ? value.bind(bank) : value
+  },
+  has(_target, property) {
+    return Reflect.has(questionBank(), property)
+  },
+  ownKeys() {
+    return Reflect.ownKeys(questionBank())
+  },
+  getOwnPropertyDescriptor(_target, property) {
+    return Reflect.getOwnPropertyDescriptor(questionBank(), property)
+  },
+})
+
+let countsCache: Record<SubjectId, number> | null = null
+
+function bankCountsOnce(): Record<SubjectId, number> {
+  if (!countsCache) {
+    const bank = questionBank()
+    countsCache = Object.fromEntries(
+      SUBJECT_IDS.map((id) => [id, bank.filter((question) => question.subject === id).length]),
+    ) as Record<SubjectId, number>
+  }
+  return countsCache
+}
+
+/** Per-lab totals, counted when the worksheet asks rather than at startup. */
+export const BANK_COUNTS = new Proxy({} as Record<SubjectId, number>, {
+  get(_target, key) {
+    return typeof key === 'string' ? Reflect.get(bankCountsOnce(), key) : undefined
+  },
+  ownKeys() {
+    return Reflect.ownKeys(bankCountsOnce())
+  },
+  getOwnPropertyDescriptor(_target, key) {
+    return Reflect.getOwnPropertyDescriptor(bankCountsOnce(), key)
+  },
+})
+
+/** The bank always fills to the target, so the headline number needs no build. */
+export const BANK_SIZE = TARGET_TOTAL
 
 /**
  * Draw `count` questions for a subject, avoiding the recently seen ids.
@@ -220,57 +278,97 @@ const HAND_BANDED_EARLY = new Set<SubjectId>(['science', 'social', 'debate', 'en
 /** Labs that do not open until grade 3 or later must not carry a K-2 label. */
 const CLOSED_BEFORE_K2 = new Set<SubjectId>(['cyber', 'ai', 'trades', 'construction', 'logistics'])
 
-export const QUESTION_BAND: Record<string, QuestionBand> = (() => {
-  const out: Record<string, QuestionBand> = {}
-  for (const subject of SUBJECT_IDS) {
-    const pool = QUESTION_BANK.filter((question) => question.subject === subject)
-    const ranked = assignBands(pool, scoreOf)
-    for (const question of pool) {
-      const rank = ranked.get(question) ?? '3-5'
-      if (question.band) {
-        // Hand-set bands are a starting point; the band rules can still raise
-        // one (a long K-2 prompt, a numeric science fact).
-        out[question.id] = liftBand(question, question.band)
-        continue
-      }
-      if (HAND_BANDED_EARLY.has(subject) && rank === 'K-2') {
-        out[question.id] = liftBand(question, '3-5')
-        continue
-      }
-      if (subject === 'math') {
-        // Math uses content difficulty, not a forced quartile, so the top band
-        // is genuinely advanced; a family floor only raises a question.
-        const content = absoluteBand(scoreOf(question))
-        const floor = question.family ? MATH_FLOOR[question.family] : undefined
-        const candidate = floor && bandIndex(floor) > bandIndex(content) ? floor : content
-        out[question.id] = liftBand(question, candidate)
-        continue
-      }
-      out[question.id] = liftBand(question, rank)
+const bandMaps = new Map<SubjectId, Map<string, QuestionBand>>()
+
+/**
+ * Band labels for one lab, ranked and lifted exactly as they always were — but
+ * computed when that lab is first opened, not for all fourteen labs at once.
+ * A closed lab keeps its questions; none of them may be labelled K-2, because a
+ * deep link must never surface grade-6 work to a five-year-old.
+ */
+function bandMapFor(subject: SubjectId): Map<string, QuestionBand> {
+  const cached = bandMaps.get(subject)
+  if (cached) return cached
+  const pool = questionBank().filter((question) => question.subject === subject)
+  const ranked = assignBands(pool, scoreOf)
+  const handBanded = HAND_BANDED_EARLY.has(subject)
+  const closed = CLOSED_BEFORE_K2.has(subject)
+  const out = new Map<string, QuestionBand>()
+  for (const question of pool) {
+    const rank = ranked.get(question) ?? '3-5'
+    let band: QuestionBand
+    if (question.band) {
+      // Hand-set bands are a starting point; the band rules can still raise
+      // one (a long K-2 prompt, a numeric science fact).
+      band = liftBand(question, question.band)
+    } else if (handBanded && rank === 'K-2') {
+      band = liftBand(question, '3-5')
+    } else if (subject === 'math') {
+      // Math uses content difficulty, not a forced quartile, so the top band
+      // is genuinely advanced; a family floor only raises a question.
+      const content = absoluteBand(scoreOf(question))
+      const floor = question.family ? MATH_FLOOR[question.family] : undefined
+      const candidate = floor && bandIndex(floor) > bandIndex(content) ? floor : content
+      band = liftBand(question, candidate)
+    } else {
+      band = liftBand(question, rank)
     }
+    out.set(question.id, closed && band === 'K-2' ? liftBand(question, '3-5') : band)
   }
-  // A closed lab keeps its questions, but none of them may be labelled K-2:
-  // a deep link or a future feature must never surface grade-6 work to a
-  // five-year-old. Lifting is one-way, so this cannot lower anything.
-  for (const question of QUESTION_BANK) {
-    if (CLOSED_BEFORE_K2.has(question.subject) && out[question.id] === 'K-2') {
-      out[question.id] = liftBand(question, '3-5')
-    }
-  }
+  bandMaps.set(subject, out)
   return out
-})()
+}
 
-/** Difficulty measured from the text alone, independent of the lab's own scale. */
-export const ABSOLUTE_BAND: Record<string, QuestionBand> = Object.fromEntries(
-  QUESTION_BANK.map((question) => [question.id, absoluteBand(scoreOf(question))]),
-)
+/** The band of one question, from its own lab's map. */
+export function bandOf(question: { id: string; subject: SubjectId }): QuestionBand {
+  return bandMapFor(question.subject).get(question.id) ?? '3-5'
+}
 
-export const BAND_COUNTS = Object.fromEntries(
-  QUESTION_BANDS.map((band) => [
-    band,
-    Object.fromEntries(SUBJECT_IDS.map((id) => [id, QUESTION_BANK.filter((q) => q.subject === id && QUESTION_BAND[q.id] === band).length])),
-  ]),
-) as Record<QuestionBand, Record<SubjectId, number>>
+let idSubject: Map<string, SubjectId> | null = null
+
+/**
+ * Id lookups keep the old `QUESTION_BAND[id]` shape, and still never build a
+ * lab's map until a question from that lab is read.
+ */
+export const QUESTION_BAND: Record<string, QuestionBand> = new Proxy({} as Record<string, QuestionBand>, {
+  get(_target, key) {
+    if (typeof key !== 'string') return undefined
+    if (!idSubject) {
+      idSubject = new Map()
+      for (const question of questionBank()) idSubject.set(question.id, question.subject)
+    }
+    const subject = idSubject.get(key)
+    return subject ? bandMapFor(subject).get(key) : undefined
+  },
+  has(_target, key) {
+    return typeof key === 'string' && !!idSubject?.get(key)
+  },
+})
+
+const orderCache = new Map<string, BankQuestion[]>()
+
+/**
+ * A lab's pool ordered for one band: the requested band first, then the nearest
+ * one. Sorted once per lab and band and reused, because this sort sat on the
+ * path of every mission and every session block.
+ */
+function ordering(subject: SubjectId, band?: QuestionBand): BankQuestion[] {
+  const pool = pools()[subject] ?? []
+  if (!band) return pool
+  const key = `${subject}|${band}`
+  const cached = orderCache.get(key)
+  if (cached) return cached
+  const target = bandIndex(band)
+  const rows = pool.map((item) => {
+    const relative = Math.abs(bandIndex(bandOf(item)) - target)
+    const absolute = Math.abs(bandIndex(absoluteBand(scoreOf(item))) - target)
+    return { item, distance: absolute * 5 + relative }
+  })
+  rows.sort((left, right) => left.distance - right.distance)
+  const ordered = rows.map((row) => row.item)
+  orderCache.set(key, ordered)
+  return ordered
+}
 
 export function drawQuestions(
   subject: SubjectId,
@@ -279,20 +377,10 @@ export function drawQuestions(
   exclude: string[] = [],
   band?: QuestionBand,
 ): BankQuestion[] {
-  const pool = POOLS[subject] ?? []
+  const pool = pools()[subject] ?? []
   if (pool.length === 0) return []
   const blocked = new Set(exclude)
-  const target = band ? bandIndex(band) : null
-
-  // Prefer the requested band, then the nearest one, so a short band never
-  // leaves a child with an empty mission.
-  const distance = (id: string) => {
-    if (target === null) return 0
-    const relative = Math.abs(bandIndex(QUESTION_BAND[id] ?? '3-5') - target)
-    const absolute = Math.abs(bandIndex(ABSOLUTE_BAND[id] ?? '3-5') - target)
-    return absolute * 5 + relative
-  }
-  const ordered = target === null ? pool : [...pool].sort((a, b) => distance(a.id) - distance(b.id))
+  const ordered = ordering(subject, band)
 
   const picked: BankQuestion[] = []
   // One question per family: "3 + 5" and "3 + 7" should not both be in a set.
@@ -357,15 +445,18 @@ export function drawQuestions(
   return picked
 }
 
+/** A one-shot health check of the built bank; it builds the bank to answer. */
 export function bankReport() {
+  const bank = questionBank()
+  const byId = pools()
   return {
-    total: QUESTION_BANK.length,
+    total: bank.length,
     target: TARGET_TOTAL,
-    counts: BANK_COUNTS,
-    supply: SUPPLY_COUNTS,
-    uniquePrompts: new Set(QUESTION_BANK.map((q) => q.prompt)).size,
-    uniqueIds: new Set(QUESTION_BANK.map((q) => q.id)).size,
-    fourOptions: QUESTION_BANK.filter((q) => q.options.length === 4).length,
-    answerInOptions: QUESTION_BANK.filter((q) => q.options.includes(q.answer)).length,
+    counts: bankCountsOnce(),
+    supply: Object.fromEntries(SUBJECT_IDS.map((id) => [id, byId[id].length])) as Record<SubjectId, number>,
+    uniquePrompts: new Set(bank.map((q) => q.prompt)).size,
+    uniqueIds: new Set(bank.map((q) => q.id)).size,
+    fourOptions: bank.filter((q) => q.options.length === 4).length,
+    answerInOptions: bank.filter((q) => q.options.includes(q.answer)).length,
   }
 }

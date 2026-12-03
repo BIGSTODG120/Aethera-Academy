@@ -243,15 +243,23 @@ The learner was set to grade band 9-12 for the run, the only band where all 14
 labs are open; Trades, Construction and Logistics are gated at younger bands by
 design. The run left 140 test answers in the preview profile's local vault.
 
-Lighthouse 13.7.0, headless Edge 157, built copy, landing route:
-performance 73, accessibility 100, best-practices 100, SEO 100.
+Lighthouse 13.7.0, headless Edge, built copy, landing route, before the bank
+work: performance 73, accessibility 100, best-practices 100, SEO 100; after it:
+performance 100, accessibility 100, best-practices 100, SEO 100.
 Fixed because of it: --color-ink-faint #7c828c -> #666c78 and --color-blue
 #4c8cf5 -> #346ad0, so small grey text reaches 4.5:1 and white labels on blue
 do too; the 9px step label lost its 0.8 opacity. The contrast audit is clean.
-Not fixed: total blocking time 1.65 s, time to interactive 8.5 s. The
-20,000-question bank is generated at startup; splitting generation per band is
-the fix and it was not attempted here. Lighthouse has no PWA category since
-v12, so "installable" is still verified structurally only.
+Startup timing, same route and profile shape: total blocking time 1.65 s -> 0 ms,
+time to interactive 8.5 s -> 1.1 s, first contentful paint and largest
+contentful paint unchanged at 1.1 s, script bootup 0.2 s, main-thread work
+0.8 s. Nothing about the bank runs at import any more: the 20,000 questions are
+assembled on the first mission (about 350 ms of generator work in Bun, once per
+session) and each lab's band labels are ranked on demand, so the other thirteen
+labs' band rules never run. Later labs in the same session cost 11-19 ms. The
+full bank is still built once, because keeping the published 20,000 identical
+needs every lab's pool; what moved off startup is that build and all the band
+ranking. Lighthouse has no PWA category since v12, so "installable" is still
+verified structurally only.
 
 Speech on this machine: the browser exposes Microsoft David, Mark and Zira, and
 a real utterance at rate 0.88 / pitch 1.02 fired onstart — the device engine
@@ -270,8 +278,8 @@ dialogue itself was not opened.
 - Nobody listened to the speech. The engine started an utterance; whether it
   sounded right through speakers is unchecked.
 - The print dialogue was not opened, so paper output is unchecked.
-- Performance: TBT 1.65 s and TTI 8.5 s, mostly the question bank built at
-  startup. Not addressed in this pass.
+- The first mission of a session still pays the one-time bank build (about
+  350 ms in Bun, not timed inside a browser). Startup no longer does.
 - This machine has only Microsoft David and Zira installed, so Kip, Sprout,
   Nova and Bramble share voices here; docs/voice-guide.md lists the free packs
   that add more. Windows "natural" voices stay invisible to browsers.

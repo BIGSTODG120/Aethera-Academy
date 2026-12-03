@@ -1,10 +1,12 @@
 // The curriculum layer on top of the question bank: subjects, ranks, age
 // bands and quest assembly.
 
-import { drawQuestions, QUESTION_BAND, QUESTION_BANK, type BankQuestion, type SubjectId } from './bank'
+import { BANK_SIZE, drawQuestions, QUESTION_BAND, QUESTION_BANK, type BankQuestion, type SubjectId } from './bank'
 import { shuffleWith } from './bank/core'
 import { bandIndex, type QuestionBand } from './bank/difficulty'
 import { skillKey } from './skills'
+
+export { BANK_SIZE }
 export type { QuestionBand }
 
 export type { SubjectId }
@@ -418,4 +420,3 @@ export function buildFocusedQuest(
   return deck.map((question) => ({ ...question, standardLabel: label }))
 }
 
-export const BANK_SIZE = QUESTION_BANK.length
