@@ -2,7 +2,7 @@
 // daily rotation for the making block, and a tiny progress object so a reload
 // resumes the same block instead of restarting the child's day.
 
-import { labsForGrade, type GradeBandId, type SubjectId } from './curriculum'
+import { labsForGrade, SUBJECTS, type GradeBandId, type SubjectId } from './curriculum'
 
 export type SessionBlockId = 'warm' | 'mission' | 'make' | 'close'
 
@@ -124,7 +124,11 @@ export function loadSession(): SessionProgress | null {
       deckIds: Array.isArray(parsed.deckIds) ? parsed.deckIds.filter((id): id is string => typeof id === 'string') : [],
       questionIndex: typeof parsed.questionIndex === 'number' ? Math.max(0, parsed.questionIndex) : 0,
       blockScore: typeof parsed.blockScore === 'number' ? Math.max(0, parsed.blockScore) : 0,
-      subject: typeof parsed.subject === 'string' ? (parsed.subject as SubjectId) : null,
+      // A stored session for a lab this build no longer has would render an
+      // empty mission block, so an unknown lab is treated as no session.
+      subject: SUBJECTS.some((subject) => subject.id === parsed.subject)
+        ? (parsed.subject as SubjectId)
+        : null,
       feel: isFeel(parsed.feel) ? parsed.feel : null,
     }
   } catch {

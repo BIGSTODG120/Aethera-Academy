@@ -1,4 +1,5 @@
 import { Flame, Music, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 
 import { computeRank } from '../academy/curriculum'
@@ -36,6 +37,12 @@ export function Shell() {
   const { on: soundOn, toggle: toggleSound } = useSound()
   const { playing: musicOn, toggle: toggleMusic } = useMusic()
   const location = useLocation()
+  const mainRef = useRef<HTMLElement>(null)
+
+  // A new page starts at its heading, not wherever the header left the focus.
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true })
+  }, [location.pathname])
   const rank = computeRank(data.xp)
 
   return (
@@ -118,7 +125,12 @@ export function Shell() {
         />
       </header>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1080px] px-4 py-7 outline-none sm:px-7 sm:py-10">
+      <main
+        id="main"
+        ref={mainRef}
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1080px] px-4 py-7 outline-none sm:px-7 sm:py-10"
+      >
         <div key={location.pathname} className="page-enter">
           <ErrorBoundary>
             <Outlet />

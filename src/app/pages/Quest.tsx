@@ -20,6 +20,7 @@ import { narratorName, spokenOptions, spokenResult } from '../academy/voice'
 import { Celebration } from '../components/Celebration'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { ListenButton, ReadAlongText } from '../components/ReadAlong'
+import { fromField, fromPressable } from '../lib/keys'
 import { useCue } from '../components/SoundProvider'
 import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Meter, Patch } from '../components/ui'
@@ -146,6 +147,7 @@ export function Quest() {
   useEffect(() => {
     if (done || !subject) return
     function onKey(event: KeyboardEvent) {
+      if (fromField(event)) return
       if (selected === null) {
         const slot = Number(event.key)
         if (slot >= 1 && slot <= 4) {
@@ -154,7 +156,9 @@ export function Quest() {
         }
         return
       }
-      if (event.key === 'Enter') next()
+      // A focused button already fires a click on Enter: advancing here too
+      // would skip a question, and on the last one bank the quest twice.
+      if (event.key === 'Enter' && !fromPressable(event)) next()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

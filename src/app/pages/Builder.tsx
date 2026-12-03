@@ -6,6 +6,7 @@ import { BUILD_WORDS } from '../academy/words'
 import { KipMascot } from '../components/KipMascot'
 import { Button, Chip, Meter, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
+import { fromField, fromPressable } from '../lib/keys'
 
 function scramble(word: string): string[] {
   const letters = word.split('')
@@ -71,7 +72,11 @@ export function Builder() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (fromField(event)) return
       if (event.key === 'Enter') {
+        // A focused Check button also clicks on Enter; without this the word
+        // check ran twice and the streak jumped by two.
+        if (fromPressable(event)) return
         if (status === 'right') startWord(pos + 1)
         else if (status === 'wrong') {
           setChosen([])

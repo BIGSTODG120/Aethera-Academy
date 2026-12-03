@@ -12,6 +12,68 @@ const learner = (explorer: string, xp: number) => ({
   xp,
 })
 
+const vaultWith = (patch: Record<string, unknown>) =>
+  readVault(
+    storage({
+      'aethera-academy/v5': JSON.stringify({ version: 5, learners: [learner('Ada', 12)], activeId: 'learner-ada', ...patch }),
+    }),
+  )
+
+describe('a stored vault is never trusted blindly', () => {
+  test('an answer without a real timestamp or a known lab is dropped', () => {
+    const vault = vaultWith({
+      learners: [
+        {
+          ...learner('Ada', 12),
+          answers: [
+            { id: 'a', subject: 'math', standard: 'x', prompt: 'p', correct: true, xp: 5, at: 1 },
+            { id: 'b', subject: 'math', standard: 'x', prompt: 'p', correct: true, xp: 5 },
+            { id: 'c', subject: 'not-a-lab', standard: 'x', prompt: 'p', correct: true, xp: 5, at: 2 },
+          ],
+        },
+      ],
+    })
+    expect(vault.learners[0].answers.length).toBe(1)
+    expect(vault.learners[0].answers[0].id).toBe('a')
+  })
+
+  test('a session log without seconds or a known lab is dropped', () => {
+    const vault = vaultWith({
+      learners: [
+        {
+          ...learner('Ada', 12),
+          sessionLog: [
+            { at: 1, seconds: 600, subject: 'reading', score: 3, total: 10 },
+            { at: 2, subject: 'reading', score: 3, total: 10 },
+            { at: 3, seconds: 600, subject: 'gone', score: 3, total: 10 },
+          ],
+        },
+      ],
+    })
+    expect(vault.learners[0].sessionLog.length).toBe(1)
+    expect(vault.learners[0].sessionLog[0].seconds).toBe(600)
+  })
+
+  test('a PIN that is not four digits falls back to the default', () => {
+    expect(vaultWith({ pin: 'abcd' }).pin).toBe('2026')
+    expect(vaultWith({ pin: '12' }).pin).toBe('2026')
+    expect(vaultWith({ pin: '4321' }).pin).toBe('4321')
+  })
+
+  test('the daily goal stays inside the range the parent form offers', () => {
+    expect(vaultWith({ dailyGoal: 0 }).dailyGoal).toBe(5)
+    expect(vaultWith({ dailyGoal: 900 }).dailyGoal).toBe(50)
+    expect(vaultWith({ dailyGoal: 20 }).dailyGoal).toBe(20)
+  })
+
+  test('a stored pace snaps to one of the three the picker offers', () => {
+    // 1.1 sits exactly between two paces and snaps up, so the result is stable.
+    expect(vaultWith({ voice: { rate: 1.1 } }).voice.rate).toBe(1.2)
+    expect(vaultWith({ voice: { rate: 0.75 } }).voice.rate).toBe(0.8)
+    expect(vaultWith({ voice: { rate: 1.19 } }).voice.rate).toBe(1.2)
+  })
+})
+
 describe('vault migrations', () => {
   test('a v5 vault is read as it is', () => {
     const vault = readVault(

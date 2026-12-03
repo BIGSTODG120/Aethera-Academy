@@ -11,6 +11,7 @@ import { ListenButton } from '../components/ReadAlong'
 import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Field, Meter, Patch, Select } from '../components/ui'
 import { cx } from '../lib/cx'
+import { fromField } from '../lib/keys'
 
 const DECK = 20
 
@@ -74,6 +75,8 @@ export function Flashcards() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (finished) return
+      // With the Lab menu focused, 1/2 belong to the menu, not to the card.
+      if (fromField(event)) return
       if (event.code === 'Space') {
         event.preventDefault()
         setFlipped((value) => !value)

@@ -249,6 +249,8 @@ export function Art() {
   const [title, setTitle] = useState('My picture')
   const [status, setStatus] = useState('')
   const [undoDepth, setUndoDepth] = useState(0)
+  // Deleting a kept picture is two taps: the first asks, the second removes.
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
 
   const paper = useMemo(() => token('paper', PAPER_FALLBACK), [])
   const ink = useMemo(() => token('ink', INK_FALLBACK), [])
@@ -738,9 +740,27 @@ export function Art() {
                   <span className="truncate text-[10px] font-extrabold">{artwork.title}</span>
                   <button
                     type="button"
-                    onClick={() => removeArtwork(artwork.id)}
-                    aria-label={`Delete ${artwork.title}`}
-                    className="grid size-6 shrink-0 place-items-center rounded-[6px] border-2 border-ink bg-card hover:bg-berry"
+                    onClick={() => {
+                      if (confirmDelete === artwork.id) {
+                        removeArtwork(artwork.id)
+                        setConfirmDelete(null)
+                        return
+                      }
+                      setConfirmDelete(artwork.id)
+                      window.setTimeout(
+                        () => setConfirmDelete((id) => (id === artwork.id ? null : id)),
+                        4000,
+                      )
+                    }}
+                    aria-label={
+                      confirmDelete === artwork.id
+                        ? `Confirm delete ${artwork.title}`
+                        : `Delete ${artwork.title}`
+                    }
+                    className={cx(
+                      'grid size-6 shrink-0 place-items-center rounded-[6px] border-2 border-ink',
+                      confirmDelete === artwork.id ? 'bg-berry' : 'bg-card hover:bg-berry',
+                    )}
                   >
                     <X className="size-3" strokeWidth={3} />
                   </button>

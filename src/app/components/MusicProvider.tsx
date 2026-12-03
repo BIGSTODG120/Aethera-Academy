@@ -40,8 +40,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     }
     const attempt = audio.play()
     if (attempt) {
-      attempt.catch(() => {
-        // A browser that refuses to play must not leave the switch looking on.
+      attempt.catch((error: DOMException) => {
+        // Only a refusal (no tap yet) should turn the switch off. Changing track
+        // aborts the previous play(), and that is not a failure.
+        if (error?.name !== 'NotAllowedError') return
         setPlaying(false)
         setMusic({ on: false })
       })
@@ -73,6 +75,11 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         aria-hidden
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        // A missing or unreadable file must not leave the switch claiming music.
+        onError={() => {
+          setPlaying(false)
+          setMusic({ on: false })
+        }}
         className="hidden"
       />
       {children}

@@ -6,6 +6,7 @@ import { spokenOptions } from '../academy/voice'
 import { ListenButton } from './ReadAlong'
 import { Button, Chip } from './ui'
 import { cx } from '../lib/cx'
+import { fromField, fromPressable } from '../lib/keys'
 
 const BANDS: { id: GradeBandId; label: string }[] = [
   { id: 'K-2', label: 'K–2' },
@@ -50,10 +51,9 @@ export function TryQuestion() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
-      const target = event.target as HTMLElement | null
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      if (fromField(event)) return
       if (event.key === 'Enter') {
-        if (answered) {
+        if (answered && !fromPressable(event)) {
           event.preventDefault()
           next()
         }

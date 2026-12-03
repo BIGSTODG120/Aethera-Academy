@@ -28,6 +28,7 @@ import { useSound } from '../components/SoundProvider'
 import { useVoice } from '../components/VoiceProvider'
 import { Button, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
+import { fromField, fromPressable } from '../lib/keys'
 import { usePrefersReducedMotion } from '../lib/motion'
 
 const STATION: Record<MakeStation, { to: string; title: string; blurb: string }> = {
@@ -311,10 +312,10 @@ export function Session() {
     if (blockId !== 'warm' && blockId !== 'mission') return
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
-      const target = event.target as HTMLElement | null
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      if (fromField(event)) return
       if (event.key === 'Enter') {
-        if (picked !== null) {
+        // A focused Next button would also click, which completed a block twice.
+        if (picked !== null && !fromPressable(event)) {
           event.preventDefault()
           nextQuestion()
         }

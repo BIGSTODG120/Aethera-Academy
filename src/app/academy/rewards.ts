@@ -164,7 +164,8 @@ export function tokensEarned(xp: number): number {
 }
 
 export function tokensSpent(ids: string[]): number {
-  return ids.reduce((sum, id) => sum + (REWARDS.find((reward) => reward.id === id)?.cost ?? 0), 0)
+  // A duplicated id in a stored vault must not charge the child twice.
+  return [...new Set(ids)].reduce((sum, id) => sum + (REWARDS.find((reward) => reward.id === id)?.cost ?? 0), 0)
 }
 
 export function tokensAvailable(xp: number, ids: string[]): number {

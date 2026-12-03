@@ -46,13 +46,16 @@ export function buildGradePlan(band: GradeBandId): PlanWeek[] {
     const week = index + 1
     const phase: PlanWeek['phase'] = week <= 4 ? 'Explore' : week <= 8 ? 'Build' : 'Prove'
     const first = fallbackCore[index % fallbackCore.length]
-    const second = fallbackSecond[(index + 2) % fallbackSecond.length]
+    const candidate = fallbackSecond[(index + 2) % fallbackSecond.length]
+    // The check sentence has to describe the pair the card actually shows, so
+    // resolve the replacement first and build the sentence from that.
+    const second = candidate.id === first.id ? fallbackCore[(index + 1) % fallbackCore.length] : candidate
     const missions = phase === 'Explore' ? 2 : phase === 'Build' ? 3 : 4
     return {
       week,
       phase,
       core: first,
-      second: second.id === first.id ? fallbackCore[(index + 1) % fallbackCore.length] : second,
+      second,
       missions,
       check: `${missions} missions in ${first.short}${second.id === first.id ? '' : ` and ${second.short}`} at 70% or better`,
     }

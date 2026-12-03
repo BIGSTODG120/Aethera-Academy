@@ -128,8 +128,14 @@ export function Progress() {
         <Patch flat className="h-fit p-5">
           <SectionTitle right={<span className="text-[11.5px] font-bold text-ink-faint">Rank {rank.index + 1} of {RANKS.length}</span>}>Rank ladder</SectionTitle>
           <ol className="mt-3 flex flex-col gap-1.5">
-            {(rank.index > 4 ? RANKS.slice(Math.min(rank.index - 4, RANKS.length - 11), Math.min(rank.index - 4, RANKS.length - 11) + 11) : RANKS.slice(0, 11)).map((step, local) => {
-              const i = (rank.index > 4 ? Math.min(rank.index - 4, RANKS.length - 11) : 0) + local
+            {(rank.index > 4
+              ? RANKS.slice(
+                  Math.max(0, Math.min(rank.index - 4, RANKS.length - 11)),
+                  Math.max(0, Math.min(rank.index - 4, RANKS.length - 11)) + 11,
+                )
+              : RANKS.slice(0, 11)
+            ).map((step, local) => {
+              const i = (rank.index > 4 ? Math.max(0, Math.min(rank.index - 4, RANKS.length - 11)) : 0) + local
               const reached = i <= rank.index
               const active = i === rank.index
               return (

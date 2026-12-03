@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import type { AgeBandId, Question, SubjectId } from './curriculum'
+import { SUBJECTS, type AgeBandId, type Question, type SubjectId } from './curriculum'
 import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
@@ -180,13 +180,17 @@ const EMPTY_VAULT: Vault = {
 
 function coerceVoice(raw: unknown): VoicePrefs {
   const value = (raw && typeof raw === 'object' ? raw : {}) as Partial<VoicePrefs>
+  // Snap to a pace the parent picker actually offers, so a stored 1.1 cannot
+  // render as a blank select with no option chosen.
+  const wanted = typeof value.rate === 'number' && Number.isFinite(value.rate) ? value.rate : DEFAULT_VOICE.rate
+  const rate = [0.8, 1, 1.2].reduce(
+    (best, step) => (Math.abs(step - wanted) < Math.abs(best - wanted) ? step : best),
+    1,
+  )
   return {
     autoRead: value.autoRead === true,
     narrator: isNarrator(value.narrator) ? value.narrator : DEFAULT_VOICE.narrator,
-    rate:
-      typeof value.rate === 'number' && Number.isFinite(value.rate)
-        ? Math.max(0.6, Math.min(1.4, value.rate))
-        : DEFAULT_VOICE.rate,
+    rate,
     voiceURI: typeof value.voiceURI === 'string' ? value.voiceURI : null,
   }
 }
@@ -238,8 +242,36 @@ function coerceLearner(raw: unknown): Learner | null {
     longestStreak: typeof value.longestStreak === 'number' ? value.longestStreak : 0,
     lastDay: typeof value.lastDay === 'string' ? value.lastDay : null,
     sessions: typeof value.sessions === 'number' ? value.sessions : 0,
-    sessionLog: Array.isArray(value.sessionLog) ? value.sessionLog : [],
-    answers: Array.isArray(value.answers) ? value.answers : [],
+    // A malformed entry must never become a NaN on the progress screen, so an
+    // entry without a real timestamp or a known lab is dropped.
+    sessionLog: Array.isArray(value.sessionLog)
+      ? value.sessionLog.filter((entry): entry is SessionLog => {
+          const log = entry as Partial<SessionLog> | null
+          return (
+            !!log &&
+            typeof log === 'object' &&
+            typeof log.at === 'number' &&
+            Number.isFinite(log.at) &&
+            typeof log.seconds === 'number' &&
+            Number.isFinite(log.seconds) &&
+            typeof log.subject === 'string' &&
+            SUBJECTS.some((subject) => subject.id === log.subject)
+          )
+        })
+      : [],
+    answers: Array.isArray(value.answers)
+      ? value.answers.filter((entry): entry is AnswerLog => {
+          const answer = entry as Partial<AnswerLog> | null
+          return (
+            !!answer &&
+            typeof answer === 'object' &&
+            typeof answer.at === 'number' &&
+            Number.isFinite(answer.at) &&
+            typeof answer.subject === 'string' &&
+            SUBJECTS.some((subject) => subject.id === answer.subject)
+          )
+        })
+      : [],
     unlocked: Array.isArray(value.unlocked)
       ? value.unlocked.filter((id): id is string => typeof id === 'string' && REWARDS.some((reward) => reward.id === id))
       : [],
@@ -268,8 +300,12 @@ function vaultFrom(learners: Learner[], parsed: Partial<Vault>): Vault {
     activeId: learners.some((learner) => learner.id === parsed.activeId)
       ? (parsed.activeId as string)
       : (learners[0]?.id ?? null),
-    pin: typeof parsed.pin === 'string' && parsed.pin.length === 4 ? parsed.pin : DEFAULT_PIN,
-    dailyGoal: typeof parsed.dailyGoal === 'number' ? parsed.dailyGoal : 10,
+    // Four digits, because a PIN the parent cannot type locks the corner for good.
+    pin: typeof parsed.pin === 'string' && /^\d{4}$/.test(parsed.pin) ? parsed.pin : DEFAULT_PIN,
+    dailyGoal:
+      typeof parsed.dailyGoal === 'number' && Number.isFinite(parsed.dailyGoal)
+        ? Math.max(5, Math.min(50, Math.round(parsed.dailyGoal)))
+        : 10,
     sound: parsed.sound === true,
     volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(1, parsed.volume)) : 0.5,
     voice: coerceVoice(parsed.voice),
@@ -620,7 +656,16 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
 
   const data = useMemo<AcademyData>(() => {
     const active = activeLearner(vault)
-    if (!active) return { ...EMPTY_DATA, pin: vault.pin, dailyGoal: vault.dailyGoal }
+    if (!active)
+      return {
+        ...EMPTY_DATA,
+        pin: vault.pin,
+        dailyGoal: vault.dailyGoal,
+        sound: vault.sound,
+        volume: vault.volume,
+        voice: vault.voice,
+        music: vault.music,
+      }
     return {
       version: 5,
       profile: active.profile,
