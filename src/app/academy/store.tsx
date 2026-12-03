@@ -470,6 +470,8 @@ interface AcademyContextValue {
   keepArtwork: (art: Omit<Artwork, 'at'>) => void
   removeArtwork: (id: string) => void
   markBuilt: (id: string, note?: string) => void
+  /** Drop the queue, for a miss this build can no longer deal. */
+  clearReview: () => void
   resetProgress: () => void
   resetEverything: () => void
 }
@@ -690,6 +692,10 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
+  const clearReview = useCallback(() => {
+    setVault((prev) => updateActive(prev, (learner) => (learner.review.length ? { ...learner, review: [] } : learner)))
+  }, [])
+
   const resetProgress = useCallback(() => {
     // A reset clears work, not what the child already earned in the Field Kit.
     setVault((prev) =>
@@ -772,6 +778,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       keepArtwork,
       removeArtwork,
       markBuilt,
+      clearReview,
       resetProgress,
       resetEverything,
     }),
@@ -798,6 +805,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       keepArtwork,
       removeArtwork,
       markBuilt,
+      clearReview,
       resetProgress,
       resetEverything,
     ],

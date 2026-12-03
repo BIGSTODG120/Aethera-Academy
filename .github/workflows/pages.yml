@@ -106,9 +106,23 @@ jobs:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-labs.py
 
+      # A revert of the feature must not leave every later deploy red, so the
+      # replay only runs when the checked-out source ships the page and its
+      # route. A build that has them must still play the round.
+      - name: Does this build ship the review queue?
+        id: review
+        run: |
+          if [ -f src/app/pages/Review.tsx ] && grep -q 'path="review"' src/app/App.tsx; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "the review queue is not in this build; its replay is skipped"
+          fi
+
       # The review queue is a claim of its own: a deploy that loses the card
       # or breaks the round turns the run red here, not later.
       - name: Replay the review queue on the deployed build
+        if: steps.review.outputs.present == 'true'
         env:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-review.py

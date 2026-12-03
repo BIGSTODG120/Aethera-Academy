@@ -143,6 +143,8 @@ so a deploy that breaks a lab turns the run red instead of leaving the all-labs
 claim silently false.
 It then plays a review round built from fresh misses with `scripts/replay-review.py`,
 so a deploy that breaks `/review` turns the run red the same way.
+That step is skipped when the checked-out source no longer ships the queue, so a
+revert of the feature does not leave every later deploy red.
 
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds
@@ -172,8 +174,8 @@ BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:labs
 `replay:review` takes the same options. It plays Math and Reading on a fresh
 profile so the misses are real, opens the queue card on Home, answers every card
 with the answer its lab round revealed, and requires each card to clear and the
-results screen, the vault and Home to agree; it exits 1 if the queue or the round
-is broken:
+results screen, the vault and Home to agree; it waits out a publish that still
+serves the previous shell, and exits 1 if the queue or the round is broken:
 
 ```sh
 BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:review

@@ -22,7 +22,7 @@ import { cx } from '../lib/cx'
  * learn rather than a permanent record of mistakes.
  */
 export function Review() {
-  const { data, recordAnswer } = useAcademy()
+  const { data, recordAnswer, clearReview } = useAcademy()
   const play = useCue()
   const { speak, stop, speakingId, charIndex, prefs: voicePrefs, supported: voiceReady } = useVoice()
   const profile = data.profile
@@ -47,8 +47,12 @@ export function Review() {
   // the bank build, and that must not block the page from appearing.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setQuestions(deal(QUEST_LENGTH))
+      const deck = deal(QUEST_LENGTH)
+      setQuestions(deck)
       setDealt(true)
+      // A queue whose questions are no longer in this build cannot be played:
+      // drop it rather than leave Home offering a round that can never start.
+      if (!deck.length && data.review.length) clearReview()
     }, 0)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -252,8 +256,8 @@ export function Review() {
           <Layers className="size-5 text-white" strokeWidth={2.6} />
         </span>
         <p className="min-w-0 flex-1 text-[12.5px] font-bold leading-tight">
-          Cross-lab review
-          <span className="block font-semibold text-ink-soft sm:ml-2 sm:inline">
+          Cross-lab review{' '}
+          <span className="block font-semibold text-ink-soft sm:inline">
             {questions.length} {questions.length === 1 ? 'card' : 'cards'} from {labs.size} {labs.size === 1 ? 'lab' : 'labs'}
           </span>
         </p>

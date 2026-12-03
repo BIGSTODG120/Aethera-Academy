@@ -118,11 +118,29 @@ failures: list[str] = []
 errors: list[str] = []
 
 
+def wait_for_card(page, attempts: int = 4, pause_ms: int = 5000) -> bool:
+    """Wait for the queue card, reloading while Pages still serves the old shell."""
+    for attempt in range(attempts):
+        if "review queue" in page.inner_text("body").lower():
+            return True
+        if attempt + 1 < attempts:
+            page.wait_for_timeout(pause_ms)
+            page.reload(wait_until="load")
+            on_home(page)
+    return False
+
+
 def check(page) -> dict[str, object]:
     """The whole run: two lab rounds, then the review round they feed."""
     learned: dict[str, str] = {}
     page.goto(f"{BASE}/", wait_until="load")
     on_home(page)
+    # A publish can leave the previous shell up for a moment. The card only
+    # exists in the build that ships the queue, so wait for it before the lab
+    # rounds write into a vault that predates the queue.
+    if not wait_for_card(page):
+        failures.append("the deployed page never showed the review queue card")
+        return {"error": "no review queue card"}
     play_lab(page, "math", learned)
     play_lab(page, "reading", learned)
 

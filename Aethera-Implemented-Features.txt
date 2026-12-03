@@ -263,7 +263,11 @@ page error. The driver is tracked as scripts/replay-review.py
 (bun run replay:review; BASE_URL picks the app root), and
 .github/workflows/pages.yml runs it against the published build right after
 the all-labs replay, so a deploy that breaks the queue or the round turns the
-run red. Run against the deployed build from before this change, it exits 1
+run red. The step only runs when the checked-out source ships the page and its
+route, so reverting the feature does not leave every later deploy red; it also
+reloads while Pages still serves the previous shell, and it exits 1 if the
+queue or the round is broken. Run against the deployed build from before this
+change, it exits 1
 ("the vault has no review queue"), which is the failure it exists to catch.
 The deck builder and the queue helpers are also covered by tests/review.test.ts.
 
