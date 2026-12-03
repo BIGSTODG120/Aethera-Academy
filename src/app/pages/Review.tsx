@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Layers, RotateCcw, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
 import { buildReviewQuest, computeRank, QUEST_LENGTH, subjectById, type Question } from '../academy/curriculum'
@@ -37,7 +37,6 @@ export function Review() {
   const [score, setScore] = useState(0)
   const [earned, setEarned] = useState(0)
   const [done, setDone] = useState(false)
-  const startedAt = useRef(Date.now())
 
   const deal = useCallback(
     (count: number) => (standard ? buildReviewQuest(data.review, standard, count) : []),
@@ -50,7 +49,6 @@ export function Review() {
     const timer = window.setTimeout(() => {
       setQuestions(deal(QUEST_LENGTH))
       setDealt(true)
-      startedAt.current = Date.now()
     }, 0)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +92,6 @@ export function Review() {
     setScore(0)
     setEarned(0)
     setDone(false)
-    startedAt.current = Date.now()
   }, [deal])
 
   // Read the card and its options when the learner asked for a narrator.

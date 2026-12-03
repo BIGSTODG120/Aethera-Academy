@@ -6,15 +6,12 @@ import { REVIEW_LIMIT, withMiss, withoutMiss, type ReviewItem } from '../src/app
 
 const STANDARD = { code: 'TST', name: 'Test framework', framework: 'Test' }
 
-const bank = () => QUESTION_BANK as typeof QUESTION_BANK
 const firstOf = (subject: string, skip = 0) =>
-  bank()
-    .filter((question) => question.subject === subject)
-    .at(-1 - skip)!
+  QUESTION_BANK.filter((question) => question.subject === subject).at(-1 - skip)!
 
 const miss = (subject: 'math' | 'reading' | 'science', at: number, skip = 0): ReviewItem => {
   const question = firstOf(subject, skip)
-  return { id: question.id, subject, prompt: question.prompt, at }
+  return { id: question.id, subject, at }
 }
 
 describe('the cross-lab review deck', () => {
@@ -43,7 +40,7 @@ describe('the cross-lab review deck', () => {
   })
 
   test('a miss whose question is gone from the bank is skipped, not replaced', () => {
-    const deck = buildReviewQuest([{ id: 'gone-forever', subject: 'math', prompt: 'x', at: 9 }, miss('science', 1)], STANDARD)
+    const deck = buildReviewQuest([{ id: 'gone-forever', subject: 'math', at: 9 }, miss('science', 1)], STANDARD)
     expect(deck.length).toBe(1)
     expect(deck[0].subject).toBe('science')
   })

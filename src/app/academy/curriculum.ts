@@ -420,14 +420,6 @@ export function buildFocusedQuest(
   return deck.map((question) => ({ ...question, standardLabel: label }))
 }
 
-
-/** One missed question as the vault stores it; only the id and time matter here. */
-export interface ReviewMiss {
-  id: string
-  subject: SubjectId
-  at: number
-}
-
 /**
  * A review round dealt from the misses themselves: up to `count` cards, mixed
  * across the labs they came from and newest first inside each lab. Each card
@@ -435,7 +427,11 @@ export interface ReviewMiss {
  * is skipped rather than replaced — a review never shows a question nobody
  * missed.
  */
-export function buildReviewQuest(misses: ReviewMiss[], standard: StandardRef, count = QUEST_LENGTH): Question[] {
+export function buildReviewQuest(
+  misses: { id: string; subject: SubjectId; at: number }[],
+  standard: StandardRef,
+  count = QUEST_LENGTH,
+): Question[] {
   const newest = [...misses].sort((a, b) => b.at - a.at)
   const wanted = new Set(newest.map((entry) => entry.id))
   const found = new Map<string, BankQuestion>()
@@ -446,13 +442,13 @@ export function buildReviewQuest(misses: ReviewMiss[], standard: StandardRef, co
   }
 
   const groups = new Map<SubjectId, Question[]>()
+  const seen = new Set<string>()
   for (const miss of newest) {
     const question = found.get(miss.id)
-    if (!question) continue
-    const group = groups.get(question.subject) ?? []
-    // One card per question, even if the vault somehow holds it twice.
-    if (group.some((card) => card.id === question.id)) continue
+    if (!question || seen.has(question.id)) continue
+    seen.add(question.id)
     const lab = subjectById(question.subject) ?? SUBJECTS[0]
+    const group = groups.get(question.subject) ?? []
     group.push({ ...question, standardLabel: labelFor(lab, standard) })
     groups.set(question.subject, group)
   }
@@ -460,17 +456,16 @@ export function buildReviewQuest(misses: ReviewMiss[], standard: StandardRef, co
   // Round-robin across labs, so a queue that is mostly math still opens with
   // the other labs the learner missed rather than ten math cards in a row.
   const deck: Question[] = []
-  const queues = [...groups.values()]
-  let added = true
-  while (deck.length < count && added) {
-    added = false
-    for (const queue of queues) {
+  for (let round = 0; deck.length < count; round += 1) {
+    let took = false
+    for (const cards of groups.values()) {
+      const card = cards[round]
+      if (!card) continue
+      deck.push(card)
+      took = true
       if (deck.length >= count) break
-      const next = queue.shift()
-      if (!next) continue
-      deck.push(next)
-      added = true
     }
+    if (!took) break
   }
   return deck
 }

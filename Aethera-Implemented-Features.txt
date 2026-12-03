@@ -229,8 +229,8 @@ What is actually available, honestly:
 --------------------------------------------------------------------------
 What was added:
 - One queue per learner, in the same local vault: every wrong answer from
-  any of the 14 labs (and Kip Coach) is kept as question id, lab, prompt
-  and time. A later right answer to that question, in a lab or in review,
+  any of the 14 labs (and Kip Coach) is kept as question id, lab and time.
+  A later right answer to that question, in a lab or in review,
   removes it, so the queue is what is still to learn rather than a record
   of mistakes. It keeps the newest 120 and one card per question.
 - Home shows the queue with its size, how many labs it spans and up to four

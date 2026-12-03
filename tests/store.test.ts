@@ -64,9 +64,9 @@ describe('a stored vault is never trusted blindly', () => {
         {
           ...learner('Ada', 12),
           review: [
-            { id: 'q1', subject: 'math', prompt: 'p', at: 1 },
-            { id: 'q2', subject: 'gone', prompt: 'p', at: 2 },
-            { id: 'q3', subject: 'math', prompt: 'p' },
+            { id: 'q1', subject: 'math', at: 1 },
+            { id: 'q2', subject: 'gone', at: 2 },
+            { id: 'q3', subject: 'math' },
           ],
         },
       ],

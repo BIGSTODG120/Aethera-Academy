@@ -43,8 +43,6 @@ export interface AnswerLog {
 export interface ReviewItem {
   id: string
   subject: SubjectId
-  /** Short copy of the prompt, so Home can name a miss without building the bank. */
-  prompt: string
   at: number
 }
 
@@ -176,10 +174,10 @@ export const REVIEW_LIMIT = 120
  */
 export function withMiss(
   review: ReviewItem[],
-  question: { id: string; subject: SubjectId; prompt: string },
+  question: { id: string; subject: SubjectId },
   at = Date.now(),
 ): ReviewItem[] {
-  const entry: ReviewItem = { id: question.id, subject: question.subject, prompt: question.prompt.slice(0, 160), at }
+  const entry: ReviewItem = { id: question.id, subject: question.subject, at }
   return [...review.filter((item) => item.id !== entry.id), entry].slice(-REVIEW_LIMIT)
 }
 
@@ -316,7 +314,6 @@ function coerceLearner(raw: unknown): Learner | null {
               !!item &&
               typeof item === 'object' &&
               typeof item.id === 'string' &&
-              typeof item.prompt === 'string' &&
               typeof item.at === 'number' &&
               Number.isFinite(item.at) &&
               typeof item.subject === 'string' &&
