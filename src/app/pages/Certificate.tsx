@@ -57,7 +57,7 @@ export function Certificate() {
         </div>
 
         <div className="mt-10 border-y-[3px] border-ink py-8">
-          <p className="text-[9px] font-extrabold uppercase tracking-[0.32em] text-ink-faint">Certificate of progress</p>
+          <h1 className="text-[9px] font-extrabold uppercase tracking-[0.32em] text-ink-faint">Certificate of progress</h1>
           <p className="mt-3 text-[13px] font-semibold text-ink-soft">This certifies that</p>
           <p className="mt-1 text-[40px] font-black leading-[1.05] tracking-[-0.02em]">{profile.explorer}</p>
           <p className="mt-4 max-w-[560px] text-[12.5px] font-semibold leading-relaxed text-ink-soft">

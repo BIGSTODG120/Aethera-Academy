@@ -32,6 +32,19 @@ class BuiltCopy(http.server.SimpleHTTPRequestHandler):
         self.path = "/" + path[len(self.base) :].lstrip("/")
         if query:
             self.path += f"?{query}"
+        # Pages answers unknown paths with 404.html, which is the app shell, so a
+        # deep link boots the router. Serve the same way or a direct navigation
+        # to /review or /games would 404 here while working in production.
+        requested = Path(self.translate_path(self.path))
+        fallback = DIST / "404.html"
+        if not requested.exists() and fallback.exists() and not path.startswith(self.base + "assets/"):
+            body = fallback.read_bytes()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         super().do_GET()
 
     def log_message(self, *args: object) -> None:

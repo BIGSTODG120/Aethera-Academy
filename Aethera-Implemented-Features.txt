@@ -273,12 +273,45 @@ The deck builder and the queue helpers are also covered by tests/review.test.ts.
 
 
 --------------------------------------------------------------------------
+8. GAME ROOM (CHESS, CHECKERS, POOL)
+--------------------------------------------------------------------------
+What was added:
+- /games is a game room beside the Play lab: chess (you play white),
+  checkers (you play red) and pool (solo practice), each played against
+  the device. Offline, account-free, untimed.
+- Nothing in the game room touches the vault: no XP, no answers, no
+  session, so a game can never move the mission record or the parent
+  report.
+- Chess: full legal move generation - castling with rights and attacked
+  transit squares, en passant, four-way promotion, check, checkmate and
+  stalemate - against a two-ply alpha-beta search. Promotion queens
+  automatically and the page says so.
+- Checkers: American rules with compulsory captures, maximal capture
+  chains as one move, crowning that ends a jump, and a five-ply search.
+  The opening position has exactly seven legal moves.
+- Pool: a 900x450 table with six pockets, cushion restitution, friction
+  and equal-mass ball-ball collisions on a fixed step. Drag to aim and
+  set power, release to shoot; nine object balls and a cue ball.
+- The engines are pure modules in src/app/games/ (no DOM, no storage) so
+  the rules are testable without a browser.
+
+Checked, in the built copy at /Aethera-Academy/, Chromium through Playwright:
+the hub lists three cards; chess played e2-e4 and Kip replied; checkers moved
+a red man and Kip replied; pool counted a drag as a shot; the hub, chess,
+checkers and pool measured 0 px of horizontal overflow at 360; no console or
+page error. Separately, every Play and Services card (18 pages) rendered its
+heading. The engines carry 35 tests of their own: perft 1/2/3 = 20/400/8902 and
+Fool's mate for chess, the seven-move opening, forced and maximal captures,
+double jumps and kings for checkers, and pocket capture, cushion containment,
+collision separation and a deterministic rack for pool.
+
+--------------------------------------------------------------------------
 7. CHECKS RUN
 --------------------------------------------------------------------------
 bun run typecheck                   0 errors
-bun test tests                      110 pass, 0 fail, 12 files
+bun test tests                      145 pass, 0 fail, 15 files
 bun run build                       0 errors, default base
-bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 13 assets precached
+bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 14 assets precached
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.

@@ -1,0 +1,161 @@
+import { Crown, RotateCcw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+
+import { Button, Chip } from '../components/ui'
+import {
+  applyMove,
+  bestMove,
+  initialCheckers,
+  legalMoves,
+  pieceCount,
+  winner,
+  type CheckersState,
+} from './checkers'
+
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+const AI_DEPTH = 5
+
+const squareName = (index: number) => `${FILES[index % 8]}${8 - Math.floor(index / 8)}`
+
+export function CheckersGame() {
+  const [state, setState] = useState<CheckersState>(initialCheckers)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [thinking, setThinking] = useState(false)
+
+  const result = winner(state)
+  const moves = useMemo(() => legalMoves(state), [state])
+  const mine = useMemo(
+    () => (selected === null ? [] : moves.filter((move) => move.from === selected)),
+    [moves, selected],
+  )
+  const targets = new Set(mine.map((move) => move.path[move.path.length - 1]))
+  const redLeft = pieceCount(state, 'r')
+  const blackLeft = pieceCount(state, 'b')
+
+  // The engine answers on a timer so the board paints your move first.
+  useEffect(() => {
+    if (result || state.turn !== 'b') {
+      setThinking(false)
+      return
+    }
+    setThinking(true)
+    const timer = window.setTimeout(() => {
+      const move = bestMove(state, AI_DEPTH)
+      setThinking(false)
+      if (move) setState(applyMove(state, move))
+    }, 420)
+    return () => {
+      window.clearTimeout(timer)
+      setThinking(false)
+    }
+  }, [state, result])
+
+  function play(index: number) {
+    if (result || thinking || state.turn !== 'r') return
+    const move = mine.find((candidate) => candidate.path[candidate.path.length - 1] === index)
+    if (move) {
+      setState(applyMove(state, move))
+      setSelected(null)
+      return
+    }
+    const piece = state.board[index]
+    setSelected(piece && piece.color === 'r' ? index : null)
+  }
+
+  function restart() {
+    setState(initialCheckers())
+    setSelected(null)
+    setThinking(false)
+  }
+
+  const youCaptured = mine.reduce((total, move) => total + move.captures.length, 0)
+  const status = result
+    ? result === 'r'
+      ? 'You win!'
+      : 'Kip wins this one.'
+    : thinking
+      ? 'Kip is thinking…'
+      : 'Your move'
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip tone={result ? (result === 'r' ? 'lime' : 'clay') : 'paper'}>{status}</Chip>
+        <Chip tone="paper">
+          You {redLeft} · Kip {blackLeft}
+        </Chip>
+        {youCaptured > 0 && !result && <Chip tone="lime">{youCaptured} to take</Chip>}
+        <Button size="sm" variant="paper" className="ml-auto" onClick={restart}>
+          <RotateCcw className="size-3.5" strokeWidth={3} />
+          Restart
+        </Button>
+      </div>
+
+      <p className="text-[12px] font-semibold leading-relaxed text-ink-soft">
+        You are red at the bottom. Tap a piece, then a lit square. Jumping is compulsory — if a capture is on, it is
+        the only move.
+      </p>
+
+      <div
+        aria-label="Checkers board, red at the bottom"
+        className="mx-auto grid w-full max-w-[420px] grid-cols-8 overflow-hidden rounded-[14px] border-[2.5px] border-ink shadow-[4px_4px_0_var(--color-ink)]"
+      >
+        {state.board.map((piece, index) => {
+          const dark = (Math.floor(index / 8) + (index % 8)) % 2 === 1
+          if (!dark) return <div key={index} className="aspect-square bg-[#f1e7d5]" aria-hidden />
+
+          const isTarget = targets.has(index)
+          const isSelected = selected === index
+          const label = `${squareName(index)}${piece ? `, ${piece.color === 'r' ? 'red' : 'black'} ${piece.king ? 'king' : 'man'}` : ', empty'}${isTarget ? ', legal move' : ''}`
+
+          return (
+            <button
+              key={index}
+              type="button"
+              onClick={() => play(index)}
+              aria-label={label}
+              aria-pressed={isSelected}
+              className={`relative grid aspect-square place-items-center border-0 ${isTarget ? 'bg-[#9cc47c]' : 'bg-[#4b6350]'} ${isSelected ? 'ring-[3px] ring-inset ring-ink' : ''}`}
+            >
+              {piece && (
+                <span
+                  className={`grid size-[76%] place-items-center rounded-full border-[2px] ${
+                    piece.color === 'r' ? 'border-ink bg-clay' : 'border-paper/70 bg-[#26252d]'
+                  }`}
+                >
+                  {piece.king && (
+                    <Crown
+                      className={`size-[58%] ${piece.color === 'r' ? 'text-ink' : 'text-paper'}`}
+                      strokeWidth={3}
+                      aria-hidden
+                    />
+                  )}
+                </span>
+              )}
+              {isTarget && !piece && <span className="absolute size-[26%] rounded-full bg-ink/30" aria-hidden />}
+            </button>
+          )
+        })}
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {status}. You have {redLeft} pieces, Kip has {blackLeft}.
+      </p>
+
+      {result && (
+        <div
+          className={`rounded-[14px] border-[2.5px] border-ink p-3 text-center ${result === 'r' ? 'bg-lime' : 'bg-clay'}`}
+        >
+          <p className="text-[15px] font-black">{result === 'r' ? 'You cleared the board!' : 'Kip cleared the board.'}</p>
+          <p className="mt-0.5 text-[12px] font-semibold text-ink-soft">
+            {result === 'r' ? 'Every one of Kip’s men is gone or stuck.' : 'Every one of your men is gone or stuck.'}
+          </p>
+          <Button size="sm" variant="ink" className="mt-2" onClick={restart}>
+            <RotateCcw className="size-3.5" strokeWidth={3} />
+            Play again
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

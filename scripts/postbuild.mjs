@@ -29,6 +29,11 @@ const swPath = join(client, 'sw.js')
 
 if (existsSync(htmlPath) && existsSync(swPath)) {
   const html = readFileSync(htmlPath, 'utf8')
+  // The app routes in the browser, so a refresh or a shared link to /review or
+  // /games is not a file Pages knows. GitHub Pages answers those with 404.html,
+  // and this copy of the shell lets the router take over instead of showing
+  // GitHub's plain 404. It is precached with the rest of the assets.
+  writeFileSync(join(client, '404.html'), html, 'utf8')
   // The same build is served from the site root and from /Aethera-Academy/, so
   // the asset prefix is read back from the HTML instead of assumed.
   const prefix = /(?:src|href)="([^"]*?)assets\//.exec(html)?.[1] ?? '/'

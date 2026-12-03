@@ -1,4 +1,4 @@
-import { ArrowUpRight, Blocks, Brush, Hammer, Layers, MessagesSquare, Music2, PenLine, Printer, Sparkles, Timer } from 'lucide-react'
+import { ArrowUpRight, Blocks, Brush, Gamepad2, Hammer, Layers, MessagesSquare, Music2, PenLine, Printer, Sparkles, Timer } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
@@ -8,6 +8,15 @@ import { Reveal } from '../components/Reveal'
 import { Button, Chip, Patch, SectionTitle } from '../components/ui'
 
 const TOOLS = [
+  {
+    to: '/games',
+    title: 'Game room',
+    icon: Gamepad2,
+    tone: 'bg-ink',
+    light: true,
+    blurb: 'Chess, checkers and pool against Kip. Real rules, no clock, no XP and nothing saved — just a game.',
+    meta: '3 classics',
+  },
   {
     to: '/trace',
     title: 'Trace lab',
@@ -89,8 +98,8 @@ export function Play() {
               the pressure.
             </h1>
             <p className="mt-3 max-w-[430px] text-[14px] font-semibold leading-relaxed text-ink-soft">
-              Three ways to drill the same material — flip it, spell it, or print it. Nothing here is timed and
-              nothing leaves this device.
+              Three ways to drill the same material — flip it, spell it, or print it — plus a game room for the fun
+              of it. Nothing here is timed and nothing leaves this device.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link to="/session">

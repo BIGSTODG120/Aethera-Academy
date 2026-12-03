@@ -386,6 +386,20 @@ The layout follows the attached Print Quality Kit:
   10 in printable height, and `break-after: page` starts the answer key on
   page 2.
 
+## Game room
+
+`/games` sits beside the Play lab and is the one place in the academy with no
+questions: chess, checkers and pool, played against the device. Chess enforces
+the full rule set (castling, en passant, four-way promotion, check, checkmate
+and stalemate) and answers with a two-ply search; checkers uses compulsory
+captures, maximal capture chains and kings with a five-ply search; pool is a
+solo practice table with real cushions, six pockets and friction. Nothing in the
+game room touches the vault: no XP, no answers, no session, so a game can never
+move the mission record or the parent report. The rules engines are plain
+TypeScript in `src/app/games/` and carry their own tests (including perft counts
+for chess), so a rules regression fails `bun test` rather than showing up on a
+board.
+
 ## Services
 
 `/services` is the single tab for everything included, grouped into Learn,
@@ -421,14 +435,16 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   the local-first progress store.
 - `src/app/pages/` — Welcome, Home, Quest, Review (the cross-lab queue),
   Progress, Play, Flashcards, Builder, Parent, Worksheet, Coach, Rewards, Plan,
-  Certificate, Trace, Art, Music, Projects, Session (the 20-minute block) and
-  Services.
+  Certificate, Trace, Art, Music, Projects, Session (the 20-minute block),
+  Services and Games (the game room).
 - `src/app/academy/bank/band-rules.ts` — the grade-band rules the bank and the
   audit share; a question that breaks its band's rules is lifted a band, never
   lowered.
 - `src/app/academy/voice.ts` — the read-aloud helpers (speech text,
   narrator tone, chunking, option scripts) and their tests; the speech engine
   is `src/app/components/VoiceProvider.tsx`.
+- `src/app/games/` — the three game-room rules engines (chess, checkers,
+  pool physics) and their board components; no DOM or storage in the engines.
 - `src/app/academy/projects.ts` — the Learn &amp; Build library, 36 household-only
   projects across four grade bands.
 - `docs/build-plan.md` — the ranked plan for the next expansion: the CI

@@ -17,6 +17,7 @@ import { Certificate } from './pages/Certificate'
 import { Plan } from './pages/Plan'
 import { Rewards } from './pages/Rewards'
 import { Flashcards } from './pages/Flashcards'
+import { Games } from './pages/Games'
 import { Home } from './pages/Home'
 import { Play } from './pages/Play'
 import { Services } from './pages/Services'
@@ -61,6 +62,8 @@ export function App() {
             <Route path="play" element={<Play />} />
             <Route path="services" element={<Services />} />
             <Route path="flashcards" element={<Flashcards />} />
+            <Route path="games" element={<Games />} />
+            <Route path="games/:game" element={<Games />} />
             <Route path="builder" element={<Builder />} />
             <Route path="coach" element={<Coach />} />
             <Route path="rewards" element={<Rewards />} />
