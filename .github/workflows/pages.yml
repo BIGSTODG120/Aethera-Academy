@@ -96,4 +96,12 @@ jobs:
         env:
           APP_URL: ${{ steps.deployment.outputs.page_url }}
           BUNDLE_HASH_FILE: bundle.sha256
-        run: python scripts/verify-live.py
+        run: python scripts/verify-live.py
+
+      # The all-labs claim in the docs only holds for the copy that is live.
+      # This plays every lab to its results screen on the page just
+      # published, so a deploy that breaks a lab turns the run red.
+      - name: Replay every lab on the deployed build
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-labs.py

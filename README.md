@@ -136,6 +136,9 @@ sub-path; `.github/workflows/pages.yml` does that on every push to `main`, adds
 a `404.html` copy of the shell so deep links resolve, and after publishing loads
 the live page with `scripts/verify-live.py` and fails the run if it does not
 render or does not serve the `index-*.js` hash that build just produced.
+It then plays all fourteen labs on that same page with `scripts/replay-labs.py`,
+so a deploy that breaks a lab turns the run red instead of leaving the all-labs
+claim silently false.
 
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds
