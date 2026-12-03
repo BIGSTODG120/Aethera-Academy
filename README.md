@@ -129,6 +129,7 @@ bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, s
 bun run audit:bands             # every question checked against its grade-band rules
 bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (see below)
 bun run replay:labs             # all 14 labs to the results screen; BASE_URL (see below)
+bun run replay:review           # a review round from fresh misses; BASE_URL (see below)
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -140,6 +141,8 @@ render or does not serve the `index-*.js` hash that build just produced.
 It then plays all fourteen labs on that same page with `scripts/replay-labs.py`,
 so a deploy that breaks a lab turns the run red instead of leaving the all-labs
 claim silently false.
+It then plays a review round built from fresh misses with `scripts/replay-review.py`,
+so a deploy that breaks `/review` turns the run red the same way.
 
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds
@@ -164,6 +167,16 @@ and exits 1 on any lab that fails:
 
 ```sh
 BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:labs
+```
+
+`replay:review` takes the same options. It plays Math and Reading on a fresh
+profile so the misses are real, opens the queue card on Home, answers every card
+with the answer its lab round revealed, and requires each card to clear and the
+results screen, the vault and Home to agree; it exits 1 if the queue or the round
+is broken:
+
+```sh
+BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:review
 ```
 
 ## The question bank
@@ -421,7 +434,8 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   value/cost ranking and a ready prompt for the next chat.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
   `time-first-mission.py` timing harness, `replay-labs.py` (all fourteen labs to
-  the results screen), `verify-live.py` (the post-deploy check), the
+  the results screen), `replay-review.py` (a review round from fresh misses),
+  `verify-live.py` (the post-deploy check), the
   `academy_vault.py` seed and `built_copy.py` local server the browser scripts
   share, `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline
   worker with its build id and the list of files to keep).

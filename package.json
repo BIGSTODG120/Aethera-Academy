@@ -17,7 +17,8 @@
     "audit:bands": "bun run scripts/audit-bands.ts",
     "check:trace": "python scripts/check-trace-add.py",
     "time:mission": "python scripts/time-first-mission.py",
-    "replay:labs": "python scripts/replay-labs.py"
+    "replay:labs": "python scripts/replay-labs.py",
+    "replay:review": "python scripts/replay-review.py"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

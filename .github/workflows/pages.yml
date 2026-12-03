@@ -105,3 +105,10 @@ jobs:
         env:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-labs.py
+
+      # The review queue is a claim of its own: a deploy that loses the card
+      # or breaks the round turns the run red here, not later.
+      - name: Replay the review queue on the deployed build
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-review.py

@@ -251,15 +251,21 @@ What was added:
   not as a lab session, because it is not one lab; the parent report's
   session list stays per lab.
 
-Checked, in the built copy at /Aethera-Academy/ with a seeded vault of 12
-real misses (6 math, 4 reading, 2 science), Edge through Playwright: Home
-read "Review queue - 12 misses" with all three lab chips. The round dealt
-10 cards in the order math, ELA, science, math, ELA, science, math, ELA,
-math, ELA. Eight cards answered with the known answer cleared, the two
-answered wrong stayed, the results screen read 8/10, and the queue, Home
-and the results screen all agreed on the 4 left. No console error and no
-page error. That driver was a scratch script and is not tracked; the deck
-builder and the queue helpers are covered by tests/review.test.ts.
+Checked, in the built copy at /Aethera-Academy/, Edge through Playwright, by
+the script the deploy job is wired to run: a fresh learner played Math and
+Reading with the keyboard and left 16 misses in the queue (Home read "Review
+queue - 16 misses"); a second run left 14, because how many of the twenty
+answers happen to be right varies. Each run dealt 10 cards from 2 labs, every
+card was answered with the answer its lab round had revealed, so all 10
+cleared, the results screen read 10/10 with 6 misses left (4 on the second
+run), and the vault and Home agreed on that number. No console error and no
+page error. The driver is tracked as scripts/replay-review.py
+(bun run replay:review; BASE_URL picks the app root), and
+.github/workflows/pages.yml runs it against the published build right after
+the all-labs replay, so a deploy that breaks the queue or the round turns the
+run red. Run against the deployed build from before this change, it exits 1
+("the vault has no review queue"), which is the failure it exists to catch.
+The deck builder and the queue helpers are also covered by tests/review.test.ts.
 
 
 --------------------------------------------------------------------------
