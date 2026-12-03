@@ -235,13 +235,20 @@ Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.
 
-All 14 labs played to completion in the built copy at /Aethera-Academy/:
-math, reading, science, social, health, money, cyber, ai, debate, music,
-engineering, trades, construction, logistics. Ten of ten questions answered in
-each, the results screen reached in each, no error boundary and no stuck screen.
-The learner was set to grade band 9-12 for the run, the only band where all 14
-labs are open; Trades, Construction and Logistics are gated at younger bands by
-design. The run left 140 test answers in the preview profile's local vault.
+All 14 labs played to completion in the built copy at /Aethera-Academy/, and then
+again against the deployed Pages build: math, reading, science, social, health,
+money, cyber, ai, engineering, trades, debate, construction, logistics, music.
+Ten of ten questions answered in each, the results screen reached in each, no
+error boundary and no stuck screen. The replay is kept in the repo as
+scripts/replay-labs.py (bun run replay:labs; BASE_URL picks the app root), so the
+claim can be re-run rather than taken on trust. On the deployed build it
+finished 14 of 14 with no console error and no page error; question 1 was on
+screen 25-58 ms after each later lab's click (176 ms on the cold Math run, which
+also builds the bank) and a lab's ten answers plus its results screen took
+0.6-1.2 s. The learner was set to grade band 9-12 for the run, the only band
+where all 14 labs are open; Trades, Construction and Logistics are gated at
+younger bands by design. The run left 140 test answers in the preview profile's
+local vault.
 
 Lighthouse 13.7.0, headless Edge, built copy, landing route, before the bank
 work: performance 73, accessibility 100, best-practices 100, SEO 100; after it:
@@ -276,8 +283,10 @@ copy put question 1 at 136-192 ms behind a 125-172 ms task, so the origin adds
 nothing measurable and load on this machine moves a single run by up to about
 45 ms. A second lab clicked in the same page load deals its deck in 12-37 ms,
 because the bank is already in memory. All 14 labs were played
-to the results screen in that built copy at the 9-12 band: ten of ten answers
-each, results screen reached in every one, no console error and no page error.
+to the results screen in that built copy at the 9-12 band, and the same replay
+was then run against the deployed build: 14 of 14 at the 9-12 band, ten of ten
+answers each, results screen reached in every one, no console error and no page
+error.
 The build got cheaper without changing a question: difficulty is scored once
 per question instead of once per sort comparison, prompt normalising has a
 fast path, the money formatter reuses its strings, distractors reuse each

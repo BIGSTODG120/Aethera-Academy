@@ -5,7 +5,10 @@ checks a first visit renders, then seeds a learner (the app otherwise opens on
 its first-run screen), waits for Home's lab cards and hashes the index-*.js the
 page actually loaded. That hash must equal the one the build job wrote to
 BUNDLE_HASH_FILE, so a stale edge cache, a wrong base path or a half-uploaded
-deploy fails the job instead of quietly serving an older site.
+deploy fails the job instead of quietly serving an older site. Without
+BUNDLE_HASH_FILE, as in a direct run against a site this machine did not just
+build, the render checks still run and the hash comparison is reported as
+skipped rather than failed.
 
 Requires Python 3 with Playwright:
     python -m pip install playwright
@@ -16,7 +19,8 @@ Environment:
     APP_URL            page to check (default https://bigstodg120.github.io/Aethera-Academy/)
     BUNDLE_HASH_FILE   file holding the sha256 of dist/client/assets/index-*.js;
                        only the first field of the first line is read, so both
-                       `sha256sum ... | cut -d' ' -f1` and full `sha256sum` output work
+                       `sha256sum ... | cut -d' ' -f1` and full `sha256sum` output work.
+                       Optional: unset means the hash check is skipped
     ATTEMPTS           checks to make while a fresh deploy propagates (default 10)
 """
 
@@ -41,6 +45,10 @@ def check(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS" if ok else "FAIL"), name, detail)
     if not ok:
         FAILED.append(name)
+
+
+def skip(name: str, detail: str = "") -> None:
+    print("SKIP", name, detail)
 
 
 def wanted_hash() -> str:
@@ -116,11 +124,14 @@ def main() -> int:
             time.sleep(10)
 
         check("home renders the lab cards", labs >= 10, f"{labs} lab links")
-        check(
-            "bundle hash matches the build",
-            bool(got) and got == want,
-            f"live {got[:16]} vs built {want[:16]}" if got else "no bundle found",
-        )
+        if want:
+            check(
+                "bundle hash matches the build",
+                bool(got) and got == want,
+                f"live {got[:16]} vs built {want[:16]}" if got else "no bundle found",
+            )
+        else:
+            skip("bundle hash matches the build", f"live {got[:16]}, set BUNDLE_HASH_FILE to compare" if got else "no bundle found")
         check("no console or page errors", not errors, "; ".join(errors[:5]))
         check("no failed requests", not refused, "; ".join(refused[:5]))
         context.close()
@@ -130,7 +141,7 @@ def main() -> int:
     if FAILED:
         print("FAILED:", ", ".join(FAILED))
         return 1
-    print("live build verified")
+    print("live build verified" if want else "live page verified (bundle hash not compared)")
     return 0
 
 

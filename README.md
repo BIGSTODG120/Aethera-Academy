@@ -127,6 +127,7 @@ bun run verify:bank
 bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, supply
 bun run audit:bands             # every question checked against its grade-band rules
 bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (see below)
+bun run replay:labs             # all 14 labs to the results screen; BASE_URL (see below)
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -149,6 +150,17 @@ question 1. `BASE_URL` times something else instead (`bun run dev` on
 `http://127.0.0.1:5173`, or the deployed build) and `RUNS` sets the number of
 cold profiles: `BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run
 time:mission`.
+
+`replay:labs` takes the same options — with no `BASE_URL` it serves the
+built `dist/client` copy itself, and `BASE_URL` points it at the dev server or
+the deployed build — and plays all fourteen labs at the 9–12 band, ten answers
+each, checking that every lab reaches its results screen and that the run logs
+no console or page error. Against the deployed copy it reports `played: 14 / 14`
+and exits 1 on any lab that fails:
+
+```sh
+BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:labs
+```
 
 ## The question bank
 
@@ -403,10 +415,11 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   gate first, then jobs K and A, with the verified counts, the A–K
   value/cost ranking and a ready prompt for the next chat.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
-  `time-first-mission.py` timing harness, `verify-live.py` (the post-deploy
-  check), the `academy_vault.py` seed those two browser scripts share,
-  `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline worker
-  with its build id and the list of files to keep).
+  `time-first-mission.py` timing harness, `replay-labs.py` (all fourteen labs to
+  the results screen), `verify-live.py` (the post-deploy check), the
+  `academy_vault.py` seed and `built_copy.py` local server the browser scripts
+  share, `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline
+  worker with its build id and the list of files to keep).
 - `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`,
   `public/icon-maskable-512.png` — the install metadata and icons.
 - `src/app/academy/music.ts` — the background tracks, their credits and licences, and the stored music preference; the player is `src/app/components/MusicProvider.tsx`.

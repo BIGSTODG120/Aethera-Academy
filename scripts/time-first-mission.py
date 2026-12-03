@@ -27,22 +27,14 @@ Run with: bun run time:mission
 
 from __future__ import annotations
 
-import http.server
 import json
 import os
-import re
-import threading
-from functools import partial
-from pathlib import Path
 from statistics import median
 
 from playwright.sync_api import sync_playwright
 
 from academy_vault import SEED
-
-ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "dist" / "client"
-ASSET_PREFIX = re.compile(r'(?:src|href)="([^"]*/)assets/')
+from built_copy import DIST, serve_built_copy
 
 RUNS = int(os.environ.get("RUNS", "3"))
 
@@ -77,38 +69,6 @@ PROBE = """
   requestAnimationFrame(poll);
 })()
 """
-
-
-class BuiltCopy(http.server.SimpleHTTPRequestHandler):
-    """Serves dist/client under the base path it was built with, like Pages."""
-
-    base = "/"
-
-    def do_GET(self) -> None:  # noqa: N802 - the name http.server looks for
-        path, _, query = self.path.partition("?")
-        if not path.startswith(self.base):
-            self.send_error(404)
-            return
-        self.path = "/" + path[len(self.base) :].lstrip("/")
-        if query:
-            self.path += f"?{query}"
-        super().do_GET()
-
-    def log_message(self, *args: object) -> None:
-        pass
-
-
-def serve_built_copy() -> tuple[str, http.server.ThreadingHTTPServer]:
-    index = DIST / "index.html"
-    if not index.exists():
-        raise SystemExit(f"no built copy at {DIST}. Run `bun run build` first, or set BASE_URL.")
-    match = ASSET_PREFIX.search(index.read_text(encoding="utf-8"))
-    prefix = match.group(1) if match else "/"
-    BuiltCopy.base = prefix
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(BuiltCopy, directory=str(DIST)))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    host, port = server.server_address[:2]
-    return f"http://{host}:{port}{prefix.rstrip('/')}", server
 
 
 def enter_lab(page, target):
