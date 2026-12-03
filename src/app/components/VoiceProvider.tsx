@@ -13,7 +13,6 @@ import { useAcademy } from '../academy/store'
 import {
   DEFAULT_VOICE,
   narrationTone,
-  normalizeSpeechText,
   pickVoice,
   speechChunks,
   voiceSupported,
@@ -193,9 +192,4 @@ export function useVoice(): VoiceValue {
   const value = useContext(VoiceContext)
   if (!value) throw new Error('useVoice must be used inside VoiceProvider')
   return value
-}
-
-/** The normalized source a char offset belongs to, for highlight math. */
-export function highlightedText(text: string): string {
-  return normalizeSpeechText(text)
 }

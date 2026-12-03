@@ -146,14 +146,22 @@ export function Coach() {
     if (moodTimer.current) window.clearTimeout(moodTimer.current)
   }, [])
 
-  // A tutor session is spoken as well as shown: each new coach line is read
-  // when the learner has asked for the voice, and nothing is read twice.
-  const lastMessage = messages[messages.length - 1]
+  // A tutor session is spoken as well as shown. One reply often arrives as two
+  // bubbles (the reasoning, then the follow-up), so the voice reads every new
+  // coach line since the last one it read, in order, instead of only the tail.
+  // The cursor moves even when auto-read is off, so turning it on never dumps
+  // the transcript the child has already read.
+  const readFrom = useRef(0)
   useEffect(() => {
-    if (!voicePrefs.autoRead || !lastMessage || lastMessage.role !== 'coach') return
-    speak([lastMessage.text], { id: `coach-${lastMessage.id}`, band: profile?.ageBand })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastMessage?.id, voicePrefs.autoRead])
+    const pending = messages.slice(readFrom.current)
+    readFrom.current = messages.length
+    const coach = pending.filter((message) => message.role === 'coach')
+    if (!voicePrefs.autoRead || !coach.length) return
+    speak(coach.map((message) => message.text), {
+      id: `coach-${coach[coach.length - 1].id}`,
+      band: profile?.ageBand,
+    })
+  }, [messages, voicePrefs.autoRead, profile?.ageBand, speak])
 
   useEffect(() => () => stop(), [stop])
 

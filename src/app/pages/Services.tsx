@@ -1,4 +1,4 @@
-import { ArrowUpRight, Award, Blocks, BookOpenCheck, Brush, Check, ClipboardList, FileSpreadsheet, Gift, Layers, Lock, MessagesSquare, Minus, Music2, Download, Pencil, Printer, Volume2, ShieldCheck, Sparkles, Target, Users } from 'lucide-react'
+import { ArrowUpRight, Award, Blocks, BookOpenCheck, Brush, Check, ClipboardList, FileSpreadsheet, Gift, Layers, Lock, MessagesSquare, Minus, Music2, Pencil, Printer, Volume2, ShieldCheck, Sparkles, Target, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -433,24 +433,6 @@ export function Services() {
           ))}
         </div>
       </section>
-
-      <Patch flat className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <div>
-          <p className="text-[14px] font-black tracking-[-0.01em]">Aethera, written down.</p>
-          <p className="max-w-[560px] text-[12px] font-semibold leading-relaxed text-ink-soft">
-            The full product brief: what is built, what the competition does, and what comes next. Plain text, no
-            sign-up.
-          </p>
-        </div>
-        <a
-          href={`${import.meta.env.BASE_URL}aethera-product-brief.txt`}
-          download
-          className="inline-flex h-9 items-center gap-1.5 rounded-[12px] border-[2.5px] border-ink bg-card px-3.5 text-[13px] font-bold shadow-[3px_3px_0_var(--color-ink)] hover:bg-lime"
-        >
-          <Download className="size-4" strokeWidth={3} />
-          Download the brief (.txt)
-        </a>
-      </Patch>
 
       <Patch className="flex flex-wrap items-center justify-between gap-3 bg-lime p-5">
         <div className="flex items-center gap-3">
