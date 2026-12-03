@@ -63,18 +63,37 @@ export function mulberry32(seed: number): () => number {
 }
 
 export function shuffleWith<T>(items: T[], seed: string): T[] {
-  const out = [...items]
+  const out = items.slice()
   const random = mulberry32(hashSeed(seed))
   for (let i = out.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
+    const swap = out[i]
+    out[i] = out[j]
+    out[j] = swap
   }
   return out
 }
 
+// Generators hand the same module-level pools to thousands of drafts, so the
+// de-duplicated copy is kept per pool array rather than rebuilt each time.
+const uniquePools = new WeakMap<string[], string[]>()
+function uniquePool(pool: string[]): string[] {
+  const cached = uniquePools.get(pool)
+  if (cached) return cached
+  // A Set keeps first-seen order, which is the order the picks rely on.
+  const unique = new Set<string>()
+  for (const value of pool) {
+    if (value.trim().length === 0) continue
+    unique.add(value)
+  }
+  const list = [...unique]
+  uniquePools.set(pool, list)
+  return list
+}
+
 export function pickDistractors(key: string, answer: string, pool: string[], count = 3): string[] {
   const random = mulberry32(hashSeed(key))
-  const candidates = [...new Set(pool.filter((value) => value !== answer && value.trim().length > 0))]
+  const candidates = uniquePool(pool).filter((value) => value !== answer)
   const chosen: string[] = []
   while (chosen.length < count && candidates.length > 0) {
     const index = Math.floor(random() * candidates.length)
@@ -89,7 +108,16 @@ export function draft(key: string, prompt: string, answer: string, pool: string[
 }
 
 const MONEY = new Intl.NumberFormat('en-US')
-export const fmt = (value: number) => MONEY.format(Math.round(value * 100) / 100)
+// Money questions reuse a small set of amounts; Intl formatting is costly.
+const moneyText = new Map<number, string>()
+export const fmt = (value: number) => {
+  const rounded = Math.round(value * 100) / 100
+  const cached = moneyText.get(rounded)
+  if (cached !== undefined) return cached
+  const text = MONEY.format(rounded)
+  moneyText.set(rounded, text)
+  return text
+}
 export const usd = (value: number) => `$${fmt(value)}`
 
 /** Rounds to two decimals so a division never leaks 16 digits. */
@@ -98,8 +126,11 @@ export function tidyNumber(value: number): number {
 }
 
 /** Rewrites long decimal runs inside generated copy, e.g. 8.571428571 -> 8.57. */
+const LONG_DECIMAL = /-?\d+\.\d{3,}/g
 export function tidyText(text: string): string {
-  return text.replace(/-?\d+\.\d{3,}/g, (match) => String(tidyNumber(Number(match))))
+  // The pattern needs a decimal point, so most copy needs no scan at all.
+  if (!text.includes('.')) return text
+  return text.replace(LONG_DECIMAL, (match) => String(tidyNumber(Number(match))))
 }
 
 /** Numeric question with wrong answers built from offsets. */
@@ -113,13 +144,14 @@ export function numeric(
   answer = tidyNumber(answer)
   prompt = tidyText(prompt)
   explanation = tidyText(explanation)
-  const seen = new Set<string>([String(answer)])
+  // At most four short strings: a plain array beats a Set here.
+  const seen = [String(answer)]
   const distractors: string[] = []
   for (const offset of offsets) {
     const value = Math.max(0, Math.round(answer + offset))
     const text = String(value)
-    if (!seen.has(text)) {
-      seen.add(text)
+    if (!seen.includes(text)) {
+      seen.push(text)
       distractors.push(text)
     }
     if (distractors.length === 3) break
@@ -127,8 +159,8 @@ export function numeric(
   let bump = 3
   while (distractors.length < 3) {
     const text = String(Math.round(answer) + bump * 7)
-    if (!seen.has(text)) {
-      seen.add(text)
+    if (!seen.includes(text)) {
+      seen.push(text)
       distractors.push(text)
     }
     bump += 1

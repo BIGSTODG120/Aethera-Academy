@@ -63,7 +63,12 @@ export const SUBJECT_IDS: SubjectId[] = [
 
 interface SubjectBuild {
   id: SubjectId
-  build: () => Draft[]
+  /**
+   * Generators in output order. The bank only ever takes the first `cap`
+   * questions, so a generator after that point is skipped rather than built
+   * and thrown away.
+   */
+  parts: Array<() => Draft[]>
   cap: number
   xp: number
 }
@@ -71,41 +76,67 @@ interface SubjectBuild {
 // Caps keep any one lab from swallowing the bank; total supply clears 20,000.
 const SUBJECT_BUILDS: SubjectBuild[] = [
   // Music takes 700 of the old math share so the total stays exactly 20,000.
-  { id: 'math', build: () => [...earlyMath(), ...advancedMath(), ...buildMath(), ...mathExtras(), ...mathExtras2()], cap: 5900, xp: 60 },
-  { id: 'reading', build: () => [...advancedReading(), ...middleReading(), ...buildReading(), ...advancedReadingExtra(), ...middleReadingExtra(), ...earlyReadingExtra()], cap: 1750, xp: 65 },
-  { id: 'science', build: () => [...earlyScience(), ...buildScience(), ...scienceExtras(), ...scienceExtras2()], cap: 3600, xp: 65 },
-  { id: 'social', build: () => [...earlySocial(), ...buildSocial()], cap: 821, xp: 65 },
-  { id: 'health', build: () => [...buildHealth(), ...healthExtras(), ...healthExtras2()], cap: 890, xp: 65 },
-  { id: 'money', build: () => [...earlyMoney(), ...buildMoney(), ...moneyExtras(), ...moneyExtras2()], cap: 2520, xp: 75 },
-  { id: 'cyber', build: () => [...buildCyber(), ...earlyCyberExtra(), ...middleCyberExtra(), ...advancedCyberExtra()], cap: 700, xp: 85 },
-  { id: 'ai', build: buildAi, cap: 704, xp: 75 },
-  { id: 'engineering', build: () => [...earlyEngineering(), ...buildEngineering(), ...engineeringExtras(), ...engineeringExtras2()], cap: 1205, xp: 70 },
-  { id: 'trades', build: () => [...buildTrades(), ...tradesExtras()], cap: 950, xp: 70 },
-  { id: 'debate', build: () => [...earlyDebate(), ...buildDebate(), ...debateExtras(), ...earlyDebateExtra(), ...middleDebateExtra(), ...upperDebateExtra(), ...advancedDebateExtra()], cap: 1000, xp: 70 },
-  { id: 'construction', build: () => [...constructionExtras(), ...constructionExtras2()], cap: 1000, xp: 75 },
-  { id: 'logistics', build: () => [...logisticsExtras(), ...logisticsExtras2()], cap: 900, xp: 75 },
-  { id: 'music', build: buildMusic, cap: 900, xp: 60 },
+  { id: 'math', parts: [earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5900, xp: 60 },
+  { id: 'reading', parts: [advancedReading, middleReading, buildReading, advancedReadingExtra, middleReadingExtra, earlyReadingExtra], cap: 1750, xp: 65 },
+  { id: 'science', parts: [earlyScience, buildScience, scienceExtras, scienceExtras2], cap: 3600, xp: 65 },
+  { id: 'social', parts: [earlySocial, buildSocial], cap: 821, xp: 65 },
+  { id: 'health', parts: [buildHealth, healthExtras, healthExtras2], cap: 890, xp: 65 },
+  { id: 'money', parts: [earlyMoney, buildMoney, moneyExtras, moneyExtras2], cap: 2520, xp: 75 },
+  { id: 'cyber', parts: [buildCyber, earlyCyberExtra, middleCyberExtra, advancedCyberExtra], cap: 700, xp: 85 },
+  { id: 'ai', parts: [buildAi], cap: 704, xp: 75 },
+  { id: 'engineering', parts: [earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1205, xp: 70 },
+  { id: 'trades', parts: [buildTrades, tradesExtras], cap: 950, xp: 70 },
+  { id: 'debate', parts: [earlyDebate, buildDebate, debateExtras, earlyDebateExtra, middleDebateExtra, upperDebateExtra, advancedDebateExtra], cap: 1000, xp: 70 },
+  { id: 'construction', parts: [constructionExtras, constructionExtras2], cap: 1000, xp: 75 },
+  { id: 'logistics', parts: [logisticsExtras, logisticsExtras2], cap: 900, xp: 75 },
+  { id: 'music', parts: [buildMusic], cap: 900, xp: 60 },
 ]
 
 export const TARGET_TOTAL = 20_000
 
+// Shared so the thousands of prompt comparisons do not each allocate one.
+const WHITESPACE = /\s+/g
+// Only written copy needs collapsing: a run of whitespace, leading or trailing
+// whitespace, or a non-space whitespace character.
+const NEEDS_TIDY = /\s{2}|^\s|\s$|[^\S ]/
 function normalise(text: string): string {
-  return text.toLowerCase().replace(/\s+/g, ' ').trim()
+  const lower = text.toLowerCase()
+  if (!NEEDS_TIDY.test(lower)) return lower
+  return lower.replace(WHITESPACE, ' ').trim()
 }
 
-function prepare(subject: SubjectId, drafts: Draft[], cap: number, xp: number): BankQuestion[] {
+/** The prompt key each prepared question was de-duplicated by. */
+const promptKeys = new WeakMap<BankQuestion, string>()
+
+/** One draft stream per lab, generated only as far as `prepare` reads. */
+function* draftsOf(parts: Array<() => Draft[]>): Generator<Draft> {
+  for (const part of parts) yield* part()
+}
+
+function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: number): BankQuestion[] {
   const seen = new Set<string>()
   const out: BankQuestion[] = []
   for (const item of drafts) {
+    if (out.length >= cap) break
     const key = normalise(item.prompt)
     if (seen.has(key)) continue
     if (!item.answer || item.distractors.length < 3) continue
     seen.add(key)
-    const options = shuffleWith([item.answer, ...item.distractors.slice(0, 3)], `${subject}:${item.key}`)
+    const options = shuffleWith([item.answer, item.distractors[0], item.distractors[1], item.distractors[2]], `${subject}:${item.key}`)
     // Variants like "fox1999" and "Fox1999" are the same choice to a reader;
     // a four-option question must offer four genuinely different options.
-    if (new Set(options.map((option) => normalise(option))).size < 4) continue
-    out.push({
+    let unique = true
+    const distinct: string[] = []
+    for (const option of options) {
+      const choice = normalise(option)
+      if (distinct.includes(choice)) {
+        unique = false
+        break
+      }
+      distinct.push(choice)
+    }
+    if (!unique) continue
+    const question: BankQuestion = {
       id: `${subject}-${hashSeed(item.key + item.prompt).toString(36)}`,
       subject,
       prompt: item.prompt,
@@ -115,8 +146,9 @@ function prepare(subject: SubjectId, drafts: Draft[], cap: number, xp: number): 
       xp,
       band: item.band,
       family: item.key.split(':')[0],
-    })
-    if (out.length >= cap) break
+    }
+    promptKeys.set(question, key)
+    out.push(question)
   }
   return out
 }
@@ -129,7 +161,7 @@ let poolsCache: Record<SubjectId, BankQuestion[]> | null = null
 function pools(): Record<SubjectId, BankQuestion[]> {
   if (!poolsCache) {
     poolsCache = Object.fromEntries(
-      SUBJECT_BUILDS.map((entry) => [entry.id, prepare(entry.id, entry.build(), entry.cap, entry.xp)]),
+      SUBJECT_BUILDS.map((entry) => [entry.id, prepare(entry.id, draftsOf(entry.parts), entry.cap, entry.xp)]),
     ) as Record<SubjectId, BankQuestion[]>
   }
   return poolsCache
@@ -150,7 +182,7 @@ function assemble(total: number): BankQuestion[] {
       while (cursor < pool.length) {
         const candidate = pool[cursor]
         cursor += 1
-        const key = normalise(candidate.prompt)
+        const key = promptKeys.get(candidate) ?? normalise(candidate.prompt)
         if (seen.has(key)) continue
         seen.add(key)
         out.push(candidate)
@@ -226,12 +258,18 @@ export const BANK_SIZE = TARGET_TOTAL
  * Deterministic per seed so a quest is stable while it is open.
  */
 /** Numeric science is never early elementary, however small the numbers. */
+const SCORE_DIGIT = /\d/
+const scoreCache = new WeakMap<BankQuestion, number>()
 function scoreOf(question: BankQuestion): number {
+  const cached = scoreCache.get(question)
+  if (cached !== undefined) return cached
   const base = difficultyScore(question.prompt, question.answer)
-  if (question.subject === 'science' && /\d/.test(question.prompt)) return base + 4
+  let score = base
+  if (question.subject === 'science' && SCORE_DIGIT.test(question.prompt)) score = base + 4
   // Health arithmetic (heart rates, step counts) is not early-elementary either.
-  if (question.subject === 'health' && /\d/.test(question.prompt)) return base + 2.5
-  return base
+  else if (question.subject === 'health' && SCORE_DIGIT.test(question.prompt)) score = base + 2.5
+  scoreCache.set(question, score)
+  return score
 }
 
 /** Family floors for math: a rounding question is never K-2, whatever its numbers. */
@@ -428,7 +466,9 @@ export function drawQuestions(
   }
 
   // Exact band first, shuffled so one big family cannot take the whole set.
-  const exact = band ? pool.filter((question) => QUESTION_BAND[question.id] === band) : ordered
+  // Reading the lab's own map skips the id-to-subject map; a pool question
+  // that never made the bank has no band, exactly as the id lookup said.
+  const exact = band ? pool.filter((question) => bandMapFor(question.subject).get(question.id) === band) : ordered
   const exactItems = shuffleWith(exact, `draw:${seed}:${subject}`)
   for (const item of exactItems) {
     if (picked.length >= count) break

@@ -15,10 +15,29 @@ export function bandIndex(band: QuestionBand): number {
 
 const ADVANCED = /(interest|compound|probability|density|velocity|momentum|resistance|pythagor|ohm|acceleration|pressure|hypotenuse|quadratic|slope|equation|function|exponent|logarithm|ratio|proportion|percentage|tax|discount|invoice|revenue|profit margin|freight|lead time|customs|inspection|blueprint|concrete|load bearing|average speed|\baverage\b|\bmean\b|\bmedian\b|\bspeed\b|\bforce\b|joules?|watts?|newtons?|voltage|circuit|kinetic|potential energy)/
 
+// Hoisted out of the scoring call: this runs on tens of thousands of
+// questions, and a literal inside the function is a fresh RegExp each call.
+// None of these carry state (no /g), so sharing them is safe.
+const NUMBERS = /\d+(?:\.\d+)?/g
+const TIMES = /[×x*]/
+const DIVIDES = /÷/
+const FRACTION = /\d\s*\/\s*\d|[¼½¾]/
+const DECIMAL = /\d\.\d/
+const PERCENT = /%|\bpercent(age)?\b/
+const POWER = /[²³]|\^|\bsquared\b|\bcubed\b|square root/
+const RATE = /km\/h|m\/s\b|per hour|per second|how far|how much work|\bnewtons?\b/
+const GEOMETRY = /\b(perimeter|area)\b/
+const VOLUME = /\bvolume\b/
+const MULTI_STEP = /\b(then|after that|altogether|remaining|left over|each|per|in total|how many more|altogether)\b/
+const LETTERS = /[a-z]/i
+
 export function difficultyScore(prompt: string, answer: string): number {
   const text = prompt.toLowerCase()
-  const numbers = (prompt.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
-  const biggest = numbers.length ? Math.max(...numbers) : 0
+  let biggest = 0
+  for (const match of prompt.match(NUMBERS) ?? []) {
+    const value = Number(match)
+    if (value > biggest) biggest = value
+  }
   let score = 0
 
   // Number size: two-digit arithmetic is not a K-2 question.
@@ -27,24 +46,24 @@ export function difficultyScore(prompt: string, answer: string): number {
   if (biggest > 999) score += 1.5
   if (biggest > 9999) score += 1.5
 
-  if (/[×x*]/.test(prompt) && biggest >= 10) score += 1.5 + (String(Math.trunc(biggest)).length - 2) * 0.5
-  if (/÷/.test(prompt)) score += 1.5 + (String(Math.trunc(biggest)).length - 2) * 0.5
-  if (/\d\s*\/\s*\d|[¼½¾]/.test(prompt)) score += 2
-  if (/\d\.\d/.test(prompt)) score += 2
-  if (/%|\bpercent(age)?\b/.test(text)) score += 2.5
-  if (/[²³]|\^|\bsquared\b|\bcubed\b|square root/.test(text)) score += 2.5
+  if (TIMES.test(prompt) && biggest >= 10) score += 1.5 + (String(Math.trunc(biggest)).length - 2) * 0.5
+  if (DIVIDES.test(prompt)) score += 1.5 + (String(Math.trunc(biggest)).length - 2) * 0.5
+  if (FRACTION.test(prompt)) score += 2
+  if (DECIMAL.test(prompt)) score += 2
+  if (PERCENT.test(text)) score += 2.5
+  if (POWER.test(text)) score += 2.5
 
-  if (/km\/h|m\/s\b|per hour|per second|how far|how much work|\bnewtons?\b/.test(text)) score += 2.5
-  if (/\b(perimeter|area)\b/.test(text)) score += 2.5
-  if (/\bvolume\b/.test(text)) score += 3
+  if (RATE.test(text)) score += 2.5
+  if (GEOMETRY.test(text)) score += 2.5
+  if (VOLUME.test(text)) score += 3
   if (ADVANCED.test(text)) score += 3.5
 
-  if (/\b(then|after that|altogether|remaining|left over|each|per|in total|how many more|altogether)\b/.test(text)) score += 1
+  if (MULTI_STEP.test(text)) score += 1
   if (prompt.length > 90) score += 1
   if (prompt.length > 160) score += 1.5
   if (prompt.length > 260) score += 1
   if (answer.length > 12) score += 0.5
-  if (/[a-z]/i.test(answer) && answer.length > 20) score += 1
+  if (LETTERS.test(answer) && answer.length > 20) score += 1
 
   return score
 }
@@ -58,14 +77,20 @@ export function absoluteBand(score: number): QuestionBand {
   return '9-12'
 }
 
-/** Rank a whole lab and cut it into four equal difficulty slices. */
+/**
+ * Rank a whole lab and cut it into four equal difficulty slices. Scores are
+ * taken once per item, then sorted: scoring inside the comparator ran the
+ * whole difficulty regex battery on every comparison.
+ */
 export function assignBands<T>(items: T[], scoreOf: (item: T) => number): Map<T, QuestionBand> {
-  const ranked = [...items].sort((a, b) => scoreOf(a) - scoreOf(b))
+  const ranked = items.map((item) => ({ item, score: scoreOf(item) }))
+  // Stable, like the array sort this replaced: equal scores keep their order.
+  ranked.sort((left, right) => left.score - right.score)
   const out = new Map<T, QuestionBand>()
-  ranked.forEach((item, index) => {
+  for (let index = 0; index < ranked.length; index += 1) {
     const share = index / Math.max(1, ranked.length)
     const band: QuestionBand = share < 0.25 ? 'K-2' : share < 0.5 ? '3-5' : share < 0.75 ? '6-8' : '9-12'
-    out.set(item, band)
-  })
+    out.set(ranked[index].item, band)
+  }
   return out
 }
