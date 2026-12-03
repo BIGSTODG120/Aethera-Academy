@@ -26,7 +26,7 @@ const GAMES: Game[] = [
     tone: 'bg-ink',
     light: true,
     meta: 'You play white',
-    blurb: 'The whole game: castling, en passant, promotion, check and checkmate. Kip searches two moves ahead.',
+    blurb: 'The whole game: castling, en passant, promotion, check and checkmate. Kip searches two half-moves ahead.',
     detail: 'Click a piece, then a lit square. Promotion queens automatically. No clock, so take your time.',
   },
   {
@@ -35,7 +35,7 @@ const GAMES: Game[] = [
     icon: Target,
     tone: 'bg-clay',
     meta: 'You play red',
-    blurb: 'Forced captures, double jumps and kings that move backwards. Kip searches five moves ahead.',
+    blurb: 'Forced captures, double jumps and kings that move backwards. Kip searches five half-moves ahead.',
     detail: 'Captures are compulsory: when a jump is on the board, quiet moves are not offered. Reach the far row to be crowned.',
   },
   {
@@ -103,8 +103,9 @@ export function Games() {
               between missions.
             </h1>
             <p className="mt-3 max-w-[450px] text-[14px] font-semibold leading-relaxed text-ink-soft">
-              Chess, checkers and pool against Kip — full rules, no clock, no account, nothing saved or sent. The
-              games are for the fun of it: they add no XP and never touch your mission record.
+              Chess and checkers against Kip, plus a pool table to clear on your own — full rules, no clock, no
+              account, nothing saved or sent. The games are for the fun of it: they add no XP and never touch your
+              mission record.
             </p>
           </div>
           <div className="flex items-end justify-center gap-1">

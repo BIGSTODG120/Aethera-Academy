@@ -277,8 +277,8 @@ The deck builder and the queue helpers are also covered by tests/review.test.ts.
 --------------------------------------------------------------------------
 What was added:
 - /games is a game room beside the Play lab: chess (you play white),
-  checkers (you play red) and pool (solo practice), each played against
-  the device. Offline, account-free, untimed.
+  checkers (you play red) against the device, and pool (solo practice)
+  on your own. Offline, account-free, untimed.
 - Nothing in the game room touches the vault: no XP, no answers, no
   session, so a game can never move the mission record or the parent
   report.
@@ -303,7 +303,9 @@ page error. Separately, every Play and Services card (18 pages) rendered its
 heading. The engines carry 35 tests of their own: perft 1/2/3 = 20/400/8902 and
 Fool's mate for chess, the seven-move opening, forced and maximal captures,
 double jumps and kings for checkers, and pocket capture, cushion containment,
-collision separation and a deterministic rack for pool.
+collision separation and a deterministic rack for pool. The browser driver is
+tracked as scripts/replay-games.py (bun run replay:games; BASE_URL picks the
+app root), so the run can be repeated rather than taken on trust.
 
 --------------------------------------------------------------------------
 7. CHECKS RUN
@@ -312,6 +314,7 @@ bun run typecheck                   0 errors
 bun test tests                      145 pass, 0 fail, 15 files
 bun run build                       0 errors, default base
 bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 14 assets precached
+bun run replay:games                hub + 3 games played, 0 px overflow at 360
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.

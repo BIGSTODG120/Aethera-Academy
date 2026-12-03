@@ -138,13 +138,20 @@ export function applyMove(state: CheckersState, move: CheckersMove): CheckersSta
   return { board, turn: state.turn === 'r' ? 'b' : 'r' }
 }
 
-/** The side that has just won, or null while the game is still on. */
-export function winner(state: CheckersState): CheckersColor | null {
+/**
+ * The side that has just won, or null while the game is still on. Callers that
+ * already have the legal moves can pass them in instead of generating them
+ * twice; with no argument the position is read on its own.
+ */
+export function winner(
+  state: CheckersState,
+  moves: CheckersMove[] = legalMoves(state),
+): CheckersColor | null {
   const reds = state.board.filter((piece) => piece?.color === 'r').length
   const blacks = state.board.filter((piece) => piece?.color === 'b').length
   if (!reds) return 'b'
   if (!blacks) return 'r'
-  if (legalMoves(state).length === 0) return state.turn === 'r' ? 'b' : 'r'
+  if (moves.length === 0) return state.turn === 'r' ? 'b' : 'r'
   return null
 }
 

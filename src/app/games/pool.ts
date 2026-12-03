@@ -120,18 +120,21 @@ export function isMoving(balls: Ball[]): boolean {
 /** Advances the table by dt seconds. Deterministic for the same input. */
 export function step(balls: Ball[], table: Table, dt: number): void {
   if (!(dt > 0)) return
+  // The six pockets depend only on the table, so they are found once per step
+  // rather than once per ball per substep.
+  const pockets = pocketsFor(table)
   let remaining = dt
   // A guard keeps a huge dt (a background tab, a bad caller) from freezing.
   let guard = 4000
   while (remaining > 1e-6 && guard > 0) {
     const h = Math.min(MAX_SUBSTEP, remaining)
-    substep(balls, table, h)
+    substep(balls, table, pockets, h)
     remaining -= h
     guard -= 1
   }
 }
 
-function substep(balls: Ball[], table: Table, dt: number): void {
+function substep(balls: Ball[], table: Table, pockets: Pocket[], dt: number): void {
   const damp = Math.exp(-FRICTION * dt)
   for (const ball of balls) {
     if (ball.pocketed) continue
@@ -158,7 +161,7 @@ function substep(balls: Ball[], table: Table, dt: number): void {
 
   for (const ball of balls) {
     if (ball.pocketed) continue
-    for (const pocket of pocketsFor(table)) {
+    for (const pocket of pockets) {
       if (Math.hypot(ball.x - pocket.x, ball.y - pocket.y) <= POCKET_R) {
         ball.pocketed = true
         ball.vx = 0

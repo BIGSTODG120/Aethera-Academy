@@ -14,7 +14,7 @@ const TOOLS = [
     icon: Gamepad2,
     tone: 'bg-ink',
     light: true,
-    blurb: 'Chess, checkers and pool against Kip. Real rules, no clock, no XP and nothing saved — just a game.',
+    blurb: 'Chess and checkers against Kip, plus a pool table for solo practice. Real rules, no clock, no XP — just a game.',
     meta: '3 classics',
   },
   {

@@ -52,10 +52,12 @@ jobs:
           path: bundle.sha256
 
       # GitHub Pages has no SPA rewrite, so deep links fall back to a copy of
-      # index.html (the router reads the path from the URL).
-      - name: Add SPA fallback
+      # index.html (the router reads the path from the URL). The build already
+      # writes that 404.html (scripts/postbuild.mjs), so this step only checks
+      # that it is still there instead of copying a second time.
+      - name: Check the SPA fallback
         run: |
-          cp dist/client/index.html dist/client/404.html
+          test -f dist/client/404.html
           touch dist/client/.nojekyll
 
       - uses: actions/configure-pages@v5

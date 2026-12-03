@@ -130,14 +130,17 @@ bun run audit:bands             # every question checked against its grade-band 
 bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (see below)
 bun run replay:labs             # all 14 labs to the results screen; BASE_URL (see below)
 bun run replay:review           # a review round from fresh misses; BASE_URL (see below)
+bun run replay:games            # the game room, one move in each game; BASE_URL (see below)
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
 bun run build`, which prefixes assets and the router basename for the GitHub Pages
-sub-path; `.github/workflows/pages.yml` does that on every push to `main`, adds
-a `404.html` copy of the shell so deep links resolve, and after publishing loads
-the live page with `scripts/verify-live.py` and fails the run if it does not
-render or does not serve the `index-*.js` hash that build just produced.
+sub-path; `.github/workflows/pages.yml` does that on every push to `main`. The
+build itself writes the `404.html` copy of the shell that deep links resolve to
+(`scripts/postbuild.mjs`), and the workflow checks it is there instead of copying
+it a second time. After publishing it loads the live page with
+`scripts/verify-live.py` and fails the run if it does not render or does not serve
+the `index-*.js` hash that build just produced.
 It then plays all fourteen labs on that same page with `scripts/replay-labs.py`,
 so a deploy that breaks a lab turns the run red instead of leaving the all-labs
 claim silently false.
@@ -179,6 +182,17 @@ serves the previous shell, and exits 1 if the queue or the round is broken:
 
 ```sh
 BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:review
+```
+
+`replay:games` takes the same options. It opens the hub and every game as a direct
+link, so the `404.html` fallback is part of the run, plays e2–e4 in chess and a red
+man in checkers, waits for Kip to answer each, drags one pool shot, and measures the
+hub and all three boards at 360 px. It exits 1 on a missing card or reply, any
+horizontal overflow, a console error from the app or a failed asset request (the
+404 that a deep link's own document answers with is expected):
+
+```sh
+BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:games
 ```
 
 ## The question bank
@@ -389,16 +403,16 @@ The layout follows the attached Print Quality Kit:
 ## Game room
 
 `/games` sits beside the Play lab and is the one place in the academy with no
-questions: chess, checkers and pool, played against the device. Chess enforces
-the full rule set (castling, en passant, four-way promotion, check, checkmate
-and stalemate) and answers with a two-ply search; checkers uses compulsory
-captures, maximal capture chains and kings with a five-ply search; pool is a
-solo practice table with real cushions, six pockets and friction. Nothing in the
-game room touches the vault: no XP, no answers, no session, so a game can never
-move the mission record or the parent report. The rules engines are plain
+questions: chess and checkers against Kip, plus a pool table to clear on your
+own. Chess enforces the full rule set (castling, en passant, four-way promotion,
+check, checkmate and stalemate) and answers with a two-ply search; checkers uses
+compulsory captures, maximal capture chains and kings with a five-ply search;
+pool is a solo practice table with real cushions, six pockets and friction.
+Nothing in the game room touches the vault: no XP, no answers, no session, so a
+game can never move the mission record or the parent report. The rules engines are plain
 TypeScript in `src/app/games/` and carry their own tests (including perft counts
 for chess), so a rules regression fails `bun test` rather than showing up on a
-board.
+board. The browser claims above are re-run by `bun run replay:games`.
 
 ## Services
 
@@ -453,6 +467,7 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
   `time-first-mission.py` timing harness, `replay-labs.py` (all fourteen labs to
   the results screen), `replay-review.py` (a review round from fresh misses),
+  `replay-games.py` (the game room's moves and its 360 px fit),
   `verify-live.py` (the post-deploy check), the
   `academy_vault.py` seed and `built_copy.py` local server the browser scripts
   share, `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline

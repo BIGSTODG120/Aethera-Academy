@@ -245,5 +245,3 @@ export function PoolTable() {
     </div>
   )
 }
-
-export default PoolTable

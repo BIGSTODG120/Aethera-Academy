@@ -20,10 +20,12 @@ const squareName = (index: number) => `${FILES[index % 8]}${8 - Math.floor(index
 export function CheckersGame() {
   const [state, setState] = useState<CheckersState>(initialCheckers)
   const [selected, setSelected] = useState<number | null>(null)
-  const [thinking, setThinking] = useState(false)
 
-  const result = winner(state)
   const moves = useMemo(() => legalMoves(state), [state])
+  const result = useMemo(() => winner(state, moves), [state, moves])
+  // The engine answers on a timer, so "thinking" is just whose turn it is: while
+  // it is black's turn and the game is on, Kip is about to move.
+  const thinking = !result && state.turn === 'b'
   const mine = useMemo(
     () => (selected === null ? [] : moves.filter((move) => move.from === selected)),
     [moves, selected],
@@ -34,24 +36,16 @@ export function CheckersGame() {
 
   // The engine answers on a timer so the board paints your move first.
   useEffect(() => {
-    if (result || state.turn !== 'b') {
-      setThinking(false)
-      return
-    }
-    setThinking(true)
+    if (result || state.turn !== 'b') return
     const timer = window.setTimeout(() => {
       const move = bestMove(state, AI_DEPTH)
-      setThinking(false)
       if (move) setState(applyMove(state, move))
     }, 420)
-    return () => {
-      window.clearTimeout(timer)
-      setThinking(false)
-    }
+    return () => window.clearTimeout(timer)
   }, [state, result])
 
   function play(index: number) {
-    if (result || thinking || state.turn !== 'r') return
+    if (result || state.turn !== 'r') return
     const move = mine.find((candidate) => candidate.path[candidate.path.length - 1] === index)
     if (move) {
       setState(applyMove(state, move))
@@ -65,10 +59,11 @@ export function CheckersGame() {
   function restart() {
     setState(initialCheckers())
     setSelected(null)
-    setThinking(false)
   }
 
-  const youCaptured = mine.reduce((total, move) => total + move.captures.length, 0)
+  // A move is one chain, so the count is the longest chain on offer from the
+  // selected piece, not the sum of every chain it could have played.
+  const youCaptured = mine.reduce((most, move) => Math.max(most, move.captures.length), 0)
   const status = result
     ? result === 'r'
       ? 'You win!'

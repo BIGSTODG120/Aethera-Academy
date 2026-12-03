@@ -32,6 +32,15 @@ const NAME: Record<PieceType, string> = {
 const FILES = 'abcdefgh'
 const squareName = (square: number) => `${FILES[square % 8]}${8 - Math.floor(square / 8)}`
 
+function describe(over: boolean, check: boolean, yourTurn: boolean): string {
+  if (over) {
+    if (!check) return 'Stalemate — a draw.'
+    return yourTurn ? 'Checkmate — Kip wins this one.' : 'Checkmate — you win!'
+  }
+  if (check) return yourTurn ? 'Check — your king is in danger.' : 'Check — Kip is in danger.'
+  return yourTurn ? 'Your move.' : 'Kip is thinking…'
+}
+
 export function ChessGame() {
   const [state, setState] = useState<ChessState>(() => initialChess())
   const [selected, setSelected] = useState<number | null>(null)
@@ -81,19 +90,7 @@ export function ChessGame() {
     setLast(null)
   }
 
-  const statusText = over
-    ? check
-      ? state.turn === 'b'
-        ? 'Checkmate — you win!'
-        : 'Checkmate — Kip wins this one.'
-      : 'Stalemate — a draw.'
-    : check
-      ? yourTurn
-        ? 'Check — your king is in danger.'
-        : 'Check — Kip is in danger.'
-      : yourTurn
-        ? 'Your move.'
-        : 'Kip is thinking…'
+  const statusText = describe(over, check, yourTurn)
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
