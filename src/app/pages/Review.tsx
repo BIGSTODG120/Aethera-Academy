@@ -253,7 +253,7 @@ export function Review() {
         </span>
         <p className="min-w-0 flex-1 text-[12.5px] font-bold leading-tight">
           Cross-lab review
-          <span className="ml-2 font-semibold text-ink-soft">
+          <span className="block font-semibold text-ink-soft sm:ml-2 sm:inline">
             {questions.length} {questions.length === 1 ? 'card' : 'cards'} from {labs.size} {labs.size === 1 ? 'lab' : 'labs'}
           </span>
         </p>

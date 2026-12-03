@@ -218,40 +218,46 @@ export function Home() {
         </div>
       </Patch>
 
-      <Patch flat className="flex flex-wrap items-center gap-4 bg-card p-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-blue">
-          <Layers className="size-5 text-white" strokeWidth={2.6} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
-            Review queue · {data.review.length} {data.review.length === 1 ? 'miss' : 'misses'}
-          </p>
-          <p className="text-[15px] font-black leading-tight">
-            {data.review.length
-              ? `Every wrong answer from any lab waits here — ${reviewLabs} ${reviewLabs === 1 ? 'lab' : 'labs'} to revisit.`
-              : 'Nothing queued — every wrong answer from any lab will land here.'}
-          </p>
-          {reviewByLab.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {reviewByLab.map(({ subject, count }) => (
-                <Chip key={subject.id} tone="paper">
-                  {subject.short} · {count}
-                </Chip>
-              ))}
-            </div>
+      <Patch flat className="flex flex-col gap-3 bg-card p-4 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-blue">
+            <Layers className="size-5 text-white" strokeWidth={2.6} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+              Review queue · {data.review.length} {data.review.length === 1 ? 'miss' : 'misses'}
+            </p>
+            <p className="text-[15px] font-black leading-tight">
+              {data.review.length
+                ? `Every wrong answer from any lab waits here — ${reviewLabs} ${reviewLabs === 1 ? 'lab' : 'labs'} to revisit.`
+                : 'Nothing queued — every wrong answer from any lab will land here.'}
+            </p>
+            {reviewByLab.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {reviewByLab.map(({ subject, count }) => (
+                  <Chip key={subject.id} tone="paper">
+                    {subject.short} · {count}
+                  </Chip>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex sm:shrink-0">
+          {data.review.length > 0 ? (
+            <Link to="/review" className="flex-1 sm:flex-none">
+              <Button variant="ink" className="w-full sm:w-auto">
+                Review {reviewRound} {reviewRound === 1 ? 'miss' : 'misses'}
+              </Button>
+            </Link>
+          ) : (
+            <Link to={`/quest/${suggested.id}`} className="flex-1 sm:flex-none">
+              <Button variant="paper" className="w-full sm:w-auto">
+                Start a mission
+              </Button>
+            </Link>
           )}
         </div>
-        {data.review.length > 0 ? (
-          <Link to="/review">
-            <Button variant="ink">
-              Review {reviewRound} {reviewRound === 1 ? 'miss' : 'misses'}
-            </Button>
-          </Link>
-        ) : (
-          <Link to={`/quest/${suggested.id}`}>
-            <Button variant="paper">Start a mission</Button>
-          </Link>
-        )}
       </Patch>
 
       <div className="grid gap-4 sm:grid-cols-2">
