@@ -261,15 +261,22 @@ needs every lab's pool; what moved off startup is that build and all the band
 ranking. Lighthouse has no PWA category since v12, so "installable" is still
 verified structurally only.
 First mission in a real browser, measured after that work: Edge through
-Playwright, cold profile, built copy, a real click on the Math card on Home.
-The lab shell paints 8-13 ms after the click, where it used to paint nothing
-until 191-214 ms. The one-time bank build is a 132-140 ms task behind the shell
-(it was 217-235 ms), and question 1 is on screen 147-153 ms after the click
-(207-250 ms on the previous build, same harness, same session). A second lab
-clicked in the same page load deals its deck in 17 ms, because the bank is
-already in memory. All 14 labs were played to the results screen in that built
-copy at the 9-12 band: ten of ten answers each, results screen reached in every
-one, no console error and no page error.
+Playwright, cold profile, a real click on the Math card on Home. In the session
+that compared the two builds, the lab shell painted 8-13 ms after the click,
+where the previous build painted nothing until 191-214 ms; the one-time bank
+build was a 132-140 ms task behind the shell (217-235 ms before) and question 1
+was on screen 147-153 ms after the click (207-250 ms before), same harness and
+same session. The same harness run against the deployed GitHub Pages build
+(commit b8634a2, twelve cold profiles over three sessions, serving a bundle byte
+for byte identical to the local one) painted the shell in 1-19 ms, ran the build
+as a 149-169 ms task and put question 1 on screen 164-200 ms after the click,
+median 182; the identical local copy measured 154-172 ms in one of those
+sessions, within about 10 ms of the deployed build, so load on this machine,
+not the origin or a different bank, moves these numbers by tens of milliseconds
+between sessions. A second lab clicked in the same page load deals its
+deck in 15-29 ms, because the bank is already in memory. All 14 labs were played
+to the results screen in that built copy at the 9-12 band: ten of ten answers
+each, results screen reached in every one, no console error and no page error.
 The build got cheaper without changing a question: difficulty is scored once
 per question instead of once per sort comparison, prompt normalising has a
 fast path, the money formatter reuses its strings, distractors reuse each
@@ -294,10 +301,11 @@ dialogue itself was not opened.
 - Nobody listened to the speech. The engine started an utterance; whether it
   sounded right through speakers is unchecked.
 - The print dialogue was not opened, so paper output is unchecked.
-- A session's first question still pays the one-time bank build: the lab
-  paints about 10 ms after the click, but question 1 arrives about 150 ms after
-  it in Edge, behind a 132-140 ms build task. Startup does not pay the build,
-  and every later lab in the same page load deals in 17-55 ms.
+- A session's first question still pays the one-time bank build: on the
+  deployed build the lab paints about 7 ms after the click, but question 1
+  arrives about 180 ms after it in Edge, behind a 149-169 ms build task (164-200
+  ms across twelve cold profiles). Startup does not pay the build, and every
+  later lab in the same page load deals in 15-55 ms.
 - This machine has only Microsoft David and Zira installed, so Kip, Sprout,
   Nova and Bramble share voices here; docs/voice-guide.md lists the free packs
   that add more. Windows "natural" voices stay invisible to browsers.
