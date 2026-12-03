@@ -131,19 +131,24 @@ bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
 bun run build`, which prefixes assets and the router basename for the GitHub Pages
-sub-path; `.github/workflows/pages.yml` does that on every push to `main` and adds
-a `404.html` copy of the shell so deep links resolve.
+sub-path; `.github/workflows/pages.yml` does that on every push to `main`, adds
+a `404.html` copy of the shell so deep links resolve, and after publishing loads
+the live page with `scripts/verify-live.py` and fails the run if it does not
+render or does not serve the `index-*.js` hash that build just produced.
 
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds
 supply per lab, answer-position balance and prompt-length checks.
 
 `time:mission` needs Python 3 with Playwright (`python -m pip install playwright`,
-then `python -m playwright install chromium`). It loads the app in a fresh
-profile, clicks the Math card on Home and reports the shell paint, the one-time
-bank build task and the time to question 1; `BASE_URL` picks the app root and
-`RUNS` the number of cold profiles. Point it at the deployed build with
-`BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run time:mission`.
+then `python -m playwright install chromium`). With no `BASE_URL` it serves the
+built copy in `dist/client` itself on a free loopback port, so run `bun run
+build` first; it then loads the app in a fresh profile, clicks the Math card on
+Home and reports the shell paint, the one-time bank build task and the time to
+question 1. `BASE_URL` times something else instead (`bun run dev` on
+`http://127.0.0.1:5173`, or the deployed build) and `RUNS` sets the number of
+cold profiles: `BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run
+time:mission`.
 
 ## The question bank
 
@@ -398,9 +403,10 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   gate first, then jobs K and A, with the verified counts, the A–K
   value/cost ranking and a ready prompt for the next chat.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
-  `time-first-mission.py` timing harness, `check-trace-add.py` and
-  `postbuild.mjs` (which also stamps the offline worker with its build id and
-  the list of files to keep).
+  `time-first-mission.py` timing harness, `verify-live.py` (the post-deploy
+  check), the `academy_vault.py` seed those two browser scripts share,
+  `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline worker
+  with its build id and the list of files to keep).
 - `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`,
   `public/icon-maskable-512.png` — the install metadata and icons.
 - `src/app/academy/music.ts` — the background tracks, their credits and licences, and the stored music preference; the player is `src/app/components/MusicProvider.tsx`.

@@ -12,38 +12,39 @@ Requires Python 3 with Playwright:
     python -m playwright install chromium
 Edge is used when installed (channel "msedge"), otherwise bundled Chromium.
 
+With no BASE_URL it serves the built copy in dist/client itself, on a free
+loopback port, under the asset prefix that copy's index.html was built with, so a
+VITE_BASE=/Aethera-Academy/ build answers at /Aethera-Academy/ the way Pages
+does. Run `bun run build` first.
+
 Options (environment variables):
-    BASE_URL  app root to time. Point it at the deployed build to re-measure
-              what Pages serves, or at a local static copy of dist/client
-              (default http://127.0.0.1:4173/Aethera-Academy).
-    RUNS      cold profiles to time before the warm run (default 3).
+    BASE_URL  app root to time instead of the local dist/client copy: the
+              deployed build, or `bun run dev` on http://127.0.0.1:5173
+    RUNS      cold profiles to time before the warm run (default 3)
 
 Run with: bun run time:mission
 """
 
 from __future__ import annotations
 
+import http.server
 import json
 import os
+import re
+import threading
+from functools import partial
+from pathlib import Path
 from statistics import median
 
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("BASE_URL", "http://127.0.0.1:4173/Aethera-Academy").rstrip("/")
+from academy_vault import SEED
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist" / "client"
+ASSET_PREFIX = re.compile(r'(?:src|href)="([^"]*/)assets/')
+
 RUNS = int(os.environ.get("RUNS", "3"))
-VAULT = json.dumps(
-    {
-        "version": 5,
-        "learners": [
-            {
-                "id": "l1",
-                "profile": {"explorer": "Sam", "ageBand": "9-12", "stateCode": "US", "createdAt": 1},
-            }
-        ],
-        "activeId": "l1",
-        "voice": {"autoRead": False},
-    }
-)
 
 PROBE = """
 (() => {
@@ -78,6 +79,38 @@ PROBE = """
 """
 
 
+class BuiltCopy(http.server.SimpleHTTPRequestHandler):
+    """Serves dist/client under the base path it was built with, like Pages."""
+
+    base = "/"
+
+    def do_GET(self) -> None:  # noqa: N802 - the name http.server looks for
+        path, _, query = self.path.partition("?")
+        if not path.startswith(self.base):
+            self.send_error(404)
+            return
+        self.path = "/" + path[len(self.base) :].lstrip("/")
+        if query:
+            self.path += f"?{query}"
+        super().do_GET()
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+def serve_built_copy() -> tuple[str, http.server.ThreadingHTTPServer]:
+    index = DIST / "index.html"
+    if not index.exists():
+        raise SystemExit(f"no built copy at {DIST}. Run `bun run build` first, or set BASE_URL.")
+    match = ASSET_PREFIX.search(index.read_text(encoding="utf-8"))
+    prefix = match.group(1) if match else "/"
+    BuiltCopy.base = prefix
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(BuiltCopy, directory=str(DIST)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    host, port = server.server_address[:2]
+    return f"http://{host}:{port}{prefix.rstrip('/')}", server
+
+
 def enter_lab(page, target):
     page.locator(f'a[href$="/quest/{target}"]').first.click()
     page.wait_for_function(
@@ -88,7 +121,7 @@ def enter_lab(page, target):
 
 def run(browser, target, label, warm=False):
     context = browser.new_context(viewport={"width": 1280, "height": 900})
-    context.add_init_script(f"localStorage.setItem('aethera-academy/v5', {VAULT!r})")
+    context.add_init_script(SEED)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -120,6 +153,12 @@ def run(browser, target, label, warm=False):
     }
 
 
+server = None
+BASE = os.environ.get("BASE_URL", "").rstrip("/")
+if not BASE:
+    BASE, server = serve_built_copy()
+    print(f"serving {DIST} at {BASE}")
+
 results = []
 with sync_playwright() as p:
     try:
@@ -131,6 +170,8 @@ with sync_playwright() as p:
         results.append(run(browser, "math", f"cold math #{i + 1}"))
     results.append(run(browser, "reading", "warm reading", warm=True))
     browser.close()
+if server:
+    server.shutdown()
 
 for r in results:
     print(json.dumps(r, ensure_ascii=False))

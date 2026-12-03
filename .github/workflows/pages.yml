@@ -40,6 +40,17 @@ jobs:
         env:
           VITE_BASE: /Aethera-Academy/
 
+      # The deploy job compares this with the bundle the live site actually
+      # serves, so a stale cache or a half-finished upload fails the run
+      # instead of leaving an older site up unnoticed.
+      - name: Record the built bundle hash
+        run: sha256sum dist/client/assets/index-*.js | cut -d' ' -f1 > bundle.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-hash
+          path: bundle.sha256
+
       # GitHub Pages has no SPA rewrite, so deep links fall back to a copy of
       # index.html (the router reads the path from the URL).
       - name: Add SPA fallback
@@ -62,3 +73,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # Post-deploy: load the published copy in Chromium and hash the index-*.js
+      # it serves. Runs after publishing, so a failure is an alert rather than a
+      # block; it names the deploy that is live and wrong.
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: bundle-hash
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Verify the deployed build
+        env:
+          APP_URL: ${{ steps.deployment.outputs.page_url }}
+          BUNDLE_HASH_FILE: bundle.sha256
+        run: python scripts/verify-live.py

@@ -1,0 +1,13 @@
+"""The localStorage seed both browser scripts install before loading the app.
+
+Without it the app opens on its first-run screen, so a check that expects Home's
+lab cards has to write the vault the app writes once a learner exists. Keeping
+one copy means the storage key and schema cannot drift between the scripts.
+"""
+
+SEED = """localStorage.setItem('aethera-academy/v5', JSON.stringify({
+  version: 5,
+  learners: [{ id: 'l1', profile: { explorer: 'Sam', ageBand: '9-12', stateCode: 'US', createdAt: 1 } }],
+  activeId: 'l1',
+  voice: { autoRead: false },
+}))"""
