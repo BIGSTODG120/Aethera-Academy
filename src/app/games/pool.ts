@@ -42,6 +42,11 @@ export const BALL_COLORS = [
   '#c9c2ad',
 ] as const
 
+/** The rack's rows: nine object balls behind the cue ball. */
+export const RACK_ROWS = [1, 2, 3, 2, 1] as const
+/** Every ball on the table: the cue ball plus the nine object balls. */
+export const BALL_COUNT = 1 + RACK_ROWS.reduce((total, count) => total + count, 0)
+
 export const DEFAULT_TABLE: Table = { w: TABLE_W, h: TABLE_H }
 
 /** Friction is exponential in time, so a shot slows like a real cloth. */
@@ -83,9 +88,8 @@ export function createRack(table: Table = DEFAULT_TABLE): Ball[] {
       pocketed: false,
     },
   ]
-  const rows = [1, 2, 3, 2, 1]
   let id = 1
-  rows.forEach((count, row) => {
+  RACK_ROWS.forEach((count, row) => {
     for (let i = 0; i < count; i += 1) {
       balls.push({
         id,

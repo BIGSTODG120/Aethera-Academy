@@ -13,6 +13,7 @@ import {
   type Ball,
   type Table,
 } from './pool'
+import { readGame, savedPool, writeGame, type PoolSave } from './resume'
 
 const TABLE: Table = { w: TABLE_W, h: TABLE_H }
 const FELT = '#1e6b4a'
@@ -20,6 +21,21 @@ const RAIL = '#201f26'
 
 function cueBall(balls: Ball[]): Ball | undefined {
   return balls.find((ball) => ball.cue)
+}
+
+/** The saved rack with its spots applied, or a fresh rack when there is none. */
+function rackFrom(save: PoolSave | null): Ball[] {
+  const balls = createRack(TABLE)
+  save?.positions.forEach((spot, index) => {
+    const ball = balls[index]
+    if (!ball) return
+    ball.x = spot.x
+    ball.y = spot.y
+    ball.vx = 0
+    ball.vy = 0
+    ball.pocketed = spot.pocketed
+  })
+  return balls
 }
 
 function drawTable(ctx: CanvasRenderingContext2D, balls: Ball[], aim: { x: number; y: number } | null, power: number) {
@@ -87,25 +103,43 @@ function drawTable(ctx: CanvasRenderingContext2D, balls: Ball[], aim: { x: numbe
 
 /** A practice table: drag from the cue ball to aim and set power, release to shoot. */
 export function PoolTable() {
+  // A rack left mid-play comes back where it stopped: the save is the game
+  // room's own key, never the vault.
+  const [start] = useState(() => readGame('pool', savedPool))
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const ballsRef = useRef<Ball[]>(createRack(TABLE))
+  const ballsRef = useRef<Ball[]>(rackFrom(start))
   const aimRef = useRef<{ x: number; y: number } | null>(null)
   const powerRef = useRef(0)
   const draggingRef = useRef(false)
+  const shotsRef = useRef(start?.shots ?? 0)
   const [power, setPower] = useState(0)
-  const [potted, setPotted] = useState(0)
-  const [shots, setShots] = useState(0)
-  const [scratch, setScratch] = useState(false)
+  const [potted, setPotted] = useState(
+    () => start?.positions.filter((spot, index) => index > 0 && spot.pocketed).length ?? 0,
+  )
+  const [shots, setShots] = useState(shotsRef.current)
+  const [scratch, setScratch] = useState(() => start?.positions[0]?.pocketed ?? false)
+
+  const savePool = () => {
+    writeGame('pool', {
+      shots: shotsRef.current,
+      positions: ballsRef.current.map((ball) => ({ x: ball.x, y: ball.y, pocketed: ball.pocketed })),
+    })
+  }
+
+  // Leaving the page mid-rack keeps the shot count and where the balls are.
+  useEffect(() => () => savePool(), [])
 
   const restart = () => {
     ballsRef.current = createRack(TABLE)
     aimRef.current = null
     powerRef.current = 0
     draggingRef.current = false
+    shotsRef.current = 0
     setPower(0)
     setPotted(0)
     setShots(0)
     setScratch(false)
+    savePool()
   }
 
   const respot = () => {
@@ -117,6 +151,7 @@ export function PoolTable() {
     cue.vy = 0
     cue.pocketed = false
     setScratch(false)
+    savePool()
   }
 
   useEffect(() => {
@@ -128,6 +163,7 @@ export function PoolTable() {
     let last = performance.now()
     let lastPotted = 0
     let lastScratch = false
+    let wasMoving = false
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
@@ -143,6 +179,11 @@ export function PoolTable() {
         lastScratch = nextScratch
         setScratch(nextScratch)
       }
+      // The rack is written down once the balls come to rest, so the next visit
+      // resumes a still table rather than one mid-roll.
+      const moving = isMoving(ballsRef.current)
+      if (wasMoving && !moving) savePool()
+      wasMoving = moving
       drawTable(ctx, ballsRef.current, aimRef.current, powerRef.current)
       frameId = requestAnimationFrame(frame)
     }
@@ -185,7 +226,10 @@ export function PoolTable() {
     const strength = powerRef.current
     if (cue && aim && strength > 0.03) {
       strike(ballsRef.current, Math.atan2(aim.y - cue.y, aim.x - cue.x), strength)
-      setShots((count) => count + 1)
+      shotsRef.current += 1
+      setShots(shotsRef.current)
+      // Written at the strike too, so leaving mid-roll keeps the shot count.
+      savePool()
     }
     aimRef.current = null
     powerRef.current = 0

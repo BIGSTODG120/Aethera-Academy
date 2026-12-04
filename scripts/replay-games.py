@@ -1,11 +1,12 @@
-"""Plays the game room in a real browser: the hub, one move in each game, and 360 px.
+"""Plays the game room in a real browser: the hub, one move in each game, a resume, and 360 px.
 
 The features doc claims the hub lists three cards, that chess played e2-e4 and
 Kip replied, that checkers moved a red man and Kip replied, that pool counted a
-drag as a shot, that the hub and all three boards measured 0 px of horizontal
-overflow at 360, and that the run logged no console or page error. This is the
-script that makes those claims checkable again, against the built copy or
-against what Pages actually serves.
+drag as a shot, that a game left mid-play comes back where it stopped, that the
+hub and all three boards measured 0 px of horizontal overflow at 360, and that
+the run logged no console or page error. This is the script that makes those
+claims checkable again, against the built copy or against what Pages actually
+serves.
 
 Each game is entered from the hub (a direct navigation, so the deep-link
 fallback is exercised too), played once, and must come back to the child's turn
@@ -83,15 +84,51 @@ def wide(page) -> None:
     page.set_viewport_size({"width": 1000, "height": 1000})
 
 
-def visit(page, url: str, selector: str, quiet: bool = False) -> bool:
-    """Open one page and wait for its board or cards; a silent miss is a failure."""
-    page.goto(url, wait_until="load")
+def ready(page, selector: str, quiet: bool = False) -> bool:
+    """Wait for a board or card; a silent miss is not reported."""
     try:
         page.wait_for_selector(selector, timeout=30000)
         return True
     except PlaywrightTimeoutError:
         if not quiet:
-            problems.append(f"{url} never showed anything matching {selector}")
+            problems.append(f"the page never showed anything matching {selector}")
+        return False
+
+
+def visit(page, url: str, selector: str, quiet: bool = False) -> bool:
+    """Open one page and wait for its board or cards."""
+    page.goto(url, wait_until="load")
+    if ready(page, selector, quiet=True):
+        return True
+    if not quiet:
+        problems.append(f"{url} never showed anything matching {selector}")
+    return False
+
+
+def board(page) -> list[str]:
+    """Every board square's label, so a resumed board can be compared to the one left."""
+    return page.evaluate(
+        """() => [...document.querySelectorAll('[aria-label]')]
+            .map((element) => element.getAttribute('aria-label') || '')
+            .filter((label) => /^[a-h][1-8], /.test(label))"""
+    )
+
+
+def resumed(page, labels: list[str], timeout: int = 15000) -> bool:
+    """Wait for the board to be exactly the one that was left."""
+    try:
+        page.wait_for_function(
+            """(labels) => {
+              const now = [...document.querySelectorAll('[aria-label]')]
+                .map((element) => element.getAttribute('aria-label') || '')
+                .filter((label) => /^[a-h][1-8], /.test(label));
+              return now.length === labels.length && now.every((label, index) => label === labels[index]);
+            }""",
+            arg=labels,
+            timeout=timeout,
+        )
+        return True
+    except PlaywrightTimeoutError:
         return False
 
 
@@ -131,35 +168,56 @@ def fit(page, url: str, selector: str, name: str) -> None:
 
 
 def chess(page) -> None:
-    """e2-e4 must land, and Kip must answer it."""
+    """e2-e4 must land, Kip must answer it, and the board must survive leaving."""
     if not visit(page, f"{BASE}/games/chess", CHESS):
         return
     page.locator(CHESS).click()
     page.locator('[aria-label^="e4,"]').click()
     if not replied(page):
         problems.append("chess: Kip never answered e2-e4")
-    elif page.locator('[aria-label^="e4, white pawn"]').count() != 1:
+        return
+    if page.locator('[aria-label^="e4, white pawn"]').count() != 1:
         problems.append("chess: the pawn did not land on e4")
-    else:
-        steps.append("chess: e2-e4 played and Kip replied")
+        return
+    steps.append("chess: e2-e4 played and Kip replied")
+
+    # The room's own claim: leave the page mid-game and the board comes back.
+    left = board(page)
+    if not visit(page, f"{BASE}/games", 'a[href$="/games/chess"]'):
+        return
+    page.locator('a[href$="/games/chess"]').first.click()
+    if not ready(page, CHESS) or not resumed(page, left):
+        problems.append("chess: leaving the room and coming back reset the board")
+        return
+    steps.append("chess: the board survived leaving the room")
 
 
 def checkers(page) -> None:
-    """A red man must move, and Kip must answer with a move of his own."""
+    """A red man must move, Kip must answer, and the board must survive leaving."""
     if not visit(page, f"{BASE}/games/checkers", CHECKERS):
         return
     page.locator(CHECKERS).first.click()
     page.locator('[aria-label*="legal move"]').first.click()
     if not replied(page, 20000):
         problems.append("checkers: Kip never answered the red man's move")
-    elif page.locator(CHECKERS).count() != 12:
+        return
+    if page.locator(CHECKERS).count() != 12:
         problems.append("checkers: red did not keep all twelve men after one quiet move")
-    else:
-        steps.append("checkers: a red man moved and Kip replied")
+        return
+    steps.append("checkers: a red man moved and Kip replied")
+
+    left = board(page)
+    if not visit(page, f"{BASE}/games", 'a[href$="/games/checkers"]'):
+        return
+    page.locator('a[href$="/games/checkers"]').first.click()
+    if not ready(page, CHECKERS) or not resumed(page, left):
+        problems.append("checkers: leaving the room and coming back reset the board")
+        return
+    steps.append("checkers: the board survived leaving the room")
 
 
 def pool(page) -> None:
-    """A drag from the cue ball must be counted as one shot."""
+    """A drag must count as one shot, and the rack must survive leaving."""
     if not visit(page, f"{BASE}/games/pool", POOL):
         return
     box = page.locator(POOL).bounding_box()
@@ -175,6 +233,19 @@ def pool(page) -> None:
         problems.append("pool: the drag was not counted as a shot")
         return
     steps.append("pool: a drag was counted as one shot")
+
+    if not visit(page, f"{BASE}/games", 'a[href$="/games/pool"]'):
+        return
+    page.locator('a[href$="/games/pool"]').first.click()
+    if not ready(page, POOL):
+        problems.append("pool: the table did not come back after leaving the room")
+        return
+    try:
+        page.wait_for_function("() => /1 shot/i.test(document.body.innerText)", timeout=10000)
+    except PlaywrightTimeoutError:
+        problems.append("pool: leaving the room and coming back lost the shot count")
+        return
+    steps.append("pool: the shot count survived leaving the room")
 
 
 def check(page) -> None:

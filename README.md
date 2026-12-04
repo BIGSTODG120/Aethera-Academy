@@ -41,6 +41,7 @@ Then the work leaves the screen: tracing letters, digits and numbers to 100; a r
 - **Kip Coach:** an on-device tutor, not a cloud model.
 - **Read aloud:** four narrators — Kip, Sprout, Nova and Bramble — read every question, option and reason with the device's own voices. The voice picker lists every voice installed on the device, natural ones first; `docs/voice-guide.md` shows how to add more for free, without the generic defaults.
 - **The studios:** Trace, Art, Music, Learn & Build projects, the 20-minute Session.
+- **The game room:** chess and checkers against Kip, plus a solo practice pool table — offline, untimed, no XP, and a game in progress kept on the device.
 - **The print stack:** practice sheets, tracing, word builder, cut-out cards, certificates, the portfolio report.
 - **The family corner:** local profiles, a PIN, work samples, a printable report.
 - **Optional background music:** two looped tracks that ship with the build, off until a grown-up turns them on in the parent corner, with their own volume. Sources and licences are in `docs/music-credits.md`.
@@ -190,7 +191,8 @@ BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:review
 
 `replay:games` takes the same options. It opens the hub and every game as a direct
 link, so the `404.html` fallback is part of the run, plays e2–e4 in chess and a red
-man in checkers, waits for Kip to answer each, drags one pool shot, and measures the
+man in checkers, waits for Kip to answer each, drags one pool shot, leaves each
+game and comes back to require the same board, and measures the
 hub and all three boards at 360 px. It exits 1 on a missing card or reply, any
 horizontal overflow, a console error from the app or a failed asset request (the
 404 that a deep link's own document answers with is expected):
@@ -413,10 +415,13 @@ check, checkmate and stalemate) and answers with a two-ply search; checkers uses
 compulsory captures, maximal capture chains and kings with a five-ply search;
 pool is a solo practice table with real cushions, six pockets and friction.
 Nothing in the game room touches the vault: no XP, no answers, no session, so a
-game can never move the mission record or the parent report. The rules engines are plain
-TypeScript in `src/app/games/` and carry their own tests (including perft counts
-for chess), so a rules regression fails `bun test` rather than showing up on a
-board. The browser claims above are re-run by `bun run replay:games`.
+game can never move the mission record or the parent report. A game left mid-play
+comes back where it stopped: the room keeps it in `aethera-academy/games/v1`, a key
+of its own that no mission, report or export reads, and Restart starts a new one.
+The rules engines are plain TypeScript in `src/app/games/` and carry their own
+tests (including perft counts for chess), so a rules regression fails `bun test`
+rather than showing up on a board. The browser claims above — including the resume after leaving — are re-run
+by `bun run replay:games`.
 
 ## Services
 

@@ -10,6 +10,7 @@ import { SUBJECTS, type AgeBandId, type Question, type SubjectId } from './curri
 import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
+import { clearGames } from '../games/resume'
 
 const STORAGE_KEY = 'aethera-academy/v5'
 /** v4 kept the same learner list as v5, under its own key. */
@@ -710,7 +711,12 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
-  const resetEverything = useCallback(() => setVault({ ...EMPTY_VAULT, learners: [] }), [])
+  const resetEverything = useCallback(() => {
+    // Deleting every learner should not leave a half-played game behind, so the
+    // game room's own key goes with the vault.
+    clearGames()
+    setVault({ ...EMPTY_VAULT, learners: [] })
+  }, [])
 
   const data = useMemo<AcademyData>(() => {
     const active = activeLearner(vault)

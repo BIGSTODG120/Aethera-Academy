@@ -11,6 +11,7 @@ import {
   winner,
   type CheckersState,
 } from './checkers'
+import { readGame, savedCheckers, writeGame } from './resume'
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 const AI_DEPTH = 5
@@ -18,7 +19,9 @@ const AI_DEPTH = 5
 const squareName = (index: number) => `${FILES[index % 8]}${8 - Math.floor(index / 8)}`
 
 export function CheckersGame() {
-  const [state, setState] = useState<CheckersState>(initialCheckers)
+  // A game left mid-play comes back where it stopped: the save is the game
+  // room's own key, never the vault.
+  const [state, setState] = useState<CheckersState>(() => readGame('checkers', savedCheckers) ?? initialCheckers())
   const [selected, setSelected] = useState<number | null>(null)
 
   const moves = useMemo(() => legalMoves(state), [state])
@@ -33,6 +36,10 @@ export function CheckersGame() {
   const targets = new Set(mine.map((move) => move.path[move.path.length - 1]))
   const redLeft = pieceCount(state, 'r')
   const blackLeft = pieceCount(state, 'b')
+
+  useEffect(() => {
+    writeGame('checkers', state)
+  }, [state])
 
   // The engine answers on a timer so the board paints your move first.
   useEffect(() => {

@@ -104,8 +104,8 @@ export function Games() {
             </h1>
             <p className="mt-3 max-w-[450px] text-[14px] font-semibold leading-relaxed text-ink-soft">
               Chess and checkers against Kip, plus a pool table to clear on your own — full rules, no clock, no
-              account, nothing saved or sent. The games are for the fun of it: they add no XP and never touch your
-              mission record.
+              account, nothing sent anywhere. A game you leave keeps its place on this device until you restart it.
+              The games are for the fun of it: they add no XP and never touch your mission record.
             </p>
           </div>
           <div className="flex items-end justify-center gap-1">

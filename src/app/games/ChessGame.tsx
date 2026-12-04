@@ -14,6 +14,7 @@ import {
   type Color,
   type PieceType,
 } from './chess'
+import { readGame, savedChess, writeGame } from './resume'
 
 const GLYPH: Record<Color, Record<PieceType, string>> = {
   w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕', k: '♔' },
@@ -42,7 +43,9 @@ function describe(over: boolean, check: boolean, yourTurn: boolean): string {
 }
 
 export function ChessGame() {
-  const [state, setState] = useState<ChessState>(() => initialChess())
+  // A game left mid-play comes back where it stopped: the save is the game
+  // room's own key, never the vault.
+  const [state, setState] = useState<ChessState>(() => readGame('chess', savedChess) ?? initialChess())
   const [selected, setSelected] = useState<number | null>(null)
   const [last, setLast] = useState<ChessMove | null>(null)
 
@@ -50,6 +53,10 @@ export function ChessGame() {
   const over = moves.length === 0
   const check = inCheck(state, state.turn)
   const yourTurn = state.turn === 'w'
+
+  useEffect(() => {
+    writeGame('chess', state)
+  }, [state])
 
   useEffect(() => {
     if (state.turn !== 'b' || moves.length === 0) return

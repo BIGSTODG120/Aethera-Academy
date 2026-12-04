@@ -282,6 +282,10 @@ What was added:
 - Nothing in the game room touches the vault: no XP, no answers, no
   session, so a game can never move the mission record or the parent
   report.
+- A game left mid-play survives: the room writes the board (and the pool
+  shot count) to aethera-academy/games/v1, a key of its own that no
+  mission, report or export reads, and opens on it again. Restart starts
+  a new game; a full reset deletes the key.
 - Chess: full legal move generation - castling with rights and attacked
   transit squares, en passant, four-way promotion, check, checkmate and
   stalemate - against a two-ply alpha-beta search. Promotion queens
@@ -297,7 +301,9 @@ What was added:
 
 Checked, in the built copy at /Aethera-Academy/, Chromium through Playwright:
 the hub lists three cards; chess played e2-e4 and Kip replied; checkers moved
-a red man and Kip replied; pool counted a drag as a shot; the hub, chess,
+a red man and Kip replied; pool counted a drag as a shot; chess and
+checkers left the room and came back to the same board, and pool kept its
+shot count; the hub, chess,
 checkers and pool measured 0 px of horizontal overflow at 360; no console or
 page error. Separately, every Play and Services card (18 pages) rendered its
 heading. The engines carry 35 tests of their own: perft 1/2/3 = 20/400/8902 and
@@ -305,7 +311,8 @@ Fool's mate for chess, the seven-move opening, forced and maximal captures,
 double jumps and kings for checkers, and pocket capture, cushion containment,
 collision separation and a deterministic rack for pool. The browser driver is
 tracked as scripts/replay-games.py (bun run replay:games; BASE_URL picks the
-app root), so the run can be repeated rather than taken on trust, and
+app root), so the run can be repeated rather than taken on trust; the save
+module has its own tests in tests/games-resume.test.ts, and
 .github/workflows/pages.yml runs it against the published build after the
 review replay, so a deploy that breaks the game room turns the run red. The
 step runs only when the checked-out source ships the page and its route, the
@@ -317,10 +324,10 @@ serves the previous shell.
 7. CHECKS RUN
 --------------------------------------------------------------------------
 bun run typecheck                   0 errors
-bun test tests                      145 pass, 0 fail, 15 files
+bun test tests                      156 pass, 0 fail, 16 files
 bun run build                       0 errors, default base
 bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 14 assets precached
-bun run replay:games                hub + 3 games played, 0 px overflow at 360
+bun run replay:games                hub + 3 games played and resumed, 0 px overflow at 360
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.
