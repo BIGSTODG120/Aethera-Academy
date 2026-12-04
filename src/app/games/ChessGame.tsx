@@ -42,10 +42,11 @@ function describe(over: boolean, check: boolean, yourTurn: boolean): string {
   return yourTurn ? 'Your move.' : 'Kip is thinking…'
 }
 
-export function ChessGame() {
-  // A game left mid-play comes back where it stopped: the save is the game
-  // room's own key, never the vault.
-  const [state, setState] = useState<ChessState>(() => readGame('chess', savedChess) ?? initialChess())
+/** The learner whose board this is; null only draws a board with no save. */
+export function ChessGame({ learner = null }: { learner?: string | null }) {
+  // A game left mid-play comes back where it stopped, for this learner only:
+  // the save is the game room's own key, never the vault.
+  const [state, setState] = useState<ChessState>(() => readGame(learner, 'chess', savedChess) ?? initialChess())
   const [selected, setSelected] = useState<number | null>(null)
   const [last, setLast] = useState<ChessMove | null>(null)
 
@@ -55,8 +56,8 @@ export function ChessGame() {
   const yourTurn = state.turn === 'w'
 
   useEffect(() => {
-    writeGame('chess', state)
-  }, [state])
+    writeGame(learner, 'chess', state)
+  }, [learner, state])
 
   useEffect(() => {
     if (state.turn !== 'b' || moves.length === 0) return

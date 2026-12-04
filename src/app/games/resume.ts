@@ -1,11 +1,12 @@
-// The game room keeps the game you are in the middle of on this device, so
-// leaving the room and coming back does not lose it. This is deliberately not
-// the vault: there is no XP, no answer and no session here, and nothing on this
-// key is ever read by the mission record, Progress or the parent report.
+// The game room keeps the game you are in the middle of on this device, per
+// learner, so two children sharing one device each come back to their own
+// board. This is deliberately not the vault: there is no XP, no answer and no
+// session here, and nothing on this key is ever read by the mission record,
+// Progress or the parent report.
 
 import type { Castling, ChessState, Color, Piece, PieceType } from './chess'
 import type { CheckersPiece, CheckersState } from './checkers'
-import { BALL_COUNT } from './pool'
+import { BALL_COUNT, TABLE_H, TABLE_W } from './pool'
 
 export type GameId = 'chess' | 'checkers' | 'pool'
 
@@ -18,7 +19,8 @@ export interface PoolSave {
   shots: number
 }
 
-type Saved = Partial<Record<GameId, unknown>>
+/** One learner's saved games, keyed by learner id. */
+type Saved = Record<string, Partial<Record<GameId, unknown>>>
 
 function readAll(): Saved {
   try {
@@ -31,17 +33,25 @@ function readAll(): Saved {
   }
 }
 
-/** The saved value for one game, or null when there is none this app can trust. */
-export function readGame<T>(id: GameId, valid: (value: unknown) => value is T): T | null {
-  const saved = readAll()[id]
+/** One learner's games, ignoring anything stored under that id that is not one. */
+function bucket(all: Saved, learnerId: string): Partial<Record<GameId, unknown>> {
+  const value = all[learnerId]
+  return value && typeof value === 'object' ? value : {}
+}
+
+/** The saved value for one game and learner, or null when there is none to trust. */
+export function readGame<T>(learnerId: string | null, id: GameId, valid: (value: unknown) => value is T): T | null {
+  if (!learnerId) return null
+  const saved = bucket(readAll(), learnerId)[id]
   return valid(saved) ? saved : null
 }
 
 /** Best effort: a browser that refuses storage only means the game does not resume. */
-export function writeGame(id: GameId, value: unknown): void {
+export function writeGame(learnerId: string | null, id: GameId, value: unknown): void {
+  if (!learnerId) return
   try {
     const all = readAll()
-    all[id] = value
+    all[learnerId] = { ...bucket(all, learnerId), [id]: value }
     localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(all))
   } catch {
     // The game in front of the child still works; only resuming is lost.
@@ -54,6 +64,19 @@ export function clearGames(): void {
     localStorage.removeItem(GAMES_STORAGE_KEY)
   } catch {
     // Nothing was stored, so there is nothing to drop.
+  }
+}
+
+/** Drops one learner's games, so a removed learner leaves no board behind. */
+export function clearLearnerGames(learnerId: string): void {
+  try {
+    const all = readAll()
+    if (!(learnerId in all)) return
+    delete all[learnerId]
+    if (Object.keys(all).length === 0) localStorage.removeItem(GAMES_STORAGE_KEY)
+    else localStorage.setItem(GAMES_STORAGE_KEY, JSON.stringify(all))
+  } catch {
+    // A save that cannot be read cannot be left behind either.
   }
 }
 
@@ -114,7 +137,7 @@ export function savedCheckers(value: unknown): value is CheckersState {
   )
 }
 
-/** A rack this app could have produced: one spot per ball and a shot count. */
+/** A rack this app could have produced: one spot per ball, inside the table. */
 export function savedPool(value: unknown): value is PoolSave {
   if (!value || typeof value !== 'object') return false
   const save = value as Partial<PoolSave>
@@ -123,6 +146,9 @@ export function savedPool(value: unknown): value is PoolSave {
   return save.positions.every((spot) => {
     if (!spot || typeof spot !== 'object') return false
     const { x, y, pocketed } = spot as Partial<PoolSave['positions'][number]>
-    return Number.isFinite(x) && Number.isFinite(y) && typeof pocketed === 'boolean'
+    return (
+      Number.isFinite(x) && Number.isFinite(y) && typeof pocketed === 'boolean' &&
+      (x as number) >= 0 && (x as number) <= TABLE_W && (y as number) >= 0 && (y as number) <= TABLE_H
+    )
   })
 }

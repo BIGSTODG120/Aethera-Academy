@@ -18,10 +18,11 @@ const AI_DEPTH = 5
 
 const squareName = (index: number) => `${FILES[index % 8]}${8 - Math.floor(index / 8)}`
 
-export function CheckersGame() {
-  // A game left mid-play comes back where it stopped: the save is the game
-  // room's own key, never the vault.
-  const [state, setState] = useState<CheckersState>(() => readGame('checkers', savedCheckers) ?? initialCheckers())
+/** The learner whose board this is; null only draws a board with no save. */
+export function CheckersGame({ learner = null }: { learner?: string | null }) {
+  // A game left mid-play comes back where it stopped, for this learner only:
+  // the save is the game room's own key, never the vault.
+  const [state, setState] = useState<CheckersState>(() => readGame(learner, 'checkers', savedCheckers) ?? initialCheckers())
   const [selected, setSelected] = useState<number | null>(null)
 
   const moves = useMemo(() => legalMoves(state), [state])
@@ -38,8 +39,8 @@ export function CheckersGame() {
   const blackLeft = pieceCount(state, 'b')
 
   useEffect(() => {
-    writeGame('checkers', state)
-  }, [state])
+    writeGame(learner, 'checkers', state)
+  }, [learner, state])
 
   // The engine answers on a timer so the board paints your move first.
   useEffect(() => {

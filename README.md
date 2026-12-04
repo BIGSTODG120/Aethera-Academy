@@ -148,8 +148,8 @@ claim silently false.
 It then plays a review round built from fresh misses with `scripts/replay-review.py`,
 so a deploy that breaks `/review` turns the run red the same way.
 It then plays the game room with `scripts/replay-games.py` — the hub, one move in
-each game and the 360 px fit — so a deploy that breaks `/games` turns the run red
-too.
+each game, the resume after leaving and after a reload, and the 360 px fit — so a
+deploy that breaks `/games` turns the run red too.
 The review and game-room steps are skipped when the checked-out source no longer
 ships the page and its route, so a revert of either feature does not leave every
 later deploy red.
@@ -192,8 +192,8 @@ BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:review
 `replay:games` takes the same options. It opens the hub and every game as a direct
 link, so the `404.html` fallback is part of the run, plays e2–e4 in chess and a red
 man in checkers, waits for Kip to answer each, drags one pool shot, leaves each
-game and comes back to require the same board, and measures the
-hub and all three boards at 360 px. It exits 1 on a missing card or reply, any
+game and comes back to require the same board, reloads the chess page and
+requires that board again, and measures the hub and all three boards at 360 px. It exits 1 on a missing card or reply, any
 horizontal overflow, a console error from the app or a failed asset request (the
 404 that a deep link's own document answers with is expected):
 
@@ -417,11 +417,13 @@ pool is a solo practice table with real cushions, six pockets and friction.
 Nothing in the game room touches the vault: no XP, no answers, no session, so a
 game can never move the mission record or the parent report. A game left mid-play
 comes back where it stopped: the room keeps it in `aethera-academy/games/v1`, a key
-of its own that no mission, report or export reads, and Restart starts a new one.
+of its own that no mission, report or export reads, filed under the active learner so
+two children on one device each come back to their own board. Removing a learner
+drops their board, and Restart starts a new game.
 The rules engines are plain TypeScript in `src/app/games/` and carry their own
 tests (including perft counts for chess), so a rules regression fails `bun test`
-rather than showing up on a board. The browser claims above — including the resume after leaving — are re-run
-by `bun run replay:games`.
+rather than showing up on a board. The browser claims above — including the resume after leaving and after a full
+reload — are re-run by `bun run replay:games`.
 
 ## Services
 
@@ -476,7 +478,7 @@ management, profile and standard editing, PIN change, and reset/delete controls.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
   `time-first-mission.py` timing harness, `replay-labs.py` (all fourteen labs to
   the results screen), `replay-review.py` (a review round from fresh misses),
-  `replay-games.py` (the game room's moves and its 360 px fit),
+  `replay-games.py` (the game room's moves, a reload resume and its 360 px fit),
   `verify-live.py` (the post-deploy check), the
   `academy_vault.py` seed and `built_copy.py` local server the browser scripts
   share, `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline

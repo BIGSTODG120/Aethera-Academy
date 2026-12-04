@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, CircleDot, Crown, Gamepad2, Sparkles, Target } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router'
 
+import { useAcademy } from '../academy/store'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { Button, Chip, Patch, SectionTitle } from '../components/ui'
 import { CheckersGame } from '../games/CheckersGame'
@@ -52,6 +53,7 @@ const GAMES: Game[] = [
 
 export function Games() {
   const { game } = useParams()
+  const { activeId } = useAcademy()
   const chosen = GAMES.find((item) => item.id === game)
 
   if (game && !chosen) return <Navigate to="/games" replace />
@@ -77,8 +79,16 @@ export function Games() {
             <Sparkles className="size-6 shrink-0 text-ink-faint" strokeWidth={2.6} />
           </div>
           <p className="mt-2 max-w-[560px] text-[13px] font-semibold leading-relaxed text-ink-soft">{chosen.detail}</p>
-          <div className="mt-5">
-            {chosen.id === 'chess' ? <ChessGame /> : chosen.id === 'checkers' ? <CheckersGame /> : <PoolTable />}
+          {/* Switching learner mid-game remounts the board, so the next child
+              reads their own save instead of the previous child's board. */}
+          <div className="mt-5" key={activeId ?? 'no-learner'}>
+            {chosen.id === 'chess' ? (
+              <ChessGame learner={activeId} />
+            ) : chosen.id === 'checkers' ? (
+              <CheckersGame learner={activeId} />
+            ) : (
+              <PoolTable learner={activeId} />
+            )}
           </div>
         </Patch>
       </div>

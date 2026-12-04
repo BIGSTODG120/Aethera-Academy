@@ -10,7 +10,7 @@ import { SUBJECTS, type AgeBandId, type Question, type SubjectId } from './curri
 import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
-import { clearGames } from '../games/resume'
+import { clearGames, clearLearnerGames } from '../games/resume'
 
 const STORAGE_KEY = 'aethera-academy/v5'
 /** v4 kept the same learner list as v5, under its own key. */
@@ -538,6 +538,8 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const removeLearner = useCallback((id: string) => {
+    // A removed learner's board is dead weight, so it goes with the learner.
+    clearLearnerGames(id)
     setVault((prev) => {
       const learners = prev.learners.filter((learner) => learner.id !== id)
       const activeId = learners.some((learner) => learner.id === prev.activeId) ? prev.activeId : (learners[0]?.id ?? null)

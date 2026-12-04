@@ -2,9 +2,10 @@
 
 The features doc claims the hub lists three cards, that chess played e2-e4 and
 Kip replied, that checkers moved a red man and Kip replied, that pool counted a
-drag as a shot, that a game left mid-play comes back where it stopped, that the
-hub and all three boards measured 0 px of horizontal overflow at 360, and that
-the run logged no console or page error. This is the script that makes those
+drag as a shot, that a game left mid-play comes back where it stopped, including after a full
+page reload, that the hub and all three boards measured 0 px of horizontal overflow at 360, that a
+second learner on the device opens a fresh board while the first learner's board
+comes back when they switch back, and that the run logged no console or page error. This is the script that makes those
 claims checkable again, against the built copy or against what Pages actually
 serves.
 
@@ -35,8 +36,8 @@ Options (environment variables):
 Run with: bun run replay:games
     BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:games
 
-Exits 1 if a card, a move or a reply is missing, a board spills at 360, or the
-run logs any console or page error.
+Exits 1 if a card, a move or a reply is missing, a board spills at 360, a saved
+board leaks to the other learner, or the run logs any console or page error.
 """
 
 from __future__ import annotations
@@ -52,6 +53,18 @@ GAMES = ("chess", "checkers", "pool")
 CHESS = '[aria-label^="e2,"]'
 CHECKERS = '[aria-label*="red man"]'
 POOL = 'canvas[aria-label*="Pool"]'
+
+# Two learners on one device, so the run can prove each child keeps their own
+# board: the shared seed only writes one. The placeholder is the active id.
+TWO_LEARNERS = """localStorage.setItem('aethera-academy/v5', JSON.stringify({
+  version: 5,
+  learners: [
+    { id: 'l1', profile: { explorer: 'Sam', ageBand: '9-12', stateCode: 'US', createdAt: 1 } },
+    { id: 'l2', profile: { explorer: 'Ada', ageBand: '9-12', stateCode: 'US', createdAt: 2 } },
+  ],
+  activeId: '%s',
+  voice: { autoRead: false },
+}))"""
 
 # A direct navigation to a game is answered by 404.html, so the document itself
 # carries a 404 status by design; only a missing asset is a real error. Chromium
@@ -191,6 +204,15 @@ def chess(page) -> None:
         return
     steps.append("chess: the board survived leaving the room")
 
+    # A reload is the harsher version of the same claim: nothing in memory
+    # survives it, so only the stored board can bring the game back.
+    page.reload(wait_until="load")
+    if not ready(page, CHESS) or not resumed(page, left):
+        problems.append("chess: a full page reload reset the board")
+        return
+    steps.append("chess: the board survived a full page reload")
+    saved_board.extend(left)
+
 
 def checkers(page) -> None:
     """A red man must move, Kip must answer, and the board must survive leaving."""
@@ -248,8 +270,33 @@ def pool(page) -> None:
     steps.append("pool: the shot count survived leaving the room")
 
 
+def scoped(page) -> None:
+    """Each learner on the device must come back to their own chess board.
+
+    The chess step left a board saved under l1 with a pawn on e4. A full page
+    load with l2 active must open the opening position, not that board, and a
+    load back as l1 must bring the e4 board back, so the save is per learner
+    rather than one board the second child overwrites.
+    """
+    if not saved_board:
+        return  # the chess step already failed and said why
+    page.add_init_script(TWO_LEARNERS % "l2")
+    if not visit(page, f"{BASE}/games/chess", CHESS):
+        return
+    if page.locator('[aria-label^="e2, white pawn"]').count() != 1:
+        problems.append("chess: a second learner opened the first learner's board")
+        return
+    steps.append("chess: a second learner opened a fresh board")
+
+    page.add_init_script(TWO_LEARNERS % "l1")
+    if not visit(page, f"{BASE}/games/chess", CHESS) or not resumed(page, saved_board):
+        problems.append("chess: switching back did not restore the first learner's board")
+        return
+    steps.append("chess: switching back restored the first learner's board")
+
+
 def check(page) -> None:
-    """The whole run: the hub, one move in each game, then the 360 px fit."""
+    """The whole run: the hub, one move in each game, the 360 px fit, then two learners."""
     narrow(page)
     if not hub(page):
         problems.append("the deployed page never showed the game room's three cards")
@@ -276,6 +323,9 @@ def check(page) -> None:
     pool(page)
     fit(page, f"{BASE}/games/pool", POOL, "pool")
 
+    wide(page)
+    scoped(page)
+
 
 server = None
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
@@ -286,6 +336,7 @@ if not BASE:
 problems: list[str] = []
 errors: list[str] = []
 steps: list[str] = []
+saved_board: list[str] = []
 
 with sync_playwright() as p:
     try:

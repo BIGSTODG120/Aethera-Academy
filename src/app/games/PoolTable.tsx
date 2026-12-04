@@ -102,10 +102,10 @@ function drawTable(ctx: CanvasRenderingContext2D, balls: Ball[], aim: { x: numbe
 }
 
 /** A practice table: drag from the cue ball to aim and set power, release to shoot. */
-export function PoolTable() {
-  // A rack left mid-play comes back where it stopped: the save is the game
-  // room's own key, never the vault.
-  const [start] = useState(() => readGame('pool', savedPool))
+export function PoolTable({ learner = null }: { learner?: string | null }) {
+  // A rack left mid-play comes back where it stopped, for this learner only:
+  // the save is the game room's own key, never the vault.
+  const [start] = useState(() => readGame(learner, 'pool', savedPool))
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const ballsRef = useRef<Ball[]>(rackFrom(start))
   const aimRef = useRef<{ x: number; y: number } | null>(null)
@@ -120,7 +120,7 @@ export function PoolTable() {
   const [scratch, setScratch] = useState(() => start?.positions[0]?.pocketed ?? false)
 
   const savePool = () => {
-    writeGame('pool', {
+    writeGame(learner, 'pool', {
       shots: shotsRef.current,
       positions: ballsRef.current.map((ball) => ({ x: ball.x, y: ball.y, pocketed: ball.pocketed })),
     })
