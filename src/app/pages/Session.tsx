@@ -58,7 +58,7 @@ const clock = (seconds: number) => {
 }
 
 export function Session() {
-  const { data, recordAnswer, finishSession } = useAcademy()
+  const { data, activeId, recordAnswer, finishSession } = useAcademy()
   const { play } = useSound()
   const { speak, stop, prefs: voicePrefs } = useVoice()
   const reduced = usePrefersReducedMotion()
@@ -69,7 +69,15 @@ export function Session() {
   // tick, rebuilding (and reshuffling) the deck 250 times a minute.
   const standard = useMemo(() => getStandard(profile?.stateCode ?? 'US'), [profile?.stateCode])
 
-  const [savedSession] = useState(() => loadSession())
+  const [savedSession] = useState(() => {
+    const saved = loadSession(activeId)
+    if (!saved || saved.blockStartedAt == null) return saved
+    const deadline = saved.blockStartedAt + SESSION_BLOCKS[saved.blockIndex].seconds * 1000
+    // A tab closed past the end of a block must not bank minutes nobody worked
+    // the moment the page opens. It comes back paused at the end of its clock,
+    // so the child sees 0:00 and chooses what happens next.
+    return deadline <= Date.now() ? { ...saved, blockStartedAt: null, remainingMs: 0 } : saved
+  })
   const [progress, setProgress] = useState<SessionProgress | null>(savedSession)
   const [phase, setPhase] = useState<'intro' | 'run' | 'done'>(savedSession ? 'run' : 'intro')
   const [remainingMs, setRemainingMs] = useState(() => {
@@ -95,8 +103,8 @@ export function Session() {
 
   // Persist on every change so a reload lands in the same block.
   useEffect(() => {
-    if (progress) saveSession(progress)
-  }, [progress])
+    if (progress) saveSession(activeId, progress)
+  }, [activeId, progress])
 
   // Build the questions whenever a question block starts.
   useEffect(() => {
@@ -152,12 +160,12 @@ export function Session() {
       const minutes = Math.max(1, Math.round(blocks.reduce((sum, entry) => sum + entry.seconds, 0) / 60))
       finishSession(subject, final.missionScore, final.missionTotal || 10, minutes * 60, { blocks, feel })
       setSummary({ score: final.missionScore, total: final.missionTotal || 10, feel, blocks, minutes })
-      clearSession()
+      clearSession(activeId)
       setProgress(null)
       setPhase('done')
       play('level')
     },
-    [finishSession, play, progress, subject],
+    [activeId, finishSession, play, progress, subject],
   )
 
   const completeBlock = useCallback(
@@ -195,6 +203,25 @@ export function Session() {
       })
     },
     [blockScore, finish, progress, questions.length, remainingMs],
+  )
+
+  // Tapping how the close felt finishes straight from that block, so its three
+  // minutes must be banked first: without this the summary and the parent
+  // report read 0:00 for the close and counted the block as 17 minutes.
+  const closeAndFinish = useCallback(
+    (feel: SessionFeel) => {
+      if (!progress) return
+      const current = SESSION_BLOCKS[progress.blockIndex]
+      const spent = Math.max(1, Math.round((current.seconds * 1000 - remainingMs) / 1000))
+      finish(feel, {
+        ...progress,
+        completed: progress.completed.includes(current.id) ? progress.completed : [...progress.completed, current.id],
+        blockSeconds: { ...progress.blockSeconds, [current.id]: spent },
+        blockStartedAt: null,
+        feel,
+      })
+    },
+    [finish, progress, remainingMs],
   )
 
   // The clock: one deadline, recomputed from the stored start time. It does not
@@ -643,7 +670,7 @@ export function Session() {
               <button
                 key={entry.id}
                 type="button"
-                onClick={() => finish(entry.id)}
+                onClick={() => closeAndFinish(entry.id)}
                 className={cx(
                   'h-10 rounded-[12px] border-[2.5px] border-ink px-4 text-[13px] font-extrabold shadow-[3px_3px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5',
                   entry.tone,
@@ -660,7 +687,7 @@ export function Session() {
               </Button>
             </Link>
             <span className="text-[11.5px] font-semibold text-ink-faint">
-              The sheet prints in one page; the close takes three minutes either way.
+              The sheet prints in one page; the close ends when you pick how it felt.
             </span>
           </div>
         </Patch>

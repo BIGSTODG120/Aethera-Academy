@@ -8,6 +8,7 @@ import {
   loadSession,
   resumeStartedAt,
   saveSession,
+  weakestLab,
 } from '../src/app/academy/session'
 
 // The session module talks to localStorage; give it a clean in-memory one so
@@ -53,8 +54,8 @@ describe('session pause and resume', () => {
   })
 
   test('a reload restores the same block, deck, card and frozen clock', () => {
-    saveSession(pausedMission)
-    expect(loadSession()).toEqual(pausedMission)
+    saveSession('l1', pausedMission)
+    expect(loadSession('l1')).toEqual(pausedMission)
   })
 
   test('the resumed start time keeps exactly the time that was left', () => {
@@ -72,17 +73,17 @@ describe('session pause and resume', () => {
   })
 
   test('the chosen answer is persisted so a reload cannot award XP twice', () => {
-    saveSession({ ...pausedMission, picked: null })
-    expect(loadSession()?.picked).toBeNull()
-    saveSession({ ...pausedMission, picked: 'C' })
-    expect(loadSession()?.picked).toBe('C')
+    saveSession('l1', { ...pausedMission, picked: null })
+    expect(loadSession('l1')?.picked).toBeNull()
+    saveSession('l1', { ...pausedMission, picked: 'C' })
+    expect(loadSession('l1')?.picked).toBe('C')
   })
 
   test('a corrupt or out-of-range session is ignored, not resumed', () => {
     memory.set(SESSION_KEY, '{not json')
-    expect(loadSession()).toBeNull()
+    expect(loadSession('l1')).toBeNull()
     memory.set(SESSION_KEY, JSON.stringify({ blockIndex: 99 }))
-    expect(loadSession()).toBeNull()
+    expect(loadSession('l1')).toBeNull()
   })
 
   test('bad field types are filtered and counters are clamped', () => {
@@ -105,7 +106,7 @@ describe('session pause and resume', () => {
         feel: 'nope',
       }),
     )
-    const loaded = loadSession()
+    const loaded = loadSession('l1')
     expect(loaded).not.toBeNull()
     expect(loaded?.blockStartedAt).toBeNull()
     expect(loaded?.remainingMs).toBe(0)
@@ -120,10 +121,74 @@ describe('session pause and resume', () => {
     expect(loaded?.feel).toBeNull()
   })
 
-  test('clearing the session leaves nothing to resume', () => {
-    saveSession(pausedMission)
-    clearSession()
-    expect(loadSession()).toBeNull()
+  test('NaN counters and a deck index past the cards are cleaned on load', () => {
+    memory.set(
+      SESSION_KEY,
+      JSON.stringify({
+        blockIndex: 1,
+        remainingMs: null,
+        deckIds: ['a', 'b'],
+        questionIndex: 9,
+        missionScore: Number.NaN,
+        missionTotal: Number.NaN,
+        blockScore: Number.NaN,
+      }),
+    )
+    const loaded = loadSession('l1')
+    expect(loaded?.missionScore).toBe(0)
+    expect(loaded?.missionTotal).toBe(0)
+    expect(loaded?.blockScore).toBe(0)
+    expect(loaded?.questionIndex).toBe(1)
+  })
+
+  test('each learner gets their own block, so one child cannot resume the other', () => {
+    saveSession('l1', pausedMission)
+    saveSession('l2', { ...emptyProgress(), blockIndex: 0, blockStartedAt: null, remainingMs: 180_000 })
+    expect(loadSession('l1')).toEqual(pausedMission)
+    expect(loadSession('l2')?.blockIndex).toBe(0)
+    expect(loadSession('l2')?.missionScore).toBe(0)
+    // Writing one learner never disturbs the other's saved block.
+    expect(loadSession('l1')?.picked).toBe('B')
+  })
+
+  test('clearing one learner leaves the other learner alone', () => {
+    saveSession('l1', pausedMission)
+    saveSession('l2', { ...pausedMission, blockIndex: 2, subject: 'reading' })
+    clearSession('l2')
+    expect(loadSession('l2')).toBeNull()
+    expect(loadSession('l1')).toEqual(pausedMission)
+  })
+
+  test('no learner means no saved block, and never a shared one', () => {
+    saveSession(null, pausedMission)
+    expect(loadSession(null)).toBeNull()
     expect(localStorage.getItem(SESSION_KEY)).toBeNull()
+  })
+
+  test('clearing everything leaves nothing to resume', () => {
+    saveSession('l1', pausedMission)
+    saveSession('l2', pausedMission)
+    clearSession()
+    expect(loadSession('l1')).toBeNull()
+    expect(loadSession('l2')).toBeNull()
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull()
+  })
+})
+
+describe('the warm up lab', () => {
+  test('skips a lab the learner band does not open', () => {
+    const misses = Array.from({ length: 4 }, () => ({ subject: 'trades' as const, correct: false }))
+    // Trades opens in the upper grades; a K-2 block may not be sent there even
+    // when it is the weakest subject on the device.
+    expect(weakestLab(misses, 'K-2')).not.toBe('trades')
+    expect(weakestLab(misses, '9-12')).toBe('trades')
+  })
+
+  test('still picks the weakest lab that does open', () => {
+    const answers = [
+      ...Array.from({ length: 3 }, () => ({ subject: 'math' as const, correct: false })),
+      ...Array.from({ length: 3 }, () => ({ subject: 'reading' as const, correct: true })),
+    ]
+    expect(weakestLab(answers, '3-5')).toBe('math')
   })
 })

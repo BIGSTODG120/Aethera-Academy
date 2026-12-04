@@ -973,7 +973,7 @@ export function Parent() {
           <Patch flat className="p-5">
             <SectionTitle>This device</SectionTitle>
             <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-ink-soft">
-              Progress lives in this browser only — no account, no ads, nothing uploaded. Export before clearing your browser data.
+              Progress lives in this browser only — no account, no ads, nothing uploaded. The CSV and JSON buttons save the active learner's record, and nothing here reads one back in, so keep the file if you clear your browser data.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {confirmReset ? (

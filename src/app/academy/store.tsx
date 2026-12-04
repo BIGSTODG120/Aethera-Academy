@@ -10,6 +10,8 @@ import { SUBJECTS, type AgeBandId, type Question, type SubjectId } from './curri
 import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
+import { clearSession } from './session'
+import { clearSheetLedger } from './sheets'
 import { clearGames, clearLearnerGames } from '../games/resume'
 
 const STORAGE_KEY = 'aethera-academy/v5'
@@ -419,14 +421,33 @@ export function readVault(read: (key: string) => string | null): Vault {
 }
 
 function load(): Vault {
-  return readVault((key) => localStorage.getItem(key))
+  // A storage that throws on read (blocked by policy, some private modes) must
+  // boot the academy empty rather than fail to render at all.
+  try {
+    return readVault((key) => localStorage.getItem(key))
+  } catch {
+    return { ...EMPTY_VAULT, learners: [] }
+  }
 }
 
-function persist(vault: Vault) {
+function persist(vault: Vault): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(vault))
+    return true
   } catch {
     // Private-mode storage limits should not break a quest.
+    return false
+  }
+}
+
+/** Older vault keys hold the same child's data, so they are redundant copies. */
+function clearLegacyKeys() {
+  for (const key of [V4_KEY, ...LEGACY_KEYS]) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // A blocked store has nothing to remove.
+    }
   }
 }
 
@@ -505,7 +526,9 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       booted.current = true
       if (!vault.learners.length) return
     }
-    persist(vault)
+    // Once v5 is on disk, the older keys it migrated from are only a second
+    // copy of the same data — and would survive "delete everything".
+    if (persist(vault)) clearLegacyKeys()
   }, [vault])
 
   const saveProfile = useCallback((profile: Omit<Profile, 'createdAt'>) => {
@@ -538,8 +561,10 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const removeLearner = useCallback((id: string) => {
-    // A removed learner's board is dead weight, so it goes with the learner.
+    // A removed learner's board and paused block are dead weight, so they go
+    // with the learner.
     clearLearnerGames(id)
+    clearSession(id)
     setVault((prev) => {
       const learners = prev.learners.filter((learner) => learner.id !== id)
       const activeId = learners.some((learner) => learner.id === prev.activeId) ? prev.activeId : (learners[0]?.id ?? null)
@@ -590,13 +615,18 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       seconds: number,
       extra?: { blocks?: { block: string; seconds: number }[]; feel?: 'easy' | 'ok' | 'hard' },
     ) => {
+      // A NaN from a corrupt stored block must never reach the report's score
+      // column or its 28-day chart.
+      const safeSeconds = Number.isFinite(seconds) ? Math.max(1, Math.round(seconds)) : 1
+      const safeScore = Number.isFinite(score) ? Math.max(0, Math.round(score)) : 0
+      const safeTotal = Number.isFinite(total) && total > 0 ? Math.round(total) : 0
       setVault((prev) =>
         updateActive(prev, (learner) => ({
           ...learner,
           sessions: learner.sessions + 1,
           sessionLog: [
             ...learner.sessionLog,
-            { at: Date.now(), seconds: Math.max(1, Math.round(seconds)), subject, score, total, ...extra },
+            { at: Date.now(), seconds: safeSeconds, subject, score: safeScore, total: safeTotal, ...extra },
           ].slice(-200),
         })),
       )
@@ -714,9 +744,12 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const resetEverything = useCallback(() => {
-    // Deleting every learner should not leave a half-played game behind, so the
-    // game room's own key goes with the vault.
+    // Deleting every learner should not leave a half-played game, a paused
+    // block, a printed-sheet ledger or an old vault behind.
     clearGames()
+    clearSession()
+    clearSheetLedger()
+    clearLegacyKeys()
     setVault({ ...EMPTY_VAULT, learners: [] })
   }, [])
 

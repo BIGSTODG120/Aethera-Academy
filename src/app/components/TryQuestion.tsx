@@ -82,6 +82,7 @@ export function TryQuestion() {
             <button
               key={item.id}
               type="button"
+              aria-pressed={band === item.id}
               onClick={() => chooseBand(item.id)}
               className={cx(
                 'h-7 rounded-full border-2 border-paper/30 px-2.5 text-[10.5px] font-extrabold transition-colors',

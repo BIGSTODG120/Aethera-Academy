@@ -110,7 +110,7 @@ const SERVICES: Record<TabId, Service[]> = {
       tone: 'bg-lime',
       title: 'Framework map',
       body: 'A national CCSS + NGSS + CSTA baseline plus all 50 states and DC, so plans, worksheets and reports name the framework a district uses.',
-      meta: '51 frameworks',
+      meta: '52 frameworks',
       to: '/parent',
       cta: 'Set the standard',
     },
@@ -316,6 +316,7 @@ export function Services() {
           <button
             key={item.id}
             type="button"
+            aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cx(
               'h-10 rounded-[12px] border-[2.5px] border-ink px-4 text-[13px] font-extrabold transition-colors',
@@ -410,7 +411,7 @@ export function Services() {
           </span>
         </div>
         <div className="mt-4 grid gap-2">
-          <div className="hidden grid-cols-[1.1fr_1.2fr_1fr] gap-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-paper/45 sm:grid">
+          <div className="hidden grid-cols-[1.1fr_1.2fr_1fr] gap-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-paper/60 sm:grid">
             <span>What matters</span>
             <span>Typical paid practice</span>
             <span className="text-lime">Aethera</span>

@@ -1,7 +1,7 @@
 // Bank audit: uniqueness, option integrity, answer distribution, readability
 // and raw supply per subject. Run with `bun run audit:bank`.
 
-import { BANK_COUNTS, QUESTION_BANK, SUPPLY_COUNTS, TARGET_TOTAL } from '../src/app/academy/bank'
+import { BANK_COUNTS, QUESTION_BANK, TARGET_TOTAL } from '../src/app/academy/bank'
 import type { Draft, SubjectId } from '../src/app/academy/bank/core'
 import { buildDebate } from '../src/app/academy/bank/debate'
 import { buildEngineering } from '../src/app/academy/bank/engineering'
@@ -91,14 +91,14 @@ console.log(`answer position spread: ${spread.join(' / ')} %`)
 for (const share of spread) if (share < 18 || share > 32) note(`answer position skew: ${share}%`)
 
 // 3. supply, uncapped, per subject.
-console.log('\nsubject     in bank   supply   cap headroom')
+console.log('\nsubject     in bank   supply')
 let supplyTotal = 0
 for (const [subject, build] of Object.entries(BUILDERS)) {
   const drafts = build()
   const unique = new Set(drafts.map((draft) => norm(draft.prompt)))
   supplyTotal += unique.size
   console.log(
-    `${subject.padEnd(11)} ${String(BANK_COUNTS[subject as SubjectId] ?? 0).padStart(7)} ${String(unique.size).padStart(8)} ${String(SUPPLY_COUNTS[subject as SubjectId] ?? 0).padStart(9)}`,
+    `${subject.padEnd(11)} ${String(BANK_COUNTS[subject as SubjectId] ?? 0).padStart(7)} ${String(unique.size).padStart(8)}`,
   )
 }
 console.log(`supply total: ${supplyTotal}`)

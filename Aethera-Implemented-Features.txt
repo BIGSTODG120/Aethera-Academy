@@ -31,7 +31,7 @@ What was added:
 - public/icon-192.png, public/icon-512.png, public/icon-maskable-512.png —
   the fox mark from the favicon, drawn at 192, 512 and a maskable 512 with the
   art inside the 80% safe zone.
-- public/sw.js — a hand-rolled service worker, no dependency, about 110 lines.
+- public/sw.js — a hand-rolled service worker, no dependency, about 95 lines.
   It precaches the app shell and every built asset, answers a page load from
   the network first (so a deploy is picked up immediately and HTML is never
   stale), answers hashed assets from the cache first, and returns early for
@@ -48,7 +48,7 @@ the same build works at the site root and under /Aethera-Academy/ on GitHub
 Pages. The precache list is written with the base prefix already applied.
 
 Offline behaviour:
-- First visit online: shell, JS, CSS, fonts and icons are stored (11 files).
+- First visit online: shell, JS, CSS, fonts and icons are stored (14 files).
 - Network off, reload: the app opens from the cache.
 - Network off, deep link (for example /Aethera-Academy/quest/math): the cached
   shell loads and the router renders the route.
@@ -301,15 +301,15 @@ What was added:
 - The engines are pure modules in src/app/games/ (no DOM, no storage) so
   the rules are testable without a browser.
 
-Checked, in the built copy at /Aethera-Academy/, Chromium through Playwright:
+Checked, in the built copy at /Aethera-Academy/, in Chromium or Edge through Playwright:
 the hub lists three cards; chess played e2-e4 and Kip replied; checkers moved
 a red man and Kip replied; pool counted a drag as a shot; chess and
 checkers left the room and came back to the same board, chess came back to that
 board after a full page reload, and pool kept its shot count; a second learner on the device opened a fresh chess board and
 switching back restored the first learner's own board; the hub, chess,
 checkers and pool measured 0 px of horizontal overflow at 360; no console or
-page error. Separately, every Play and Services card (18 pages) rendered its
-heading. The engines carry 35 tests of their own: perft 1/2/3 = 20/400/8902 and
+page error. Separately, every page the Play and Services tabs link to rendered
+its heading. The engines carry 35 tests of their own: perft 1/2/3 = 20/400/8902 and
 Fool's mate for chess, the seven-move opening, forced and maximal captures,
 double jumps and kings for checkers, and pocket capture, cushion containment,
 collision separation and a deterministic rack for pool. The browser driver is
@@ -327,10 +327,19 @@ serves the previous shell.
 7. CHECKS RUN
 --------------------------------------------------------------------------
 bun run typecheck                   0 errors
-bun test tests                      161 pass, 0 fail, 16 files
+bun test tests                      167 pass, 0 fail, 16 files
 bun run build                       0 errors, default base
 bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 14 assets precached
 bun run replay:games                hub + 3 games played and resumed, chess resumed through a reload, 0 px overflow at 360
+bun run replay:labs                 14 / 14 labs reached the results screen
+bun run replay:review               cross-lab review round reached its results screen
+bun run verify:bank                 BANK OK
+bun run audit:bank                  AUDIT OK
+bun run audit:bands                 0 violations, 0 thin pools
+20-minute block (built copy, Edge)  a reload resumed the same block and deck; a
+  second learner opened a fresh block and switching back restored the first;
+  tapping how the close felt banked its seconds and all four blocks reached the
+  record
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.
@@ -394,7 +403,7 @@ pool's de-duplicated copy, and generator parts past a lab's cap are no longer
 generated. Before and after digests of all 20,000 ids, prompts, options,
 answers, band labels and fixed-seed decks are identical.
 
-Speech on this machine: the browser exposes Microsoft David, Mark and Zira, and
+Speech on this machine: the browser exposes the installed Microsoft voices, and
 a real utterance at rate 0.88 / pitch 1.02 fired onstart — the device engine
 runs. Nobody heard it, and onend did not arrive within 4 s.
 

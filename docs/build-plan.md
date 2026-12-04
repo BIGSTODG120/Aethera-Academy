@@ -8,12 +8,12 @@ work.
 Start with **#1 (CI gate)**. Everything else lands on a repo whose tests never
 gate a deploy.
 
-## Repo snapshot (verified)
+## Repo snapshot (verified 2026-12-04)
 
 - **14 labs**: math, reading, science, social, health, money, cyber, ai, debate,
   music, engineering, trades, construction, logistics.
 - **20,000 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
-  **4 print formats**, **19 pages**, **8 bun test files**, **9 bun scripts**.
+  **4 print formats**, **22 routes**, **16 test files**, **13 package scripts**.
 - Commands: `bun run dev`, `build`, `typecheck`, `test`, `verify:bank`,
   `audit:bank`, `audit:bands`, plus `check:trace`.
 - Current state: `bun run verify:bank` prints **BANK OK**; `bun run audit:bands`

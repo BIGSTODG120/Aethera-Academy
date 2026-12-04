@@ -29,12 +29,20 @@ export function loadSheetLedger(): SheetLedger {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return { ...EMPTY_LEDGER }
     const parsed = JSON.parse(raw) as Partial<SheetLedger>
+    // Every entry has to be a string: a hand-edited list is passed on to
+    // buildQuest as the ids to exclude, which only tolerates strings.
+    const used: Partial<Record<SubjectId, string[]>> = {}
+    if (parsed.used && typeof parsed.used === 'object' && !Array.isArray(parsed.used)) {
+      for (const [subject, ids] of Object.entries(parsed.used)) {
+        if (Array.isArray(ids)) used[subject as SubjectId] = ids.filter((id): id is string => typeof id === 'string')
+      }
+    }
     return {
       version: 1,
-      used: typeof parsed.used === 'object' && parsed.used ? parsed.used : {},
-      words: Array.isArray(parsed.words) ? parsed.words : [],
-      tracing: typeof parsed.tracing === 'number' ? parsed.tracing : 0,
-      sheets: typeof parsed.sheets === 'number' ? parsed.sheets : 0,
+      used,
+      words: Array.isArray(parsed.words) ? parsed.words.filter((word): word is string => typeof word === 'string') : [],
+      tracing: typeof parsed.tracing === 'number' && Number.isFinite(parsed.tracing) ? Math.max(0, Math.floor(parsed.tracing)) : 0,
+      sheets: typeof parsed.sheets === 'number' && Number.isFinite(parsed.sheets) ? Math.max(0, Math.floor(parsed.sheets)) : 0,
     }
   } catch {
     return { ...EMPTY_LEDGER }
@@ -46,6 +54,15 @@ export function saveSheetLedger(ledger: SheetLedger) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(ledger))
   } catch {
     // A full or blocked store must never stop a worksheet printing.
+  }
+}
+
+/** A full reset drops the printed-sheet ledger with the learner's work. */
+export function clearSheetLedger() {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Nothing to clear.
   }
 }
 

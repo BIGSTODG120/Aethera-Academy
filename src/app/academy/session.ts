@@ -2,7 +2,7 @@
 // daily rotation for the making block, and a tiny progress object so a reload
 // resumes the same block instead of restarting the child's day.
 
-import { labsForGrade, SUBJECTS, type GradeBandId, type SubjectId } from './curriculum'
+import { labsForGrade, subjectById, subjectOpensFor, SUBJECTS, type GradeBandId, type SubjectId } from './curriculum'
 
 export type SessionBlockId = 'warm' | 'mission' | 'make' | 'close'
 
@@ -78,6 +78,8 @@ export interface SessionProgress {
 }
 
 export const SESSION_KEY = 'aethera-academy/session'
+/** v1 held one block; v2 files each learner's block under their own id. */
+const SESSION_VERSION = 2
 
 export function emptyProgress(now = Date.now()): SessionProgress {
   return {
@@ -102,51 +104,102 @@ function isFeel(value: unknown): value is SessionFeel {
   return value === 'easy' || value === 'ok' || value === 'hard'
 }
 
-export function loadSession(): SessionProgress | null {
+function finite(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+/**
+ * One stored block, cleaned of anything a corrupt or hand-edited value could
+ * carry: sizes are clamped, NaN is rejected, and the deck index can never point
+ * past the cards that were dealt.
+ */
+function sanitize(value: unknown): SessionProgress | null {
+  if (!value || typeof value !== 'object') return null
+  const parsed = value as Partial<SessionProgress>
+  const blockIndex = finite(parsed.blockIndex, -1)
+  if (blockIndex < 0 || blockIndex >= SESSION_BLOCKS.length) return null
+  const startedAt = finite(parsed.blockStartedAt, Number.NaN)
+  const remaining = finite(parsed.remainingMs, Number.NaN)
+  const deckIds = Array.isArray(parsed.deckIds) ? parsed.deckIds.filter((id): id is string => typeof id === 'string') : []
+  const blockSeconds = Object.fromEntries(
+    Object.entries(parsed.blockSeconds && typeof parsed.blockSeconds === 'object' ? parsed.blockSeconds : {})
+      .filter(([, seconds]) => typeof seconds === 'number' && Number.isFinite(seconds))
+      .map(([id, seconds]) => [id, Math.max(0, seconds as number)]),
+  )
+  return {
+    blockIndex,
+    blockStartedAt: Number.isFinite(startedAt) ? startedAt : null,
+    remainingMs: Number.isFinite(remaining) ? Math.max(0, remaining) : null,
+    completed: Array.isArray(parsed.completed) ? parsed.completed.filter((id): id is string => typeof id === 'string') : [],
+    blockSeconds,
+    missionScore: Math.max(0, finite(parsed.missionScore, 0)),
+    missionTotal: Math.max(0, finite(parsed.missionTotal, 0)),
+    picked: typeof parsed.picked === 'string' ? parsed.picked : null,
+    deckBlock: typeof parsed.deckBlock === 'string' ? parsed.deckBlock : null,
+    deckIds,
+    questionIndex: Math.min(Math.max(0, Math.floor(finite(parsed.questionIndex, 0))), Math.max(0, deckIds.length - 1)),
+    blockScore: Math.max(0, finite(parsed.blockScore, 0)),
+    // A stored session for a lab this build no longer has would render an
+    // empty mission block, so an unknown lab is treated as no session.
+    subject: SUBJECTS.some((subject) => subject.id === parsed.subject)
+      ? (parsed.subject as SubjectId)
+      : null,
+    feel: isFeel(parsed.feel) ? parsed.feel : null,
+  }
+}
+
+/** Every learner's saved block, under one key. */
+function readBy(): Record<string, unknown> {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as { by?: unknown }
+    return parsed && typeof parsed.by === 'object' && parsed.by ? (parsed.by as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * The block is filed under the learner who is working, like a saved game, so
+ * switching child cannot hand one child's paused block — its deck, its score,
+ * its chosen answer — to the next one.
+ */
+export function loadSession(learnerId: string | null | undefined): SessionProgress | null {
+  if (!learnerId) return null
   try {
     const raw = localStorage.getItem(SESSION_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<SessionProgress>
-    if (typeof parsed.blockIndex !== 'number' || parsed.blockIndex < 0 || parsed.blockIndex >= SESSION_BLOCKS.length) return null
-    return {
-      blockIndex: parsed.blockIndex,
-      blockStartedAt: typeof parsed.blockStartedAt === 'number' ? parsed.blockStartedAt : null,
-      remainingMs: typeof parsed.remainingMs === 'number' ? Math.max(0, parsed.remainingMs) : null,
-      completed: Array.isArray(parsed.completed) ? parsed.completed.filter((id): id is string => typeof id === 'string') : [],
-      blockSeconds:
-        parsed.blockSeconds && typeof parsed.blockSeconds === 'object'
-          ? Object.fromEntries(Object.entries(parsed.blockSeconds).filter(([, value]) => typeof value === 'number'))
-          : {},
-      missionScore: typeof parsed.missionScore === 'number' ? parsed.missionScore : 0,
-      missionTotal: typeof parsed.missionTotal === 'number' ? parsed.missionTotal : 0,
-      picked: typeof parsed.picked === 'string' ? parsed.picked : null,
-      deckBlock: typeof parsed.deckBlock === 'string' ? parsed.deckBlock : null,
-      deckIds: Array.isArray(parsed.deckIds) ? parsed.deckIds.filter((id): id is string => typeof id === 'string') : [],
-      questionIndex: typeof parsed.questionIndex === 'number' ? Math.max(0, parsed.questionIndex) : 0,
-      blockScore: typeof parsed.blockScore === 'number' ? Math.max(0, parsed.blockScore) : 0,
-      // A stored session for a lab this build no longer has would render an
-      // empty mission block, so an unknown lab is treated as no session.
-      subject: SUBJECTS.some((subject) => subject.id === parsed.subject)
-        ? (parsed.subject as SubjectId)
-        : null,
-      feel: isFeel(parsed.feel) ? parsed.feel : null,
-    }
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    if (!parsed || typeof parsed !== 'object') return null
+    // A store written before blocks were filed by learner held one block and no
+    // learner id; it belongs to whoever opens the block next.
+    const value = 'by' in parsed ? (parsed.by as Record<string, unknown> | undefined)?.[learnerId] : parsed
+    return sanitize(value)
   } catch {
     return null
   }
 }
 
-export function saveSession(progress: SessionProgress): void {
+export function saveSession(learnerId: string | null | undefined, progress: SessionProgress): void {
+  if (!learnerId) return
   try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(progress))
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ version: SESSION_VERSION, by: { ...readBy(), [learnerId]: progress } }))
   } catch {
     // A full or blocked storage must never stop a session.
   }
 }
 
-export function clearSession(): void {
+/** With no id, every saved block goes (a full reset); with one, only theirs. */
+export function clearSession(learnerId?: string | null): void {
   try {
-    localStorage.removeItem(SESSION_KEY)
+    if (!learnerId) {
+      localStorage.removeItem(SESSION_KEY)
+      return
+    }
+    const by = readBy()
+    delete by[learnerId]
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ version: SESSION_VERSION, by }))
   } catch {
     // Nothing to clear.
   }
@@ -169,6 +222,11 @@ export function resumeStartedAt(now: number, blockSeconds: number, remainingMs: 
 export function weakestLab(answers: { subject: SubjectId; correct: boolean }[], band: GradeBandId): SubjectId {
   const tally = new Map<SubjectId, { answered: number; wrong: number }>()
   for (const answer of answers) {
+    // A lab that does not open for this band must not come back as a whole
+    // block's work: Plan lets the band change, and the route gate would refuse
+    // the lab the warm up had already picked.
+    const subject = subjectById(answer.subject)
+    if (!subject || !subjectOpensFor(subject, band)) continue
     const entry = tally.get(answer.subject) ?? { answered: 0, wrong: 0 }
     entry.answered += 1
     if (!answer.correct) entry.wrong += 1

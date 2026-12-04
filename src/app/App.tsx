@@ -28,6 +28,13 @@ import { Review } from './pages/Review'
 import { Welcome } from './pages/Welcome'
 import { Worksheet } from './pages/Worksheet'
 
+// A saved block belongs to the learner who was working, so a switch remounts
+// the page and reads the new child's block instead of the old one's.
+function KeyedSession() {
+  const { activeId } = useAcademy()
+  return <Session key={activeId ?? 'no-learner'} />
+}
+
 function Guard({ children }: { children: ReactNode }) {
   const { data } = useAcademy()
   if (!data.profile) return <Navigate to="/welcome" replace />
@@ -74,7 +81,7 @@ export function App() {
             <Route path="art" element={<Art />} />
             <Route path="music" element={<Music />} />
             <Route path="projects" element={<Projects />} />
-            <Route path="session" element={<Session />} />
+            <Route path="session" element={<KeyedSession />} />
             <Route path="parent" element={<Parent />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

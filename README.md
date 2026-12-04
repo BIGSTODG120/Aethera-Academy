@@ -28,7 +28,7 @@ No dashboard that tells a parent nothing.
 
 A question is not a worksheet. It is a decision.
 
-Every question gets four options and a worked explanation. A ten-question mission records the answer, the time and the reasoning. Kip Coach stays on the device and walks the child through a hint ladder, a similar question and a next step.
+Every question gets four options and a worked explanation. A ten-question mission records the answer and when it was given, and shows the worked reasoning. Kip Coach stays on the device and walks the child through a hint ladder, a similar question and a next step.
 
 Then the work leaves the screen: tracing letters, digits and numbers to 100; a real paint surface; a music room; 36 household-material builds; a 20-minute block; a printable worksheet; a one-page certificate.
 
@@ -114,8 +114,8 @@ No app store. No account. No sign-up.
 - **Clone** — `git clone https://github.com/BIGSTODG120/Aethera-Academy.git`.
 - **Your own host** — `bun run build`, then serve `dist/client` from any static host, CDN, or Cloudflare Worker.
 - **Offline** — the built copy is an installable app: one online visit, then the service worker keeps the
-  shell, the fonts and every asset on the device. It opens, runs a mission and prints with the network
-  off, and *Add to Home Screen* puts it on a tablet like any other app. Progress stays on the device.
+  shell, the fonts and every asset on the device. It opens, runs a mission and shows its print pages with
+  the network off, and *Add to Home Screen* puts it on a tablet like any other app. Progress stays on the device.
 
 ## Run it
 
@@ -358,7 +358,7 @@ phases (Explore, Build, Prove), two labs a week, a mission count and a check tha
 closes the week. It prints as a one-page plan.
 
 `/certificate` prints a Letter-size record of work: learner name, grade band,
-rank, work sampled per lab, streak and three signature lines. It states plainly
+rank, work sampled for up to five labs, streak and three signature lines. It states plainly
 that it is a record of work, not a state credential.
 
 ## Play lab
@@ -445,8 +445,8 @@ returns to the app home, and the footer links to the marketing page
 Several learners share one device. Each has their own name, grade band, XP,
 streak, answer log and report; switching happens on Home or in Parent → Settings,
 and the active learner's data is what every page shows. The store is at
-`aethera-academy/v5` (`learners[]`, `activeId`, `pin`, `dailyGoal`); v3 and v2
-vaults migrate into a single learner on first load.
+`aethera-academy/v5` (`learners[]`, `activeId`, `pin`, `dailyGoal`); v4's
+learner list and the v3 and v2 vaults migrate on first load.
 
 Behind a 4-digit PIN (default 2026, changeable): week at a glance, today's
 mission goal, focus-next recommendation, mastery table per lab, labs covered,
@@ -472,9 +472,9 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   pool physics) and their board components; no DOM or storage in the engines.
 - `src/app/academy/projects.ts` — the Learn &amp; Build library, 36 household-only
   projects across four grade bands.
-- `docs/build-plan.md` — the ranked plan for the next expansion: the CI
-  gate first, then jobs K and A, with the verified counts, the A–K
-  value/cost ranking and a ready prompt for the next chat.
+- `docs/build-plan.md` — the ranked expansion plan. Its first three items
+  (the CI gate, jobs K and A) have shipped; the remaining jobs, the verified
+  counts, the A–K value/cost ranking and a ready prompt are still there.
 - `scripts/` — `audit-bank.ts`, `verify-bank.ts`, `band-report.ts`, the
   `time-first-mission.py` timing harness, `replay-labs.py` (all fourteen labs to
   the results screen), `replay-review.py` (a review round from fresh misses),

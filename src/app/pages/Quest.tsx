@@ -111,7 +111,8 @@ export function Quest() {
       play(correct ? 'correct' : 'wrong')
       if (correct) setScore((value) => value + 1)
       setEarned((value) => value + (correct ? current.xp : 0))
-      recordAnswer(current, correct)
+      // The chosen option is what lets the hint ladder name the mistake.
+      recordAnswer(current, correct, option)
     },
     [current, play, recordAnswer, selected],
   )

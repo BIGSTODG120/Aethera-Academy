@@ -120,7 +120,7 @@ export function Home() {
                   <select
                     value={activeId ?? ''}
                     onChange={(event) => switchLearner(event.target.value)}
-                    className="bg-transparent text-[10.5px] font-extrabold uppercase tracking-[0.1em] outline-none"
+                    className="bg-transparent text-[10.5px] font-extrabold uppercase tracking-[0.1em]"
                   >
                     {learners.map((learner) => (
                       <option key={learner.id} value={learner.id}>
