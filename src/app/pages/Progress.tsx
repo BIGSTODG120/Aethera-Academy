@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { BANK_SIZE, RANKS, SUBJECTS, computeRank, subjectById } from '../academy/curriculum'
 import { diagnose } from '../academy/diagnose'
 import { activityByDay, scoreBySubject, useAcademy } from '../academy/store'
-import { Button, Chip, Meter, Patch, SectionTitle, Stat } from '../components/ui'
+import { buttonClass, Chip, Meter, Patch, SectionTitle, Stat } from '../components/ui'
 import { cx } from '../lib/cx'
 import { relativeTime } from '../lib/format'
 
@@ -39,8 +39,8 @@ export function Progress() {
           <Chip tone="paper">
             {data.sessions} {data.sessions === 1 ? 'quest' : 'quests'}
           </Chip>
-          <Link to="/certificate">
-            <Button variant="ink" size="sm">Certificate</Button>
+          <Link to="/certificate" className={buttonClass('ink', 'sm')}>
+            Certificate
           </Link>
         </div>
       </div>
@@ -261,11 +261,11 @@ export function Progress() {
       </Patch>
 
       <div className="flex flex-wrap gap-2">
-        <Link to="/parent">
-          <Button variant="paper">Parent portfolio</Button>
+        <Link to="/parent" className={buttonClass('paper', 'md')}>
+          Parent portfolio
         </Link>
-        <Link to="/worksheet">
-          <Button variant="paper">Printable worksheet</Button>
+        <Link to="/worksheet" className={buttonClass('paper', 'md')}>
+          Printable worksheet
         </Link>
         <span className="inline-flex items-center gap-1.5 self-center text-[11.5px] font-semibold text-ink-faint">
           <Flame className="size-3.5" strokeWidth={2.8} /> {data.streak} consecutive {data.streak === 1 ? 'day' : 'days'}

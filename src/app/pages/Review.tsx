@@ -11,7 +11,7 @@ import { KipMascot } from '../components/KipMascot'
 import { ListenButton, ReadAlongText } from '../components/ReadAlong'
 import { useCue } from '../components/SoundProvider'
 import { useVoice } from '../components/VoiceProvider'
-import { Button, Chip, Patch } from '../components/ui'
+import { Button, buttonClass, Chip, Patch } from '../components/ui'
 import { fromField, fromPressable } from '../lib/keys'
 import { cx } from '../lib/cx'
 
@@ -160,11 +160,11 @@ export function Review() {
             a mission and it will be waiting on this page.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link to="/">
-              <Button variant="ink">Back to the academy</Button>
+            <Link to="/" className={buttonClass('ink', 'md')}>
+              Back to the academy
             </Link>
-            <Link to="/plan">
-              <Button variant="paper">Grade plan</Button>
+            <Link to="/plan" className={buttonClass('paper', 'md')}>
+              Grade plan
             </Link>
           </div>
         </Patch>
@@ -209,10 +209,8 @@ export function Review() {
                   <RotateCcw className="size-4" strokeWidth={3} /> Review what is left
                 </Button>
               ) : null}
-              <Link to="/" className="flex-1">
-                <Button variant="paper" size="lg" className="w-full">
-                  Back to the academy
-                </Button>
+              <Link to="/" className={buttonClass('paper', 'lg', 'w-full flex-1')}>
+                Back to the academy
               </Link>
             </div>
           </div>

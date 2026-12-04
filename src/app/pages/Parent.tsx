@@ -41,7 +41,7 @@ import {
   weeklySummary,
 } from '../academy/store'
 import { BUILD_PROJECTS } from '../academy/projects'
-import { Button, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
+import { Button, buttonClass, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
 import { useMusic } from '../components/MusicProvider'
 import { useVoice } from '../components/VoiceProvider'
 import { cx } from '../lib/cx'
@@ -323,10 +323,8 @@ export function Parent() {
                   <p className="text-[12.5px] font-semibold text-ink-soft">
                     {scores[weakest.id].accuracy}% across {scores[weakest.id].answered} answers.
                   </p>
-                  <Link to={`/quest/${weakest.id}`} className="no-print mt-3 inline-block">
-                    <Button size="sm" variant="lime">
-                      Practice {weakest.short.toLowerCase()}
-                    </Button>
+                  <Link to={`/quest/${weakest.id}`} className={buttonClass('lime', 'sm', 'no-print mt-3')}>
+                    Practice {weakest.short.toLowerCase()}
                   </Link>
                 </div>
               ) : (

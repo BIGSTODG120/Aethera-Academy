@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router'
 
 import { useAcademy } from '../academy/store'
 import { KipMascot, Sprout } from '../components/KipMascot'
-import { Button, Chip, Patch, SectionTitle } from '../components/ui'
+import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { CheckersGame } from '../games/CheckersGame'
 import { ChessGame } from '../games/ChessGame'
 import { PoolTable } from '../games/PoolTable'
@@ -61,11 +61,9 @@ export function Games() {
   if (chosen) {
     return (
       <div className="flex flex-col gap-4">
-        <Link to="/games" className="inline-flex w-fit">
-          <Button variant="paper" size="sm">
-            <ArrowLeft className="size-4" strokeWidth={3} />
-            Game room
-          </Button>
+        <Link to="/games" className={buttonClass('paper', 'sm', 'w-fit')}>
+          <ArrowLeft className="size-4" strokeWidth={3} />
+          Game room
         </Link>
         <Patch className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">

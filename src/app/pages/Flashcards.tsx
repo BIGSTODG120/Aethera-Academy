@@ -9,7 +9,7 @@ import { spokenAnswer } from '../academy/voice'
 import { KipMascot } from '../components/KipMascot'
 import { ListenButton } from '../components/ReadAlong'
 import { useVoice } from '../components/VoiceProvider'
-import { Button, Chip, Field, Meter, Patch, Select } from '../components/ui'
+import { Button, buttonClass, Chip, Field, Meter, Patch, Select } from '../components/ui'
 import { cx } from '../lib/cx'
 import { fromField } from '../lib/keys'
 
@@ -161,10 +161,8 @@ export function Flashcards() {
               <Button variant="lime" size="lg" className="flex-1" onClick={() => rebuild(subjectId)}>
                 New deck
               </Button>
-              <Link to={`/quest/${subject.id}`} className="flex-1">
-                <Button variant="ink" size="lg" className="w-full">
-                  Take the {subject.short.toLowerCase()} mission
-                </Button>
+              <Link to={`/quest/${subject.id}`} className={buttonClass('ink', 'lg', 'w-full flex-1')}>
+                Take the {subject.short.toLowerCase()} mission
               </Link>
             </div>
           </div>

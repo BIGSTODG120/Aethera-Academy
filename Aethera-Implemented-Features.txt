@@ -336,13 +336,14 @@ bun run replay:review               cross-lab review round reached its results s
 bun run verify:bank                 BANK OK
 bun run audit:bank                  AUDIT OK
 bun run audit:bands                 0 violations, 0 thin pools
-20-minute block (built copy, Edge)  a reload resumed the same block and deck; a
+bun run replay:session (Edge)        a reload resumed the same block and deck; a
   second learner opened a fresh block and switching back restored the first;
   tapping how the close felt banked its seconds and all four blocks reached the
-  record
-Primary CTAs (built copy, Edge)      Play, Services and Home have no button inside
-  a link; each CTA was reached by Tab as one link, Enter opened it, its height
-  was unchanged and all three still measured 360 px at 360
+  record (scripts/replay-session.py)
+bun run replay:cta (Edge)            the 18 pages the Play and Services tabs
+  lead to have no button inside a link; on Play the CTA was reached by Tab as one
+  link, Enter opened it and its height was unchanged; Play, Services and Home
+  still measured 360 px at 360 (scripts/replay-cta.py)
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.

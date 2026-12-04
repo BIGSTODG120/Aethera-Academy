@@ -8,7 +8,7 @@ import { DEFAULT_STATE, STATE_LIST } from '../academy/standards'
 import { useAcademy } from '../academy/store'
 import { Crest } from '../components/Crest'
 import { KipMascot, Sprout } from '../components/KipMascot'
-import { Button, Chip, Field, Input, Select } from '../components/ui'
+import { Button, buttonClass, Chip, Field, Input, Select } from '../components/ui'
 import { cx } from '../lib/cx'
 
 const PROOF = [
@@ -46,11 +46,9 @@ export function Welcome() {
         </div>
         <div className="flex items-center gap-2">
           {data.profile && (
-            <Link to="/">
-              <Button variant="ink" size="sm">
-                Enter the academy
-                <ArrowRight className="size-3.5" strokeWidth={3} />
-              </Button>
+            <Link to="/" className={buttonClass('ink', 'sm')}>
+              Enter the academy
+              <ArrowRight className="size-3.5" strokeWidth={3} />
             </Link>
           )}
           <Chip tone="lime" className="hidden sm:inline-flex">
@@ -291,11 +289,9 @@ export function Welcome() {
               </span>
             </p>
           </div>
-          <Link to="/coach">
-            <Button variant="paper" size="sm">
-              Open Kip Coach
-              <ArrowRight className="size-3.5" strokeWidth={3} />
-            </Button>
+          <Link to="/coach" className={buttonClass('paper', 'sm')}>
+            Open Kip Coach
+            <ArrowRight className="size-3.5" strokeWidth={3} />
           </Link>
         </section>
 

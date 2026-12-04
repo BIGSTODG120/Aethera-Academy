@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { BUILD_WORDS } from '../academy/words'
 import { KipMascot } from '../components/KipMascot'
-import { Button, Chip, Meter, Patch } from '../components/ui'
+import { Button, buttonClass, Chip, Meter, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 import { fromField, fromPressable } from '../lib/keys'
 
@@ -233,15 +233,11 @@ export function Builder() {
           Want the same words on paper? The builder worksheet has a letter bank.
         </p>
         <div className="flex gap-2">
-          <Link to="/worksheet">
-            <Button size="sm" variant="paper">
-              Worksheet
-            </Button>
+          <Link to="/worksheet" className={buttonClass('paper', 'sm')}>
+            Worksheet
           </Link>
-          <Link to="/play">
-            <Button size="sm" variant="ghost">
-              Play lab
-            </Button>
+          <Link to="/play" className={buttonClass('ghost', 'sm')}>
+            Play lab
           </Link>
         </div>
       </Patch>

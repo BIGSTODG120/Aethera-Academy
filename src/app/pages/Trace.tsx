@@ -6,7 +6,7 @@ import { GLYPH_LIST, GLYPH_METRICS, GLYPH_SETS, NUMBER_LIST, glyphFor, type Glyp
 import { useAcademy } from '../academy/store'
 import { KipMascot } from '../components/KipMascot'
 import { useSound } from '../components/SoundProvider'
-import { Button, Chip, Meter, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 import { usePrefersReducedMotion } from '../lib/motion'
 
@@ -403,11 +403,9 @@ export function Trace() {
               <CornerDownRight className="size-4" strokeWidth={2.8} />
               Next {noun}
             </Button>
-            <Link to="/worksheet" className="ml-auto">
-              <Button size="sm" variant="ghost">
-                <Printer className="size-4" strokeWidth={2.8} />
-                Print a sheet
-              </Button>
+            <Link to="/worksheet" className={buttonClass('ghost', 'sm', 'ml-auto')}>
+              <Printer className="size-4" strokeWidth={2.8} />
+              Print a sheet
             </Link>
           </div>
           {isNumber && !finished && (

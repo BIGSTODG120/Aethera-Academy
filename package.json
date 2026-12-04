@@ -18,6 +18,8 @@
     "check:trace": "python scripts/check-trace-add.py",
     "time:mission": "python scripts/time-first-mission.py",
     "replay:games": "python scripts/replay-games.py",
+    "replay:session": "python scripts/replay-session.py",
+    "replay:cta": "python scripts/replay-cta.py",
     "replay:labs": "python scripts/replay-labs.py",
     "replay:review": "python scripts/replay-review.py"
   },

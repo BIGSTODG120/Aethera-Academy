@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { computeRank, RANKS } from '../academy/curriculum'
 import { avatarGlyph, nameStyleClass, rewardById, REWARD_KINDS, REWARDS, tokensEarned, TOKENS_PER_LEVEL, type Reward } from '../academy/rewards'
 import { useAcademy } from '../academy/store'
-import { Button, Chip, Meter, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
 const TONE: Record<Reward['tone'], string> = {
@@ -238,11 +238,11 @@ export function Rewards() {
       </Patch>
 
       <div className="flex flex-wrap gap-2">
-        <Link to="/play">
-          <Button variant="lime">Earn more XP</Button>
+        <Link to="/play" className={buttonClass('lime', 'md')}>
+          Earn more XP
         </Link>
-        <Link to="/coach">
-          <Button variant="paper">Ask Kip Coach</Button>
+        <Link to="/coach" className={buttonClass('paper', 'md')}>
+          Ask Kip Coach
         </Link>
       </div>
     </div>

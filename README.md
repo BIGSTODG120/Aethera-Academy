@@ -132,6 +132,8 @@ bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (
 bun run replay:labs             # all 14 labs to the results screen; BASE_URL (see below)
 bun run replay:review           # a review round from fresh misses; BASE_URL (see below)
 bun run replay:games            # the game room, one move in each game; BASE_URL (see below)
+bun run replay:session          # the 20-minute block, a reload, two learners; BASE_URL (see below)
+bun run replay:cta              # every call to action is one link and one Tab stop; BASE_URL (see below)
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -199,6 +201,25 @@ horizontal overflow, a console error from the app or a failed asset request (the
 
 ```sh
 BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:games
+```
+
+`replay:session` takes the same options. It starts a block, reloads mid-block and
+requires the same deck and card, switches the active learner to a second one and
+back to prove each child keeps their own block, then seeds a learner already at
+the close, taps a feeling and requires the close's seconds and all four blocks in
+the record:
+
+```sh
+BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:session
+```
+
+`replay:cta` walks every page the Play and Services tabs lead to and requires no
+button inside a link on any of them, then proves on Play that the primary call to
+action is reached by one Tab press as a link, opens on Enter, and kept the height
+the button used to have; the three busiest pages must still fit 360 px:
+
+```sh
+BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run replay:cta
 ```
 
 ## The question bank
@@ -479,6 +500,8 @@ management, profile and standard editing, PIN change, and reset/delete controls.
   `time-first-mission.py` timing harness, `replay-labs.py` (all fourteen labs to
   the results screen), `replay-review.py` (a review round from fresh misses),
   `replay-games.py` (the game room's moves, a reload resume and its 360 px fit),
+  `replay-session.py` (the 20-minute block's reload and per-learner saves),
+  `replay-cta.py` (one link, one Tab stop, per call to action),
   `verify-live.py` (the post-deploy check), the
   `academy_vault.py` seed and `built_copy.py` local server the browser scripts
   share, `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { computeRank, gradeBandById, SUBJECTS } from '../academy/curriculum'
 import { scoreBySubject, useAcademy } from '../academy/store'
 import { Crest } from '../components/Crest'
-import { Button, Chip } from '../components/ui'
+import { Button, buttonClass, Chip } from '../components/ui'
 
 export function Certificate() {
   const { data } = useAcademy()
@@ -24,11 +24,9 @@ export function Certificate() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link to="/progress">
-          <Button variant="paper" size="sm">
-            <ArrowLeft className="size-3.5" strokeWidth={3} />
-            Progress
-          </Button>
+        <Link to="/progress" className={buttonClass('paper', 'sm')}>
+          <ArrowLeft className="size-3.5" strokeWidth={3} />
+          Progress
         </Link>
         <div className="flex items-center gap-2">
           <Chip tone="lime">Letter · print at 100%</Chip>

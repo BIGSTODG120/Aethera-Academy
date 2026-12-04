@@ -26,7 +26,7 @@ import { KipMascot } from '../components/KipMascot'
 import { ListenButton } from '../components/ReadAlong'
 import { useSound } from '../components/SoundProvider'
 import { useVoice } from '../components/VoiceProvider'
-import { Button, Chip, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 import { fromField, fromPressable } from '../lib/keys'
 import { usePrefersReducedMotion } from '../lib/motion'
@@ -388,10 +388,8 @@ export function Session() {
               Start the 20
               <ArrowRight className="size-4" strokeWidth={3} />
             </Button>
-            <Link to="/">
-              <Button variant="paper" size="lg">
-                Back to home
-              </Button>
+            <Link to="/" className={buttonClass('paper', 'lg')}>
+              Back to home
             </Link>
           </div>
         </Patch>
@@ -459,8 +457,8 @@ export function Session() {
             <Button variant="ink" onClick={start}>
               <RotateCcw className="size-4" strokeWidth={3} /> Another 20
             </Button>
-            <Link to="/">
-              <Button variant="paper">Back to home</Button>
+            <Link to="/" className={buttonClass('paper', 'md')}>
+              Back to home
             </Link>
           </div>
         </Patch>
@@ -644,10 +642,8 @@ export function Session() {
           <SectionTitle right={<Chip tone="clay">4 min</Chip>}>Make something</SectionTitle>
           <p className="mt-2 text-[13px] font-semibold leading-relaxed text-ink-soft">{station.blurb}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link to={station.to}>
-              <Button variant="ink">
-                <Sparkles className="size-4" strokeWidth={3} /> {station.title}
-              </Button>
+            <Link to={station.to} className={buttonClass('ink', 'md')}>
+              <Sparkles className="size-4" strokeWidth={3} /> {station.title}
             </Link>
             <Button variant="paper" onClick={() => completeBlock()}>
               Done, back to the block
@@ -681,10 +677,8 @@ export function Session() {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t-2 border-dashed border-ink/15 pt-3">
-            <Link to="/worksheet">
-              <Button variant="paper" size="sm">
-                <Printer className="size-3.5" strokeWidth={3} /> Print a sheet
-              </Button>
+            <Link to="/worksheet" className={buttonClass('paper', 'sm')}>
+              <Printer className="size-3.5" strokeWidth={3} /> Print a sheet
             </Link>
             <span className="text-[11.5px] font-semibold text-ink-faint">
               The sheet prints in one page; the close ends when you pick how it felt.

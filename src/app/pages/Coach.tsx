@@ -27,7 +27,7 @@ import { KipMascot, type KipMood } from '../components/KipMascot'
 import { ListenButton, SpeakIconButton } from '../components/ReadAlong'
 import { useSound } from '../components/SoundProvider'
 import { useVoice } from '../components/VoiceProvider'
-import { Button, Chip, Patch } from '../components/ui'
+import { Button, buttonClass, Chip, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 
 /**
@@ -698,11 +698,9 @@ export function Coach() {
           <RotateCcw className="size-3.5" strokeWidth={3} />
           New question
         </Button>
-        <Link to={`/quest/${subjectId}`}>
-          <Button size="sm" variant="ghost">
-            <BookOpen className="size-3.5" strokeWidth={3} />
-            Take the mission
-          </Button>
+        <Link to={`/quest/${subjectId}`} className={buttonClass('ghost', 'sm')}>
+          <BookOpen className="size-3.5" strokeWidth={3} />
+          Take the mission
         </Link>
         <span className="ml-auto text-[11.5px] font-bold text-ink-faint tabular-nums">
           Question {index + 1} of {questions.length}

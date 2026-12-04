@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { useAcademy } from '../academy/store'
 import { KipMascot } from '../components/KipMascot'
 import { useSound } from '../components/SoundProvider'
-import { Button, Chip, Meter, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 import { usePrefersReducedMotion } from '../lib/motion'
 import {
@@ -484,11 +484,9 @@ export function Music() {
                 {soundOn ? <Volume2 className="size-4" strokeWidth={3} /> : <VolumeX className="size-4" strokeWidth={3} />}
                 {soundOn ? 'Sound on' : 'Sound off'}
               </Button>
-              <Link to="/quest/music">
-                <Button variant="paper">
-                  <Music2 className="size-4" strokeWidth={3} />
-                  Music mission
-                </Button>
+              <Link to="/quest/music" className={buttonClass('paper', 'md')}>
+                <Music2 className="size-4" strokeWidth={3} />
+                Music mission
               </Link>
               <span className="text-[11.5px] font-semibold text-ink-faint">
                 {data.built.length ? `${data.built.length} builds finished` : 'Leader: your own ear'}

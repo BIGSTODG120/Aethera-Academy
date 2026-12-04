@@ -23,7 +23,7 @@ import { ListenButton, ReadAlongText } from '../components/ReadAlong'
 import { fromField, fromPressable } from '../lib/keys'
 import { useCue } from '../components/SoundProvider'
 import { useVoice } from '../components/VoiceProvider'
-import { Button, Chip, Meter, Patch } from '../components/ui'
+import { Button, buttonClass, Chip, Meter, Patch } from '../components/ui'
 import { cx } from '../lib/cx'
 
 const ACCENTS: Record<string, string> = {
@@ -207,11 +207,11 @@ export function Quest() {
             ))}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link to="/plan">
-              <Button variant="ink" size="sm">See the grade plan</Button>
+            <Link to="/plan" className={buttonClass('ink', 'sm')}>
+              See the grade plan
             </Link>
-            <Link to="/">
-              <Button variant="paper" size="sm">Back home</Button>
+            <Link to="/" className={buttonClass('paper', 'sm')}>
+              Back home
             </Link>
           </div>
         </Patch>
@@ -268,10 +268,8 @@ export function Quest() {
               <Button variant="lime" size="lg" className="flex-1" onClick={restart}>
                 Another {subject.short.toLowerCase()} quest
               </Button>
-              <Link to="/" className="flex-1">
-                <Button variant="paper" size="lg" className="w-full">
-                  Back to academy
-                </Button>
+              <Link to="/" className={buttonClass('paper', 'lg', 'w-full flex-1')}>
+                Back to academy
               </Link>
             </div>
           </div>

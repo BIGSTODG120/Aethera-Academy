@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { GRADE_BANDS, subjectById } from '../academy/curriculum'
 import { buildGradePlan, labsForBand } from '../academy/plan'
 import { useAcademy } from '../academy/store'
-import { Button, Chip, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
 const PHASE_TONE: Record<string, string> = {
@@ -130,14 +130,12 @@ export function Plan() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to={`/quest/${weeks[0].core.id}`}>
-            <Button variant="ink">
-              Start the week
-              <ArrowRight className="size-4" strokeWidth={3} />
-            </Button>
+          <Link to={`/quest/${weeks[0].core.id}`} className={buttonClass('ink', 'md')}>
+            Start the week
+            <ArrowRight className="size-4" strokeWidth={3} />
           </Link>
-          <Link to="/progress">
-            <Button variant="paper">Progress</Button>
+          <Link to="/progress" className={buttonClass('paper', 'md')}>
+            Progress
           </Link>
         </div>
       </Patch>
