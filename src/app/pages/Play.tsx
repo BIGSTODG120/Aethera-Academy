@@ -5,7 +5,7 @@ import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
 import { BUILD_WORDS } from '../academy/words'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { Reveal } from '../components/Reveal'
-import { Button, Chip, Patch, SectionTitle } from '../components/ui'
+import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 
 const TOOLS = [
   {
@@ -102,23 +102,17 @@ export function Play() {
               of it. Nothing here is timed and nothing leaves this device.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link to="/session">
-                <Button variant="ink" size="lg">
-                  <Timer className="size-4" strokeWidth={3} />
-                  Start 20 minutes
-                </Button>
+              <Link to="/session" className={buttonClass('ink', 'lg')}>
+                <Timer className="size-4" strokeWidth={3} />
+                Start 20 minutes
               </Link>
-              <Link to="/projects">
-                <Button variant="paper" size="lg">
-                  <Hammer className="size-4" strokeWidth={3} />
-                  Learn &amp; Build
-                </Button>
+              <Link to="/projects" className={buttonClass('paper', 'lg')}>
+                <Hammer className="size-4" strokeWidth={3} />
+                Learn &amp; Build
               </Link>
-              <Link to="/flashcards">
-                <Button variant="paper" size="lg">
-                  Start flashcards
-                  <ArrowUpRight className="size-4" strokeWidth={3} />
-                </Button>
+              <Link to="/flashcards" className={buttonClass('paper', 'lg')}>
+                Start flashcards
+                <ArrowUpRight className="size-4" strokeWidth={3} />
               </Link>
             </div>
           </div>

@@ -8,7 +8,7 @@ import { REWARDS } from '../academy/rewards'
 import { BUILD_WORDS } from '../academy/words'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { TryQuestion } from '../components/TryQuestion'
-import { Button, Chip, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
 /** Scrolls to a section without relying on native smooth scrolling, which
@@ -359,11 +359,9 @@ export function Services() {
                     </Button>
                   </div>
                 ) : (
-                  <Link to={service.to} className="mt-3 inline-flex">
-                    <Button size="sm" variant="paper">
-                      {service.cta}
-                      <ArrowUpRight className="size-3.5" strokeWidth={3} />
-                    </Button>
+                  <Link to={service.to} className={buttonClass('paper', 'sm', 'mt-3 inline-flex')}>
+                    {service.cta}
+                    <ArrowUpRight className="size-3.5" strokeWidth={3} />
                   </Link>
                 )}
               </div>
@@ -443,8 +441,8 @@ export function Services() {
             <span className="block text-[12px] font-bold text-ink/70">Everything here is included in the free academy.</span>
           </p>
         </div>
-        <Link to="/">
-          <Button variant="ink">Open the academy</Button>
+        <Link to="/" className={buttonClass('ink', 'md')}>
+          Open the academy
         </Link>
       </Patch>
     </div>

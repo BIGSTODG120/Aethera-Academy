@@ -10,7 +10,7 @@ import { activityByDay, scoreBySubject, useAcademy, weeklySummary } from '../aca
 import { Crest, KipMark } from '../components/Crest'
 import { StreakCard } from '../components/StreakCard'
 import { useVoice } from '../components/VoiceProvider'
-import { Button, Chip, Meter, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
 const WORN: Record<string, string> = {
@@ -169,21 +169,15 @@ export function Home() {
               <strong className="font-extrabold text-ink">{standard.framework}</strong>, and saved on this device.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <Link to={`/quest/${suggested.id}`}>
-                <Button variant="ink" size="lg">
-                  Continue with {suggested.name}
-                  <ArrowUpRight className="size-4" strokeWidth={3} />
-                </Button>
+              <Link to={`/quest/${suggested.id}`} className={buttonClass('ink', 'lg')}>
+                Continue with {suggested.name}
+                <ArrowUpRight className="size-4" strokeWidth={3} />
               </Link>
-              <Link to="/plan">
-                <Button variant="paper" size="lg">
-                  Grade plan
-                </Button>
+              <Link to="/plan" className={buttonClass('paper', 'lg')}>
+                Grade plan
               </Link>
-              <Link to="/parent">
-                <Button variant="paper" size="lg">
-                  Parent corner
-                </Button>
+              <Link to="/parent" className={buttonClass('paper', 'lg')}>
+                Parent corner
               </Link>
               {voiceReady && (
                 <Button
@@ -245,16 +239,12 @@ export function Home() {
         </div>
         <div className="flex sm:shrink-0">
           {data.review.length > 0 ? (
-            <Link to="/review" className="flex-1 sm:flex-none">
-              <Button variant="ink" className="w-full sm:w-auto">
-                Review {reviewRound} {reviewRound === 1 ? 'miss' : 'misses'}
-              </Button>
+            <Link to="/review" className={cx(buttonClass('ink', 'md', 'w-full sm:w-auto'), 'flex-1 sm:flex-none')}>
+              Review {reviewRound} {reviewRound === 1 ? 'miss' : 'misses'}
             </Link>
           ) : (
-            <Link to={`/quest/${suggested.id}`} className="flex-1 sm:flex-none">
-              <Button variant="paper" className="w-full sm:w-auto">
-                Start a mission
-              </Button>
+            <Link to={`/quest/${suggested.id}`} className={cx(buttonClass('paper', 'md', 'w-full sm:w-auto'), 'flex-1 sm:flex-none')}>
+              Start a mission
             </Link>
           )}
         </div>
@@ -427,15 +417,11 @@ export function Home() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link to="/worksheet">
-            <Button size="sm" variant="paper">
-              Worksheet
-            </Button>
+          <Link to="/worksheet" className={buttonClass('paper', 'sm')}>
+            Worksheet
           </Link>
-          <Link to="/progress">
-            <Button size="sm" variant="paper">
-              Progress
-            </Button>
+          <Link to="/progress" className={buttonClass('paper', 'sm')}>
+            Progress
           </Link>
         </div>
       </Patch>

@@ -340,6 +340,9 @@ bun run audit:bands                 0 violations, 0 thin pools
   second learner opened a fresh block and switching back restored the first;
   tapping how the close felt banked its seconds and all four blocks reached the
   record
+Primary CTAs (built copy, Edge)      Play, Services and Home have no button inside
+  a link; each CTA was reached by Tab as one link, Enter opened it, its height
+  was unchanged and all three still measured 360 px at 360
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.

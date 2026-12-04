@@ -24,6 +24,15 @@ const sizes: Record<Size, string> = {
   lg: 'h-13 px-7 text-[17px]',
 }
 
+/**
+ * The button's own classes, so a router link can be the button instead of a
+ * button nested inside a link (invalid markup, and two tab stops for one
+ * action).
+ */
+export function buttonClass(variant: Variant = 'paper', size: Size = 'md', className?: string) {
+  return cx(buttonBase, variants[variant], sizes[size], className)
+}
+
 export function Button({
   variant = 'paper',
   size = 'md',
@@ -32,7 +41,7 @@ export function Button({
   ...rest
 }: ComponentPropsWithoutRef<'button'> & { variant?: Variant; size?: Size }) {
   return (
-    <button type="button" className={cx(buttonBase, variants[variant], sizes[size], className)} {...rest}>
+    <button type="button" className={buttonClass(variant, size, className)} {...rest}>
       {children}
     </button>
   )

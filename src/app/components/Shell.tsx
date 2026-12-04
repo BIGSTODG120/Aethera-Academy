@@ -23,11 +23,11 @@ const NAV: { to: string; label: string; end: boolean }[] = [
   { to: '/parent', label: 'Parent', end: false },
 ]
 
-export function Wordmark({ compact }: { compact?: boolean }) {
+export function Wordmark() {
   return (
     <span className="flex flex-col leading-none">
       <span className="text-[16px] font-black tracking-[0.14em]">AETHERA</span>
-      <span className={cx('text-[9.5px] font-extrabold uppercase tracking-[0.3em] text-ink-soft', compact && 'hidden sm:block')}>Academy</span>
+      <span className="text-[9.5px] font-extrabold uppercase tracking-[0.3em] text-ink-soft">Academy</span>
     </span>
   )
 }
