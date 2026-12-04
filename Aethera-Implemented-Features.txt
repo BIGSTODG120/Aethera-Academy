@@ -439,7 +439,8 @@ dialogue itself was not opened.
 - No cloud text-to-speech was used. speechgen.io is a paid cloud service: it
   would break the no-server rule and could not cover 20,000 questions. The four
   narrators still speak with the device's own installed voices.
-- The game-room step added to .github/workflows/pages.yml has not run on a real
-  deploy: the replay itself was run against the built copy, but no push has
-  executed the gated post-deploy step yet.
+- The gated post-deploy steps in .github/workflows/pages.yml ran for real on the
+  deploy of 61abd3a (2026-12-04): verify-live, all 14 labs, the review round, the
+  game room, the 20-minute block and the call-to-action walk all passed against
+  the live copy. The Actions run for that commit is the record.
 - The brief (Aethera-Product-Brief.txt, project root) stays out of the site build.
