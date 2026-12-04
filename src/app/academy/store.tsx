@@ -345,6 +345,22 @@ function coerceLearner(raw: unknown): Learner | null {
   }
 }
 
+/**
+ * A record saved by the parent corner's JSON button is the active learner's
+ * data object rather than a whole vault. Restoring it goes through the same
+ * coercion a stored vault gets, so a hand-edited or half-written file cannot
+ * put a NaN score, an unknown lab or a reward that does not exist on the
+ * report. Anything without the v5 marker and a named child is refused instead
+ * of being half-imported.
+ */
+export function learnerFromRecord(raw: unknown): Learner | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const value = raw as { version?: unknown; profile?: { explorer?: unknown } | null }
+  if (value.version !== 5) return null
+  if (!value.profile || typeof value.profile.explorer !== 'string' || !value.profile.explorer.trim()) return null
+  return coerceLearner(raw)
+}
+
 /** A parsed learner list plus the settings stored beside it. */
 function vaultFrom(learners: Learner[], parsed: Partial<Vault>): Vault {
   return {
@@ -472,6 +488,8 @@ interface AcademyContextValue {
   addLearner: (profile: NewLearner) => void
   switchLearner: (id: string) => void
   removeLearner: (id: string) => void
+  /** Load an exported record in, replacing the learner with that name or adding one. */
+  restoreLearner: (learner: Learner, replaceId: string | null) => void
   recordAnswer: (question: Question, correct: boolean, picked?: string) => void
   finishSession: (
     subject: SubjectId,
@@ -569,6 +587,29 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       const learners = prev.learners.filter((learner) => learner.id !== id)
       const activeId = learners.some((learner) => learner.id === prev.activeId) ? prev.activeId : (learners[0]?.id ?? null)
       return { ...prev, learners, activeId }
+    })
+  }, [])
+
+  const restoreLearner = useCallback((learner: Learner, replaceId: string | null) => {
+    // A restored record is a whole new history, so a block paused or a board
+    // half-played against the old one must not be resumed on top of it.
+    if (replaceId) {
+      clearSession(replaceId)
+      clearLearnerGames(replaceId)
+    }
+    setVault((prev) => {
+      const target = replaceId && prev.learners.some((item) => item.id === replaceId) ? replaceId : null
+      if (target) {
+        return {
+          ...prev,
+          learners: prev.learners.map((item) => (item.id === target ? { ...learner, id: target } : item)),
+          activeId: target,
+        }
+      }
+      // The exported file carries no id, so the reader's coercion makes one;
+      // a collision is still possible if two tabs restore at once.
+      const fresh = prev.learners.some((item) => item.id === learner.id) ? { ...learner, id: newId() } : learner
+      return { ...prev, learners: [...prev.learners, fresh], activeId: fresh.id }
     })
   }, [])
 
@@ -805,6 +846,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       addLearner,
       switchLearner,
       removeLearner,
+      restoreLearner,
       recordAnswer,
       finishSession,
       unlockReward,
@@ -832,6 +874,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       addLearner,
       switchLearner,
       removeLearner,
+      restoreLearner,
       recordAnswer,
       finishSession,
       unlockReward,

@@ -80,7 +80,7 @@ No trial clock. No locked lab. No upsell after question ten. No ads inside a les
 
 The built copy installs like an app. One visit online, then it opens, runs a mission and shows its print pages with the network off — and *Add to Home Screen* puts it on a tablet like any other app.
 
-Progress stays on the device. That is the point.
+Progress stays on the device. That is the point — and the parent corner's JSON file loads back in, on the welcome screen or in Settings, when a browser is cleared or a child moves to a new tablet.
 
 ---
 

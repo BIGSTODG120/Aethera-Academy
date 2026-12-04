@@ -42,6 +42,7 @@ import {
 } from '../academy/store'
 import { BUILD_PROJECTS } from '../academy/projects'
 import { Button, buttonClass, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
+import { RestoreRecord } from '../components/RestoreRecord'
 import { useMusic } from '../components/MusicProvider'
 import { useVoice } from '../components/VoiceProvider'
 import { cx } from '../lib/cx'
@@ -971,8 +972,11 @@ export function Parent() {
           <Patch flat className="p-5">
             <SectionTitle>This device</SectionTitle>
             <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-ink-soft">
-              Progress lives in this browser only — no account, no ads, nothing uploaded. The CSV and JSON buttons save the active learner's record, and nothing here reads one back in, so keep the file if you clear your browser data.
+              Progress lives in this browser only — no account, no ads, nothing uploaded. The CSV and JSON buttons save the active learner's record, and a saved JSON file can be loaded back below — or from the welcome screen — if this browser is cleared or a child moves to another device.
             </p>
+            <div className="mt-3">
+              <RestoreRecord />
+            </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {confirmReset ? (
                 <>

@@ -7,6 +7,7 @@ import { BANK_SIZE, GRADE_BANDS, SUBJECTS, type AgeBandId } from '../academy/cur
 import { DEFAULT_STATE, STATE_LIST } from '../academy/standards'
 import { useAcademy } from '../academy/store'
 import { Crest } from '../components/Crest'
+import { RestoreRecord } from '../components/RestoreRecord'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { Button, buttonClass, Chip, Field, Input, Select } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -175,6 +176,7 @@ export function Welcome() {
               <p className="text-[11px] font-semibold text-ink-faint">
                 Progress stays in this browser. Nothing is created online, nothing is emailed, nothing is sold.
               </p>
+              <RestoreRecord />
             </div>
           </div>
         </section>

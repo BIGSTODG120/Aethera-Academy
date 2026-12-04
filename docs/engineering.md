@@ -287,6 +287,16 @@ page shows. The store is at `aethera-academy/v5` (`learners[]`, `activeId`,
 `pin`, `dailyGoal`); v4's learner list and the v3 and v2 vaults migrate on first
 load, and the old keys are removed once the new vault is written.
 
+The parent corner writes the active learner as JSON, which is the restore file,
+and as CSV, which is a spreadsheet for the portfolio folder. `learnerFromRecord()`
+refuses anything without the v5 marker and a named child, then runs the same
+coercion a stored vault gets, so a hand-edited file cannot put a NaN score, an
+unknown lab or a reward that does not exist on the report. The restore panel
+sits on the Welcome screen (no PIN: a cleared device has no record to protect)
+and in Parent → Settings → This device; it replaces the learner with that name
+or adds the record as a new learner, and drops that learner's paused block and
+saved game so neither resumes on top of a different history.
+
 ## Where things are
 
 - `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank, and

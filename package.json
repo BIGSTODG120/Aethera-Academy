@@ -20,6 +20,7 @@
     "replay:games": "python scripts/replay-games.py",
     "replay:session": "python scripts/replay-session.py",
     "replay:cta": "python scripts/replay-cta.py",
+    "replay:restore": "python scripts/replay-restore.py",
     "replay:labs": "python scripts/replay-labs.py",
     "replay:review": "python scripts/replay-review.py"
   },

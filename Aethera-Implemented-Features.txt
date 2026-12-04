@@ -323,13 +323,33 @@ call to action (scripts/replay-cta.py) against the copy that is live. The
 step runs only when the checked-out source ships the page and its route, the
 same gate the review replay uses, so reverting the game room does not leave
 every later deploy red; like the review replay it reloads while Pages still
-serves the previous shell.
+serves the previous shell. A last replay exports a record from the live parent
+corner, clears the browser, loads that exact file back on the welcome screen
+and requires the answers and XP to return (scripts/replay-restore.py), gated on
+the panel and the store action still shipping.
 
 --------------------------------------------------------------------------
-7. CHECKS RUN
+7. EXPORT AND RESTORE (this pass)
+--------------------------------------------------------------------------
+The parent corner already wrote the active learner's record as JSON and CSV.
+The JSON file can now be loaded back, on the first-run welcome screen (no PIN:
+a cleared device has nothing to protect) and in Parent -> Settings -> This
+device.
+
+A file is read through learnerFromRecord(). It must carry the v5 marker and a
+named child, then it goes through the same coercion a stored vault gets, so a
+hand-edited or half-written file cannot put a NaN score, an unknown lab or a
+reward that does not exist on the report. Anything else is refused with a
+sentence instead of being half-imported. Restoring replaces the learner with
+the same name or adds the record as a new learner, and drops that learner's
+paused block and saved game so neither resumes on top of a different history.
+Tests: tests/restore.test.ts.
+
+--------------------------------------------------------------------------
+8. CHECKS RUN
 --------------------------------------------------------------------------
 bun run typecheck                   0 errors
-bun test tests                      167 pass, 0 fail, 16 files
+bun test tests                      170 pass, 0 fail, 17 files
 bun run build                       0 errors, default base
 bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 14 assets precached
 bun run replay:games                hub + 3 games played and resumed, chess resumed through a reload, 0 px overflow at 360
@@ -346,6 +366,11 @@ bun run replay:cta (Edge)            the 18 pages the Play and Services tabs
   lead to have no button inside a link; on Play the CTA was reached by Tab as one
   link, Enter opened it and its height was unchanged; Play, Services and Home
   still measured 360 px at 360 (scripts/replay-cta.py)
+bun run replay:restore (Edge)        exported Nova's record from the parent
+  corner, cleared the browser, refused a file that was not an Aethera record,
+  restored the real export, and found both answers and 30 XP on the report; a
+  second restore of the same name was offered as a replacement, not a duplicate
+  (scripts/replay-restore.py)
 Offline: built copy served like GitHub Pages, loaded once, then the server was
 stopped. Reload, deep link and a scored question all worked from the cache.
 Layout: measured horizontal overflow at 360, 700, 1024 and 1280 CSS pixels.

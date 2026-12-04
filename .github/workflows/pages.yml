@@ -175,3 +175,23 @@ jobs:
         env:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-cta.py
+
+      # Restoring an exported record is a claim too, gated the same way so a
+      # build without the panel skips the replay instead of going red.
+      - name: Does this build ship record restore?
+        id: restore
+        run: |
+          if [ -f src/app/components/RestoreRecord.tsx ] && grep -q 'learnerFromRecord' src/app/academy/store.tsx; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "record restore is not in this build; its replay is skipped"
+          fi
+
+      # A restore that loses the answers, accepts a foreign file or duplicates
+      # the learner turns the run red here.
+      - name: Replay the record restore on the deployed build
+        if: steps.restore.outputs.present == 'true'
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-restore.py
