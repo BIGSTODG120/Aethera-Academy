@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/aethera-crest.svg" alt="The Aethera Academy crest" width="124" />
+
 # AETHERA ACADEMY
 
 ### The school that never asks for your email.
