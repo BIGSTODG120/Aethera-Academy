@@ -108,10 +108,17 @@ A minute across the whole academy: home, the labs, Trace, Art, Music, Learn & Bu
 
 ![Aethera Academy walkthrough](docs/walkthrough.gif)
 
-<details>
-<summary><strong>See every screen</strong></summary>
+### See every screen
 
-<br />
+Sixteen pages, full size, straight out of the running build. No mockups, no stock art, no composited UI — if a child can reach it, it is on this page.
+
+| The game room | The review queue |
+| --- | --- |
+| ![The game room: chess, checkers and a solo pool table](docs/screenshots/games-hub.png) | ![Nine missed questions from five labs, queued as one round](docs/screenshots/review-queue.png) |
+
+| Worksheet studio | Word builder |
+| --- | --- |
+| ![A printable worksheet with real bank questions and an answer key](docs/screenshots/worksheet-studio.png) | ![A spelling clue with letter tiles, a hint and no timer](docs/screenshots/word-builder.png) |
 
 | Core and practical skills | The 20-minute learning block |
 | --- | --- |
@@ -136,8 +143,6 @@ A minute across the whole academy: home, the labs, Trace, Art, Music, Learn & Bu
 | One academy | Services |
 | --- | --- |
 | ![One academy](docs/screenshots/one-academy.png) | ![Services](docs/screenshots/services.png) |
-
-</details>
 
 ## Inside the academy
 
