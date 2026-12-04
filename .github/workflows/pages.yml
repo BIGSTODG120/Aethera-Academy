@@ -148,3 +148,30 @@ jobs:
         env:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-games.py
+
+      # The 20-minute block's reload and per-learner saves are claims too, gated
+      # the same way so a revert of the block does not leave later deploys red.
+      - name: Does this build ship the 20-minute block?
+        id: session
+        run: |
+          if [ -f src/app/pages/Session.tsx ] && grep -q 'path="session"' src/app/App.tsx; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "the 20-minute block is not in this build; its replay is skipped"
+          fi
+
+      # A deploy that loses the block on a reload, hands one child's block to
+      # another or drops the close's minutes turns the run red here.
+      - name: Replay the 20-minute block on the deployed build
+        if: steps.session.outputs.present == 'true'
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-session.py
+
+      # A call to action that goes back to being a button inside a link is two
+      # Tab stops and two announced controls, so the live copy is walked for it.
+      - name: Replay the calls to action on the deployed build
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-cta.py

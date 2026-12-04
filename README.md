@@ -152,9 +152,13 @@ so a deploy that breaks `/review` turns the run red the same way.
 It then plays the game room with `scripts/replay-games.py` — the hub, one move in
 each game, the resume after leaving and after a reload, and the 360 px fit — so a
 deploy that breaks `/games` turns the run red too.
-The review and game-room steps are skipped when the checked-out source no longer
-ships the page and its route, so a revert of either feature does not leave every
-later deploy red.
+It then replays the 20-minute block with `scripts/replay-session.py` — the reload,
+the per-learner saves and the close's minutes — and walks every call to action on
+the Play and Services pages with `scripts/replay-cta.py`, so a deploy that loses
+either turns the run red as well.
+The review, game-room and 20-minute-block steps are skipped when the checked-out
+source no longer ships the page and its route, so a revert of any of them does not
+leave every later deploy red.
 
 `verify:bank` asserts the bank is exactly 20,000 questions with 20,000 unique
 prompts and ids, four options each, and the answer always present. The audit adds

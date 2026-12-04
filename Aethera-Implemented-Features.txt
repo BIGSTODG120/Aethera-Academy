@@ -317,7 +317,9 @@ tracked as scripts/replay-games.py (bun run replay:games; BASE_URL picks the
 app root), so the run can be repeated rather than taken on trust; the save
 module has its own tests in tests/games-resume.test.ts, and
 .github/workflows/pages.yml runs it against the published build after the
-review replay, so a deploy that breaks the game room turns the run red. The
+review replay, so a deploy that breaks the game room turns the run red; the same
+job then replays the 20-minute block (scripts/replay-session.py) and walks every
+call to action (scripts/replay-cta.py) against the copy that is live. The
 step runs only when the checked-out source ships the page and its route, the
 same gate the review replay uses, so reverting the game room does not leave
 every later deploy red; like the review replay it reloads while Pages still
