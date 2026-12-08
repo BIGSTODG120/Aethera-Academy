@@ -439,7 +439,10 @@ curriculum layer: buildQuest/buildFocusedQuest/buildReviewQuest and the bank the
 need moved to src/app/academy/quests.ts, the bank size to
 src/app/academy/bank/target.ts, and the worksheet ledger to
 sheet-ledger.ts, so the shell and the vault no longer import the bank to read a
-rank or to clear a key.
+rank or to clear a key. scripts/check-entry-budget.mjs now holds that split: the
+build fails if the entry passes 400 KiB and prints the eager import chain that
+reached the bank, so the same mistake (importing the sheet builder to clear a
+key) cannot come back unnoticed.
 
 Measured on the same profile, median of cold contexts: curriculum map ready
 9.26 s -> 3.91 s, first contentful paint 8.11 s -> 3.48 s, band switch 757 ms ->

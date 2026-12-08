@@ -374,6 +374,18 @@ opens offline. The Pages workflow hashes `assets/index-*.js` and now fails the
 build if that glob matches more than one file, so the deployed-bundle check
 cannot quietly compare a page chunk instead of the entry.
 
+The split has a ceiling, because neither of the two accidents that put the bank
+in the entry looked wrong at the call site. `scripts/check-entry-budget.mjs`
+runs inside `bun run build` (so the Pages job cannot skip it) and fails above
+400 KiB, roughly 50 KiB over the entry as it stands. On failure it walks the
+static imports from `src/main.tsx`, stops at dynamic ones so a `React.lazy`
+page is not mistaken for eager code, and prints each chain that reaches
+`academy/bank/index.ts`, marking the edge to cut — the deepest module on the
+chain that a shell module imports directly. The sheet-ledger regression is
+exactly what it names: `store.tsx -> ./sheets -> ./quests -> ./bank`. Importing
+`bank/core` for a shuffle or `bank/target` for the published size is fine and
+is never reported; only the module that assembles the bank is.
+
 ## Where things are
 
 - `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank,
@@ -404,8 +416,10 @@ cannot quietly compare a page chunk instead of the entry.
   `replay-cta.py` (one link, one Tab stop, per call to action),
   `verify-live.py` (the post-deploy check), the
   `academy_vault.py` seed and `built_copy.py` local server the browser scripts
-  share, `check-trace-add.py` and `postbuild.mjs` (which also stamps the offline
-  worker with its build id and the list of files to keep).
+  share, `check-entry-budget.mjs` (the entry chunk's ceiling and the import
+  chain to the bank when it is broken), `check-trace-add.py` and
+  `postbuild.mjs` (which also stamps the offline worker with its build id and
+  the list of files to keep).
 - `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`,
   `public/icon-maskable-512.png` — the install metadata and icons.
 - `src/app/academy/music.ts` — the background tracks, their credits and licences, and the stored music preference; the player is `src/app/components/MusicProvider.tsx`.
