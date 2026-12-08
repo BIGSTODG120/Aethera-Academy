@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { QUESTION_BAND } from '../src/app/academy/bank'
-import { buildQuest } from '../src/app/academy/curriculum'
+import { buildQuest } from '../src/app/academy/quests'
 import { labsForGrade } from '../src/app/academy/curriculum'
 import type { QuestionBand } from '../src/app/academy/bank/difficulty'
 import { getStandard } from '../src/app/academy/standards'

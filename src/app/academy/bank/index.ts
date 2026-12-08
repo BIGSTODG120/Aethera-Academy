@@ -2,6 +2,7 @@
 // module de-duplicates by prompt text and takes a balanced 20,000.
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
+import { BANK_SIZE } from './target'
 import { absoluteBand, assignBands, bandIndex, difficultyScore, type QuestionBand } from './difficulty'
 import { bandCeiling, liftBand } from './band-rules'
 import { buildEngineering } from './engineering'
@@ -95,7 +96,7 @@ const SUBJECT_BUILDS: SubjectBuild[] = [
   { id: 'music', parts: [() => k2Depth('music'), buildMusic], cap: 900, xp: 60 },
 ]
 
-export const TARGET_TOTAL = 20_000
+export const TARGET_TOTAL = BANK_SIZE
 
 // Shared so the thousands of prompt comparisons do not each allocate one.
 const WHITESPACE = /\s+/g
@@ -287,7 +288,7 @@ export const BANK_COUNTS = new Proxy({} as Record<SubjectId, number>, {
 })
 
 /** The bank always fills to the target, so the headline number needs no build. */
-export const BANK_SIZE = TARGET_TOTAL
+export { BANK_SIZE } from './target'
 
 /**
  * Draw `count` questions for a subject, avoiding the recently seen ids.

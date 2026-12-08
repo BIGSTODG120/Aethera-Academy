@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 
 import { QUESTION_BANK } from '../src/app/academy/bank'
-import { buildReviewQuest, QUEST_LENGTH } from '../src/app/academy/curriculum'
+import { QUEST_LENGTH } from '../src/app/academy/curriculum'
+import { buildReviewQuest } from '../src/app/academy/quests'
 import { REVIEW_LIMIT, withMiss, withoutMiss, type ReviewItem } from '../src/app/academy/store'
 
 const STANDARD = { code: 'TST', name: 'Test framework', framework: 'Test' }

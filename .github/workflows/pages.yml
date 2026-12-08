@@ -43,8 +43,14 @@ jobs:
       # The deploy job compares this with the bundle the live site actually
       # serves, so a stale cache or a half-finished upload fails the run
       # instead of leaving an older site up unnoticed.
+      # Pages are split into their own chunks, so this must pick the entry
+      # chunk alone: a second index-*.js would make the hash ambiguous and the
+      # deploy check would compare the wrong file.
       - name: Record the built bundle hash
-        run: sha256sum dist/client/assets/index-*.js | cut -d' ' -f1 > bundle.sha256
+        run: |
+          mapfile -t entry < <(ls dist/client/assets/index-*.js)
+          test "${#entry[@]}" -eq 1 || { echo "expected one entry chunk, found ${#entry[@]}: ${entry[*]}"; exit 1; }
+          sha256sum "${entry[0]}" | cut -d' ' -f1 > bundle.sha256
 
       - uses: actions/upload-artifact@v4
         with:

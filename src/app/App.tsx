@@ -1,33 +1,39 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 
 import { AcademyProvider, useAcademy } from './academy/store'
 import { Shell } from './components/Shell'
 import { MusicProvider } from './components/MusicProvider'
+import { PageLoading } from './components/PageLoading'
 import { SoundProvider } from './components/SoundProvider'
 import { VoiceProvider } from './components/VoiceProvider'
-import { Art } from './pages/Art'
-import { Builder } from './pages/Builder'
-import { Music } from './pages/Music'
-import { Projects } from './pages/Projects'
-import { Session } from './pages/Session'
-import { Trace } from './pages/Trace'
-import { Coach } from './pages/Coach'
-import { Certificate } from './pages/Certificate'
-import { Curriculum } from './pages/Curriculum'
-import { Plan } from './pages/Plan'
-import { Rewards } from './pages/Rewards'
-import { Flashcards } from './pages/Flashcards'
-import { Games } from './pages/Games'
 import { Home } from './pages/Home'
-import { Play } from './pages/Play'
-import { Services } from './pages/Services'
-import { Parent } from './pages/Parent'
-import { Progress } from './pages/Progress'
-import { Quest } from './pages/Quest'
-import { Review } from './pages/Review'
-import { Welcome } from './pages/Welcome'
-import { Worksheet } from './pages/Worksheet'
+
+// Every page but Home is its own chunk, fetched when it is opened. Home is the
+// first screen, so it stays in the entry bundle: the landing page never waits
+// on a second request, and a lab page carries the question bank it needs
+// instead of every visitor downloading all of it.
+const Art = lazy(() => import('./pages/Art').then((m) => ({ default: m.Art })))
+const Builder = lazy(() => import('./pages/Builder').then((m) => ({ default: m.Builder })))
+const Certificate = lazy(() => import('./pages/Certificate').then((m) => ({ default: m.Certificate })))
+const Coach = lazy(() => import('./pages/Coach').then((m) => ({ default: m.Coach })))
+const Curriculum = lazy(() => import('./pages/Curriculum').then((m) => ({ default: m.Curriculum })))
+const Flashcards = lazy(() => import('./pages/Flashcards').then((m) => ({ default: m.Flashcards })))
+const Games = lazy(() => import('./pages/Games').then((m) => ({ default: m.Games })))
+const Music = lazy(() => import('./pages/Music').then((m) => ({ default: m.Music })))
+const Parent = lazy(() => import('./pages/Parent').then((m) => ({ default: m.Parent })))
+const Plan = lazy(() => import('./pages/Plan').then((m) => ({ default: m.Plan })))
+const Play = lazy(() => import('./pages/Play').then((m) => ({ default: m.Play })))
+const Progress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.Progress })))
+const Projects = lazy(() => import('./pages/Projects').then((m) => ({ default: m.Projects })))
+const Quest = lazy(() => import('./pages/Quest').then((m) => ({ default: m.Quest })))
+const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })))
+const Rewards = lazy(() => import('./pages/Rewards').then((m) => ({ default: m.Rewards })))
+const Services = lazy(() => import('./pages/Services').then((m) => ({ default: m.Services })))
+const Session = lazy(() => import('./pages/Session').then((m) => ({ default: m.Session })))
+const Trace = lazy(() => import('./pages/Trace').then((m) => ({ default: m.Trace })))
+const Welcome = lazy(() => import('./pages/Welcome').then((m) => ({ default: m.Welcome })))
+const Worksheet = lazy(() => import('./pages/Worksheet').then((m) => ({ default: m.Worksheet })))
 
 // A saved block belongs to the learner who was working, so a switch remounts
 // the page and reads the new child's block instead of the old one's.
@@ -54,6 +60,7 @@ export function App() {
       <MusicProvider>
       <VoiceProvider>
       <BrowserRouter basename={basename}>
+        <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/welcome" element={<Welcome />} />
           <Route
@@ -88,6 +95,7 @@ export function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
       </VoiceProvider>
       </MusicProvider>

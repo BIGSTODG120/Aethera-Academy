@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import { QUESTION_BANK, type BankQuestion } from '../academy/bank'
-import { buildQuest, subjectById, type Question, type SubjectId } from '../academy/curriculum'
+import { subjectById, type Question, type SubjectId } from '../academy/curriculum'
+import { buildQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
 import {
   SESSION_BLOCKS,

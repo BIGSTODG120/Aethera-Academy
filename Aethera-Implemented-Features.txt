@@ -413,23 +413,42 @@ in, and a test fails if the map and a pool disagree. scripts/audit-k2.ts walks
 every K-2 question in every pool, then deals a mission from each lab and fails
 if any dealt question leaves the band. scripts/replay-curriculum.py drives the
 real page: four bands, both links, and ten questions in each of the nine K-2
-labs, checking the on-screen band label and the K-2 rules from the DOM.
+labs, checking the on-screen band label and the K-2 rules from the DOM. That
+screen check reads the same rules the bank is held to, including the one
+allowance money has: a K-2 coin prompt may name 25 cents, because naming a
+quarter is not arithmetic. Anything else above 20 still fails it.
 
-FIRST PAINT. On the 4x-CPU / Fast 3G profile the map's first paint was 9.7 s.
-It counted sixteen thousand questions inside its first render, so React had
-nothing to commit until the counting finished, and a single task blocked the
-main thread for 2.0 s. Counting is now done once at build, into
+FIRST PAINT. On the 4x-CPU / Fast 3G profile the map was blank for 9.7 s. Two
+separate causes, fixed in that order.
+
+Counting. The page counted sixteen thousand questions inside its first render,
+so React had nothing to commit until the counting finished, and one task blocked
+the main thread for 2.0 s. Counting is now done once at build, into
 src/app/academy/coverage-table.ts (scripts/build-coverage.ts, run by the
 prebuild hook, so a stale table cannot ship); tests/coverage.test.ts rebuilds
 every pool and fails if the table and the bank disagree, so a stale table cannot
 merge either. The page reads that table synchronously.
 
-Measured with scripts/time-curriculum.py (median of three cold contexts, same
-profile): map ready 9.26 s -> 7.74 s, band switch K-2 to 9-12 757 ms -> 485 ms,
-blocked time 3.3 s -> 1.55 s, longest main-thread task 2.04 s -> 0.95 s. On the
-same profile Home is ready at 7.82 s and the grade plan at 7.44 s, so the map is
-now at the floor every route pays for the 1.1 MB bundle on a Fast 3G link; its
-own cost after the load event is about 0.6 s.
+Shipping. Every route shared one 1.17 MB bundle, so a phone on a slow link
+downloaded fourteen labs, the print studio and the game room before it could
+paint Home. Home stays in the entry chunk; every other page is now its own chunk,
+fetched when it is opened (src/app/App.tsx, src/app/components/PageLoading.tsx for
+the 150 ms-delayed fallback), and the question bank sits behind the pages that
+deal questions rather than in front of all of them. That took a split of the
+curriculum layer: buildQuest/buildFocusedQuest/buildReviewQuest and the bank they
+need moved to src/app/academy/quests.ts, the bank size to
+src/app/academy/bank/target.ts, and the worksheet ledger to
+sheet-ledger.ts, so the shell and the vault no longer import the bank to read a
+rank or to clear a key.
+
+Measured on the same profile, median of cold contexts: curriculum map ready
+9.26 s -> 3.91 s, first contentful paint 8.11 s -> 3.48 s, band switch 757 ms ->
+290 ms, longest main-thread task 2.04 s -> 0.24 s, blocked time 3.3 s -> 0.63 s.
+Home ready 7.82 s -> 3.82 s, grade plan 7.44 s -> 3.76 s. The entry chunk is
+350 kB (was 1.17 MB) and the bank is a 390 kB chunk only the lab pages fetch;
+Services, which carries the try-a-question demo and so the bank, is 4.46 s, which
+is what the bank actually costs a first visit. The map's own cost after the load
+event is about 0.8 s.
 
 After this pass: 0 band-rule violations, no thin pools, template families in
 three bands down from 10 to 9, axe-core clean on the new page at 1440 px and at

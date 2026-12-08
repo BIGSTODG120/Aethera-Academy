@@ -1,5 +1,5 @@
 import { Flame, Music, Sparkles, Volume2, VolumeX } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 
 import { computeRank } from '../academy/curriculum'
@@ -9,6 +9,7 @@ import { useMusic } from './MusicProvider'
 import { useSound } from './SoundProvider'
 import { KipMark } from './Crest'
 import { ErrorBoundary } from './ErrorBoundary'
+import { PageLoading } from './PageLoading'
 
 const navLink =
   'inline-flex h-9 items-center rounded-[11px] px-3 text-[13.5px] font-bold tracking-[-0.01em] transition-colors'
@@ -142,7 +143,11 @@ export function Shell() {
       >
         <div key={location.pathname} className="page-enter">
           <ErrorBoundary>
-            <Outlet />
+            {/* Pages are separate chunks: this boundary keeps the header up
+                while the next one downloads, instead of blanking the shell. */}
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </div>
       </main>

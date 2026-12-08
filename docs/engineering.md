@@ -21,6 +21,8 @@ bun run replay:review           # a review round from fresh misses; BASE_URL (se
 bun run replay:games            # the game room, one move in each game; BASE_URL (see below)
 bun run replay:session          # the 20-minute block, a reload, two learners; BASE_URL (see below)
 bun run replay:cta              # every call to action is one link and one Tab stop; BASE_URL (see below)
+bun run replay:curriculum       # four bands, both links, ten K-2 questions in each lab; BASE_URL (see below)
+bun run time:curriculum         # throttled map timing (4x CPU, Fast 3G); built copy, no BASE_URL needed
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
@@ -342,6 +344,35 @@ sits on the Welcome screen (no PIN: a cleared device has no record to protect)
 and in Parent → Settings → This device; it replaces the learner with that name
 or adds the record as a new learner, and drops that learner's paused block and
 saved game so neither resumes on top of a different history.
+
+## What loads when
+
+Home is in the entry chunk; every other page is its own chunk, imported lazily
+in `src/app/App.tsx` and fetched the first time it is opened. Two boundaries
+cover the wait: one in `App` for `/welcome`, and one inside the shell around the
+`Outlet`, so the header, the nav and the streak stay put while the next page
+downloads. `components/PageLoading.tsx` is the fallback and only appears after
+150 ms, so a cached page never flashes it; it announces itself with
+`role="status"`.
+
+The split that mattered was the question bank, which is ~390 kB and used to sit
+in the entry:
+
+- `academy/quests.ts` holds `buildQuest`, `buildFocusedQuest` and
+  `buildReviewQuest` plus the bank they draw from. Pages import the builders
+  from here; `curriculum.ts` keeps the subjects, ranks, bands and labels and no
+  longer imports the bank at all.
+- `academy/bank/target.ts` is the published `BANK_SIZE`, so a page can print
+  the headline number without building the bank.
+- `academy/sheet-ledger.ts` is the worksheet ledger storage. The vault clears
+  that ledger on a reset; with the storage inside `sheets.ts` the store pulled
+  the sheet builder (and the bank) into the entry just to remove a key.
+
+`scripts/postbuild.mjs` walks `dist/client` for the precache list, so every page
+chunk is cached on the device by the worker after load and a deep link still
+opens offline. The Pages workflow hashes `assets/index-*.js` and now fails the
+build if that glob matches more than one file, so the deployed-bundle check
+cannot quietly compare a page chunk instead of the entry.
 
 ## Where things are
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { buildQuest, type GradeBandId } from '../academy/curriculum'
+import type { GradeBandId } from '../academy/curriculum'
+import { buildQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
 import { spokenOptions } from '../academy/voice'
 import { ListenButton } from './ReadAlong'

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 
 import { QUESTION_BAND, QUESTION_BANK } from '../src/app/academy/bank'
 import { distractorHint, hintLadder, mistakeKind } from '../src/app/academy/coach-lines'
-import { buildFocusedQuest } from '../src/app/academy/curriculum'
+import { buildFocusedQuest } from '../src/app/academy/quests'
 import { diagnose } from '../src/app/academy/diagnose'
 import { skillKey, skillLabel } from '../src/app/academy/skills'
 import { getStandard } from '../src/app/academy/standards'

@@ -11,7 +11,7 @@ import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
 import { clearSession } from './session'
-import { clearSheetLedger } from './sheets'
+import { clearSheetLedger } from './sheet-ledger'
 import { clearGames, clearLearnerGames } from '../games/resume'
 
 const STORAGE_KEY = 'aethera-academy/v5'

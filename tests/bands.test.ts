@@ -5,7 +5,8 @@ import { liftBand, violationFor } from '../src/app/academy/bank/band-rules'
 import type { BankQuestion } from '../src/app/academy/bank'
 import type { QuestionBand } from '../src/app/academy/bank/difficulty'
 import { getStandard } from '../src/app/academy/standards'
-import { buildQuest, SUBJECTS, subjectOpensFor } from '../src/app/academy/curriculum'
+import { SUBJECTS, subjectOpensFor } from '../src/app/academy/curriculum'
+import { buildQuest } from '../src/app/academy/quests'
 
 const US = getStandard('US')
 const BANDS: QuestionBand[] = ['K-2', '3-5', '6-8', '9-12']

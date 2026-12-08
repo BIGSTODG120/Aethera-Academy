@@ -3,8 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 
 import {
-  buildFocusedQuest,
-  buildQuest,
   computeRank,
   labsForGrade,
   QUEST_LENGTH,
@@ -13,6 +11,7 @@ import {
   subjectStartGrade,
   type Question,
 } from '../academy/curriculum'
+import { buildFocusedQuest, buildQuest } from '../academy/quests'
 import { skillLabel } from '../academy/skills'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'

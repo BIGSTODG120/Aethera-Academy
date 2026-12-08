@@ -49,6 +49,9 @@ BAND_LABELS = {"K-2": "K–2", "3-5": "3–5", "6-8": "6–8", "9-12": "9–12"}
 ARITHMETIC = re.compile(r"[=×÷%]")
 SUM = re.compile(r"(\d{1,3})\s*([+−-])\s*(\d{1,3})")
 NUMBERS = re.compile(r"\d+(?:\.\d+)?")
+# A coin's value is a name, not an operand: band-rules.ts keeps K-2 money at or
+# below 25 cents, so a money prompt may name a quarter where arithmetic may not.
+CENTS = re.compile(r"(\d+(?:\.\d+)?)\s*cents?\b", re.IGNORECASE)
 
 
 def tile_value(page, label: str) -> int:
@@ -71,9 +74,13 @@ def check_prompt(lab: str, prompt: str) -> list[str]:
     problems: list[str] = []
     if ARITHMETIC.search(prompt):
         problems.append(f"arithmetic symbol in prompt: {prompt}")
-    numbers = [float(value) for value in NUMBERS.findall(prompt)]
+    cents = [float(value) for value in CENTS.findall(prompt)] if lab == "money" else []
+    rest = CENTS.sub(" ", prompt) if lab == "money" else prompt
+    numbers = [float(value) for value in NUMBERS.findall(rest)]
     if numbers and max(numbers) > 20:
         problems.append(f"number over 20 in prompt: {prompt}")
+    if cents and max(cents) > 25:
+        problems.append(f"amount over 25 cents in a K-2 money prompt: {prompt}")
     if lab == "math":
         for left, _, right in SUM.findall(prompt):
             if int(left) > 10 or int(right) > 10:
