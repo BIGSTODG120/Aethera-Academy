@@ -145,21 +145,13 @@ lines.push(`- Thin pools: ${thinPools.length}`)
 lines.push('')
 lines.push('## Band pools')
 lines.push('')
+lines.push('Counts are of the assembled 20,000-question bank. The curriculum map counts each lab’s own pool, which is what a mission draws from, so a lab can show a few more here-and-there than the assembled bank kept after cross-lab de-duplication.')
+lines.push('')
 lines.push('| Lab | K-2 | 3-5 | 6-8 | 9-12 |')
 lines.push('|---|---|---|---|---|')
 for (const subject of SUBJECTS) {
   const counts = bandCounts.get(subject.id)!
   lines.push(`| ${subject.name} | ${BANDS.map((band) => counts.get(band) ?? 0).join(' | ')} |`)
-}
-lines.push('')
-lines.push(`- Families spread over 3+ bands: ${sharedFamilies.length}`)
-lines.push('')
-lines.push('## Families spread over three or more bands')
-lines.push('')
-if (sharedFamilies.length === 0) {
-  lines.push('None. No template is wearing three band labels.')
-} else {
-  for (const entry of sharedFamilies) lines.push(`- ${entry.key} → ${entry.bands.join(', ')}`)
 }
 lines.push('')
 lines.push(`- Families spread over 3+ bands: ${sharedFamilies.length}`)

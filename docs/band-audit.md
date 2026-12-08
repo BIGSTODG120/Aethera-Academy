@@ -1,6 +1,6 @@
 # Grade-band audit
 
-Generated: 2026-12-08T00:57:07.948Z
+Generated: 2026-12-08T01:39:37.798Z
 
 - Questions scanned: 20,000
 - Labs: 14
@@ -10,14 +10,16 @@ Generated: 2026-12-08T00:57:07.948Z
 
 ## Band pools
 
+Counts are of the assembled 20,000-question bank. The curriculum map counts each lab’s own pool, which is what a mission draws from, so a lab can show a few more here-and-there than the assembled bank kept after cross-lab de-duplication.
+
 | Lab | K-2 | 3-5 | 6-8 | 9-12 |
 |---|---|---|---|---|
-| Math | 123 | 1190 | 1382 | 1139 |
+| Math | 207 | 1081 | 1382 | 1139 |
 | Reading & Language | 250 | 1078 | 214 | 208 |
-| Science | 77 | 1713 | 914 | 896 |
-| Social Studies | 60 | 409 | 171 | 181 |
-| Health & Body | 215 | 214 | 305 | 123 |
-| Money & Ownership | 51 | 1205 | 630 | 630 |
+| Science | 123 | 1667 | 894 | 916 |
+| Social Studies | 115 | 375 | 167 | 160 |
+| Health & Body | 50 | 391 | 318 | 123 |
+| Money & Ownership | 51 | 1209 | 630 | 630 |
 | Cyber Defense | 0 | 252 | 200 | 200 |
 | AI Logic | 0 | 352 | 176 | 176 |
 | Communication & Debate | 201 | 222 | 200 | 233 |
@@ -27,7 +29,7 @@ Generated: 2026-12-08T00:57:07.948Z
 | Construction & Site | 0 | 452 | 298 | 250 |
 | Logistics & Trade | 0 | 377 | 188 | 188 |
 
-- Families spread over 3+ bands: 10
+- Families spread over 3+ bands: 9
 
 ## Families spread over three or more bands
 
@@ -39,22 +41,6 @@ Generated: 2026-12-08T00:57:07.948Z
 - logistics · logistics → 3-5, 9-12, 6-8
 - ai · two → 3-5, 6-8, 9-12
 - social · fact → 6-8, 9-12, 3-5
-- health · y-water → K-2, 3-5, 6-8
-- money · y-interest → 6-8, 3-5, 9-12
-
-- Families spread over 3+ bands: 10
-
-## Families spread over three or more bands
-
-- ai · geo → 3-5, 6-8, 9-12
-- music · meter → 3-5, 6-8, 9-12
-- trades · x-cut → 6-8, 3-5, 9-12
-- social · ccon → 3-5, 9-12, 6-8
-- construction · y-concrete → 3-5, 6-8, 9-12
-- logistics · logistics → 3-5, 9-12, 6-8
-- ai · two → 3-5, 6-8, 9-12
-- social · fact → 6-8, 9-12, 3-5
-- health · y-water → K-2, 3-5, 6-8
 - money · y-interest → 6-8, 3-5, 9-12
 
 ## Result

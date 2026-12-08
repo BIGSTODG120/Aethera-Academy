@@ -110,7 +110,7 @@ A minute across the whole academy: home, the labs, Trace, Art, Music, Learn & Bu
 
 ### See every screen
 
-Nineteen pages, full size, straight out of the running build. No mockups, no stock art, no composited UI — if a child can reach it, it is on this page.
+Twenty pages, full size, straight out of the running build. No mockups, no stock art, no composited UI — if a child can reach it, it is on this page.
 
 | The game room | The review queue |
 | --- | --- |
@@ -148,9 +148,9 @@ Nineteen pages, full size, straight out of the running build. No mockups, no sto
 | --- | --- |
 | ![Kip Coach: one Math question with a hint ladder and the tutor's chat beneath it](docs/screenshots/coach-personal.png) | ![The Field Kit: 27 earned tokens to spend on frames, pins, pennants, gear, avatars and name styles](docs/screenshots/rewards.png) |
 
-| The certificate |
-| --- |
-| ![A printed certificate of progress: Maya, 120 questions across five labs, 106 correct, Password Keeper at 6,925 XP](docs/screenshots/certificate.png) |
+| The curriculum map | The certificate |
+| --- | --- |
+| ![The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank](docs/screenshots/curriculum-map.png) | ![A printed certificate of progress: Maya, 120 questions across five labs, 106 correct, Password Keeper at 6,925 XP](docs/screenshots/certificate.png) |
 
 ## Inside the academy
 

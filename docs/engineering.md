@@ -127,12 +127,21 @@ templates, so every device generates the identical set:
   kindergarten; sums to 20 used to be generated here and then ranked up into
   3–5 as "1 + 13", which is neither kindergarten work nor grade-4 work.
 - `k2-depth.ts` — hand-written K–2 families for the labs that were thin at the
-  bottom: counting on, skip counting, halves, shape corners, coin sums, animal
-  sounds and homes, senses, weather, seasons, sinking and floating, community
-  helpers, places, needs versus wants, rules, transport, map ideas, rhymes,
-  opposites, beginning sounds, end marks, plurals, safety, feelings, food
-  groups, saving, instruments, materials and building. Every item is
+  bottom: counting on, skip counting, halves, shape corners, coin sums, number
+  words, counting dots, ordering, even and odd, real-world shapes, attribute
+  comparison, a missing number on a line, animal sounds and homes, senses,
+  weather, seasons, sinking and floating, magnetism, light, melting and
+  freezing, body coverings, how animals move, science tools, community helpers,
+  the tools of a job, goods and services, days, months, town and country, then
+  and now, road signs, voting, map ideas and directions, rhymes, opposites,
+  beginning sounds, the alphabet, word counts, end marks, plurals, safety,
+  germs, body parts, movement, first aid, sun safety, food choices, feelings,
+  food groups, saving, instruments, materials and building. Every item is
   hand-banded and reads at a five-to-eight-year-old level.
+- `coverage.ts` — per-lab, per-band coverage for the curriculum map: it walks a
+  lab's own pool, reads each question's band from that lab's band map, and
+  tallies its skill. Counts are therefore the same questions a mission can be
+  dealt, and a test compares the totals against the pool.
 - `advanced.ts` — hand-banded 9–12 math: linear equations, slope, functions,
   exponent laws, systems, quadratics, probability, statistics and growth.
 - `reading.ts` — 143-word vocabulary bank in five question shapes, plurals,
@@ -331,7 +340,8 @@ saved game so neither resumes on top of a different history.
 
 ## Where things are
 
-- `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank, and
+- `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank,
+  coverage (lab × band × skill counts for the map), and
   the local-first progress store.
 - `src/app/pages/` — Welcome, Home, Quest, Review (the cross-lab queue),
   Progress, Play, Flashcards, Builder, Parent, Worksheet, Coach, Rewards, Plan,

@@ -14,6 +14,7 @@ import { Session } from './pages/Session'
 import { Trace } from './pages/Trace'
 import { Coach } from './pages/Coach'
 import { Certificate } from './pages/Certificate'
+import { Curriculum } from './pages/Curriculum'
 import { Plan } from './pages/Plan'
 import { Rewards } from './pages/Rewards'
 import { Flashcards } from './pages/Flashcards'
@@ -68,6 +69,7 @@ export function App() {
             <Route path="progress" element={<Progress />} />
             <Route path="play" element={<Play />} />
             <Route path="services" element={<Services />} />
+            <Route path="curriculum" element={<Curriculum />} />
             <Route path="flashcards" element={<Flashcards />} />
             <Route path="games" element={<Games />} />
             <Route path="games/:game" element={<Games />} />

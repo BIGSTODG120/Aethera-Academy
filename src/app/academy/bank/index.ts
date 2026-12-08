@@ -188,6 +188,14 @@ function labPool(subject: SubjectId): BankQuestion[] {
   return pool
 }
 
+/**
+ * One lab's full pool, built on demand. The curriculum map and the audits read
+ * counts from here instead of assembling all 20,000 questions to count them.
+ */
+export function labQuestions(subject: SubjectId): readonly BankQuestion[] {
+  return labPool(subject)
+}
+
 function pools(): Record<SubjectId, BankQuestion[]> {
   if (!poolsCache) {
     poolsCache = Object.fromEntries(SUBJECT_IDS.map((id) => [id, labPool(id)])) as Record<SubjectId, BankQuestion[]>
@@ -339,7 +347,7 @@ const MATH_FLOOR: Record<string, QuestionBand> = {
  * Labs whose easiest quartile is still above kindergarten. Their K-2 band is
  * hand-authored only: relative ranking made "W = F x d" into a K-2 question.
  */
-const HAND_BANDED_EARLY = new Set<SubjectId>(['science', 'social', 'debate', 'engineering', 'money'])
+const HAND_BANDED_EARLY = new Set<SubjectId>(['science', 'social', 'debate', 'engineering', 'money', 'health'])
 
 /** Labs that do not open until grade 3 or later must not carry a K-2 label. */
 const CLOSED_BEFORE_K2 = new Set<SubjectId>(['cyber', 'ai', 'trades', 'construction', 'logistics'])

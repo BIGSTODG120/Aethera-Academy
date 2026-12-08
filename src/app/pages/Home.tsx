@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, Layers, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Volume2, Wrench } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Compass, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, Layers, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Volume2, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, CORE_SUBJECTS, FUTURE_SUBJECTS, QUEST_LENGTH, SUBJECTS, computeRank, subjectOpensFor, subjectStartGrade, type Subject } from '../academy/curriculum'
@@ -402,6 +402,21 @@ export function Home() {
             Open services
             <ArrowUpRight className="size-3.5" strokeWidth={3} />
           </span>
+        </Patch>
+      </Link>
+
+      <Link to="/curriculum" className="block">
+        <Patch flat className="flex items-center gap-3 p-4 transition-colors hover:bg-cyan/20">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-ink bg-cyan">
+            <Compass className="size-5" strokeWidth={2.6} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+              Curriculum map · {SUBJECTS.length} labs
+            </p>
+            <p className="text-[15px] font-black leading-tight">See what each grade band covers in each lab.</p>
+          </div>
+          <ArrowUpRight className="ml-auto size-4 shrink-0 text-ink-faint" strokeWidth={3} />
         </Patch>
       </Link>
 

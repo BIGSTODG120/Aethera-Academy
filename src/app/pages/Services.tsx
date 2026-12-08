@@ -1,4 +1,4 @@
-import { ArrowUpRight, Award, Blocks, BookOpenCheck, Brush, Check, ClipboardList, FileSpreadsheet, Gift, Layers, Lock, MessagesSquare, Minus, Music2, Pencil, Printer, Volume2, ShieldCheck, Sparkles, Target, Users } from 'lucide-react'
+import { ArrowUpRight, Award, Blocks, BookOpenCheck, Brush, Check, ClipboardList, Compass, FileSpreadsheet, Gift, Layers, Lock, MessagesSquare, Minus, Music2, Pencil, Printer, Volume2, ShieldCheck, Sparkles, Target, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -94,6 +94,15 @@ const SERVICES: Record<TabId, Service[]> = {
       meta: 'Explore · Build · Prove',
       to: '/plan',
       cta: 'Open the plan',
+    },
+    {
+      icon: Compass,
+      tone: 'bg-berry',
+      title: 'Curriculum map',
+      body: `All ${SUBJECTS.length} labs, band by band, with the skills each band really covers and the question count behind every skill. Every number is read from the bank, not typed in.`,
+      meta: `${SUBJECTS.length} labs · 4 bands`,
+      to: '/curriculum',
+      cta: 'Open the map',
     },
     {
       icon: Target,
@@ -394,6 +403,10 @@ export function Services() {
         <p className="mt-2 text-[10.5px] font-semibold text-ink-faint">
           Each lab shows the grades its bank covers and the grade it opens at. Questions are drawn for the learner's own band, and labs that start later say so.
         </p>
+        <Link to="/curriculum" className={buttonClass('paper', 'sm', 'mt-3 inline-flex')}>
+          Open the curriculum map
+          <ArrowUpRight className="size-3.5" strokeWidth={3} />
+        </Link>
       </Patch>
 
       <section className="rounded-[22px] border-[2.5px] border-ink bg-[#201f26] p-5 text-paper shadow-[5px_5px_0_var(--color-ink)] sm:p-6">

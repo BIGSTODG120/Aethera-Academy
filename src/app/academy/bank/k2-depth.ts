@@ -19,7 +19,33 @@ function family(key: string, rows: Array<[string, string, string[]]>, explanatio
   }))
 }
 
-const COLORS = ['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'black', 'white', 'brown', 'pink']
+const NUMERALS: Array<[string, number]> = [
+  ['one', 1],
+  ['two', 2],
+  ['three', 3],
+  ['four', 4],
+  ['five', 5],
+  ['six', 6],
+  ['seven', 7],
+  ['eight', 8],
+  ['nine', 9],
+  ['ten', 10],
+]
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 const ANIMALS: Array<[string, string]> = [
   ['cow', 'moo'],
   ['dog', 'woof'],
@@ -225,18 +251,201 @@ export function k2Depth(subject: SubjectId): Draft[] {
         ),
         ...family(
           'k2-pattern',
-          [
-            ['red, blue, red, blue', 'red'],
-            ['1, 2, 1, 2, 1', '2'],
-            ['big, small, big, small', 'big'],
-            ['circle, square, circle, square', 'circle'],
-            ['up, down, up, down', 'up'],
-          ].map(([run, next]) => [
+          ([
+            ['red, blue, red, blue', 'red', ['blue', 'green', 'yellow']],
+            ['1, 2, 1, 2, 1', '2', ['1', '3', '4']],
+            ['big, small, big, small', 'big', ['small', 'tall', 'wide']],
+            ['circle, square, circle, square', 'circle', ['square', 'triangle', 'star']],
+            ['up, down, up, down', 'up', ['down', 'left', 'right']],
+          ] as Array<[string, string, string[]]>).map(([run, next, wrong]) => [
             `Look at the pattern: ${run}. What comes next?`,
             next,
-            ['red', 'blue', 'green', 'square'].filter((value) => value !== next).slice(0, 3),
+            wrong,
           ]),
           (answer) => `The pattern repeats, so the next one is ${answer}.`,
+        ),
+        // Ten more genuinely different K-2 math families. None of these repeats
+        // a shape early.ts already teaches: number words, counting, ordering,
+        // classifying, even and odd, shape recognition, attribute comparison and
+        // counting on or back — not another column of sums.
+        ...family(
+          'k2-numeral',
+          NUMERALS.map(([word, value]) => [
+            `Which numeral shows ${word}?`,
+            String(value),
+            [String(Math.max(0, value - 1)), String(value + 1), String(value + 2)],
+          ]),
+          (answer) => `The numeral for that word is ${answer}.`,
+        ),
+        ...family(
+          'k2-count-dots',
+          [3, 5, 2, 4, 6, 8, 7, 9].map((n) => [
+            `How many dots? ${'● '.repeat(n).trim()}`,
+            String(n),
+            [String(n - 1), String(n + 1), String(n + 2)],
+          ]),
+          (answer) => `Count each dot once: there are ${answer}.`,
+        ),
+        ...family(
+          'k2-order-numbers',
+          ([
+            ['5, 2, 8', '2, 5, 8', ['5, 8, 2', '8, 2, 5', '2, 8, 5']],
+            ['9, 1, 4', '1, 4, 9', ['4, 1, 9', '9, 4, 1', '1, 9, 4']],
+            ['6, 10, 3', '3, 6, 10', ['6, 3, 10', '10, 6, 3', '3, 10, 6']],
+            ['12, 7, 8', '7, 8, 12', ['8, 7, 12', '12, 8, 7', '7, 12, 8']],
+            ['14, 2, 11', '2, 11, 14', ['11, 2, 14', '14, 11, 2', '2, 14, 11']],
+            ['13, 5, 9', '5, 9, 13', ['9, 5, 13', '13, 9, 5', '5, 13, 9']],
+          ] as Array<[string, string, string[]]>).map(([scrambled, answer, wrong]) => [
+            `Which list orders ${scrambled} from smallest to largest?`,
+            answer,
+            wrong,
+          ]),
+          (answer) => `In ${answer} every number is bigger than the one before it.`,
+        ),
+        ...family(
+          'k2-odd-one',
+          ([
+            ['2, 4, 6, 7', '7', ['2', '4', '6']],
+            ['1, 3, 5, 8', '8', ['1', '3', '5']],
+            ['3, 6, 9, 10', '10', ['3', '6', '9']],
+            ['4, 8, 12, 15', '15', ['4', '8', '12']],
+            ['5, 10, 15, 16', '16', ['5', '10', '15']],
+            ['2, 6, 10, 11', '11', ['2', '6', '10']],
+          ] as Array<[string, string, string[]]>).map(([set, answer, wrong]) => [
+            `Which number does not belong: ${set}?`,
+            answer,
+            wrong,
+          ]),
+          (answer) => `${answer} does not follow the same step as the others.`,
+        ),
+        ...family(
+          'k2-even',
+          ([
+            ['3, 6, 9, 11', '6', ['3', '9', '11']],
+            ['4, 7, 9, 13', '4', ['7', '9', '13']],
+            ['5, 8, 11, 15', '8', ['5', '11', '15']],
+            ['9, 12, 15, 17', '12', ['9', '15', '17']],
+            ['1, 4, 9, 13', '4', ['1', '9', '13']],
+            ['3, 7, 11, 14', '14', ['3', '7', '11']],
+            ['3, 8, 11, 17', '8', ['3', '11', '17']],
+            ['3, 10, 13, 17', '10', ['3', '13', '17']],
+            ['2, 7, 9, 13', '2', ['7', '9', '13']],
+            ['5, 7, 10, 13', '10', ['5', '7', '13']],
+            ['1, 5, 6, 11', '6', ['1', '5', '11']],
+            ['11, 13, 15, 16', '16', ['11', '13', '15']],
+          ] as Array<[string, string, string[]]>).map(([set, answer, wrong]) => [
+            `Which number is even: ${set}?`,
+            answer,
+            wrong,
+          ]),
+          (answer) => `${answer} can be split into two equal groups.`,
+        ),
+        ...family(
+          'k2-odd',
+          ([
+            ['2, 6, 8, 9', '9', ['2', '6', '8']],
+            ['4, 7, 10, 14', '7', ['4', '10', '14']],
+            ['1, 4, 6, 10', '1', ['4', '6', '10']],
+            ['5, 8, 12, 16', '5', ['8', '12', '16']],
+            ['2, 10, 14, 17', '17', ['2', '10', '14']],
+            ['3, 6, 12, 18', '3', ['6', '12', '18']],
+            ['9, 12, 14, 20', '9', ['12', '14', '20']],
+            ['7, 10, 18, 20', '7', ['10', '18', '20']],
+          ] as Array<[string, string, string[]]>).map(([set, answer, wrong]) => [
+            `Which number is odd: ${set}?`,
+            answer,
+            wrong,
+          ]),
+          (answer) => `${answer} cannot be split into two equal groups.`,
+        ),
+        ...family(
+          'k2-shape-world',
+          ([
+            ['a bicycle wheel', 'A circle', ['A triangle', 'A square', 'A star']],
+            ['a book cover', 'A rectangle', ['A circle', 'A star', 'A triangle']],
+            ['a slice of pizza', 'A triangle', ['A square', 'A circle', 'A rectangle']],
+            ['a honeycomb cell', 'A hexagon', ['A circle', 'A square', 'A pentagon']],
+            ['a checkerboard square', 'A square', ['A circle', 'A triangle', 'A hexagon']],
+            ['a road sign with eight sides', 'An octagon', ['A hexagon', 'A pentagon', 'A square']],
+          ] as Array<[string, string, string[]]>).map(([thing, answer, wrong]) => [
+            `What shape is ${thing}?`,
+            answer,
+            wrong,
+          ]),
+          (answer) => `${answer} is the shape that matches.`,
+        ),
+        ...family(
+          'k2-compare-size',
+          ([
+            ['Which is longer: a bus or a pencil?', 'A bus', ['A pencil', 'A spoon', 'A key']],
+            ['Which is taller: a tree or a flower?', 'A tree', ['A flower', 'A bush', 'A mushroom']],
+            ['Which is heavier: a brick or a feather?', 'A brick', ['A feather', 'A leaf', 'A paper cup']],
+            ['Which holds more: a cup or a bucket?', 'A bucket', ['A cup', 'A spoon', 'A glass']],
+            ['Which is softer: a pillow or a rock?', 'A pillow', ['A rock', 'A brick', 'A table']],
+            ['Which is colder: an ice cube or a bowl of soup?', 'An ice cube', ['A bowl of soup', 'A slice of bread', 'A cup of tea']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the one that matches that clue.`,
+        ),
+        // Counting on and back without a symbol: the skill is sequencing, and
+        // the prompt never shows an expression the band rules would have to
+        // reason about.
+        ...family(
+          'k2-count-on',
+          ([
+            [4, 3],
+            [6, 2],
+            [5, 4],
+            [7, 2],
+            [3, 5],
+            [8, 2],
+            [2, 6],
+            [9, 1],
+          ] as Array<[number, number]>).map(([start, more]) => {
+            const answer = start + more
+            return [
+              `Start at ${start}. Count on ${more}. Where do you land?`,
+              String(answer),
+              [String(answer - 1), String(answer + 1), String(answer + 2)],
+            ]
+          }) as Array<[string, string, string[]]>,
+          (answer) => `Counting on gives ${answer}.`,
+        ),
+        ...family(
+          'k2-count-back',
+          ([
+            [9, 3],
+            [8, 2],
+            [10, 4],
+            [7, 3],
+            [6, 2],
+            [10, 1],
+            [5, 4],
+            [9, 5],
+          ] as Array<[number, number]>).map(([start, back]) => {
+            const answer = start - back
+            return [
+              `Start at ${start}. Count back ${back}. Where do you land?`,
+              String(answer),
+              [String(answer + 1), String(answer + 2), String(Math.max(0, answer - 1))],
+            ]
+          }) as Array<[string, string, string[]]>,
+          (answer) => `Counting back gives ${answer}.`,
+        ),
+        ...family(
+          'k2-number-line',
+          ([
+            ['3, 4, ___, 6', '5'],
+            ['7, 8, ___, 10', '9'],
+            ['11, 12, ___, 14', '13'],
+            ['1, 2, ___, 4', '3'],
+            ['14, 15, ___, 17', '16'],
+            ['8, 9, ___, 11', '10'],
+          ] as Array<[string, string]>).map(([run, answer]) => [
+            `Which number fills the gap: ${run}?`,
+            answer,
+            [String(Number(answer) - 1), String(Number(answer) + 1), String(Number(answer) + 2)],
+          ]),
+          (answer) => `The numbers step by one, so the gap holds ${answer}.`,
         ),
       ]
 
@@ -316,6 +525,103 @@ export function k2Depth(subject: SubjectId): Draft[] {
           ]),
           () => 'Heavy, solid things usually sink; light, airy things float.',
         ),
+        // More K-2 science, each family a different idea: magnetism, light and
+        // shadow, melting and freezing, body coverings, how animals move,
+        // science tools, weather signs and where materials come from.
+        ...family(
+          'k2-magnet',
+          ([
+            ['A magnet is placed near a paper clip. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a steel nail. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a metal spoon. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a coin. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a key. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a leaf. What happens?', 'Nothing happens', ['It sticks to the magnet', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a plastic cup. What happens?', 'Nothing happens', ['It sticks to the magnet', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a rubber band. What happens?', 'Nothing happens', ['It sticks to the magnet', 'It gets hot', 'It melts']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} — metal is pulled by a magnet, and plastic, rubber and leaves are not.`,
+        ),
+        ...family(
+          'k2-light',
+          ([
+            ['What forms when something blocks the light?', 'A shadow', ['A sound', 'A smell', 'A breeze']],
+            ['What do you need to make a shadow?', 'A light and something to block it', ['Only a wall', 'Only water', 'Only noise']],
+            ['What happens to a shadow when you turn off the light?', 'It goes away', ['It gets darker', 'It turns blue', 'It gets louder']],
+            ['What do we call the light that comes from the sun?', 'Sunlight', ['Moonlight', 'A shadow', 'A breeze']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the light idea here.`,
+        ),
+        ...family(
+          'k2-melt-freeze',
+          ([
+            ['What happens to an ice cube left in the sun?', 'It melts', ['It freezes', 'It grows', 'It turns to stone']],
+            ['What happens to water left in a freezer?', 'It freezes', ['It melts', 'It boils', 'It disappears']],
+            ['What happens to a puddle on a hot day?', 'It dries up', ['It freezes', 'It grows', 'It turns to sand']],
+            ['What happens to chocolate held in a warm hand?', 'It melts', ['It freezes', 'It grows', 'It turns white']],
+            ['What do we get when ice melts?', 'Water', ['Sand', 'Steam', 'Wood']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} — heat melts and cold freezes.`,
+        ),
+        ...family(
+          'k2-animal-cover',
+          ([
+            ['What covers the body of a fish?', 'Scales', ['Fur', 'Feathers', 'A shell']],
+            ['What covers the body of a bird?', 'Feathers', ['Scales', 'Fur', 'A shell']],
+            ['What covers the body of a dog?', 'Fur', ['Scales', 'Feathers', 'A shell']],
+            ['What covers the body of a turtle?', 'A shell', ['Fur', 'Feathers', 'Scales']],
+            ['What covers the skin of a frog?', 'Smooth, wet skin', ['Fur', 'Feathers', 'A shell']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is what that animal wears.`,
+        ),
+        ...family(
+          'k2-animal-move',
+          ([
+            ['How does a rabbit get around?', 'It hops', ['It swims', 'It slithers', 'It flies']],
+            ['How does a fish get around?', 'It swims', ['It hops', 'It slithers', 'It flies']],
+            ['How does a snake get around?', 'It slithers', ['It hops', 'It swims', 'It flies']],
+            ['How does a bird cross the sky?', 'It flies', ['It hops', 'It swims', 'It slithers']],
+            ['How does a horse run fast?', 'It gallops', ['It swims', 'It slithers', 'It flies']],
+            ['How does a worm get around?', 'It crawls', ['It hops', 'It flies', 'It gallops']],
+            ['How does a kangaroo get around?', 'It hops', ['It swims', 'It crawls', 'It flies']],
+            ['How does a duck move on water?', 'It paddles', ['It gallops', 'It slithers', 'It crawls']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is how that animal moves.`,
+        ),
+        ...family(
+          'k2-tool',
+          ([
+            ['Which tool helps you look at something very small?', 'A magnifier', ['A telescope', 'A ruler', 'A magnet']],
+            ['Which tool helps you see far-away stars?', 'A telescope', ['A magnifier', 'A ruler', 'A magnet']],
+            ['Which tool tells you how warm the air is?', 'A thermometer', ['A magnifier', 'A ruler', 'A magnet']],
+            ['Which tool would you use to pick up a nail?', 'A magnet', ['A magnifier', 'A ruler', 'A telescope']],
+            ['Which tool helps a doctor hear a heartbeat?', 'A stethoscope', ['A magnifier', 'A ruler', 'A telescope']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the tool for that job.`,
+        ),
+        ...family(
+          'k2-weather-sign',
+          ([
+            ['Dark clouds and strong wind often mean…', 'Rain is coming', ['The sun is out', 'It is summer', 'The wind stopped']],
+            ['What falls from clouds when the air is very cold?', 'Snow', ['Sand', 'Leaves', 'Stones']],
+            ['What do we call water falling from the sky?', 'Rain', ['Snow', 'Wind', 'Fog']],
+            ['What do we see in the sky after rain and sun?', 'A rainbow', ['A shadow', 'A cloud of dust', 'A star']],
+            ['What do we call a day with a lot of wind?', 'A windy day', ['A rainy day', 'A sunny day', 'A snowy day']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the weather clue.`,
+        ),
+        ...family(
+          'k2-material-origin',
+          ([
+            ['Which one comes from a tree?', 'Wood', ['Glass', 'Plastic', 'Steel']],
+            ['Which one comes from a sheep?', 'Wool', ['Wood', 'Glass', 'Steel']],
+            ['Which one comes from a cow?', 'Milk', ['Wood', 'Glass', 'Steel']],
+            ['Which one comes from a bee?', 'Honey', ['Wood', 'Glass', 'Steel']],
+            ['Which one comes from a hen?', 'Eggs', ['Wood', 'Glass', 'Steel']],
+            ['Which one is made from sand?', 'Glass', ['Wool', 'Milk', 'Honey']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} comes from there.`,
+        ),
       ]
 
     case 'social':
@@ -388,6 +694,111 @@ export function k2Depth(subject: SubjectId): Draft[] {
           ],
           (answer) => `${answer} is the map idea here.`,
         ),
+        // K-2 social studies with a real spread: the tools of a job, goods and
+        // services, the days and months, town and country, then and now, road
+        // signs, voting and map directions.
+        ...family(
+          'k2-job-tool',
+          ([
+            ['Which tool does a firefighter need?', 'A hose', ['A whisk', 'A ruler', 'A stapler']],
+            ['Which tool does a carpenter need?', 'A saw', ['A hose', 'A whisk', 'A ruler']],
+            ['Which tool does a painter need?', 'A brush', ['A saw', 'A hose', 'A stapler']],
+            ['Which tool does a cook need?', 'A pan', ['A saw', 'A brush', 'A ruler']],
+            ['Which tool does a gardener need?', 'A shovel', ['A whisk', 'A ruler', 'A stapler']],
+            ['Which tool does a teacher need?', 'A book', ['A saw', 'A hose', 'A shovel']],
+            ['Which tool does a dentist need?', 'A small mirror', ['A saw', 'A hose', 'A brush']],
+            ['Which tool does a mail carrier need?', 'A bag', ['A whisk', 'A pan', 'A ruler']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the tool for that job.`,
+        ),
+        ...family(
+          'k2-goods-service',
+          ([
+            ['Is a haircut a good or a service?', 'A service', ['A good', 'A place', 'A rule']],
+            ['Is an apple a good or a service?', 'A good', ['A service', 'A place', 'A rule']],
+            ['Is a bus ride a good or a service?', 'A service', ['A good', 'A place', 'A rule']],
+            ['Is a book a good or a service?', 'A good', ['A service', 'A place', 'A rule']],
+            ['Is a doctor visit a good or a service?', 'A service', ['A good', 'A place', 'A rule']],
+            ['Is a pair of shoes a good or a service?', 'A good', ['A service', 'A place', 'A rule']],
+          ] as Array<[string, string, string[]]>),
+          () => `A good is a thing you can hold; a service is work someone does for you.`,
+        ),
+        ...family(
+          'k2-weekday',
+          DAYS.map((day, index) => {
+            const answer = DAYS[(index + 1) % DAYS.length]
+            return [
+              `Which day comes after ${day}?`,
+              answer,
+              DAYS.filter((other) => other !== day && other !== answer).slice(0, 3),
+            ]
+          }) as Array<[string, string, string[]]>,
+          (answer) => `${answer} comes next in the week.`,
+        ),
+        ...family(
+          'k2-month',
+          MONTHS.map((month, index) => {
+            const answer = MONTHS[(index + 1) % MONTHS.length]
+            return [
+              `Which month comes after ${month}?`,
+              answer,
+              MONTHS.filter((other) => other !== month && other !== answer).slice(0, 3),
+            ]
+          }) as Array<[string, string, string[]]>,
+          (answer) => `${answer} comes next in the year.`,
+        ),
+        ...family(
+          'k2-town',
+          ([
+            ['What do we call a place where many people live and work?', 'A city', ['A farm', 'A forest', 'A lake']],
+            ['What do we call land with farms and few buildings?', 'The countryside', ['A city', 'A harbor', 'A highway']],
+            ['What do we call the area around your home?', 'Your neighborhood', ['Your classroom', 'Your suitcase', 'Your garden hose']],
+            ['Which one is found in a city?', 'A tall building', ['A corn field', 'A barn', 'A forest trail']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the community word here.`,
+        ),
+        ...family(
+          'k2-then-now',
+          ([
+            ['Long ago, people used candles for light. What do we use now?', 'Electric lights', ['Candles only', 'Torches only', 'Lanterns only']],
+            ['Long ago, people rode horses. What do most people ride now?', 'Cars', ['Horses only', 'Wagons only', 'Ox carts only']],
+            ['Long ago, people wrote with a quill. What do we use now?', 'Pencils and pens', ['Quills only', 'Chalk only', 'Charcoal only']],
+            ['Long ago, people washed clothes by hand. What do we use now?', 'A washing machine', ['A washboard only', 'A river stone only', 'A bucket only']],
+            ['Long ago, people sent letters. What do we use now to talk fast?', 'A phone', ['A letter only', 'A wagon only', 'A drum only']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is how we do that today.`,
+        ),
+        ...family(
+          'k2-sign',
+          ([
+            ['What does a red octagon sign tell you to do?', 'Stop', ['Go faster', 'Turn left', 'Park here']],
+            ['What does a green light tell you to do?', 'Go', ['Stop', 'Park here', 'Turn around']],
+            ['What does a red light tell you to do?', 'Stop', ['Go', 'Honk', 'Turn left']],
+            ['What does a yellow light tell you to do?', 'Slow down', ['Go faster', 'Park here', 'Turn around']],
+            ['Where do you look before crossing a street?', 'Both ways', ['Only left', 'Only right', 'Straight up']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the safe, correct move.`,
+        ),
+        ...family(
+          'k2-vote',
+          ([
+            ['A group must choose one snack. What is the fair way?', 'Vote on it', ['Let one person choose', 'Take the biggest', 'Skip the snack']],
+            ['What do we call a choice a whole group makes together?', 'A vote', ['A chore', 'A rule book', 'A snack']],
+            ['What happens after a class votes?', 'The most votes win', ['The tallest person wins', 'Nobody wins', 'The teacher picks at random']],
+            ['What should you do if your idea does not win the vote?', 'Accept it and help', ['Argue until you win', 'Leave the group', 'Refuse to take part']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} keeps the choice fair.`,
+        ),
+        ...family(
+          'k2-map-direction',
+          ([
+            ['Which direction is at the top of most maps?', 'North', ['South', 'East', 'West']],
+            ['Which direction is at the bottom of most maps?', 'South', ['North', 'East', 'West']],
+            ['Which direction is on the right of most maps?', 'East', ['North', 'South', 'West']],
+            ['Which direction is on the left of most maps?', 'West', ['North', 'South', 'East']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} sits there on a map.`,
+        ),
       ]
 
     case 'reading':
@@ -413,58 +824,152 @@ export function k2Depth(subject: SubjectId): Draft[] {
           ],
           (answer) => `“${answer}” is the mark for that job.`,
         ),
+        // Capital-letter questions cannot work in this bank: "Red", "red" and
+        // "RED" are the same choice to a reader, so the option check rightly
+        // drops them. These two families teach the same early-reading ground
+        // with options that really differ.
         ...family(
-          'k2-upper',
-          COLORS.map((color) => [
-            `Which word is written with a capital letter?`,
-            color.charAt(0).toUpperCase() + color.slice(1),
-            COLORS.filter((other) => other !== color).slice(0, 3),
+          'k2-alphabet',
+          ([
+            ['A', 'B', ['C', 'D', 'E']],
+            ['C', 'D', ['B', 'E', 'F']],
+            ['E', 'F', ['D', 'G', 'H']],
+            ['G', 'H', ['F', 'I', 'J']],
+            ['J', 'K', ['I', 'L', 'M']],
+            ['L', 'M', ['K', 'N', 'O']],
+            ['M', 'N', ['L', 'P', 'Q']],
+            ['P', 'Q', ['O', 'R', 'S']],
+            ['S', 'T', ['R', 'U', 'V']],
+            ['V', 'W', ['U', 'X', 'Y']],
+          ] as Array<[string, string, string[]]>).map(([letter, answer, wrong]) => [
+            `Which letter comes right after ${letter}?`,
+            answer,
+            wrong,
           ]),
-          (answer) => `“${answer}” starts with a capital.`,
+          (answer) => `The alphabet puts ${answer} next.`,
+        ),
+        ...family(
+          'k2-word-count',
+          ([
+            ['I like my dog.', '4'],
+            ['We can run fast.', '4'],
+            ['The sun is hot today.', '5'],
+            ['My name is Sam.', '4'],
+            ['I see a big red bus.', '6'],
+            ['Birds can fly.', '3'],
+          ] as Array<[string, string]>).map(([sentence, answer]) => [
+            `How many words are in this sentence: ${sentence}`,
+            answer,
+            [String(Number(answer) - 1), String(Number(answer) + 1), String(Number(answer) + 2)],
+          ]),
+          (answer) => `Count the words one at a time: there are ${answer}.`,
         ),
         ...family(
           'k2-plural',
-          [
-            ['cat', 'cats'],
-            ['dog', 'dogs'],
-            ['book', 'books'],
-            ['box', 'boxes'],
-            ['bus', 'buses'],
-            ['dish', 'dishes'],
-            ['baby', 'babies'],
-            ['leaf', 'leaves'],
-            ['mouse', 'mice'],
-            ['child', 'children'],
-          ].map(([one, many]) => [
+          // Wrong forms are spelled out rather than derived: "cat" + "s" is the
+          // answer, so a derived pool left only two wrong options and the row
+          // was dropped. Four genuinely different spellings keep every row.
+          ([
+            ['cat', 'cats', ['cates', 'catz', 'cat']],
+            ['dog', 'dogs', ['doges', 'dogz', 'dog']],
+            ['book', 'books', ['bookes', 'bookz', 'book']],
+            ['box', 'boxes', ['boxs', 'boxies', 'box']],
+            ['bus', 'buses', ['buss', 'busies', 'bus']],
+            ['dish', 'dishes', ['dishs', 'dishies', 'dish']],
+            ['baby', 'babies', ['babys', 'babyes', 'baby']],
+            ['leaf', 'leaves', ['leafs', 'leafies', 'leaf']],
+            ['mouse', 'mice', ['mouses', 'mices', 'mouse']],
+            ['child', 'children', ['childs', 'childes', 'child']],
+          ] as Array<[string, string, string[]]>).map(([one, many, wrong]) => [
             `What is the plural of “${one}”?`,
             many,
-            [`${one}s`, `${one}es`, `${one}`],
+            wrong,
           ]),
           (answer) => `More than one is “${answer}”.`,
         ),
         ...family(
           'k2-sight',
           [
-            ['the', 'the'],
-            ['and', 'and'],
-            ['said', 'said'],
-            ['you', 'you'],
-            ['was', 'was'],
-            ['they', 'they'],
-            ['have', 'have'],
-            ['from', 'from'],
-          ].map(([word]) => [
-            `Which word is spelled correctly?`,
-            word,
-            [`${word}e`, `${word.slice(0, -1)}`, `${word}${word.slice(-1)}`].filter((value) => value !== word),
-          ]),
-          (answer) => `“${answer}” is the correct spelling.`,
+            ['I ___ hello to my friend.', 'said', ['sad', 'sand', 'seed']],
+            ['___ are my best friends.', 'They', ['Them', 'Their', 'Then']],
+            ['I ___ a red ball.', 'have', ['has', 'had', 'having']],
+            ['We came ___ the park.', 'from', ['for', 'form', 'far']],
+            ['___ moon is bright tonight.', 'The', ['A', 'An', 'Each']],
+            ['She ___ at school today.', 'was', ['were', 'be', 'been']],
+            ['Can ___ help me?', 'you', ['your', 'yours', 'yet']],
+            ['The cat licked ___ paws.', 'its', ['it’s', 'it', 'itself']],
+          ] as Array<[string, string, string[]]>,
+          (answer) => `“${answer}” is the word that fits.`,
         ),
       ]
 
     case 'health':
       return [
         ...family('k2-safety', SAFETY, (answer) => `${answer} is the safe choice.`),
+        // Health used to be the last lab whose K-2 band was mostly ranked work:
+        // a five-year-old could be asked what connects bone to bone. Health is
+        // now hand-banded only, and these families carry that band.
+        ...family(
+          'k2-germs',
+          ([
+            ['What should you do when you sneeze?', 'Sneeze into your elbow', ['Sneeze on your hands', 'Sneeze into a cup', 'Hold your breath']],
+            ['Why do we cover a cough?', 'To keep germs from spreading', ['To stay warm', 'To be polite only', 'To hide our voice']],
+            ['What should you do with a used tissue?', 'Put it in the bin', ['Keep it in your pocket', 'Put it on the table', 'Give it to a friend']],
+            ['When should you wash your hands?', 'Before eating and after the toilet', ['Only in the morning', 'Once a week', 'Only after art']],
+            ['What should you use to dry your hands?', 'A clean towel', ['Your shirt', 'A friend’s hands', 'The floor']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} — that is how germs stop spreading.`,
+        ),
+        ...family(
+          'k2-body-parts',
+          ([
+            ['Which body part helps you kick a ball?', 'Your legs', ['Your ears', 'Your hair', 'Your teeth']],
+            ['Which body part helps you clap?', 'Your hands', ['Your knees', 'Your nose', 'Your toes']],
+            ['Which body part helps you smell toast?', 'Your nose', ['Your elbows', 'Your heels', 'Your shoulders']],
+            ['Which body part helps you chew an apple?', 'Your teeth', ['Your ears', 'Your knees', 'Your hair']],
+            ['Which body part helps you blink?', 'Your eyes', ['Your fingers', 'Your toes', 'Your tongue']],
+            ['Which body part helps you shrug?', 'Your shoulders', ['Your ankles', 'Your teeth', 'Your ears']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} do that job.`,
+        ),
+        ...family(
+          'k2-move',
+          ([
+            ['How does running help your body?', 'It makes your heart strong', ['It makes you taller', 'It stops your heart', 'It makes bones soft']],
+            ['What should you do before you run and play?', 'Warm up and stretch', ['Go straight to sleep', 'Eat a big meal', 'Hold your breath']],
+            ['How much active play do most children need in a day?', 'About an hour', ['About one minute', 'None at all', 'Only at weekends']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the healthy answer about movement.`,
+        ),
+        ...family(
+          'k2-first-aid',
+          ([
+            ['What should you do with a small cut?', 'Wash it and cover it', ['Rub dirt on it', 'Ignore it all day', 'Cover it with a sock']],
+            ['Who should you tell if someone is badly hurt?', 'A grown-up', ['A baby', 'Nobody', 'A pet']],
+            ['What should you do if you touch something hot?', 'Tell a grown-up right away', ['Hold it tighter', 'Hide your hand', 'Keep playing']],
+            ['What should you do if you feel dizzy?', 'Sit down and tell a grown-up', ['Run faster', 'Stand on one foot', 'Skip lunch']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the safe first step.`,
+        ),
+        ...family(
+          'k2-sun',
+          ([
+            ['What should you put on your skin in strong sun?', 'Sunscreen', ['Butter', 'Soap only', 'Glue']],
+            ['What should you drink on a hot day?', 'Water', ['Soda', 'Ice cream', 'Candy']],
+            ['What should you wear in strong sun?', 'A hat and sunglasses', ['A wool scarf', 'A raincoat', 'Nothing']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} protects you in the sun.`,
+        ),
+        ...family(
+          'k2-food-choice',
+          ([
+            ['Which is a healthy snack?', 'An apple', ['A candy bar', 'A soda', 'A cookie']],
+            ['Which drink is best for your teeth?', 'Water', ['Soda', 'Juice with sugar', 'Sweet tea']],
+            ['Which is a healthy breakfast?', 'Oatmeal and fruit', ['Cake and soda', 'Candy only', 'Chips']],
+            ['Which one is a sometimes food?', 'Cake', ['Carrots', 'Milk', 'Rice']],
+          ] as Array<[string, string, string[]]>),
+          (answer) => `${answer} is the right choice there.`,
+        ),
         ...family(
           'k2-feelings',
           [

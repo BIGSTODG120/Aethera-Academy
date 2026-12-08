@@ -15,6 +15,7 @@
     "verify:bank": "bun run scripts/verify-bank.ts",
     "audit:bank": "bun run scripts/audit-bank.ts",
     "audit:bands": "bun run scripts/audit-bands.ts",
+    "audit:k2": "bun run scripts/audit-k2.ts",
     "check:trace": "python scripts/check-trace-add.py",
     "time:mission": "python scripts/time-first-mission.py",
     "replay:games": "python scripts/replay-games.py",
@@ -22,7 +23,8 @@
     "replay:cta": "python scripts/replay-cta.py",
     "replay:restore": "python scripts/replay-restore.py",
     "replay:labs": "python scripts/replay-labs.py",
-    "replay:review": "python scripts/replay-review.py"
+    "replay:review": "python scripts/replay-review.py",
+    "replay:curriculum": "python scripts/replay-curriculum.py"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

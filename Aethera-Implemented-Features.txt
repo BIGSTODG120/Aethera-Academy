@@ -376,6 +376,49 @@ three bands (AI patterns, music meter, trade cut lists and others). That list is
 printed by audit:bands and written to docs/band-audit.md every run; a family in
 all four bands now fails the audit.
 
+--------------------------------------------------------------------------
+9. K-2 DEPTH AND THE CURRICULUM MAP (this pass)
+--------------------------------------------------------------------------
+DEPTH. The K-2 pools were deeper in name than in content. Math held 123
+questions across 14 skills, science 77 across 19, social 60 across 10, and
+health was still mostly ranked grade-4 work behind a K-2 label: a five-year-old
+could be asked what connects bone to bone at a joint.
+
+K-2 now holds 1,225 questions across 144 skill rows in the nine labs that open
+at that band:
+  - math 215 questions / 27 skills (was 123 / 14). Ten new hand-written
+    families: number words, counting dots, ordering three numbers, odd-one-out,
+    even and odd, real-world shapes, attribute comparison, counting on, counting
+    back and a missing number on a line.
+  - science 123 / 24 (was 77 / 19): magnetism, light and shadow, melting and
+    freezing, body coverings, how animals move, science tools, weather signs and
+    where materials come from.
+  - social studies 115 / 17 (was 60 / 10): the tools of a job, goods versus
+    services, days of the week, months, town and country, then and now, road
+    signs, voting and map directions.
+  - health 50 / 11, all hand-banded. Health joined the hand-banded-only set, so
+    its ranked grade-4 questions are labelled 3-5 instead of K-2.
+Three hand-written families were silently shipping as nothing: the capital-
+letter family offered four case-variants of one word (Red/red/RED/rED), which
+the duplicate-option check correctly dropped, and the plural and pattern
+families derived their wrong options from the answer, leaving two choices
+instead of four. They are replaced or spelled out, and a test now fails if any
+K-2 family collapses to a single question.
+
+CURRICULUM MAP. /curriculum (src/app/pages/Curriculum.tsx, linked from Home and
+Services) shows, for each of the four bands, every lab that opens there with the
+skills it teaches and the question count behind each one. The counts are read
+from the lab pools a mission draws on (src/app/academy/coverage.ts), never typed
+in, and a test fails if the map and a pool disagree. scripts/audit-k2.ts walks
+every K-2 question in every pool, then deals a mission from each lab and fails
+if any dealt question leaves the band. scripts/replay-curriculum.py drives the
+real page: four bands, both links, and ten questions in each of the nine K-2
+labs, checking the on-screen band label and the K-2 rules from the DOM.
+
+After this pass: 0 band-rule violations, no thin pools, template families in
+three bands down from 10 to 9, axe-core clean on the new page at 1440 px and at
+200% zoom, and 188 tests across 20 files.
+
 PERFORMANCE. A first mission used to build all fourteen labs and assemble all
 20,000 questions before drawing a card. The bank now builds one lab's pool and
 one lab's band map on demand. Measured with scripts/time-first-mission.py on the

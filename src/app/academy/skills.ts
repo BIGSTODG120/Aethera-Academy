@@ -66,6 +66,13 @@ const LABELS: Record<string, string> = {
   'e-ordn': 'ordinal numbers',
   'e-shape': 'shapes',
   'e-coin': 'coins',
+  'e-coinn': 'coin values',
+  'k2-plural': 'plurals (K–2)',
+  'k2-more': 'one more (K–2)',
+  'k2-less': 'one less (K–2)',
+  'k2-half': 'halves (K–2)',
+  'k2-skip2': 'skip counting (K–2)',
+  'k2-facts': 'number facts (K–2)',
   'e-time': 'time on a clock',
   'e-story': 'one-step stories',
 
@@ -91,6 +98,7 @@ const LABELS: Record<string, string> = {
   stype: 'sentence types',
   infer: 'inference',
   tone: 'tone',
+  frag: 'complete sentences',
 
   // Science
   spd: 'speed',

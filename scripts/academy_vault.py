@@ -11,3 +11,11 @@ SEED = """localStorage.setItem('aethera-academy/v5', JSON.stringify({
   activeId: 'l1',
   voice: { autoRead: false },
 }))"""
+
+# The youngest band, for the checks that promise a five-year-old readable work.
+SEED_K2 = """localStorage.setItem('aethera-academy/v5', JSON.stringify({
+  version: 5,
+  learners: [{ id: 'l1', profile: { explorer: 'Sam', ageBand: 'K-2', stateCode: 'US', createdAt: 1 } }],
+  activeId: 'l1',
+  voice: { autoRead: false },
+}))"""
