@@ -320,3 +320,21 @@
     break-inside: avoid;
   }
 }
+
+/* Movement is decoration. A reader who asks the system for less of it gets
+   none of ours: no bounce, no page slide, no hover lift. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .page-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

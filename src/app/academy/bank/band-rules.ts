@@ -148,6 +148,33 @@ export function violationFor(question: BankQuestion, band: QuestionBand): string
   return null
 }
 
+// A band can be too old for a template. Ranking alone cannot fix this: with
+// hundreds of state-capital items in the bank, the same question shape still
+// sorts into 9-12 and high school gets grade-3 trivia. A ceiling is the highest
+// band a template may reach.
+interface Ceiling {
+  match: RegExp
+  ceiling: QuestionBand
+  subjects?: BankQuestion['subject'][]
+}
+
+const CEILINGS: Ceiling[] = [
+  { match: /\bcapital of\b|state capital|postal abbreviation/i, ceiling: '3-5', subjects: ['social'] },
+  { match: /how many (beats|breaths)\b/i, ceiling: '6-8', subjects: ['health'] },
+  { match: /\bwater\b/i, ceiling: '6-8', subjects: ['health'] },
+  { match: /\bsleep\b/i, ceiling: '6-8', subjects: ['health'] },
+  { match: /\b(travels|covers|runs|drives|walks)\b.*\b(cm|m|km)\b.*\b(second|minute|hour)/i, ceiling: '6-8', subjects: ['science'] },
+  { match: /^what sound does a \w+ make/i, ceiling: 'K-2', subjects: ['science'] },
+]
+
+export function bandCeiling(question: BankQuestion): QuestionBand {
+  for (const row of CEILINGS) {
+    if (row.subjects && !row.subjects.includes(question.subject)) continue
+    if (row.match.test(question.prompt)) return row.ceiling
+  }
+  return '9-12'
+}
+
 /**
  * Raise a question until its band is defensible. Questions are never lowered:
  * a question that is fine for K-2 may also be fine higher up, and lowering it

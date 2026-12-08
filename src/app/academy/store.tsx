@@ -127,6 +127,12 @@ interface Vault {
 
 /** The active learner plus the device-wide settings. */
 export interface AcademyData extends Omit<Learner, 'id' | 'profile'> {
+  /**
+   * The active learner's stable id, written into an exported record so a
+   * restore can put the history back on the same child instead of matching on
+   * a display name two children might share.
+   */
+  id?: string
   /** Null until a learner exists, so the guard can send a new device to onboarding. */
   profile: Profile | null
   version: 5
@@ -345,6 +351,23 @@ function coerceLearner(raw: unknown): Learner | null {
   }
 }
 
+/** A parsed record plus whether the file itself carried a stable learner id. */
+export interface ParsedRecord {
+  learner: Learner
+  /** False for records saved before ids were written into the file. */
+  hadId: boolean
+}
+
+function parsedRecord(raw: unknown): ParsedRecord | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const value = raw as { version?: unknown; id?: unknown; profile?: { explorer?: unknown } | null }
+  if (value.version !== 5) return null
+  if (!value.profile || typeof value.profile.explorer !== 'string' || !value.profile.explorer.trim()) return null
+  const learner = coerceLearner(raw)
+  if (!learner) return null
+  return { learner, hadId: typeof value.id === 'string' && value.id.trim().length > 0 }
+}
+
 /**
  * A record saved by the parent corner's JSON button is the active learner's
  * data object rather than a whole vault. Restoring it goes through the same
@@ -354,11 +377,54 @@ function coerceLearner(raw: unknown): Learner | null {
  * of being half-imported.
  */
 export function learnerFromRecord(raw: unknown): Learner | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-  const value = raw as { version?: unknown; profile?: { explorer?: unknown } | null }
-  if (value.version !== 5) return null
-  if (!value.profile || typeof value.profile.explorer !== 'string' || !value.profile.explorer.trim()) return null
-  return coerceLearner(raw)
+  return parsedRecord(raw)?.learner ?? null
+}
+
+/** One learner written as a record file, carrying its stable id. */
+export function recordFileFor(learner: Learner): Record<string, unknown> {
+  return { version: 5, ...learner }
+}
+
+/**
+ * Every learner on the device in one file. The set is a wrapper around the same
+ * single-record objects, so any record pulled out of it still loads through
+ * learnerFromRecord on its own.
+ */
+export function recordSetFileFor(learners: Learner[]): Record<string, unknown> {
+  return {
+    version: 5,
+    kind: 'aethera-record-set',
+    exportedAt: new Date().toISOString(),
+    records: learners.map(recordFileFor),
+  }
+}
+
+/**
+ * Read either a single record or a whole-device set. A record without an id is
+ * remembered as such, because identity matching must not treat the id this
+ * build made up for an old file as if the file had named it.
+ */
+export function recordsFromFile(raw: unknown): ParsedRecord[] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return []
+  const value = raw as { version?: unknown; records?: unknown }
+  if (value.version !== 5) return []
+  if (Array.isArray(value.records)) {
+    return value.records.map(parsedRecord).filter((entry): entry is ParsedRecord => !!entry)
+  }
+  const single = parsedRecord(raw)
+  return single ? [single] : []
+}
+
+/**
+ * Which learner on this device a record replaces, if any. A record that names
+ * an id is that child, full stop: two children called Sam keep their own
+ * records because their ids differ. Only an older record with no id falls back
+ * to the display name, which is all those files ever carried.
+ */
+export function matchExisting(record: ParsedRecord, learners: Learner[]): Learner | null {
+  if (record.hadId) return learners.find((item) => item.id === record.learner.id) ?? null
+  const name = record.learner.profile.explorer.trim().toLowerCase()
+  return learners.find((item) => item.profile.explorer.trim().toLowerCase() === name) ?? null
 }
 
 /** A parsed learner list plus the settings stored beside it. */
@@ -488,7 +554,7 @@ interface AcademyContextValue {
   addLearner: (profile: NewLearner) => void
   switchLearner: (id: string) => void
   removeLearner: (id: string) => void
-  /** Load an exported record in, replacing the learner with that name or adding one. */
+  /** Load an exported record in, replacing the learner the caller matched or adding one. */
   restoreLearner: (learner: Learner, replaceId: string | null) => void
   recordAnswer: (question: Question, correct: boolean, picked?: string) => void
   finishSession: (
@@ -808,6 +874,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       }
     return {
       version: 5,
+      id: active.id,
       profile: active.profile,
       xp: active.xp,
       streak: active.streak,

@@ -42,6 +42,7 @@ import {
 } from '../academy/store'
 import { BUILD_PROJECTS } from '../academy/projects'
 import { Button, buttonClass, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
+import { ExportAll } from '../components/ExportAll'
 import { RestoreRecord } from '../components/RestoreRecord'
 import { useMusic } from '../components/MusicProvider'
 import { useVoice } from '../components/VoiceProvider'
@@ -148,7 +149,11 @@ export function Parent() {
               }
             }}
           >
+            <label htmlFor="parent-pin" className="sr-only">
+              Parent PIN
+            </label>
             <Input
+              id="parent-pin"
               value={pin}
               onChange={(event) => {
                 setPinInput(event.target.value.replace(/\D/g, '').slice(0, 4))
@@ -160,7 +165,11 @@ export function Parent() {
               aria-label="Parent PIN"
               className={cx('h-14 text-center text-[26px] tracking-[0.5em]', error && 'border-berry shadow-[3px_3px_0_var(--color-berry)]')}
             />
-            {error && <p className="text-[12px] font-bold text-clay-deep">That PIN does not match.</p>}
+            {error && (
+              <p role="alert" className="text-[12px] font-bold text-clay-deep">
+                That PIN does not match.
+              </p>
+            )}
             <Button type="submit" variant="ink" size="lg" disabled={pin.length < 4}>
               Unlock
             </Button>
@@ -971,6 +980,7 @@ export function Parent() {
 
           <Patch flat className="p-5">
             <SectionTitle>This device</SectionTitle>
+              <ExportAll />
             <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-ink-soft">
               Progress lives in this browser only — no account, no ads, nothing uploaded. The CSV and JSON buttons save the active learner's record, and a saved JSON file can be loaded back below — or from the welcome screen — if this browser is cleared or a child moves to another device.
             </p>

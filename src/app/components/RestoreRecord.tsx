@@ -1,25 +1,37 @@
 import { Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 
-import { learnerFromRecord, useAcademy, type Learner } from '../academy/store'
+import { matchExisting, recordsFromFile, useAcademy, type Learner, type ParsedRecord } from '../academy/store'
 import { Button } from './ui'
+
+interface Target {
+  record: ParsedRecord
+  /** The learner on this device this record replaces, if any. */
+  replace: Learner | null
+}
+
+function targetFor(record: ParsedRecord, learners: Learner[]): Target {
+  return { record, replace: matchExisting(record, learners) }
+}
+
+function describe(target: Target) {
+  if (target.replace) return `Replaces ${target.replace.profile.explorer}'s record on this device.`
+  if (target.record.hadId) return 'Joins this device as a new learner.'
+  // Only files saved before ids were written into them reach this branch.
+  return 'Joins this device as a new learner — this older file carries no id to match.'
+}
 
 /**
  * Load a record saved by the parent corner's JSON button back onto this
- * device. The file names a child, so a restored record joins as a new learner
- * or replaces the learner already using that name — never a different one.
+ * device. A record matches the learner with the same stable id, which is how
+ * two children called Sam keep separate histories; a file saved before ids
+ * existed falls back to the exact display name.
  */
 export function RestoreRecord() {
   const { learners, restoreLearner } = useAcademy()
   const file = useRef<HTMLInputElement>(null)
-  const [record, setRecord] = useState<Learner | null>(null)
+  const [targets, setTargets] = useState<Target[] | null>(null)
   const [note, setNote] = useState('')
-
-  const matching = record
-    ? (learners.find(
-        (item) => item.profile.explorer.trim().toLowerCase() === record.profile.explorer.trim().toLowerCase(),
-      ) ?? null)
-    : null
 
   async function read(input: HTMLInputElement) {
     const chosen = input.files?.[0]
@@ -28,20 +40,34 @@ export function RestoreRecord() {
     if (!chosen) return
     setNote('')
     try {
-      const parsed = learnerFromRecord(JSON.parse(await chosen.text()))
-      setRecord(parsed)
-      if (!parsed) setNote('That file is not an Aethera record. Use the JSON file the parent corner saved.')
+      const parsed = recordsFromFile(JSON.parse(await chosen.text()))
+      setTargets(parsed.length ? parsed.map((record) => targetFor(record, learners)) : null)
+      if (!parsed.length) setNote('That file is not an Aethera record. Use the JSON file the parent corner saved.')
     } catch {
-      setRecord(null)
+      setTargets(null)
       setNote('That file could not be read as JSON.')
     }
+  }
+
+  function restoreAll() {
+    if (!targets?.length) return
+    for (const target of targets) restoreLearner(target.record.learner, target.replace?.id ?? null)
+    const names = targets.map((target) => target.record.learner.profile.explorer)
+    const answers = targets.reduce((sum, target) => sum + target.record.learner.answers.length, 0)
+    setNote(
+      names.length === 1
+        ? `${names[0]}'s record restored: ${answers} answers.`
+        : `${names.length} records restored: ${names.join(', ')}. ${answers} answers in all.`,
+    )
+    setTargets(null)
   }
 
   return (
     <div className="rounded-[12px] border-2 border-dashed border-ink/25 bg-paper/60 p-3">
       <p className="text-[12.5px] font-extrabold">Restore a saved record</p>
       <p className="mt-1 text-[11.5px] font-semibold leading-relaxed text-ink-soft">
-        Load a JSON record back after this browser is cleared, or onto another device.
+        Load a JSON record back after this browser is cleared, or onto another device. A whole-device file restores
+        every child in it.
       </p>
       <input
         ref={file}
@@ -58,31 +84,26 @@ export function RestoreRecord() {
         </Button>
       </div>
 
-      {record && (
+      {targets && (
         <div className="mt-2.5 rounded-[10px] border-2 border-ink bg-card p-2.5">
           <p className="text-[12px] font-extrabold leading-snug">
-            Restore {record.profile.explorer}? {record.answers.length} answers · {record.xp} XP
+            {targets.length === 1
+              ? `Restore ${targets[0].record.learner.profile.explorer}? ${targets[0].record.learner.answers.length} answers · ${targets[0].record.learner.xp} XP`
+              : `Restore ${targets.length} records?`}
           </p>
-          <p className="mt-0.5 text-[11px] font-semibold text-ink-soft">
-            {matching
-              ? `Replaces ${matching.profile.explorer}'s record on this device.`
-              : 'Joins this device as a new learner.'}
-          </p>
+          <ul className="mt-1.5 space-y-1">
+            {targets.map((target) => (
+              <li key={`${target.record.learner.id}-${target.record.learner.profile.explorer}`} className="text-[11px] font-semibold text-ink-soft">
+                <span className="font-extrabold text-ink">{target.record.learner.profile.explorer}</span> ·{' '}
+                {target.record.learner.answers.length} answers · {target.record.learner.xp} XP — {describe(target)}
+              </li>
+            ))}
+          </ul>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="lime"
-              onClick={() => {
-                restoreLearner(record, matching?.id ?? null)
-                setNote(
-                  `${record.profile.explorer}'s record restored: ${record.answers.length} answers, ${record.xp} XP.`,
-                )
-                setRecord(null)
-              }}
-            >
-              Restore
+            <Button size="sm" variant="lime" onClick={restoreAll}>
+              {targets.length === 1 ? 'Restore' : `Restore ${targets.length} records`}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setRecord(null)}>
+            <Button size="sm" variant="ghost" onClick={() => setTargets(null)}>
               Cancel
             </Button>
           </div>

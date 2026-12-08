@@ -17,9 +17,12 @@ const SHAPES: [string, number][] = [
 export function earlyMath(): Draft[] {
   const out: Draft[] = []
 
-  // Addition within 20.
-  for (let a = 1; a <= 10; a += 1) {
-    for (let b = 1; b + a <= 20; b += 1) {
+  // Addition within 10. The band rule is firm: K-2 arithmetic stays inside
+  // ten, because the band includes kindergarten. Sums to 20 used to be
+  // generated here and then ranked up into 3-5 as "1 + 13", which is neither
+  // kindergarten work nor grade-4 work.
+  for (let a = 1; a <= 9; a += 1) {
+    for (let b = 1; b + a <= 10; b += 1) {
       out.push({
         ...numeric(`e-add:${a}:${b}`, `What is ${a} + ${b}?`, a + b, [1, -1, 2], `${a} + ${b} = ${a + b}. Start at ${a} and count on ${b} more.`),
         band: BAND,
@@ -27,8 +30,8 @@ export function earlyMath(): Draft[] {
     }
   }
 
-  // Subtraction without going below zero.
-  for (let a = 2; a <= 20; a += 1) {
+  // Subtraction without going below zero, inside ten.
+  for (let a = 2; a <= 10; a += 1) {
     for (let b = 1; b < a; b += 1) {
       out.push({
         ...numeric(`e-sub:${a}:${b}`, `What is ${a} − ${b}?`, a - b, [1, -1, 2], `${a} − ${b} = ${a - b}. Start at ${a} and count back ${b}.`),
@@ -41,7 +44,9 @@ export function earlyMath(): Draft[] {
   for (let n = 1; n <= 10; n += 1) {
     out.push({ ...numeric(`e-double:${n}`, `What is double ${n}?`, n * 2, [1, -1, 2], `Double ${n} is ${n} + ${n} = ${n * 2}.`), band: BAND })
   }
-  for (let n = 1; n <= 12; n += 1) {
+  // Tens stay inside the band's number range; "how many tens make 70" is
+  // grade-1 place value, not something K-2's own rules allow.
+  for (let n = 1; n <= 2; n += 1) {
     out.push({ ...numeric(`e-ten:${n}`, `How many tens make ${n * 10}?`, n, [1, -1, 2], `${n} tens make ${n * 10}.`), band: BAND })
   }
 

@@ -327,7 +327,7 @@ export function Home() {
         ].map((tile) => (
           <div key={tile.label} className={cx('rounded-[14px] border-[2.5px] border-ink px-3 py-2.5 shadow-[3px_3px_0_var(--color-ink)]', tile.tone)}>
             <p className="text-[22px] font-black leading-none tabular-nums">{tile.value}</p>
-            <p className="mt-1 text-[10px] font-extrabold uppercase leading-tight tracking-[0.1em] opacity-80">{tile.label}</p>
+            <p className="mt-1 text-[10px] font-extrabold uppercase leading-tight tracking-[0.1em]">{tile.label}</p>
           </div>
         ))}
       </div>

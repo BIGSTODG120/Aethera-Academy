@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Layers, RotateCcw, X } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
 import { buildReviewQuest, computeRank, QUEST_LENGTH, subjectById, type Question } from '../academy/curriculum'
@@ -57,6 +57,15 @@ export function Review() {
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  // A new card reports itself: the prompt heading takes focus, so a keyboard
+  // user is never dropped onto <body> when the answer panel unmounts.
+  useEffect(() => {
+    if (index === 0) return
+    heading.current?.focus()
+  }, [index])
 
   const current = questions[index]
   const readId = current ? `review-${current.id}` : 'review-empty'
@@ -274,9 +283,21 @@ export function Review() {
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">
             {current.standardLabel}
           </p>
-          <h1 className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]"
+          >
             <ReadAlongText text={current.prompt} activeChar={promptChar} />
           </h1>
+
+          {/* Mounted for the whole card, so the verdict is announced when it
+              changes rather than only when a screen-reader user reaches it. */}
+          <p className="sr-only" role="status" aria-live="polite">
+            {answered
+              ? `${isCorrect ? 'Correct. Cleared from the queue.' : `Not quite. The answer is ${current.answer}. It stays in the queue.`} ${current.explanation}`
+              : ''}
+          </p>
 
           {voiceReady && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -303,8 +324,12 @@ export function Review() {
                 <button
                   key={option}
                   type="button"
-                  onClick={() => choose(option)}
-                  disabled={answered}
+                  onClick={() => {
+                    // Off after one pick, but never `disabled`: a disabled button
+                    // that holds focus drops the keyboard user onto <body>.
+                    if (!answered) choose(option)
+                  }}
+                  aria-disabled={answered}
                   className={cx(
                     'flex items-center gap-3 rounded-[14px] border-[2.5px] border-ink px-3.5 py-3 text-left text-[14.5px] font-bold leading-snug transition-[transform,background-color,box-shadow]',
                     state === 'idle' && 'bg-card shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-0.5 hover:bg-lime',

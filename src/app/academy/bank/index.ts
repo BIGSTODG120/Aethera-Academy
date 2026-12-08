@@ -3,7 +3,7 @@
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
 import { absoluteBand, assignBands, bandIndex, difficultyScore, type QuestionBand } from './difficulty'
-import { liftBand } from './band-rules'
+import { bandCeiling, liftBand } from './band-rules'
 import { buildEngineering } from './engineering'
 import { buildTrades } from './trades'
 import { buildDebate } from './debate'
@@ -41,6 +41,7 @@ import { advancedDebateExtra, earlyDebateExtra, middleDebateExtra, upperDebateEx
 import { buildScience } from './science'
 import { buildSocial } from './social'
 import { earlyDebate, earlyEngineering, earlyMoney, earlyScience, earlySocial } from './early-labs'
+import { k2Depth } from './k2-depth'
 
 export type { BankQuestion, SubjectId } from './core'
 
@@ -76,20 +77,22 @@ interface SubjectBuild {
 // Caps keep any one lab from swallowing the bank; total supply clears 20,000.
 const SUBJECT_BUILDS: SubjectBuild[] = [
   // Music takes 700 of the old math share so the total stays exactly 20,000.
-  { id: 'math', parts: [earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5900, xp: 60 },
-  { id: 'reading', parts: [advancedReading, middleReading, buildReading, advancedReadingExtra, middleReadingExtra, earlyReadingExtra], cap: 1750, xp: 65 },
-  { id: 'science', parts: [earlyScience, buildScience, scienceExtras, scienceExtras2], cap: 3600, xp: 65 },
-  { id: 'social', parts: [earlySocial, buildSocial], cap: 821, xp: 65 },
-  { id: 'health', parts: [buildHealth, healthExtras, healthExtras2], cap: 890, xp: 65 },
-  { id: 'money', parts: [earlyMoney, buildMoney, moneyExtras, moneyExtras2], cap: 2520, xp: 75 },
+  // Hand-written K-2 families come first for every lab that has them: a cap is
+  // a first-N cut, and the youngest band is the one that used to be starved.
+  { id: 'math', parts: [() => k2Depth('math'), earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5900, xp: 60 },
+  { id: 'reading', parts: [() => k2Depth('reading'), advancedReading, middleReading, buildReading, advancedReadingExtra, middleReadingExtra, earlyReadingExtra], cap: 1750, xp: 65 },
+  { id: 'science', parts: [() => k2Depth('science'), earlyScience, buildScience, scienceExtras, scienceExtras2], cap: 3600, xp: 65 },
+  { id: 'social', parts: [() => k2Depth('social'), earlySocial, buildSocial], cap: 821, xp: 65 },
+  { id: 'health', parts: [() => k2Depth('health'), buildHealth, healthExtras, healthExtras2], cap: 890, xp: 65 },
+  { id: 'money', parts: [() => k2Depth('money'), earlyMoney, buildMoney, moneyExtras, moneyExtras2], cap: 2520, xp: 75 },
   { id: 'cyber', parts: [buildCyber, earlyCyberExtra, middleCyberExtra, advancedCyberExtra], cap: 700, xp: 85 },
   { id: 'ai', parts: [buildAi], cap: 704, xp: 75 },
-  { id: 'engineering', parts: [earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1205, xp: 70 },
+  { id: 'engineering', parts: [() => k2Depth('engineering'), earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1205, xp: 70 },
   { id: 'trades', parts: [buildTrades, tradesExtras], cap: 950, xp: 70 },
   { id: 'debate', parts: [earlyDebate, buildDebate, debateExtras, earlyDebateExtra, middleDebateExtra, upperDebateExtra, advancedDebateExtra], cap: 1000, xp: 70 },
   { id: 'construction', parts: [constructionExtras, constructionExtras2], cap: 1000, xp: 75 },
   { id: 'logistics', parts: [logisticsExtras, logisticsExtras2], cap: 900, xp: 75 },
-  { id: 'music', parts: [buildMusic], cap: 900, xp: 60 },
+  { id: 'music', parts: [() => k2Depth('music'), buildMusic], cap: 900, xp: 60 },
 ]
 
 export const TARGET_TOTAL = 20_000
@@ -113,11 +116,24 @@ function* draftsOf(parts: Array<() => Draft[]>): Generator<Draft> {
   for (const part of parts) yield* part()
 }
 
+// Arithmetic that no band can use: "1 + 13" breaks the K-2 rule that
+// arithmetic stays inside 10, yet teaches nothing in 3-5 either. Ranking would
+// promote it, so it is dropped at the door rather than shipped as grade-4 work.
+// Multi-digit sums (120 + 235) are untouched: those are real 3-5 content.
+const SMALL_SUM = /^\s*What is (\d{1,2})\s*([+−-])\s*(\d{1,2})\?\s*$/
+function unplaceable(item: Draft, subject: SubjectId): boolean {
+  if (subject !== 'math') return false
+  const match = SMALL_SUM.exec(item.prompt)
+  if (!match) return false
+  return Math.max(Number(match[1]), Number(match[3])) <= 20
+}
+
 function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: number): BankQuestion[] {
   const seen = new Set<string>()
   const out: BankQuestion[] = []
   for (const item of drafts) {
     if (out.length >= cap) break
+    if (unplaceable(item, subject)) continue
     const key = normalise(item.prompt)
     if (seen.has(key)) continue
     if (!item.answer || item.distractors.length < 3) continue
@@ -158,11 +174,23 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
 // lab's band map is built for that lab alone.
 let poolsCache: Record<SubjectId, BankQuestion[]> | null = null
 
+// One lab at a time. A first mission opens one lab; building the other
+// thirteen generators (and then all 20,000 assembled questions) before it could
+// draw a single card was the whole first-question delay.
+const labPools = new Map<SubjectId, BankQuestion[]>()
+
+function labPool(subject: SubjectId): BankQuestion[] {
+  const cached = labPools.get(subject)
+  if (cached) return cached
+  const build = SUBJECT_BUILDS.find((entry) => entry.id === subject)
+  const pool = build ? prepare(build.id, draftsOf(build.parts), build.cap, build.xp) : []
+  labPools.set(subject, pool)
+  return pool
+}
+
 function pools(): Record<SubjectId, BankQuestion[]> {
   if (!poolsCache) {
-    poolsCache = Object.fromEntries(
-      SUBJECT_BUILDS.map((entry) => [entry.id, prepare(entry.id, draftsOf(entry.parts), entry.cap, entry.xp)]),
-    ) as Record<SubjectId, BankQuestion[]>
+    poolsCache = Object.fromEntries(SUBJECT_IDS.map((id) => [id, labPool(id)])) as Record<SubjectId, BankQuestion[]>
   }
   return poolsCache
 }
@@ -327,7 +355,7 @@ const bandMaps = new Map<SubjectId, Map<string, QuestionBand>>()
 function bandMapFor(subject: SubjectId): Map<string, QuestionBand> {
   const cached = bandMaps.get(subject)
   if (cached) return cached
-  const pool = questionBank().filter((question) => question.subject === subject)
+  const pool = labPool(subject)
   const ranked = assignBands(pool, scoreOf)
   const handBanded = HAND_BANDED_EARLY.has(subject)
   const closed = CLOSED_BEFORE_K2.has(subject)
@@ -351,6 +379,11 @@ function bandMapFor(subject: SubjectId): Map<string, QuestionBand> {
     } else {
       band = liftBand(question, rank)
     }
+    // A ceiling caps the band a template may reach: state capitals are grade-3
+    // work however many of them the bank holds, so ranking must not park them
+    // in high school.
+    const ceiling = bandCeiling(question)
+    if (bandIndex(band) > bandIndex(ceiling)) band = ceiling
     out.set(question.id, closed && band === 'K-2' ? liftBand(question, '3-5') : band)
   }
   bandMaps.set(subject, out)
@@ -365,15 +398,18 @@ export function bandOf(question: { id: string; subject: SubjectId }): QuestionBa
 let idSubject: Map<string, SubjectId> | null = null
 
 /**
- * Id lookups keep the old `QUESTION_BAND[id]` shape, and still never build a
- * lab's map until a question from that lab is read.
+ * Id lookups keep the old `QUESTION_BAND[id]` shape. The index is built from
+ * the lab pools rather than the assembled 20,000: a card can be dealt from a
+ * lab's pool before the full bank is ever assembled, and it still needs a band.
  */
 export const QUESTION_BAND: Record<string, QuestionBand> = new Proxy({} as Record<string, QuestionBand>, {
   get(_target, key) {
     if (typeof key !== 'string') return undefined
     if (!idSubject) {
       idSubject = new Map()
-      for (const question of questionBank()) idSubject.set(question.id, question.subject)
+      for (const id of SUBJECT_IDS) {
+        for (const question of labPool(id)) idSubject.set(question.id, question.subject)
+      }
     }
     const subject = idSubject.get(key)
     return subject ? bandMapFor(subject).get(key) : undefined
@@ -391,7 +427,7 @@ const orderCache = new Map<string, BankQuestion[]>()
  * path of every mission and every session block.
  */
 function ordering(subject: SubjectId, band?: QuestionBand): BankQuestion[] {
-  const pool = pools()[subject] ?? []
+  const pool = labPool(subject)
   if (!band) return pool
   const key = `${subject}|${band}`
   const cached = orderCache.get(key)
@@ -415,7 +451,7 @@ export function drawQuestions(
   exclude: string[] = [],
   band?: QuestionBand,
 ): BankQuestion[] {
-  const pool = pools()[subject] ?? []
+  const pool = labPool(subject)
   if (pool.length === 0) return []
   const blocked = new Set(exclude)
   const ordered = ordering(subject, band)

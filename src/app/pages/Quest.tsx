@@ -82,6 +82,7 @@ export function Quest() {
   const [done, setDone] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const startedAt = useRef(Date.now())
+  const heading = useRef<HTMLHeadingElement>(null)
 
   // Deal once, on mount, the way the useState initialiser used to, but in a
   // task of its own: passive effects run after the shell has painted, so the
@@ -116,6 +117,13 @@ export function Quest() {
     },
     [current, play, recordAnswer, selected],
   )
+
+  // A new question reports itself: the prompt heading takes focus, so the
+  // keyboard is never dropped onto <body> when the answer panel unmounts.
+  useEffect(() => {
+    if (index === 0) return
+    heading.current?.focus()
+  }, [index])
 
   const next = useCallback(() => {
     if (selected === null) return
@@ -375,7 +383,7 @@ export function Quest() {
             {subject.name}
             {focus ? ` · focus: ${skillLabel(subject.id, focus)}` : ''}
           </span>
-          <span className={cx('text-[10.5px] font-extrabold uppercase tracking-[0.1em] opacity-70', light && 'text-white')}>
+          <span className={cx('text-[10.5px] font-extrabold uppercase tracking-[0.1em]', light ? 'text-white' : 'opacity-70')}>
             +{current.xp} XP
           </span>
         </div>
@@ -384,9 +392,21 @@ export function Quest() {
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">
             Grade {band} · {current.standardLabel}
           </p>
-          <h1 className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="mt-3 text-[22px] font-black leading-[1.15] tracking-[-0.02em] sm:text-[26px]"
+          >
             <ReadAlongText text={current.prompt} activeChar={promptChar} />
           </h1>
+
+          {/* The verdict is written into a live region that stays mounted, so a
+              screen reader hears it when it appears instead of only on focus. */}
+          <p className="sr-only" role="status" aria-live="polite">
+            {answered
+              ? `${isCorrect ? 'Correct.' : `Not quite. The answer is ${current.answer}.`} ${current.explanation}`
+              : ''}
+          </p>
 
           {voiceReady && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -413,8 +433,12 @@ export function Quest() {
                 <button
                   key={option}
                   type="button"
-                  onClick={() => choose(option)}
-                  disabled={answered}
+                  onClick={() => {
+                    // Off after one pick, but never `disabled`: a disabled button
+                    // that holds focus drops the keyboard user onto <body>.
+                    if (!answered) choose(option)
+                  }}
+                  aria-disabled={answered}
                   className={cx(
                     'flex items-center gap-3 rounded-[14px] border-[2.5px] border-ink px-3.5 py-3 text-left text-[14.5px] font-bold leading-snug transition-[transform,background-color,box-shadow]',
                     state === 'idle' && 'bg-card shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-0.5 hover:bg-lime',

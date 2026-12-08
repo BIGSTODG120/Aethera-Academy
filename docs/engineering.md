@@ -121,8 +121,18 @@ templates, so every device generates the identical set:
 
 - `math.ts` — arithmetic, fractions, decimals, percentages, geometry, rates,
   averages, interest, order of operations, place value, parity.
-- `early.ts` — hand-banded K–2 math: sums and differences to 20, doubles, tens,
-  comparing, shapes, coins, o'clock, patterns and one-step stories.
+- `early.ts` — hand-banded K–2 math: sums and differences within 10, doubles,
+  tens, comparing, shapes, coins, o'clock, patterns and one-step stories. The
+  band rule keeps K–2 arithmetic inside ten, because the band includes
+  kindergarten; sums to 20 used to be generated here and then ranked up into
+  3–5 as "1 + 13", which is neither kindergarten work nor grade-4 work.
+- `k2-depth.ts` — hand-written K–2 families for the labs that were thin at the
+  bottom: counting on, skip counting, halves, shape corners, coin sums, animal
+  sounds and homes, senses, weather, seasons, sinking and floating, community
+  helpers, places, needs versus wants, rules, transport, map ideas, rhymes,
+  opposites, beginning sounds, end marks, plurals, safety, feelings, food
+  groups, saving, instruments, materials and building. Every item is
+  hand-banded and reads at a five-to-eight-year-old level.
 - `advanced.ts` — hand-banded 9–12 math: linear equations, slope, functions,
   exponent laws, systems, quadratics, probability, statistics and growth.
 - `reading.ts` — 143-word vocabulary bank in five question shapes, plurals,
@@ -164,7 +174,29 @@ templates, so every device generates the identical set:
   derives every parameter from the item index so each combination is used once
   and supply is predictable.
 - `index.ts` — de-duplicates by prompt text, round-robins the subjects and
-  trims to exactly 20,000.
+  trims to exactly 20,000. It also drops arithmetic no band can hold (a
+  single-digit plus a teen is too big for K–2 and too small for 3–5), and it
+  builds **one lab's pool at a time**: a first mission used to assemble all
+  fourteen generators and all 20,000 questions before drawing a card.
+
+### Band ceilings
+
+Ranking alone assigns a band by difficulty, which is not the same as belonging
+in it. With a few hundred state-capital items in the bank, ranking still parks
+some of them in 9–12, so high school gets grade-3 trivia and the complaint that
+"every band is the same bank with bigger numbers" is exactly right.
+`bank/band-rules.ts` therefore carries **ceilings**: a template may not sit above
+the band it belongs to. State capitals and postal abbreviations stop at 3–5;
+heart-rate and breathing arithmetic stops at 6–8; animal sounds stop at K–2.
+Ceilings can only lower a band, never raise one, so they cannot put harder
+content in front of a younger child.
+
+`bun run audit:bands` now also counts **families spread over three or more
+bands** — one template wearing three band labels — and lists them in
+`docs/band-audit.md`. A family in all four bands fails the audit the same way a
+K–2 violation does. Ten families still sit in three bands (AI patterns, music
+meter, trade cut lists and a few others); the list is the debt register, and the
+report prints it every run.
 
 ## Missions and standards
 

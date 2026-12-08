@@ -38,9 +38,16 @@ export function Shell() {
   const { playing: musicOn, toggle: toggleMusic } = useMusic()
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
+  const firstRoute = useRef(true)
 
   // A new page starts at its heading, not wherever the header left the focus.
+  // The first render is left alone: focusing main on load dropped the first
+  // Tab into the page body, so the skip link never got its turn.
   useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false
+      return
+    }
     mainRef.current?.focus({ preventScroll: true })
   }, [location.pathname])
   const rank = computeRank(data.xp)
@@ -106,13 +113,15 @@ export function Shell() {
               {soundOn ? <Volume2 className="size-4" strokeWidth={2.8} /> : <VolumeX className="size-4" strokeWidth={2.8} />}
             </button>
             <span className="inline-flex h-9 items-center gap-1.5 rounded-[11px] border-[2.5px] border-ink bg-card px-2.5 text-[13px] font-extrabold tabular-nums">
-              <Flame className="size-4 text-clay-deep" strokeWidth={2.6} />
+              <Flame className="size-4 text-clay-deep" strokeWidth={2.6} aria-hidden />
+              <span className="sr-only">Day streak: </span>
               {data.streak}
             </span>
             <span className="hidden h-9 items-center gap-1.5 rounded-[11px] border-[2.5px] border-ink bg-lime px-2.5 text-[13px] font-extrabold tabular-nums sm:inline-flex">
-              <Sparkles className="size-4" strokeWidth={2.6} />
+              <Sparkles className="size-4" strokeWidth={2.6} aria-hidden />
+              <span className="sr-only">Experience: </span>
               {data.xp}
-              <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">xp</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider">xp</span>
             </span>
             <span className="hidden rounded-[11px] border-[2.5px] border-ink bg-blue px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-white xl:inline-flex">
               {rank.title}

@@ -345,11 +345,64 @@ the same name or adds the record as a new learner, and drops that learner's
 paused block and saved game so neither resumes on top of a different history.
 Tests: tests/restore.test.ts.
 
+This pass made it safe for a house with several children. A record now carries
+the learner's id, and restore matches by id first: two children both called
+"Sam" never merge, and an older id-less file still restores by exact name.
+"Save all N records" writes one file holding every learner on the device
+(src/app/components/ExportAll.tsx, wired into Parent -> Settings -> This
+device), and the restore panel lists each incoming child as "Replaces ..." or
+"Joins ... as a new learner" before anything is written. Tests:
+tests/records.test.ts (6 cases).
+
 --------------------------------------------------------------------------
-8. CHECKS RUN
+8. LEVELING, NAVIGATION AND ACCESSIBILITY (this pass)
+--------------------------------------------------------------------------
+LEVELING. The complaint was specific: 20,000 questions, and the bands looked
+like the same bank with bigger numbers. Three defects were real.
+  - 3-5 math carried "1 + 13". Sums to 20 were generated as K-2, refused by the
+    K-2 rule (arithmetic stays inside 10), then ranked up. They are now dropped
+    at the door instead of shipped as grade-4 work.
+  - one template wore three band labels: state capitals in 3-5, 6-8 and 9-12;
+    "a resting heart beats N times a minute" in 3-5 and 6-8; a snail's speed in
+    3-5 and 6-8. band-rules.ts now carries band ceilings, which can only lower
+    a band, never raise one.
+  - K-2 was the thinnest band (math 6 families, social 41 questions). A new
+    bank/k2-depth.ts adds hand-written K-2 families across math, reading,
+    science, social, health, money, music and engineering, and each lab's K-2
+    part is generated first so the cap cannot cut it.
+After the pass: K-2 math holds 14 families (was 6), every open band has at
+least 40 questions, 0 rule violations, and 10 template families still sit in
+three bands (AI patterns, music meter, trade cut lists and others). That list is
+printed by audit:bands and written to docs/band-audit.md every run; a family in
+all four bands now fails the audit.
+
+PERFORMANCE. A first mission used to build all fourteen labs and assemble all
+20,000 questions before drawing a card. The bank now builds one lab's pool and
+one lab's band map on demand. Measured with scripts/time-first-mission.py on the
+production build: cold click-to-first-question 131-149 ms (was 290 ms) and the
+build task 97-105 ms (was 259 ms); a later lab in the same page load deals in
+about 12-55 ms.
+
+ACCESSIBILITY. axe-core (WCAG 2.0/2.1/2.2 A and AA) run on Home, a mission, the
+review queue and the parent corner, at 1440 px and at 200% zoom (720 CSS px):
+0 violations, no horizontal scrolling. Fixes made from the keyboard-only pass:
+  - the skip link is the first Tab stop again (the shell used to focus <main>
+    on mount, which skipped it);
+  - answer option buttons use aria-disabled instead of disabled, so focus is not
+    dropped when a question is answered;
+  - advancing focuses the new question heading (tabIndex -1) instead of <body>;
+  - verdicts are announced through a persistent role="status" aria-live region;
+  - header chips read "Day streak: 6", "Experience: 6,925 XP", not bare numbers;
+  - the parent PIN has a real label and the wrong-PIN message is role="alert";
+  - the opacity that cost two contrast failures is gone, and a
+    prefers-reduced-motion block turns the page animation off.
+Not verified: nobody listened to a screen reader (see 10. NOT DONE).
+
+--------------------------------------------------------------------------
+9. CHECKS RUN
 --------------------------------------------------------------------------
 bun run typecheck                   0 errors
-bun test tests                      170 pass, 0 fail, 17 files
+bun test tests                      177 pass, 0 fail, 18 files
 bun run build                       0 errors, default base
 bun run build (VITE_BASE=/Aethera-Academy/)   0 errors, 14 assets precached
 bun run replay:games                hub + 3 games played and resumed, chess resumed through a reload, 0 px overflow at 360
@@ -446,16 +499,23 @@ dialogue itself was not opened.
 
 
 --------------------------------------------------------------------------
-9. NOT DONE / NOT VERIFIED
+10. NOT DONE / NOT VERIFIED
 --------------------------------------------------------------------------
 - Nobody listened to the speech. The engine started an utterance; whether it
   sounded right through speakers is unchecked.
 - The print dialogue was not opened, so paper output is unchecked.
-- A session's first question still pays the one-time bank build: on the
-  deployed build the lab paints about 6 ms after the click, but question 1
-  arrives about 170 ms after it in Edge, behind a 126-169 ms build task (141-200
-  ms across fifteen cold profiles). Startup does not pay the build, and every
-  later lab in the same page load deals in 12-55 ms.
+- A session's first question still pays a one-time build, now for one lab
+  rather than all fourteen: 131-149 ms click-to-question and a 97-105 ms build
+  task on the production build, measured by scripts/time-first-mission.py.
+  Startup does not pay it, and every later lab in the same page load deals in
+  12-55 ms. A cheap tablet at 4x CPU throttling and Fast 3G was measured at 4.3 s
+  to Home and 1.54 s click-to-question before this change (86% of it the bank
+  build); that throttled profile has not been re-run since.
+- The accessibility fixes were checked with axe-core and the keyboard, not with
+  a screen reader. Nobody heard the prompt announcement, the live-region verdict
+  with narration on (it may double-speak), the PIN alert or the celebration
+  overlay. Only the four audited screens' default states were covered, and only
+  Chromium/Edge.
 - This machine has only Microsoft David and Zira installed, so Kip, Sprout,
   Nova and Bramble share voices here; docs/voice-guide.md lists the free packs
   that add more. Windows "natural" voices stay invisible to browsers.

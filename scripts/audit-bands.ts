@@ -51,6 +51,22 @@ for (const violation of violations) {
   byRule.set(key, [...(byRule.get(key) ?? []), violation])
 }
 
+// The complaint this audit exists for: one template wearing four band labels.
+// A family in three or more bands means a child is handed the same question
+// shape at nine that they saw at six.
+const familyBands = new Map<string, Set<QuestionBand>>()
+for (const question of QUESTION_BANK) {
+  const band = QUESTION_BAND[question.id]
+  if (!band || !question.family) continue
+  const key = `${question.subject} · ${question.family}`
+  familyBands.set(key, (familyBands.get(key) ?? new Set()).add(band))
+}
+const sharedFamilies = [...familyBands.entries()]
+  .filter(([, bands]) => bands.size >= 3)
+  .map(([key, bands]) => ({ key, bands: [...bands] }))
+  .sort((a, b) => b.bands.length - a.bands.length)
+
+
 const k2 = violations.filter((violation) => violation.band === 'K-2')
 
 // A lab that opens for a band but has almost nothing in it starves a mission.
@@ -76,6 +92,10 @@ for (const subject of SUBJECTS) {
   const counts = bandCounts.get(subject.id)!
   console.log(`  ${subject.id.padEnd(13)} ${BANDS.map((band) => String(counts.get(band) ?? 0).padStart(5)).join(' / ')}`)
 }
+console.log('')
+
+console.log(`travels in 3+ bands: ${sharedFamilies.length}`)
+for (const entry of sharedFamilies.slice(0, 20)) console.log(`  ${entry.key} -> ${entry.bands.join(', ')}`)
 console.log('')
 
 if (violations.length) {
@@ -132,6 +152,26 @@ for (const subject of SUBJECTS) {
   lines.push(`| ${subject.name} | ${BANDS.map((band) => counts.get(band) ?? 0).join(' | ')} |`)
 }
 lines.push('')
+lines.push(`- Families spread over 3+ bands: ${sharedFamilies.length}`)
+lines.push('')
+lines.push('## Families spread over three or more bands')
+lines.push('')
+if (sharedFamilies.length === 0) {
+  lines.push('None. No template is wearing three band labels.')
+} else {
+  for (const entry of sharedFamilies) lines.push(`- ${entry.key} → ${entry.bands.join(', ')}`)
+}
+lines.push('')
+lines.push(`- Families spread over 3+ bands: ${sharedFamilies.length}`)
+lines.push('')
+lines.push('## Families spread over three or more bands')
+lines.push('')
+if (sharedFamilies.length === 0) {
+  lines.push('None. No template is wearing three band labels.')
+} else {
+  for (const entry of sharedFamilies) lines.push(`- ${entry.key} → ${entry.bands.join(', ')}`)
+}
+lines.push('')
 if (thinPools.length) {
   lines.push('## Thin pools')
   lines.push('')
@@ -158,5 +198,6 @@ writeFileSync('docs/band-audit.md', `${lines.join('\n').trimEnd()}\n`)
 console.log('')
 console.log('report written: docs/band-audit.md')
 
-// A K-2 violation is a release blocker; the others are reported but not fatal.
-process.exit(k2.length > 0 ? 1 : 0)
+// A K-2 violation is a release blocker; a template in four bands is the same
+// defect one level up, so it fails the same way.
+process.exit(k2.length > 0 || sharedFamilies.some((entry) => entry.bands.length === 4) ? 1 : 0)
