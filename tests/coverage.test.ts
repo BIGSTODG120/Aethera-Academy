@@ -3,12 +3,22 @@ import { describe, expect, test } from 'bun:test'
 import { labQuestions } from '../src/app/academy/bank'
 import { QUESTION_BANDS } from '../src/app/academy/bank/difficulty'
 import { coverageFor } from '../src/app/academy/coverage'
+import { COVERAGE_TABLE } from '../src/app/academy/coverage-table'
 import { labsForGrade, SUBJECTS, type GradeBandId } from '../src/app/academy/curriculum'
 
 // The curriculum map promises that what it shows is what the bank holds. These
 // tests are that promise: the map is measured against the pools, not trusted.
 
 describe('curriculum map', () => {
+  // The map paints from a table generated at build time, so it can be fast
+  // without being a guess. This is the gate: if the bank moves and the table is
+  // not regenerated, the numbers on the page would be wrong, and this fails.
+  test('the table the map reads is the bank the missions draw on', () => {
+    for (const subject of SUBJECTS) {
+      expect(COVERAGE_TABLE[subject.id]).toEqual(coverageFor(subject.id))
+    }
+  })
+
   test('every band total is exactly the sum of its skills', () => {
     for (const subject of SUBJECTS) {
       for (const row of coverageFor(subject.id)) {

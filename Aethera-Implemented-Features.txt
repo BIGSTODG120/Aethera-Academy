@@ -415,9 +415,25 @@ if any dealt question leaves the band. scripts/replay-curriculum.py drives the
 real page: four bands, both links, and ten questions in each of the nine K-2
 labs, checking the on-screen band label and the K-2 rules from the DOM.
 
+FIRST PAINT. On the 4x-CPU / Fast 3G profile the map's first paint was 9.7 s.
+It counted sixteen thousand questions inside its first render, so React had
+nothing to commit until the counting finished, and a single task blocked the
+main thread for 2.0 s. Counting is now done once at build, into
+src/app/academy/coverage-table.ts (scripts/build-coverage.ts, run by the
+prebuild hook, so a stale table cannot ship); tests/coverage.test.ts rebuilds
+every pool and fails if the table and the bank disagree, so a stale table cannot
+merge either. The page reads that table synchronously.
+
+Measured with scripts/time-curriculum.py (median of three cold contexts, same
+profile): map ready 9.26 s -> 7.74 s, band switch K-2 to 9-12 757 ms -> 485 ms,
+blocked time 3.3 s -> 1.55 s, longest main-thread task 2.04 s -> 0.95 s. On the
+same profile Home is ready at 7.82 s and the grade plan at 7.44 s, so the map is
+now at the floor every route pays for the 1.1 MB bundle on a Fast 3G link; its
+own cost after the load event is about 0.6 s.
+
 After this pass: 0 band-rule violations, no thin pools, template families in
 three bands down from 10 to 9, axe-core clean on the new page at 1440 px and at
-200% zoom, and 188 tests across 20 files.
+200% zoom, and 189 tests across 20 files.
 
 PERFORMANCE. A first mission used to build all fourteen labs and assemble all
 20,000 questions before drawing a card. The bank now builds one lab's pool and

@@ -1,9 +1,15 @@
 import { ArrowUpRight, Compass, Sparkles } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
-import { bandCoverage } from '../academy/coverage'
-import { GRADE_BANDS, labsForGrade, SUBJECTS, subjectStartGrade, type GradeBandId } from '../academy/curriculum'
+import { COVERAGE_TABLE } from '../academy/coverage-table'
+import {
+  GRADE_BANDS,
+  labsForGrade,
+  SUBJECTS,
+  subjectStartGrade,
+  type GradeBandId,
+} from '../academy/curriculum'
 import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
@@ -20,18 +26,19 @@ const TONE: Record<string, string> = {
 export function Curriculum() {
   const [band, setBand] = useState<GradeBandId>('K-2')
 
-  // Only the labs this band opens for, so a K-2 view never builds the three
-  // labs that start in grade 6.
-  const labs = useMemo(() => labsForGrade(band), [band])
-  const rows = useMemo(
-    () =>
-      labs
-        .map((lab) => ({ lab, coverage: bandCoverage(lab.id, band) }))
-        .filter((row) => row.coverage.count > 0)
-        .sort((left, right) => right.coverage.count - left.coverage.count),
-    [labs, band],
-  )
-  const later = useMemo(() => SUBJECTS.filter((subject) => !labs.some((lab) => lab.id === subject.id)), [labs])
+  // The counts come from a table generated out of the bank at build time
+  // (scripts/build-coverage.ts). Counting them here meant building and banding
+  // sixteen thousand questions inside the first render, which left the page
+  // blank for 9.7 s on a 4x-CPU tablet; tests/coverage.test.ts fails if this
+  // table and the lab pools ever disagree.
+  const labs = labsForGrade(band)
+  const rows = labs
+    .map((lab) => ({
+      lab,
+      coverage: COVERAGE_TABLE[lab.id].find((row) => row.band === band) ?? { band, count: 0, skills: [] },
+    }))
+    .filter((row) => row.coverage.count > 0)
+  const later = SUBJECTS.filter((subject) => !labs.some((lab) => lab.id === subject.id))
 
   const questions = rows.reduce((sum, row) => sum + row.coverage.count, 0)
   const skills = new Set(rows.flatMap((row) => row.coverage.skills.map((skill) => `${row.lab.id}:${skill.key}`))).size
@@ -54,8 +61,8 @@ export function Curriculum() {
           </h1>
           <p className="mt-3 max-w-[560px] text-[13.5px] font-semibold leading-relaxed text-ink-soft">
             Pick a grade band to see what each lab actually holds there: the skills, and how many questions back each
-            one. Every count is read from the fourteen lab pools a mission draws on, on this device — a question's band
-            comes from its own lab's difficulty ranking and the band rules, not from a label typed on a template.
+            one. Every count is read from the fourteen lab pools a mission draws on — counted when this build was made,
+            with a test that fails if these numbers and the pools ever disagree.
           </p>
         </div>
       </Patch>
@@ -97,7 +104,7 @@ export function Curriculum() {
       <div>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <SectionTitle>What grades {band} covers, lab by lab</SectionTitle>
-          <span className="text-[11.5px] font-bold text-ink-faint">Read from the lab pools · no sampling</span>
+          <span className="text-[11.5px] font-bold text-ink-faint">Counted from the lab pools · no sampling</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {rows.map(({ lab, coverage }) => (
