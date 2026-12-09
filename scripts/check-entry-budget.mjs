@@ -15,7 +15,7 @@
 //
 // Importing `bank/core` for a shuffle or `bank/target` for the published size
 // is fine and is not reported: only `academy/bank/index.ts` assembles the
-// 20,000 questions and their generators.
+// the bank and its generators.
 //
 // The walk itself is `scripts/import-graph.mjs`, shared with
 // tests/chunk-graph.test.ts, which asks the same question about the Services

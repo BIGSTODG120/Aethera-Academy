@@ -2,7 +2,7 @@ import { ArrowRight, Check, Clock, Pause, Play, Printer, RotateCcw, SkipForward,
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
-import { QUESTION_BANK, type BankQuestion } from '../academy/bank'
+import { labQuestions, type BankQuestion } from '../academy/bank'
 import { subjectById, type Question, type SubjectId } from '../academy/curriculum'
 import { buildQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
@@ -118,8 +118,11 @@ export function Session() {
     // A reload keeps the cards already dealt for this block instead of
     // reshuffling a fresh set under the child.
     if (progress.deckBlock === id && progress.deckIds.length) {
+      // Read the lab's pool, not the assembled bank: the bank keeps one copy
+      // of a prompt two labs teach, so its other lab's card would be lost here.
+      const pool = labQuestions(subject)
       const restored = progress.deckIds
-        .map((questionId) => QUESTION_BANK.find((item) => item.id === questionId))
+        .map((questionId) => pool.find((item) => item.id === questionId))
         .filter((item): item is BankQuestion => Boolean(item))
         .map((item) => ({
           ...item,

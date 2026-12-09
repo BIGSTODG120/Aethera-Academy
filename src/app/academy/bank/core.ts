@@ -1,6 +1,6 @@
 // Question-bank core: deterministic ids, seeded option shuffling and the
 // helpers every subject generator shares. Determinism matters — the same
-// 20,000 questions must exist on every device and every reload.
+// Every banked question must exist on every device and every reload.
 
 export type SubjectId =
   | 'math'

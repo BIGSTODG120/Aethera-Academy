@@ -9,7 +9,7 @@ not repeat the strategy brief and does not claim anything that was not run.
 --------------------------------------------------------------------------
 1. WHAT THE PRODUCT IS (unchanged)
 --------------------------------------------------------------------------
-Free K-12 practice academy. 14 labs, 20,000 banked questions, four grade bands
+Free K-12 practice academy. 14 labs, 22,026 banked questions, four grade bands
 (K-2, 3-5, 6-8, 9-12), a print studio, an on-device tutor and a parent corner.
 
 Hard rules that still hold:
@@ -17,7 +17,7 @@ Hard rules that still hold:
 - Every learner profile, answer, streak and voice setting stays in this
   browser's local storage.
 - The question bank is generated deterministically from source, so every
-  device builds the identical 20,000 questions.
+  device builds the identical 22,026 questions.
 - Speech uses the voices already installed on the device. Nothing is recorded
   and nothing is sent anywhere.
 
@@ -536,11 +536,11 @@ do too; the 9px step label lost its 0.8 opacity. The contrast audit is clean.
 Startup timing, same route and profile shape: total blocking time 1.65 s -> 0 ms,
 time to interactive 8.5 s -> 1.1 s, first contentful paint and largest
 contentful paint unchanged at 1.1 s, script bootup 0.2 s, main-thread work
-0.8 s. Nothing about the bank runs at import any more: the 20,000 questions are
+0.8 s. Nothing about the bank runs at import any more: the 22,026 questions are
 assembled on the first mission (about 150 ms in Bun, once per session) and each
 lab's band labels are ranked on demand, so the other thirteen labs' band rules
 never run. Later labs in the same session cost 2-17 ms. The
-full bank is still built once, because keeping the published 20,000 identical
+full bank is still built once, because keeping the published 22,026 identical
 needs every lab's pool; what moved off startup is that build and all the band
 ranking. Lighthouse has no PWA category since v12, so "installable" is still
 verified structurally only.
@@ -654,6 +654,61 @@ Follow-up, one row on a full week:
 
 Not done: nobody read the board with a screen reader. See
  docs/screen-reader-checklist.md.
+
+
+--------------------------------------------------------------------------
+BANK SIZE (this pass)
+--------------------------------------------------------------------------
+The complaint: the curriculum map showed some labs with 50 questions and the
+site said 20,000, so the numbers did not add up.
+
+What was wrong:
+- The 14 lab pools build 22,096 questions. Assembly round-robined them and
+  stopped at a 20,000 cap, which dropped 2,096 math questions from the bank
+  while missions kept dealing them. The map counts the pools, so math showed
+  5,900 there and 3,809 in the bank. Review rounds and the session restore read
+  the bank, so a miss or a dealt card on one of those 2,096 could vanish.
+- docs/band-audit.md explained the gap as cross-lab de-duplication. Only 70
+  prompts are written in two labs, so that explanation was wrong by 2,026.
+
+What changed:
+- The cap is gone. The bank holds every distinct prompt the labs build: 22,096
+  pool questions, 70 of them written in two labs, so 22,026 distinct prompts
+  with 22,026 ids.
+- BANK_SIZE is 22,026, and tests/quests.test.ts counts it from the pools, so
+  the published number cannot drift from the content.
+- The curriculum map now prints the band total, the count in labs that open
+  later, and the all-labs total, so the numbers can be added up on the page.
+  Its "Questions in band" tile is now "Questions open now", because it counts
+  the cards the page shows.
+- Review and session restore now find a card in its own lab's pool, so a miss
+  or a dealt card on one of the 70 prompts two labs teach is not lost.
+
+Checked:
+- bun run typecheck 0 errors; bun test tests 224 pass, 0 fail, 24 files. Three
+  new tests: the published size is counted from the pools, every question a lab
+  can deal is in the bank, and a miss on a prompt the bank keeps once is still
+  dealt in review. tests/diagnose.test.ts now compares the focused deck by skill
+  (x-frac is frac), the same rule the diagnose tests already hold; the bank
+  now holds the generator variants it used to cut.
+- bun run verify:bank: BANK OK at 22,026. bun run audit:bank: AUDIT OK, with
+  supply read from the real pools (22,096) instead of a hand-kept generator
+  list that had drifted and was compared to a 20,000 cap.
+- bun run check:entry: ok at 352,424 bytes of 409,600; the bank is still not
+  reachable from the entry.
+- bun run replay:curriculum on the rebuilt copy through Edge: for all four
+  bands the tile equals the sum of the card headers (1,225 / 9,055 / 5,756 /
+  4,954), the four band totals plus the 1,106 questions in labs that open later
+  add to the 22,096 the page prints for all 14 labs, and the bank prints
+  22,026. 9 of 9 K-2 labs played to their results screen, no console or page
+  error.
+- bun run replay:review (16 misses from 2 labs, 10 cards, all cleared) and
+  bun run replay:today passed on the same build.
+- Eye test: K-2 at 1280x900 and 9-12 at 360x800 were screenshotted and read.
+  The tiles, the new totals line, every card header and the skill chips are
+  legible, and the page does not scroll sideways at 360 px. The one console
+  line was the document 404 a static host returns for the deep link
+  /curriculum, which replay-curriculum also expects.
 
 
 --------------------------------------------------------------------------

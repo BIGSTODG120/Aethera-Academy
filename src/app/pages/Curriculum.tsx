@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { COVERAGE_TABLE } from '../academy/coverage-table'
 import {
+  BANK_SIZE,
   GRADE_BANDS,
   labsForGrade,
   SUBJECTS,
@@ -41,6 +42,17 @@ export function Curriculum() {
   const later = SUBJECTS.filter((subject) => !labs.some((lab) => lab.id === subject.id))
 
   const questions = rows.reduce((sum, row) => sum + row.coverage.count, 0)
+  // Every number a reader can add up has to reach the headline. The labs hold
+  // all four bands; the bank counts a prompt once when two labs teach it, so
+  // the page prints the lab total and the bank total, not just one of them.
+  const allLabs = SUBJECTS.reduce(
+    (sum, lab) => sum + COVERAGE_TABLE[lab.id].reduce((total, row) => total + row.count, 0),
+    0,
+  )
+  const closedInBand = later.reduce(
+    (sum, lab) => sum + (COVERAGE_TABLE[lab.id].find((row) => row.band === band)?.count ?? 0),
+    0,
+  )
   const skills = new Set(rows.flatMap((row) => row.coverage.skills.map((skill) => `${row.lab.id}:${skill.key}`))).size
 
   return (
@@ -87,7 +99,7 @@ export function Curriculum() {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {[
           { label: 'Labs in band', value: String(rows.length), tone: 'bg-lime text-ink' },
-          { label: 'Questions in band', value: questions.toLocaleString(), tone: 'bg-blue text-white' },
+          { label: 'Questions open now', value: questions.toLocaleString(), tone: 'bg-blue text-white' },
           { label: 'Skills in band', value: String(skills), tone: 'bg-clay text-ink' },
           { label: 'Grade band', value: band, tone: 'bg-cyan text-ink' },
         ].map((tile) => (
@@ -100,6 +112,17 @@ export function Curriculum() {
           </div>
         ))}
       </div>
+
+      <p className="text-[11.5px] font-semibold leading-relaxed text-ink-soft">
+        Grades {band} open {rows.length} of the {SUBJECTS.length} labs, holding {questions.toLocaleString()} questions.
+        {later.length === 0
+          ? ' Every lab is open to these grades.'
+          : closedInBand > 0
+            ? ` The ${later.length} that open later hold ${closedInBand.toLocaleString()} more written for these grades.`
+            : ` The ${later.length} that open later hold none written for these grades.`}{' '}
+        All {SUBJECTS.length} labs hold {allLabs.toLocaleString()} questions. The bank publishes{' '}
+        {BANK_SIZE.toLocaleString()}, because {allLabs - BANK_SIZE} prompts teach in two labs and count once.
+      </p>
 
       <div>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">

@@ -43,6 +43,12 @@ from built_copy import serve_built_copy
 K2_LABS = ["math", "reading", "science", "social", "health", "money", "engineering", "debate", "music"]
 
 BANDS = ["K-2", "3-5", "6-8", "9-12"]
+# The line under the tiles reconciles a band with the whole bank.
+SENTENCE = re.compile(r"holding ([\d,]+) questions")
+LATER = re.compile(r"open later hold ([\d,]+) more")
+ALL_LABS = re.compile(r"All 14 labs hold ([\d,]+) questions")
+BANK = re.compile(r"bank publishes ([\d,]+)")
+
 # The buttons print the band with an en dash; the section heading uses the id.
 BAND_LABELS = {"K-2": "K–2", "3-5": "3–5", "6-8": "6–8", "9-12": "9–12"}
 
@@ -52,6 +58,28 @@ NUMBERS = re.compile(r"\d+(?:\.\d+)?")
 # A coin's value is a name, not an operand: band-rules.ts keeps K-2 money at or
 # below 25 cents, so a money prompt may name a quarter where arithmetic may not.
 CENTS = re.compile(r"(\d+(?:\.\d+)?)\s*cents?\b", re.IGNORECASE)
+
+
+def band_sentence(page) -> str:
+    """The line under the tiles that names the band and both totals."""
+    return page.evaluate(
+        """() => {
+            const p = [...document.querySelectorAll('p')].find((node) =>
+                /^Grades .* open \\d+ of the 14 labs/.test(node.textContent.replace(/\\s+/g, ' ').trim()),
+            );
+            return p ? p.textContent.replace(/\\s+/g, ' ').trim() : '';
+        }"""
+    )
+
+
+def card_counts(page) -> list[int]:
+    """The question count each lab card prints in its header."""
+    return page.evaluate(
+        """() => [...document.querySelectorAll('article')].map((card) => {
+            const match = card.innerText.match(/([\\d,]+)\\s*\\n?\\s*questions/);
+            return match ? Number(match[1].replace(/,/g, '')) : -1;
+        })"""
+    )
 
 
 def tile_value(page, label: str) -> int:
@@ -164,16 +192,47 @@ with sync_playwright() as p:
             timeout=15000,
         )
         labs = page.locator("article").count()
-        band_questions = tile_value(page, "Questions in band")
+        band_questions = tile_value(page, "Questions open now")
         band_labs = tile_value(page, "Labs in band")
         skills = tile_value(page, "Skills in band")
+        cards = card_counts(page)
         if labs == 0:
             report["problems"].append(f"{band}: the map lists no labs")
         if labs != band_labs:
             report["problems"].append(f"{band}: {labs} cards but the tile says {band_labs} labs")
         if band_questions < 1 or skills < 1:
             report["problems"].append(f"{band}: questions={band_questions}, skills={skills}")
-        report["bands"].append({"band": band, "cards": labs, "questions": band_questions, "skills": skills})
+        # The tile has to be the cards added up, not a separate number.
+        if -1 in cards:
+            report["problems"].append(f"{band}: a card header prints no question count {cards}")
+        elif sum(cards) != band_questions:
+            report["problems"].append(f"{band}: cards add to {sum(cards)} but the tile says {band_questions}")
+
+        # The line under the tiles must reconcile the band with the whole bank.
+        sentence = band_sentence(page)
+        held = SENTENCE.search(sentence)
+        later = LATER.search(sentence)
+        all_labs = ALL_LABS.search(sentence)
+        bank = BANK.search(sentence)
+        if not (held and all_labs and bank):
+            report["problems"].append(f"{band}: the totals line is missing or incomplete: {sentence[:160]!r}")
+            closed = 0
+        else:
+            closed = int(later.group(1).replace(",", "")) if later else 0
+            if int(held.group(1).replace(",", "")) != band_questions:
+                report["problems"].append(f"{band}: the totals line says {held.group(1)} but the tile says {band_questions}")
+            report["all_labs"] = int(all_labs.group(1).replace(",", ""))
+            report["bank"] = int(bank.group(1).replace(",", ""))
+
+        report["bands"].append(
+            {
+                "band": band,
+                "cards": labs,
+                "questions": band_questions,
+                "closed": closed,
+                "skills": skills,
+            }
+        )
 
     # The map's own call to action has to open a real mission.
     page.get_by_role("button", name=re.compile(rf"^Grades {re.escape(BAND_LABELS['K-2'])}$")).first.click()
@@ -203,8 +262,20 @@ with sync_playwright() as p:
 if server:
     server.shutdown()
 
+# Every band total plus the questions in labs that open later must reach the
+# number the page prints for all 14 labs, and the bank must be that minus the
+# repeats it counts once.
+band_totals = [row["questions"] + row["closed"] for row in report["bands"]]
+if len(band_totals) == len(BANDS):
+    reported_all = report.get("all_labs", 0)
+    if sum(band_totals) != reported_all:
+        report["problems"].append(f"the four bands add to {sum(band_totals)} but the page says {reported_all} in all 14 labs")
+    if report.get("bank", 0) != reported_all - 70:
+        report["problems"].append(f"the bank is {report.get('bank')} but 14 labs minus 70 repeats is {reported_all - 70}")
+
 for row in report["bands"]:
     print(json.dumps(row))
+print(json.dumps({"all_labs": report.get("all_labs"), "bank": report.get("bank"), "band_totals": band_totals}))
 for row in report["links"]:
     print(json.dumps(row))
 for row in report["labs"]:

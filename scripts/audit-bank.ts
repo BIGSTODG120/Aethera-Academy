@@ -1,54 +1,7 @@
 // Bank audit: uniqueness, option integrity, answer distribution, readability
 // and raw supply per subject. Run with `bun run audit:bank`.
 
-import { BANK_COUNTS, QUESTION_BANK, TARGET_TOTAL } from '../src/app/academy/bank'
-import type { Draft, SubjectId } from '../src/app/academy/bank/core'
-import { buildDebate } from '../src/app/academy/bank/debate'
-import { buildEngineering } from '../src/app/academy/bank/engineering'
-import { buildAi, buildCyber, buildMoney } from '../src/app/academy/bank/future'
-import { buildHealth } from '../src/app/academy/bank/health'
-import { buildMath } from '../src/app/academy/bank/math'
-import { buildReading } from '../src/app/academy/bank/reading'
-import { buildScience } from '../src/app/academy/bank/science'
-import { buildSocial } from '../src/app/academy/bank/social'
-import { buildTrades } from '../src/app/academy/bank/trades'
-import {
-  constructionExtras,
-  debateExtras,
-  engineeringExtras,
-  healthExtras,
-  logisticsExtras,
-  mathExtras,
-  moneyExtras,
-  scienceExtras,
-  tradesExtras,
-} from '../src/app/academy/bank/extras'
-import {
-  constructionExtras2,
-  engineeringExtras2,
-  healthExtras2,
-  logisticsExtras2,
-  mathExtras2,
-  moneyExtras2,
-  scienceExtras2,
-} from '../src/app/academy/bank/extras2'
-
-// Matches bank/index.ts so supply numbers describe the real bank.
-const BUILDERS: Record<string, () => Draft[]> = {
-  math: () => [...buildMath(), ...mathExtras(), ...mathExtras2()],
-  reading: buildReading,
-  science: () => [...buildScience(), ...scienceExtras(), ...scienceExtras2()],
-  social: buildSocial,
-  health: () => [...buildHealth(), ...healthExtras(), ...healthExtras2()],
-  money: () => [...buildMoney(), ...moneyExtras(), ...moneyExtras2()],
-  cyber: buildCyber,
-  ai: buildAi,
-  engineering: () => [...buildEngineering(), ...engineeringExtras(), ...engineeringExtras2()],
-  trades: () => [...buildTrades(), ...tradesExtras()],
-  debate: () => [...buildDebate(), ...debateExtras()],
-  construction: () => [...constructionExtras(), ...constructionExtras2()],
-  logistics: () => [...logisticsExtras(), ...logisticsExtras2()],
-}
+import { BANK_COUNTS, QUESTION_BANK, SUBJECT_IDS, TARGET_TOTAL, labQuestions } from '../src/app/academy/bank'
 
 const findings: string[] = []
 const note = (message: string) => findings.push(message)
@@ -90,19 +43,21 @@ const spread = positions.map((value) => Math.round((value / totalAnswers) * 1000
 console.log(`answer position spread: ${spread.join(' / ')} %`)
 for (const share of spread) if (share < 18 || share > 32) note(`answer position skew: ${share}%`)
 
-// 3. supply, uncapped, per subject.
-console.log('\nsubject     in bank   supply')
+// 3. supply: every question the fourteen labs build, counted from the pools
+// themselves. The old version rebuilt a hand-kept generator list, which had
+// drifted from bank/index.ts (reading, cyber and debate were missing their
+// extra parts) and then compared that total to a 20,000 cap, so it measured
+// neither the bank nor the supply.
+console.log('\nsubject     in bank      pool')
 let supplyTotal = 0
-for (const [subject, build] of Object.entries(BUILDERS)) {
-  const drafts = build()
-  const unique = new Set(drafts.map((draft) => norm(draft.prompt)))
-  supplyTotal += unique.size
-  console.log(
-    `${subject.padEnd(11)} ${String(BANK_COUNTS[subject as SubjectId] ?? 0).padStart(7)} ${String(unique.size).padStart(8)}`,
-  )
+for (const subject of SUBJECT_IDS) {
+  const pool = labQuestions(subject).length
+  supplyTotal += pool
+  console.log(`${subject.padEnd(11)} ${String(BANK_COUNTS[subject] ?? 0).padStart(7)} ${String(pool).padStart(9)}`)
 }
-console.log(`supply total: ${supplyTotal}`)
-if (supplyTotal < TARGET_TOTAL) note(`supply ${supplyTotal} is below target ${TARGET_TOTAL}`)
+console.log(`pool total: ${supplyTotal}`)
+console.log(`${supplyTotal - TARGET_TOTAL} prompts teach in two labs and count once in the bank`)
+if (supplyTotal < TARGET_TOTAL) note(`pools hold ${supplyTotal}, below the published ${TARGET_TOTAL}`)
 
 // 4. age readability heuristic: very short stems are fine, but flag one-word ones.
 for (const question of QUESTION_BANK) {

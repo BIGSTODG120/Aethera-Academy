@@ -84,7 +84,11 @@ describe('a focused mission', () => {
     const deck = buildFocusedQuest('math', getStandard('US'), 'frac', 10, '3-5')
     expect(deck.length).toBe(10)
     expect(new Set(deck.map((question) => question.id)).size).toBe(10)
-    expect(deck.every((question) => question.family === 'frac')).toBe(true)
+    // A generator variant of the same skill (x-frac) is the same skill, as the
+    // diagnose tests above hold. The deck must stay on that one skill, whatever
+    // the variant is called. Before the bank held every lab question, these
+    // variants were outside the bank, so this passed without ever meeting one.
+    expect(deck.every((question) => question.family && skillKey(question.family) === 'frac')).toBe(true)
     expect(deck.every((question) => QUESTION_BAND[question.id] === '3-5')).toBe(true)
   })
 })

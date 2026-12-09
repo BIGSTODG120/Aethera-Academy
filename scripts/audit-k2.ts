@@ -1,7 +1,7 @@
 // Every K-2 question in every lab pool, checked the way the bank checks it —
 // and then a dealt mission from each lab, checked the way a child meets it.
 //
-// The band audit walks the assembled 20,000-question bank. This walks the
+// The band audit walks the assembled bank. This walks the
 // fourteen pools a mission actually draws from, so a question that has a band
 // but never made the assembled bank is still held to the K-2 rules. It also
 // fails if a K-2 mission spills into 3-5 while its own pool is deep enough to

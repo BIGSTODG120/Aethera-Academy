@@ -1,5 +1,6 @@
 // Assembles the deterministic question bank. Generators over-produce; this
-// module de-duplicates by prompt text and takes a balanced 20,000.
+// module de-duplicates by prompt text and publishes every distinct prompt the
+// fourteen labs hold (22,026 of 22,096, because 70 prompts teach in two labs).
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
 import { BANK_SIZE } from './target'
@@ -75,9 +76,10 @@ interface SubjectBuild {
   xp: number
 }
 
-// Caps keep any one lab from swallowing the bank; total supply clears 20,000.
+// Caps bound how long one lab takes to build. They are not a bank total: every
+// capped question a lab builds is published, which is why the size is 22,026
+// and not a round target.
 const SUBJECT_BUILDS: SubjectBuild[] = [
-  // Music takes 700 of the old math share so the total stays exactly 20,000.
   // Hand-written K-2 families come first for every lab that has them: a cap is
   // a first-N cut, and the youngest band is the one that used to be starved.
   { id: 'math', parts: [() => k2Depth('math'), earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5900, xp: 60 },
@@ -176,7 +178,7 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
 let poolsCache: Record<SubjectId, BankQuestion[]> | null = null
 
 // One lab at a time. A first mission opens one lab; building the other
-// thirteen generators (and then all 20,000 assembled questions) before it could
+// thirteen generators (and then the whole assembled bank) before it could
 // draw a single card was the whole first-question delay.
 const labPools = new Map<SubjectId, BankQuestion[]>()
 
@@ -191,7 +193,7 @@ function labPool(subject: SubjectId): BankQuestion[] {
 
 /**
  * One lab's full pool, built on demand. The curriculum map and the audits read
- * counts from here instead of assembling all 20,000 questions to count them.
+ * counts from here instead of assembling the whole bank to count them.
  */
 export function labQuestions(subject: SubjectId): readonly BankQuestion[] {
   return labPool(subject)
@@ -242,7 +244,7 @@ export function questionBank(): BankQuestion[] {
 
 /**
  * Behave like the array it used to be, so every reader (filter, find, length,
- * spread, iteration) is unchanged, but the 20,000 questions only exist once a
+ * spread, iteration) is unchanged, but the questions only exist once a
  * page actually reads them.
  */
 export const QUESTION_BANK: BankQuestion[] = new Proxy([] as BankQuestion[], {
@@ -287,7 +289,7 @@ export const BANK_COUNTS = new Proxy({} as Record<SubjectId, number>, {
   },
 })
 
-/** The bank always fills to the target, so the headline number needs no build. */
+/** The headline number is the measured bank size, so it needs no build. */
 export { BANK_SIZE } from './target'
 
 /**
@@ -408,7 +410,7 @@ let idSubject: Map<string, SubjectId> | null = null
 
 /**
  * Id lookups keep the old `QUESTION_BAND[id]` shape. The index is built from
- * the lab pools rather than the assembled 20,000: a card can be dealt from a
+ * the lab pools rather than the assembled bank: a card can be dealt from a
  * lab's pool before the full bank is ever assembled, and it still needs a band.
  */
 export const QUESTION_BAND: Record<string, QuestionBand> = new Proxy({} as Record<string, QuestionBand>, {

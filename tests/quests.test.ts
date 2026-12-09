@@ -1,14 +1,23 @@
 import { describe, expect, test } from 'bun:test'
 
-import { BANK_SIZE, QUESTION_BAND, QUESTION_BANK, drawQuestions, questionBank } from '../src/app/academy/bank'
+import {
+  BANK_SIZE,
+  QUESTION_BAND,
+  QUESTION_BANK,
+  SUBJECT_IDS,
+  drawQuestions,
+  labQuestions,
+  questionBank,
+} from '../src/app/academy/bank'
 import type { QuestionBand } from '../src/app/academy/bank/difficulty'
-import { GRADE_BANDS, SUBJECTS, labsForGrade, subjectOpensFor } from '../src/app/academy/curriculum'
+import { GRADE_BANDS, SUBJECTS, labsForGrade, subjectOpensFor, type SubjectId } from '../src/app/academy/curriculum'
+import { buildReviewQuest } from '../src/app/academy/quests'
 import { getStandard } from '../src/app/academy/standards'
 
 // A headless play-through of every age band: for each lab a child can open at
 // that band, deal a full ten-question mission and check every card the way the
 // interface does. This is not a browser test; it walks the same data the UI
-// renders, across all 20,000 questions.
+// renders, across every question in the bank.
 
 const US = getStandard('US')
 const BANDS: QuestionBand[] = ['K-2', '3-5', '6-8', '9-12']
@@ -27,12 +36,54 @@ function broken(question: (typeof QUESTION_BANK)[number]): string | null {
 }
 
 describe('the bank itself', () => {
-  test('it still fills to the published size, with unique ids', () => {
-    // The headline number is a constant now, so this is what keeps it honest.
+  test('the published size is every distinct prompt the fourteen labs hold', () => {
+    // The headline number is a constant, so this is what keeps it honest: it is
+    // recomputed from the pools, not trusted.
+    const prompts = new Set<string>()
+    for (const id of SUBJECT_IDS) {
+      for (const question of labQuestions(id)) prompts.add(question.prompt.toLowerCase().replace(/\s+/g, ' ').trim())
+    }
     const bank = questionBank()
-    expect(BANK_SIZE).toBe(20000)
+    expect(BANK_SIZE).toBe(prompts.size)
     expect(bank.length).toBe(BANK_SIZE)
     expect(new Set(bank.map((question) => question.id)).size).toBe(BANK_SIZE)
+  })
+
+  test('every question a lab can deal is in the bank, by id or by prompt', () => {
+    // A bank that stops before a lab's last question hands out cards it cannot
+    // find again. This was the 20,000 cap: 2,096 math questions were dealt but
+    // absent from the bank, so review and session restore lost them.
+    const bank = questionBank()
+    const ids = new Set(bank.map((question) => question.id))
+    const prompts = new Set(bank.map((question) => question.prompt.toLowerCase().replace(/\s+/g, ' ').trim()))
+    const lost: string[] = []
+    for (const id of SUBJECT_IDS) {
+      for (const question of labQuestions(id)) {
+        const key = question.prompt.toLowerCase().replace(/\s+/g, ' ').trim()
+        if (!ids.has(question.id) && !prompts.has(key)) lost.push(`${id}: ${question.prompt}`)
+      }
+    }
+    expect(lost.slice(0, 5)).toEqual([])
+    expect(lost.length).toBe(0)
+  })
+
+  test('a miss on a prompt the bank keeps once is still reviewable', () => {
+    // Money and math both teach simple interest, so the bank keeps one copy.
+    // A miss on the other lab's copy must still come back as a review card.
+    const bankIds = new Set(QUESTION_BANK.map((question) => question.id))
+    let miss: { id: string; subject: SubjectId } | null = null
+    for (const id of SUBJECT_IDS) {
+      for (const question of labQuestions(id)) {
+        if (!bankIds.has(question.id)) {
+          miss = { id: question.id, subject: id }
+          break
+        }
+      }
+      if (miss) break
+    }
+    expect(miss).not.toBeNull()
+    const deck = buildReviewQuest([{ ...(miss as { id: string; subject: SubjectId }), at: 1 }], US, 10)
+    expect(deck.map((card) => card.id)).toContain((miss as { id: string }).id)
   })
 
   test('the lazy array behaves like the array it replaced', () => {

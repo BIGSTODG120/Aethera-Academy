@@ -1,8 +1,8 @@
 # Grade-band audit
 
-Generated: 2026-12-08T01:39:37.798Z
+Generated: 2026-12-09T23:09:54.496Z
 
-- Questions scanned: 20,000
+- Questions scanned: 22,026
 - Labs: 14
 - Violations: 0
 - K-2 violations: 0
@@ -10,11 +10,11 @@ Generated: 2026-12-08T01:39:37.798Z
 
 ## Band pools
 
-Counts are of the assembled 20,000-question bank. The curriculum map counts each lab’s own pool, which is what a mission draws from, so a lab can show a few more here-and-there than the assembled bank kept after cross-lab de-duplication.
+Counts are of all 22,026 questions in the bank, which is now every distinct prompt the labs build. The curriculum map counts each lab’s own pool (22,096 in all); the bank drops only a prompt that another lab already teaches (70 of them), so no question is lost to a size cap.
 
 | Lab | K-2 | 3-5 | 6-8 | 9-12 |
 |---|---|---|---|---|
-| Math | 207 | 1081 | 1382 | 1139 |
+| Math | 210 | 2743 | 1743 | 1139 |
 | Reading & Language | 250 | 1078 | 214 | 208 |
 | Science | 123 | 1667 | 894 | 916 |
 | Social Studies | 115 | 375 | 167 | 160 |

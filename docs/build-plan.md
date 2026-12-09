@@ -15,7 +15,7 @@ gate a deploy.
 
 - **14 labs**: math, reading, science, social, health, money, cyber, ai, debate,
   music, engineering, trades, construction, logistics.
-- **20,000 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
+- **22,026 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
   **4 print formats**, **22 routes**, **16 test files**, **13 package scripts**.
 - Commands: `bun run dev`, `build`, `typecheck`, `test`, `verify:bank`,
   `audit:bank`, `audit:bands`, plus `check:trace`.
@@ -292,7 +292,7 @@ families or a new screen, **L** = a new dependency or a new renderer.
 | 2 | A. Mastery and diagnosis | high | M | turns the `answers` log already in the store into a weak-standard action plan: no bank change, one `diagnose()` plus the Progress screen |
 | 3 | E. Visual math | high (K-2) | M | the thinnest math cell is K-2 (151); models generated from the question's own numbers, but it needs bank changes |
 | 4 | D. Reading volume | medium | S | read-aloud with word highlighting via `speechSynthesis`: no bank change, helps K-2 and accessibility |
-| 5 | H. Writing revision | medium | M | sentence combining and proofreading families; bank changes under the 20,000 rule |
+| 5 | H. Writing revision | medium | M | sentence combining and proofreading families; bank changes under the bank-size rule |
 | 6 | C. Early literacy | medium | M | one phonics order for K-2 reading; data work with no UI risk |
 | 7 | J. Family visibility | medium | S–M | a `reflections` field plus a printable portfolio: small store change, one print page |
 | 8 | B. Game-based math | medium | M | placement run replaces the profile's band guess; touches the store and Quest |
@@ -302,7 +302,7 @@ families or a new screen, **L** = a new dependency or a new renderer.
 
 **Build these two first: K, then A.** K is the highest leverage per line: it
 improves every wrong answer in every lab without touching a single question.
-A is the strongest job in the table and the only one that turns the 20,000
+A is the strongest job in the table and the only one that turns the 22,026
 questions into targeted practice. D is the cheapest third if time remains.
 
 ### Where each lands here
@@ -391,7 +391,7 @@ gets a hint that names that specific mistake. *Wave 5.*
 
 ### These still obey the bank rules
 
-- Adding question families changes the 20,000 count: either retire the same
+- Adding question families changes the bank count: either retire the same
   number of questions in the same lab and band, or change the README count and
   `scripts/verify-bank.ts` in the same commit.
 - `bun run audit:bands` must stay at 0 violations, and no cell a lab opens at
@@ -452,7 +452,7 @@ commit each, pushing to main.
    it, computed only from the local log.
 
 Constraints: no accounts, no server, no analytics, no tracking; no new lab; keep
-the 20,000 count and every README claim true; never weaken a test, a band rule
+the bank count and every README claim true; never weaken a test, a band rule
 or a claim to make a check pass. Run `bun run typecheck`, `bun test tests`,
 `bun run audit:bands` and `bun run verify:bank` before each push.
 ```
@@ -469,7 +469,9 @@ or a claim to make a check pass. Run `bun run typecheck`, `bun test tests`,
 ## Guardrails for every expansion
 
 - No accounts, no server, no analytics, no tracking. Everything stays on-device.
-- Keep the bank at exactly 20,000 unless the plan says otherwise;
+- Keep the bank equal to every distinct prompt the labs build (22,026 now).
+  A test counts it from the pools, so a change to the content changes the
+  published number openly instead of leaving questions out;
   `bun run verify:bank` must print `BANK OK` after any bank change.
 - `bun run audit:bands` must keep reporting **0 violations** (never let a
   question sit in a band its rules forbid, never let a lab's opening band drop

@@ -3,7 +3,7 @@
 // The demo used to call `buildQuest`, so opening /services fetched `quests.ts`
 // and with it the whole ~390 kB question bank before the page could paint: 5.0 s
 // to the demo on a 4x-CPU / Fast 3G profile. A demo needs a handful of real
-// questions, not all 20,000, so these are drawn once per build from the same
+// questions, not the whole bank, so these are drawn once per build from the same
 // math pool a mission uses and written to a plain module the page reads
 // synchronously. Nothing is typed by hand.
 //

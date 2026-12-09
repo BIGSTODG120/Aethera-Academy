@@ -1,17 +1,22 @@
 // Verifies the generated question bank: exact size, no duplicate prompts,
 // no duplicate ids, four options each, answer always present.
+//
+// The size is the published number the pages print (BANK_SIZE = 22,026, every
+// distinct prompt the fourteen labs build), not a target the bank fills to.
+// tests/quests.test.ts recomputes that number from the pools.
 import { QUESTION_BANK, bankReport } from '../src/app/academy/bank/index'
 
 const report = bankReport()
 const failures: string[] = []
 
-if (report.total !== 20_000) failures.push(`total is ${report.total}, expected 20000`)
+if (report.total !== report.target) failures.push(`total is ${report.total}, expected ${report.target}`)
 if (report.uniquePrompts !== report.total) failures.push(`duplicate prompts: ${report.total - report.uniquePrompts}`)
 if (report.uniqueIds !== report.total) failures.push(`duplicate ids: ${report.total - report.uniqueIds}`)
 if (report.fourOptions !== report.total) failures.push(`${report.total - report.fourOptions} questions without four options`)
 if (report.answerInOptions !== report.total) failures.push(`${report.total - report.answerInOptions} questions missing their answer`)
 
 console.log('total          ', report.total)
+console.log('published      ', report.target)
 console.log('unique prompts ', report.uniquePrompts)
 console.log('unique ids     ', report.uniqueIds)
 console.log('four options   ', report.fourOptions)

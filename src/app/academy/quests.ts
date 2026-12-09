@@ -3,7 +3,7 @@
 // needs the subjects, ranks and band names (Home, the shell) does not pull the
 // whole bank into the bundle it loads.
 
-import { drawQuestions, QUESTION_BAND, QUESTION_BANK } from './bank'
+import { drawQuestions, labQuestions, QUESTION_BAND, QUESTION_BANK } from './bank'
 import type { BankQuestion } from './bank/core'
 import { shuffleWith } from './bank/core'
 import { bandIndex } from './bank/difficulty'
@@ -104,11 +104,14 @@ export function buildReviewQuest(
 ): Question[] {
   const newest = [...misses].sort((a, b) => b.at - a.at)
   const wanted = new Set(newest.map((entry) => entry.id))
+  // A miss lives in its own lab's pool, so read the pool. The assembled bank
+  // keeps one copy of a prompt two labs both teach, and reading only the bank
+  // dropped the other lab's miss from the review round without a word.
   const found = new Map<string, BankQuestion>()
-  for (const question of QUESTION_BANK) {
-    if (!wanted.has(question.id)) continue
-    found.set(question.id, question)
-    if (found.size === wanted.size) break
+  for (const subject of new Set(newest.map((entry) => entry.subject))) {
+    for (const question of labQuestions(subject)) {
+      if (wanted.has(question.id)) found.set(question.id, question)
+    }
   }
 
   const groups = new Map<SubjectId, Question[]>()

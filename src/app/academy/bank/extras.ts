@@ -1,6 +1,6 @@
 // Deterministic expansion sets. Every value comes from a fixed seed, so the
 // same questions exist on every device. These templates widen each lab's
-// supply toward the 20,000-question target without repeating a prompt.
+// supply toward the published bank without repeating a prompt.
 
 import { draft, mulberry32, numeric, numericUsd, usd, type Draft } from './core'
 

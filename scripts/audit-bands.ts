@@ -1,4 +1,4 @@
-// Full-bank grade-band audit. This walks every question in the 20,000-question
+// Full-bank grade-band audit. This walks every question in the
 // bank and checks the band it was assigned against the shared band rules in
 // src/app/academy/bank/band-rules.ts — the same rules that lift a question out
 // of a band it does not belong in, so the audit and the bank cannot drift.
@@ -145,7 +145,7 @@ lines.push(`- Thin pools: ${thinPools.length}`)
 lines.push('')
 lines.push('## Band pools')
 lines.push('')
-lines.push('Counts are of the assembled 20,000-question bank. The curriculum map counts each lab’s own pool, which is what a mission draws from, so a lab can show a few more here-and-there than the assembled bank kept after cross-lab de-duplication.')
+lines.push(`Counts are of all ${QUESTION_BANK.length.toLocaleString()} questions in the bank, which is now every distinct prompt the labs build. The curriculum map counts each lab’s own pool (22,096 in all); the bank drops only a prompt that another lab already teaches (70 of them), so no question is lost to a size cap.`)
 lines.push('')
 lines.push('| Lab | K-2 | 3-5 | 6-8 | 9-12 |')
 lines.push('|---|---|---|---|---|')
