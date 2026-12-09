@@ -59,6 +59,20 @@ console.log(`pool total: ${supplyTotal}`)
 console.log(`${supplyTotal - TARGET_TOTAL} prompts teach in two labs and count once in the bank`)
 if (supplyTotal < TARGET_TOTAL) note(`pools hold ${supplyTotal}, below the published ${TARGET_TOTAL}`)
 
+// A bank that matches its own constant can still be cut short: the 20,000 cap
+// did exactly that. Every prompt a lab can deal must be in the bank. The prompt
+// is the key, not the id, because the 70 prompts written in two labs keep one
+// copy and drop the other copy's id by design.
+const bankPrompts = new Set(QUESTION_BANK.map((question) => norm(question.prompt)))
+const poolPrompts = new Set<string>()
+for (const subject of SUBJECT_IDS) {
+  const pool = labQuestions(subject)
+  for (const question of pool) poolPrompts.add(norm(question.prompt))
+  const absent = pool.filter((question) => !bankPrompts.has(norm(question.prompt)))
+  if (absent.length > 0) note(`missing from the bank: ${absent.length} ${subject} questions, e.g. ${absent[0].prompt.slice(0, 60)}`)
+}
+if (poolPrompts.size !== TARGET_TOTAL) note(`expected ${TARGET_TOTAL} distinct pool prompts, found ${poolPrompts.size}`)
+
 // 4. age readability heuristic: very short stems are fine, but flag one-word ones.
 for (const question of QUESTION_BANK) {
   if (question.prompt.length < 8) note(`very short prompt: ${question.prompt}`)

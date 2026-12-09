@@ -30,8 +30,13 @@ bun run time:curriculum         # throttled map timing (4x CPU, Fast 3G); built 
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
 bun run build`, which prefixes assets and the router basename for the GitHub Pages
-sub-path; `.github/workflows/pages.yml` does that on every push to `main`. The
-build itself writes the `404.html` copy of the shell that deep links resolve to
+sub-path; `.github/workflows/pages.yml` does that on every push to `main`. The build job also runs `verify:bank` and `audit:bank` before it builds, and
+plays the curriculum map with `scripts/replay-curriculum.py` against the built
+copy before the artifact is uploaded, so a wrong count or a map that does not
+add up fails the run instead of shipping. That replay walks the four bands,
+follows both links and plays a K-2 mission in every lab that opens there.
+
+The build itself writes the `404.html` copy of the shell that deep links resolve to
 (`scripts/postbuild.mjs`), and the workflow checks it is there instead of copying
 it a second time. After publishing it loads the live page with
 `scripts/verify-live.py` and fails the run if it does not render or does not serve
@@ -55,8 +60,12 @@ leave every later deploy red.
 `verify:bank` asserts the bank holds 22,026 questions — every distinct prompt
 the 14 labs build — with unique prompts and ids, four options each, and the
 answer always present. `tests/quests.test.ts` counts the same number from the
-pools, so the published size cannot drift from the content. The audit adds
-supply per lab, answer-position balance and prompt-length checks.
+pools, so the published size cannot drift from the content. The script compares
+the pools with the bank, not the bank with its own constant, and fails when a
+prompt a lab can deal is missing: the old 20,000 cap passed a size check that
+only read `BANK_SIZE`. The audit repeats that pool-to-bank check per lab, adds
+supply per lab, answer-position balance and prompt-length checks, and fails on
+the same mismatch.
 
 `time:mission` needs Python 3 with Playwright (`python -m pip install playwright`,
 then `python -m playwright install chromium`). With no `BASE_URL` it serves the

@@ -55,21 +55,27 @@ of math, science, money, engineering and social are still below it.
 
 ## Ranked expansions
 
-### 1. Gate deploys on typecheck + tests (CI)
+### 1. Gate deploys on typecheck + tests (CI) ✓ done
 
-**Why:** the Pages workflow runs `bun install --frozen-lockfile` then
-`bun run build` and deploys straight to `main`. Neither `bun run typecheck` nor
-`bun test tests` runs anywhere in CI, so a type error or a broken bank rule ships
-silently. Everything else on this list lands on a repo whose tests never gate a
-deploy.
+**Why:** the Pages workflow used to run `bun install --frozen-lockfile` then
+`bun run build` and deploy straight to `main`. Neither `bun run typecheck` nor
+`bun test tests` ran anywhere in CI, so a type error or a broken bank rule
+shipped silently.
 
-**Scope:** two steps in `.github/workflows/pages.yml` before the build
-(`bun run typecheck`, `bun test tests`). No new dependency.
+**Scope:** steps in `.github/workflows/pages.yml` before the build, plus the
+count and map checks. No new dependency.
 
-**Done when:** a deliberately broken type in a branch fails CI before deploy.
+**Done.** The build job runs `bun run typecheck` and `bun test tests`, then
+`bun run verify:bank` and `bun run audit:bank`: a bank that is not 22,026,
+repeats a prompt or id, loses an answer option or falls below supply fails there.
+After the build it plays the curriculum map with
+`python scripts/replay-curriculum.py` against the built copy, so a band tile
+that differs from its cards, a totals line that does not reconcile with 22,096
+and 22,026, or a K-2 prompt outside the band rules fails before the artifact is
+uploaded.
 
-**Verify:** `bun run typecheck && bun test tests`, then push a scratch branch
-with an error and confirm red.
+**Verify:** `bun run typecheck && bun test tests && bun run verify:bank &&
+bun run audit:bank && python scripts/replay-curriculum.py`.
 
 ### 2. Fill the thin upper-band pools ✓ done
 

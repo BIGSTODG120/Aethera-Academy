@@ -35,6 +35,16 @@ jobs:
       - name: Test
         run: bun test tests
 
+      # The published size is a claim, not a constant to trust. verify:bank
+      # rebuilds the bank and compares it with the 22,026 the site prints;
+      # audit:bank re-checks supply, uniqueness and option integrity. A wrong
+      # count fails here, before anything is built or uploaded.
+      - name: Verify the bank size
+        run: bun run verify:bank
+
+      - name: Audit the bank
+        run: bun run audit:bank
+
       - name: Build for /Aethera-Academy/
         run: bun run build
         env:
@@ -65,6 +75,22 @@ jobs:
         run: |
           test -f dist/client/404.html
           touch dist/client/.nojekyll
+
+      # The curriculum map prints a count per band and a total under the tiles.
+      # This walks all four bands, follows both links and plays a K-2 mission in
+      # every lab that opens there, so a map that does not add up, or a prompt
+      # that breaks the K-2 rules, fails here instead of shipping.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Replay the curriculum map on the built copy
+        run: python scripts/replay-curriculum.py
 
       - uses: actions/configure-pages@v5
 

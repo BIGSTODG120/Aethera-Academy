@@ -712,6 +712,61 @@ Checked:
 
 
 --------------------------------------------------------------------------
+CI GATES (this pass)
+--------------------------------------------------------------------------
+The gap: the Pages workflow gated on typecheck and tests, but the bank count,
+the bank audit and the curriculum map replay were only run by hand. A wrong
+count or a map that did not add up could still ship.
+
+What changed in .github/workflows/pages.yml (build job, before the upload):
+- "Verify the bank size" runs bun run verify:bank.
+- "Audit the bank" runs bun run audit:bank.
+- "Replay the curriculum map on the built copy" installs Python 3.12 and
+  Playwright with Chromium, then runs python scripts/replay-curriculum.py
+  against dist/client. It runs after the build and after the SPA fallback
+  check, so the artifact is never uploaded when the map or a K-2 prompt fails.
+  It is not gated on the page being present: the curriculum map is a shipped
+  page, not a feature that can be reverted.
+
+One more fault was found while proving the gates. With BANK_SIZE lowered to
+22,000, both verify:bank and audit:bank still exited 0, because verify compared
+the bank's total with the same constant the bank was built from. Only the tests
+went red. A gate that cannot see a wrong count is not a gate.
+
+Fixed in scripts/verify-bank.ts and scripts/audit-bank.ts: both now build the key
+set from the fourteen lab pools and fail when a prompt a lab can deal is missing
+from the bank, or when the pools hold a different number of distinct prompts
+than the bank publishes. The key is the prompt, not the id: 70 prompts are
+written in two labs and the bank keeps one copy, so the other copy's id is absent
+by design.
+
+Checked on this machine with the same commands the workflow runs:
+- python yaml.safe_load on .github/workflows/pages.yml parsed; the build job's
+  steps are Install, Typecheck, Test, Verify the bank size, Audit the bank,
+  Build for /Aethera-Academy/, Record the built bundle hash, Check the SPA
+  fallback, setup-python, Install Playwright, Replay the curriculum map on the
+  built copy, upload.
+- bun run typecheck 0 errors; bun test tests 224 pass, 0 fail, 24 files.
+- bun run verify:bank: BANK OK, 22,026 total, 22,096 pool questions, 22,026
+  distinct pool prompts, 0 missing.
+- bun run audit:bank: AUDIT OK, with the new per-lab pool-to-bank check.
+- Gate proof, with BANK_SIZE set to 22_000 and then to 22_500 and restored from a
+  copy each time: verify:bank exit 1 and audit:bank exit 1 on the low count
+  (audit named "expected 22000 distinct pool prompts, found 22026"),
+  verify:bank exit 1 on the high count (total 22026, published 22500). Restored:
+  both exit 0 and the constant reads 22_026 again.
+- python scripts/replay-curriculum.py on the build from VITE_BASE=
+  /Aethera-Academy/: 4 of 4 bands, 3 links, 9 of 9 K-2 labs to the results
+  screen, 0 K-2 prompt problems, no missing asset, no console or page error.
+- Eye test after the change: the map was screenshotted through Edge on the same
+  build, K-2 at 1280x900 and 9-12 at 360x800, and both were read. The tiles read
+  9 / 1,225 / 144 and 14 / 4,954 / 127, the totals line reads "holding 1,225"
+  and "All 14 labs hold 22,096 questions. The bank publishes 22,026", every card
+  header and skill chip is legible, and the page does not scroll sideways at
+  360 px (0 px).
+
+
+--------------------------------------------------------------------------
 10. NOT DONE / NOT VERIFIED
 --------------------------------------------------------------------------
 - Nobody listened to the speech. The engine started an utterance; whether it
