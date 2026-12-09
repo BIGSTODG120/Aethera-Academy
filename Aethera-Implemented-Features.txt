@@ -455,7 +455,7 @@ event is about 0.8 s.
 
 After this pass: 0 band-rule violations, no thin pools, template families in
 three bands down from 10 to 9, axe-core clean on the new page at 1440 px and at
-200% zoom, and 189 tests across 20 files.
+200% zoom, and 191 tests across 21 files.
 
 PERFORMANCE. A first mission used to build all fourteen labs and assemble all
 20,000 questions before drawing a card. The bank now builds one lab's pool and

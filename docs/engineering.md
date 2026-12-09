@@ -386,6 +386,13 @@ exactly what it names: `store.tsx -> ./sheets -> ./quests -> ./bank`. Importing
 `bank/core` for a shuffle or `bank/target` for the published size is fine and
 is never reported; only the module that assembles the bank is.
 
+`tests/entry-budget.test.ts` holds that explanation to the app. It copies the
+real `src` and `index.html` into a temp folder, adds a fake entry chunk of the
+size the test needs, and appends the old `import './sheets'` to `store.tsx`, so
+the guard runs its real code path against the real graph: the test fails if the
+chain, the numbers or the marked edge change, and it also checks the clean copy
+still passes.
+
 ## Where things are
 
 - `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank,
