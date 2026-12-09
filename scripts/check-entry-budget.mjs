@@ -17,11 +17,17 @@
 // is fine and is not reported: only `academy/bank/index.ts` assembles the
 // 20,000 questions and their generators.
 //
+// The walk itself is `scripts/import-graph.mjs`, shared with
+// tests/chunk-graph.test.ts, which asks the same question about the Services
+// page.
+//
 // Run: node scripts/check-entry-budget.mjs (part of `bun run build`)
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, isAbsolute, join, relative, sep } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { chainTo, eagerGraph, posixPath, resolveModule, staticImportsOf } from './import-graph.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -43,7 +49,7 @@ const SHELL_ROOT_FILES = [
   'src/app/pages/Home.tsx',
 ]
 
-const posix = (file) => relative(root, file).split(sep).join('/')
+const posix = (file) => posixPath(root, file)
 const bytes = (value) => value.toLocaleString('en-US')
 
 function stop(lines) {
@@ -73,80 +79,6 @@ const entryFile = join(assetsDir, entries[0])
 const entryBytes = statSync(entryFile).size
 
 // ------------------------------------------------------------- import graph
-
-const TYPE_ONLY =
-  /(?:^|[;\s])(?:import|export)\s+type\s[^'"]*?from\s*['"][^'"]+['"]/g
-const DYNAMIC_IMPORT = /import\s*\(/g
-const FROM_CLAUSE = /(?:^|[;\s])(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]/g
-const SIDE_EFFECT_IMPORT = /(?:^|[;\s])import\s*['"]([^'"]+)['"]/g
-const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.css']
-
-/** Static (eager) specifiers only: type imports and `import()` are skipped. */
-function staticImportsOf(file) {
-  const source = readFileSync(file, 'utf8')
-    // Comments out first, so a commented-out import cannot fake a chain. A
-    // whole-line match is enough and cannot cut a `//` inside a string.
-    .replace(/^\s*\/\/.*$/gm, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(TYPE_ONLY, '')
-    // Neutralise `import('...')` before the quote patterns look for it.
-    .replace(DYNAMIC_IMPORT, '__lazy(')
-
-  const found = new Set()
-  for (const pattern of [FROM_CLAUSE, SIDE_EFFECT_IMPORT]) {
-    pattern.lastIndex = 0
-    let match
-    while ((match = pattern.exec(source))) found.add(match[1])
-  }
-  return [...found]
-}
-
-function resolveModule(fromFile, specifier) {
-  // Bare specifiers are packages, which cannot reach the app's own modules.
-  if (!specifier.startsWith('.') && !isAbsolute(specifier)) return null
-  const base = isAbsolute(specifier) ? specifier : join(dirname(fromFile), specifier)
-  const candidates = [
-    base,
-    ...EXTENSIONS.map((extension) => base + extension),
-    ...EXTENSIONS.map((extension) => join(base, `index${extension}`)),
-  ]
-  for (const candidate of candidates) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate
-  }
-  return null
-}
-
-function eagerGraph(start, limit = 4000) {
-  const parent = new Map([[start, null]])
-  const queue = [start]
-  const edges = []
-  while (queue.length && parent.size < limit) {
-    const file = queue.shift()
-    for (const specifier of staticImportsOf(file)) {
-      const target = resolveModule(file, specifier)
-      if (!target) continue
-      edges.push({ from: file, specifier, to: target })
-      if (parent.has(target)) continue
-      parent.set(target, { from: file, specifier })
-      queue.push(target)
-    }
-  }
-  return { parent, edges }
-}
-
-function chainTo(parent, target) {
-  const chain = []
-  let cursor = target
-  const seen = new Set()
-  while (parent.get(cursor)) {
-    if (seen.has(cursor)) return chain
-    seen.add(cursor)
-    const edge = parent.get(cursor)
-    chain.unshift({ from: edge.from, specifier: edge.specifier, to: cursor })
-    cursor = edge.from
-  }
-  return chain
-}
 
 const html = readFileSync(join(root, 'index.html'), 'utf8')
 const entrySpecifier = /<script[^>]*type="module"[^>]*src="([^"]+)"/.exec(html)?.[1]

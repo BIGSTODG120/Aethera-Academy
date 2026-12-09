@@ -26,6 +26,8 @@ function runGuard(options: { entryBytes: number; eagerImport?: string }) {
   cpSync(join(repo, 'index.html'), join(root, 'index.html'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
   cpSync(guardPath, join(root, 'scripts', 'check-entry-budget.mjs'))
+  // The guard walks imports with this module, so the copy needs it too.
+  cpSync(join(repo, 'scripts', 'import-graph.mjs'), join(root, 'scripts', 'import-graph.mjs'))
 
   if (options.eagerImport) {
     // Appended, so the file's own layout does not matter: ES imports hoist.

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import type { GradeBandId } from '../academy/curriculum'
-import { buildQuest } from '../academy/quests'
-import { getStandard } from '../academy/standards'
+import { SAMPLE_QUESTIONS } from '../academy/sample-questions'
+import type { DemoQuestion } from '../academy/samples'
 import { spokenOptions } from '../academy/voice'
 import { ListenButton } from './ReadAlong'
 import { Button, Chip } from './ui'
@@ -16,32 +16,34 @@ const BANDS: { id: GradeBandId; label: string }[] = [
   { id: '9-12', label: '9–12' },
 ]
 
-const US = getStandard('US')
+/** A sample from the band, never the one just shown when the band has another. */
+function sampleFor(band: GradeBandId, avoid?: string): DemoQuestion {
+  const list = SAMPLE_QUESTIONS[band]
+  const pool = avoid ? list.filter((question) => question.id !== avoid) : list
+  return pool[Math.floor(Math.random() * pool.length)] ?? list[0]
+}
 
 /**
  * A real question from the bank, playable without an account. This is the
  * shortest honest demo of the product: pick a band, answer, read the reason.
+ *
+ * The questions are drawn from the bank at build time (`samples.ts`), so the
+ * page does not fetch the whole 20,000-question bank to show one card.
  */
 export function TryQuestion() {
   const [band, setBand] = useState<GradeBandId>('3-5')
-  const [exclude, setExclude] = useState<string[]>([])
   const [picked, setPicked] = useState<string | null>(null)
-
-  const [question] = useState(() => buildQuest('math', US, 1, [], '3-5')[0])
-  const [current, setCurrent] = useState(question)
+  const [current, setCurrent] = useState<DemoQuestion>(() => sampleFor('3-5'))
 
   function chooseBand(next: GradeBandId) {
     setBand(next)
     setPicked(null)
-    setExclude([])
-    setCurrent(buildQuest('math', US, 1, [], next)[0])
+    setCurrent(sampleFor(next))
   }
 
   function next() {
-    const list = [...exclude, current.id].slice(-40)
-    setExclude(list)
     setPicked(null)
-    setCurrent(buildQuest('math', US, 1, list, band)[0])
+    setCurrent(sampleFor(band, current.id))
   }
 
   const answered = picked !== null

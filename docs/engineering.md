@@ -15,7 +15,9 @@ bun test
 bun run verify:bank
 bun run scripts/audit-bank.ts   # uniqueness, option integrity, answer spread, supply
 bun run audit:bands             # every question checked against its grade-band rules
-bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS (see below)
+bun run time:mission            # first-mission timing in Edge; BASE_URL, RUNS, CPU, NET (see below)
+bun run time:services           # the Services demo at 4x CPU / Fast 3G (see below)
+bun run check:print             # renders the printable pages to Letter PDFs (see below)
 bun run replay:labs             # all 14 labs to the results screen; BASE_URL (see below)
 bun run replay:review           # a review round from fresh misses; BASE_URL (see below)
 bun run replay:games            # the game room, one move in each game; BASE_URL (see below)
@@ -62,6 +64,14 @@ question 1. `BASE_URL` times something else instead (`bun run dev` on
 `http://127.0.0.1:5173`, or the deployed build) and `RUNS` sets the number of
 cold profiles: `BASE_URL=https://bigstodg120.github.io/Aethera-Academy bun run
 time:mission`.
+
+`time:services` uses the same setup and the same built copy. It times `/services`
+under 4x CPU throttling and Fast 3G, in a fresh context per run, and reports the
+Services heading, the demo question, the JavaScript bytes the page fetched and
+the main-thread tasks. `RUNS`, `CPU` and `NET=none` change the profile.
+`check:print` opens the worksheet studio and the certificate, writes each to a
+PDF and checks the pages are Letter size (612 x 792 pt) and not blank. It does
+not open the print dialogue, so paper output stays unchecked.
 
 `replay:labs` takes the same options — with no `BASE_URL` it serves the
 built `dist/client` copy itself, and `BASE_URL` points it at the dev server or
@@ -393,6 +403,22 @@ the guard runs its real code path against the real graph: the test fails if the
 chain, the numbers or the marked edge change, and it also checks the clean copy
 still passes.
 
+The Services page carries the try-a-question demo, and that demo used to call
+`buildQuest`, so opening `/services` fetched `quests.ts` and with it the 390 kB
+bank before the page could paint. It now reads `academy/sample-questions.ts`: 36
+real math questions per band, drawn from the same pool a mission uses by
+`scripts/build-samples.ts` in the prebuild, with a fixed seed so a rebuild writes
+the same file. Two tests protect it. `tests/sample-questions.test.ts` fails if a
+sample is not a real pool question, or if the table and a rebuild disagree;
+`tests/chunk-graph.test.ts` walks the same eager imports the guard walks and
+fails if Services or the demo can reach `academy/bank/index.ts` again.
+
+Measured with `bun run time:services` (Edge, headless, 4x CPU and Fast 3G, three
+cold runs against the local build): the demo went from 4,871 ms to 4,289 ms, the
+JavaScript the page fetched from 819 kB to 456 kB, and main-thread long tasks
+from 8 to 5. The Services chunk itself grew from 20,034 to 44,094 bytes, because
+it now carries the sample table instead of importing the 390 kB chunk.
+
 ## Where things are
 
 - `src/app/academy/` — curriculum (subjects, ranks, grade bands), the bank,
@@ -423,8 +449,10 @@ still passes.
   `replay-cta.py` (one link, one Tab stop, per call to action),
   `verify-live.py` (the post-deploy check), the
   `academy_vault.py` seed and `built_copy.py` local server the browser scripts
-  share, `check-entry-budget.mjs` (the entry chunk's ceiling and the import
-  chain to the bank when it is broken), `check-trace-add.py` and
+  share, `import-graph.mjs` (the eager import walk the guard and the chunk test
+  share), `check-entry-budget.mjs` (the entry chunk's ceiling and the import
+  chain to the bank when it is broken), `build-samples.ts` (the demo's sample
+  table), `time-services.py` and `check-print.py`, `check-trace-add.py` and
   `postbuild.mjs` (which also stamps the offline worker with its build id and
   the list of files to keep).
 - `public/manifest.webmanifest`, `public/icon-192.png`, `public/icon-512.png`,

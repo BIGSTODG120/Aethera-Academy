@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "coverage:build": "bun run scripts/build-coverage.ts",
-    "prebuild": "bun run coverage:build",
+    "samples:build": "bun run scripts/build-samples.ts",
+    "prebuild": "bun run coverage:build && bun run samples:build",
     "build": "vite build && node scripts/check-entry-budget.mjs && node scripts/postbuild.mjs",
     "check:entry": "node scripts/check-entry-budget.mjs",
     "preview": "vite preview",
@@ -22,6 +23,8 @@
     "check:trace": "python scripts/check-trace-add.py",
     "time:mission": "python scripts/time-first-mission.py",
     "time:curriculum": "python scripts/time-curriculum.py",
+    "time:services": "python scripts/time-services.py",
+    "check:print": "python scripts/check-print.py",
     "replay:games": "python scripts/replay-games.py",
     "replay:session": "python scripts/replay-session.py",
     "replay:cta": "python scripts/replay-cta.py",

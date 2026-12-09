@@ -21,6 +21,9 @@ Options (environment variables):
     BASE_URL  app root to time instead of the local dist/client copy: the
               deployed build, or `bun run dev` on http://127.0.0.1:5173
     RUNS      cold profiles to time before the warm run (default 3)
+    CPU       CPU throttling rate (default 0, no throttling); 4 is the cheap
+              tablet profile the docs quote
+    NET       "fast3g" to pair with CPU, or "none" (default)
 
 Run with: bun run time:mission
 """
@@ -37,6 +40,16 @@ from academy_vault import SEED
 from built_copy import DIST, serve_built_copy
 
 RUNS = int(os.environ.get("RUNS", "3"))
+CPU = int(os.environ.get("CPU", "0"))
+NET = os.environ.get("NET", "none").lower()
+
+# Chrome's "Fast 3G" preset, in bytes per second.
+FAST_3G = {
+    "offline": False,
+    "latency": 150,
+    "downloadThroughput": int(1.6 * 1024 * 1024 / 8),
+    "uploadThroughput": int(750 * 1024 / 8),
+}
 
 PROBE = """
 (() => {
@@ -86,6 +99,12 @@ def run(browser, target, label, warm=False):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    if CPU:
+        session = context.new_cdp_session(page)
+        session.send("Emulation.setCPUThrottlingRate", {"rate": CPU})
+        if NET == "fast3g":
+            session.send("Network.enable")
+            session.send("Network.emulateNetworkConditions", FAST_3G)
     page.goto(f"{BASE}/", wait_until="load")
     page.wait_for_selector('a[href$="/quest/math"]', timeout=15000)
     if warm:

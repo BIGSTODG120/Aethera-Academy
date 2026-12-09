@@ -448,14 +448,17 @@ Measured on the same profile, median of cold contexts: curriculum map ready
 9.26 s -> 3.91 s, first contentful paint 8.11 s -> 3.48 s, band switch 757 ms ->
 290 ms, longest main-thread task 2.04 s -> 0.24 s, blocked time 3.3 s -> 0.63 s.
 Home ready 7.82 s -> 3.82 s, grade plan 7.44 s -> 3.76 s. The entry chunk is
-350 kB (was 1.17 MB) and the bank is a 390 kB chunk only the lab pages fetch;
-Services, which carries the try-a-question demo and so the bank, is 4.46 s, which
-is what the bank actually costs a first visit. The map's own cost after the load
-event is about 0.8 s.
+350 kB (was 1.17 MB) and the bank is a 390 kB chunk only the lab pages fetch.
+Services used to fetch that bank for its demo and took 4.46 s to show a question;
+the demo now reads 36 real sample questions per band, drawn from the bank at
+build time, so /services no longer downloads the bank at all: measured with
+scripts/time-services.py (4x CPU, Fast 3G, three cold runs) the demo went from
+4,871 ms to 4,289 ms, JavaScript fetched from 819 kB to 456 kB, and long tasks
+from 8 to 5. The map's own cost after the load event is about 0.8 s.
 
 After this pass: 0 band-rule violations, no thin pools, template families in
 three bands down from 10 to 9, axe-core clean on the new page at 1440 px and at
-200% zoom, and 191 tests across 21 files.
+200% zoom, and 197 tests across 23 files.
 
 PERFORMANCE. A first mission used to build all fourteen labs and assemble all
 20,000 questions before drawing a card. The bank now builds one lab's pool and
@@ -584,18 +587,24 @@ dialogue itself was not opened.
 --------------------------------------------------------------------------
 - Nobody listened to the speech. The engine started an utterance; whether it
   sounded right through speakers is unchecked.
-- The print dialogue was not opened, so paper output is unchecked.
+- The print dialogue was not opened, so paper output is unchecked. The
+  worksheet and the certificate do render to Letter-size PDFs: 2 pages and 1
+  page, both 612 x 792 pt (scripts/check-print.py). Nobody has printed one.
 - A session's first question still pays a one-time build, now for one lab
   rather than all fourteen: 131-149 ms click-to-question and a 97-105 ms build
   task on the production build, measured by scripts/time-first-mission.py.
   Startup does not pay it, and every later lab in the same page load deals in
   12-55 ms. A cheap tablet at 4x CPU throttling and Fast 3G was measured at 4.3 s
   to Home and 1.54 s click-to-question before this change (86% of it the bank
-  build); that throttled profile has not been re-run since.
+  build). Re-run on this build at 4x CPU and Fast 3G (`CPU=4 NET=fast3g bun run
+  time:mission`, two cold runs): 1.09 s click-to-question, 124-128 ms build
+  task, 540 ms to the mission shell, and a warm lab at 389 ms. Home ready on
+  that profile is still the old reading.
 - The accessibility fixes were checked with axe-core and the keyboard, not with
   a screen reader. Nobody heard the prompt announcement, the live-region verdict
   with narration on (it may double-speak), the PIN alert or the celebration
-  overlay. Only the four audited screens' default states were covered, and only
+  overlay. docs/screen-reader-checklist.md is the list to run with NVDA or
+  VoiceOver; it has not been run. Only the four audited screens' default states were covered, and only
   Chromium/Edge.
 - This machine has only Microsoft David and Zira installed, so Kip, Sprout,
   Nova and Bramble share voices here; docs/voice-guide.md lists the free packs
