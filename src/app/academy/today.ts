@@ -26,12 +26,15 @@ export interface TodaySession {
 /**
  * The board as the vault stores it. `reviewNeed` and `cleared` are kept here
  * rather than derived, so a tick cannot vanish when the queue empties.
+ * `stale` is the second task's lab, whatever the reason: kept for records
+ * written before the quiet-lab fallback, so an old board still loads.
  */
 export interface TodayState {
   day: string
   focus: SubjectId | null
   stale: SubjectId | null
-  staleReason: 'never' | 'week' | null
+  /** Why that lab was picked: never opened, a week away, or the quietest. */
+  staleReason: 'never' | 'week' | 'least' | null
   /** How many review cards this day asks for: 0, 1 or 2. */
   reviewNeed: number
   /** Review cards cleared today. */
@@ -81,6 +84,10 @@ interface LabStat {
  * Choose the day's tasks. The weakest practised lab gets the mission; the lab
  * left alone longest (never opened, or not opened for a week) gets the single
  * question. A lab that is already the mission target is never both.
+ *
+ * When every lab was opened this week there is no such lab, and the second
+ * task goes to the lab with the fewest answers this week, so the board still
+ * has two small things. Its copy names that measurement, not a week away.
  */
 export function planToday(input: {
   day: string
@@ -127,12 +134,38 @@ export function planToday(input: {
     })
     .sort((a, b) => (stats.get(a) as LabStat).lastAt - (stats.get(b) as LabStat).lastAt || order(a, b))[0]
 
-  const staleStat = stale ? (stats.get(stale) as LabStat) : null
+  // Every lab was opened this week. The second task goes to the lab with the
+  // fewest answers this week, then the one left alone longest, so the board
+  // keeps two rows and the copy can say what was counted.
+  const weekAnswers = (id: SubjectId) =>
+    input.answers.filter((answer) => answer.subject === id && answer.at >= staleCutoff).length
+  const quiet = stale
+    ? undefined
+    : [...labs]
+        .filter((id) => id !== focus)
+        .sort(
+          (a, b) =>
+            weekAnswers(a) - weekAnswers(b) ||
+            (stats.get(a) as LabStat).lastAt - (stats.get(b) as LabStat).lastAt ||
+            order(a, b),
+        )[0]
+
+  // A band with one lab has no second lab to name, so it keeps one task.
+  const second = stale ?? quiet ?? null
+  const secondStat = second ? (stats.get(second) as LabStat) : null
+  const staleReason = !second
+    ? null
+    : stale
+      ? secondStat && secondStat.lastAt === 0
+        ? 'never'
+        : 'week'
+      : 'least'
+
   return {
     day: input.day,
     focus,
-    stale: stale ?? null,
-    staleReason: stale ? (staleStat && staleStat.lastAt === 0 ? 'never' : 'week') : null,
+    stale: second,
+    staleReason,
     reviewNeed: Math.min(2, Math.max(0, Math.round(input.reviewCount))),
     cleared: 0,
   }
@@ -185,7 +218,12 @@ export function todayRows(
     rows.push({
       id: 'stale',
       title: `One right answer in ${name}`,
-      detail: state.staleReason === 'never' ? 'You have not opened this lab yet.' : 'You have not opened this lab in a week.',
+      detail:
+        state.staleReason === 'never'
+          ? 'You have not opened this lab yet.'
+          : state.staleReason === 'least'
+            ? 'One of your quietest labs this week.'
+            : 'You have not opened this lab in a week.',
       to: `/quest/${state.stale}`,
       count: done ? 1 : 0,
       need: 1,

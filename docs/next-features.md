@@ -95,6 +95,10 @@ rows, not three, and the review row is fixed when the day starts, so a miss
 made later in the day does not add a task. Copy says "up to three". The test
 plan ran as written, with 15 unit tests instead of 8: the band gate, the
 seven-day rule and the per-learner split each needed a case of their own.
+A second correction: task 3 as written left a learner who had opened every lab
+that week with one row, and the card promises two. The second task now falls
+back to the lab with the fewest answers this week, and its copy says so
+rather than claiming a week away. That case has its own test for every band.
 
 ## Pick 2 — Skill mastery and a review schedule
 

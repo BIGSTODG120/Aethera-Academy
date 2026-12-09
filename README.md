@@ -28,7 +28,7 @@ That is the entire onboarding. No email to verify, no password to reset, no pare
 
 ## Three small things, then stop.
 
-Home shows up to three things for today: clear a card or two from the review queue, finish one mission in the lab that needs it most, and get one right answer in a lab you have not opened for a week.
+Home shows up to three things for today: clear a card or two from the review queue, finish one mission in the lab that needs it most, and get one right answer in a lab you have left alone — the one you have not opened for a week, or the quietest one this week when every lab is fresh.
 
 They reset at midnight. Nothing is sent, so the board never nags — it is there when the app is open, and it says so. Finish all three and the card says the day is done.
 

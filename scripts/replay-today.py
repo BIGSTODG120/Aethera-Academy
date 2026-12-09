@@ -10,6 +10,10 @@ Math (the first lab the band opens) and one right answer in Reading (the first
 lab never opened). The mission is played to its results screen, because a
 mission counts when it is finished, not when it is started.
 
+A third learner opened every lab this week, so there is no lab a week away:
+their board must still hold two rows, name Music (the lab with the fewest
+answers this week) and say that is why, not that it was never opened.
+
 Requires Python 3 with Playwright:
     python -m pip install playwright
     python -m playwright install chromium
@@ -37,13 +41,13 @@ import os
 
 from playwright.sync_api import sync_playwright
 
-from academy_vault import SEED_TWO
+from academy_vault import SEED_THREE
 from built_copy import serve_built_copy
 
 BOARD = 'section[aria-labelledby="today-three"]'
 # The vault is written once, on the first load only: an init script that always
 # writes would wipe the day's progress on the reload this check depends on.
-SEED_ONCE = "if (!localStorage.getItem('aethera-academy/v5')) { " + SEED_TWO + " }"
+SEED_ONCE = "if (!localStorage.getItem('aethera-academy/v5')) { " + SEED_THREE + " }"
 
 failures: list[str] = []
 errors: list[str] = []
@@ -124,6 +128,20 @@ def check(page) -> dict[str, object]:
     page.wait_for_timeout(500)
     if "done" not in mission_row(page):
         failures.append("switching back lost the first learner's tick")
+
+    # A learner who opened every lab this week keeps two rows, and the second
+    # says what was counted instead of claiming a week away.
+    page.locator("select").first.select_option("l3")
+    page.wait_for_timeout(500)
+    text = board_text(page)
+    if "one right answer in music" not in text:
+        failures.append(f"the quiet-lab board did not name Music: {text!r}")
+    if "one of your quietest labs this week" not in text:
+        failures.append(f"the quiet-lab board did not say why: {text!r}")
+    if "0 of 2 done" not in text:
+        failures.append(f"the quiet-lab board did not read 0 of 2 done: {text!r}")
+    if "not opened this lab" in text:
+        failures.append(f"the quiet-lab board claimed a lab was not opened: {text!r}")
 
     # 360 px: the board must fit like every other card.
     page.set_viewport_size({"width": 360, "height": 800})

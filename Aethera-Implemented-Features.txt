@@ -588,7 +588,9 @@ TODAY'S THREE (this pass)
 What was added:
 - Home shows up to three small tasks for the day: clear a card or two from
   the review queue, finish one mission in the lab that needs it most, and get
-  one right answer in a lab that has not been opened for a week.
+  one right answer in a lab that has not been opened for a week. When every
+  lab was opened this week, that last task goes to the lab with the fewest
+  answers this week instead, so the board still holds two rows.
 - The tasks are chosen once when the day starts, from the answers, the review
   queue and the session log already in the vault, and kept until local
   midnight. An answer cannot change the task it counts toward.
@@ -628,6 +630,27 @@ Checked:
   block. The block is saved one render before its cards; the old wait could
   read that empty deck and call it a failure. The assertion is unchanged, and
   the run passed twice after the fix.
+
+Follow-up, one row on a full week:
+- A learner who had opened every lab this week and had no review card due saw
+  a board with one row. The plan promises two small things, so the second task
+  now goes to the lab with the fewest answers this week (then the one left
+  alone longest), and never to the mission lab. The record marks it
+  staleReason 'least', and the row reads "One of your quietest labs this week."
+  so it does not claim a week away that was never measured.
+- A board already stored today keeps its shape; the new rule applies to the
+  next roll at local midnight. Old records load unchanged, and coercion
+  accepts 'least' where it accepted 'never' and 'week'.
+- bun run typecheck 0 errors; bun test tests 222 pass, 0 fail, 24 files
+  (5 new: four in tests/today.test.ts, one in tests/store.test.ts).
+- bun run replay:today on the rebuilt copy at /Aethera-Academy/, Edge through
+  Playwright: a third seeded learner, Kai, had answers in all fourteen 9-12
+  labs this week and none in Music except one, so the board showed two rows,
+  named "one right answer in music", said "one of your quietest labs this
+  week", read 0 of 2 done, and never said a lab was not opened. The fresh
+  learner's board, the mission tick, the reload and the second learner still
+  passed, with no console or page error. Entry chunk 352,422 bytes against
+  409,600.
 
 Not done: nobody read the board with a screen reader. See
  docs/screen-reader-checklist.md.

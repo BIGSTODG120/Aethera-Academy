@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import type { SubjectId } from '../src/app/academy/curriculum'
-import { labsForGrade } from '../src/app/academy/curriculum'
+import { GRADE_BANDS, labsForGrade } from '../src/app/academy/curriculum'
 import { learnerFromRecord } from '../src/app/academy/store'
 import { EMPTY_TODAY, planToday, todayRows } from '../src/app/academy/today'
 
@@ -57,12 +57,38 @@ describe('today’s board is chosen from the record', () => {
     expect(board.staleReason).toBe('week')
   })
 
-  test('no stale task when every lab was opened this week', () => {
+  test('when every lab was opened this week, the quietest lab is still the second task', () => {
     const recent = labs.flatMap((id) => Array.from({ length: 3 }, () => answer(id, true, 2)))
     const board = plan(recent)
     expect(board.focus).toBe('math')
-    expect(board.stale).toBeNull()
-    expect(board.staleReason).toBeNull()
+    expect(board.stale).toBe('reading')
+    expect(board.staleReason).toBe('least')
+  })
+
+  test('the second task names the lab with the fewest answers this week', () => {
+    const recent = labs.flatMap((id) =>
+      Array.from({ length: id === 'music' ? 1 : 3 }, () => answer(id, id !== 'music', 2)),
+    )
+    const board = plan(recent)
+    expect(board.focus).toBe('math')
+    expect(board.stale).toBe('music')
+    expect(board.staleReason).toBe('least')
+  })
+
+  test('the second task is never the mission lab', () => {
+    const recent = labs.flatMap((id) => Array.from({ length: 3 }, () => answer(id, true, 2)))
+    const board = plan(recent)
+    expect(board.stale).not.toBe(board.focus)
+  })
+
+  test('every band keeps two small things when every lab was used this week', () => {
+    for (const band of GRADE_BANDS) {
+      const ids = labsForGrade(band.id).map((subject) => subject.id)
+      const recent = ids.flatMap((id) => Array.from({ length: 3 }, () => answer(id, true, 2)))
+      const board = planToday({ day: DAY, dayStart: START, band: band.id, answers: recent, reviewCount: 0 })
+      const rows = todayRows(board, DAY, START, [], [])
+      expect(rows.length).toBeGreaterThanOrEqual(2)
+    }
   })
 
   test('the board only names labs the grade band opens', () => {
@@ -100,6 +126,22 @@ describe('today’s rows read the record, not a guess', () => {
     expect(yesterday[0]).toMatchObject({ id: 'mission', done: false, count: 0 })
     const done = todayRows(state, DAY, START, [], [{ subject: 'math', at: START }])
     expect(done[0]).toMatchObject({ id: 'mission', done: true, count: 1 })
+  })
+
+  test('the quiet-lab row says what was counted, and never claims a week away', () => {
+    const rows = todayRows(
+      { ...EMPTY_TODAY, day: DAY, focus: 'math', stale: 'music', staleReason: 'least' },
+      DAY,
+      START,
+      [],
+      [],
+    )
+    expect(rows[1]).toMatchObject({
+      id: 'stale',
+      title: 'One right answer in Music',
+      detail: 'One of your quietest labs this week.',
+    })
+    expect(rows[1].detail).not.toContain('not opened')
   })
 
   test('the single-question task ticks only for a right answer today', () => {

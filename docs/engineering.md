@@ -363,14 +363,22 @@ holds at most three rows:
 
 - clear one or two cards from the review queue (one when only one is queued);
 - finish one mission in the lab that needs it most;
-- get one right answer in a lab that has not been opened for a week.
+- get one right answer in a lab that has been left alone: never opened, or
+  not opened for a week;
+- or, when every lab was opened this week, one right answer in the lab with the
+  fewest answers this week, so the board still holds two rows.
 
 `src/app/academy/today.ts` chooses the board from the answers, the review
 count and the session log already in the vault. It is pure and deterministic:
 the weakest practised lab (at least three answers, lowest accuracy, then most
 attempts) gets the mission; the lab whose last answer is oldest — or that was
 never opened — gets the single question, and never the same lab as the mission;
-a lab the band does not open is never named. The vault stores only
+a lab the band does not open is never named. When no lab is a week away, that
+second task goes to the lab with the fewest answers this week (then the one
+left alone longest), and `staleReason` is `least`. `todayRows` turns that into
+“One of your quietest labs this week.”, so the row never claims a week away it
+did not measure. Every band opens at least nine labs, and a test holds that
+each one still gets two rows when all nine were used this week. The vault stores only
 `{ day, focus, stale, staleReason, reviewNeed, cleared }` per learner, so the
 tasks cannot drift while a child is halfway through one.
 

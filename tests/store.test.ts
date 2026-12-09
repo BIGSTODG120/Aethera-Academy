@@ -202,6 +202,25 @@ describe("today's board is stored safely", () => {
     expect(quest.focus).toBeNull()
   })
 
+  test('a board whose second task is the quietest lab keeps its reason', () => {
+    const quest = vaultWith({
+      learners: [
+        {
+          ...learner('Ada', 12),
+          quest: { day: '2026-12-09', focus: 'math', stale: 'music', staleReason: 'least', reviewNeed: 0, cleared: 0 },
+        },
+      ],
+    }).learners[0].quest
+    expect(quest).toEqual({
+      day: '2026-12-09',
+      focus: 'math',
+      stale: 'music',
+      staleReason: 'least',
+      reviewNeed: 0,
+      cleared: 0,
+    })
+  })
+
   test('an unknown lab and a wild count are clamped, not trusted', () => {
     const quest = vaultWith({
       learners: [

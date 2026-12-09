@@ -302,7 +302,10 @@ function coerceQuest(raw: unknown): QuestState {
     typeof value.cleared === 'number' && Number.isFinite(value.cleared)
       ? Math.max(0, Math.min(200, Math.round(value.cleared)))
       : 0
-  const reason = value.staleReason === 'never' || value.staleReason === 'week' ? value.staleReason : null
+  const reason =
+    value.staleReason === 'never' || value.staleReason === 'week' || value.staleReason === 'least'
+      ? value.staleReason
+      : null
   // A board with no valid day is no board: Home chooses a fresh one.
   if (!day) return { ...EMPTY_TODAY }
   return {
