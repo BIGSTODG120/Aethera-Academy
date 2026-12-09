@@ -1,5 +1,8 @@
 # Aethera Academy — Build Plan
 
+The next feature plan, from the competitor pass of 2026-12-09, is
+`docs/next-features.md`. This file stays the ranked list of older work.
+
 A ranked, self-contained expansion plan for this repo. Written against commit
 `e2eec6a` on `main`. Ranking is value ÷ cost: what most improves the thing
 this repo actually is (a free K–12 practice bank plus print studio) for the least
