@@ -31,3 +31,13 @@ describe('the Services page does not fetch the bank to show a demo', () => {
     expect(reaches(join(root, 'src/app/academy/quests.ts'), bank)).toBe(true)
   })
 })
+
+describe("Home's daily board does not fetch the bank", () => {
+  test('the board module does not reach the bank', () => {
+    expect(reaches(join(root, 'src/app/academy/today.ts'), bank)).toBe(false)
+  })
+
+  test('Home does not reach the bank through the board card', () => {
+    expect(reaches(join(root, 'src/app/pages/Home.tsx'), bank)).toBe(false)
+  })
+})

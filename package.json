@@ -31,6 +31,7 @@
     "replay:restore": "python scripts/replay-restore.py",
     "replay:labs": "python scripts/replay-labs.py",
     "replay:review": "python scripts/replay-review.py",
+    "replay:today": "python scripts/replay-today.py",
     "replay:curriculum": "python scripts/replay-curriculum.py"
   },
   "dependencies": {

@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { SUBJECTS, type AgeBandId, type Question, type SubjectId } from './curriculum'
 import { coerceMusic, DEFAULT_MUSIC, type MusicPrefs } from './music'
+import { EMPTY_TODAY, planToday, startOfDay, type QuestState } from './today'
 import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
 import { clearSession } from './session'
@@ -108,6 +109,8 @@ export interface Learner {
   built: string[]
   /** One line per built project: what the child would change next time. */
   buildNotes: Record<string, string>
+  /** Today's three tasks, chosen when the day starts and kept until midnight. */
+  quest: QuestState
 }
 
 interface Vault {
@@ -172,6 +175,7 @@ const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
   artworks: [],
   built: [],
   buildNotes: {},
+  quest: { ...EMPTY_TODAY },
 }
 
 /** Ten cards make a round; a longer queue only costs space in the vault. */
@@ -268,6 +272,49 @@ function yesterdayKey(): string {
   return dayKey(date)
 }
 
+/**
+ * The day's board, rolled over at local midnight. The tasks are chosen from the
+ * record as it stands before the next answer, so an answer cannot change the
+ * task it is counted toward.
+ */
+function rollQuest(learner: Learner): QuestState {
+  // One clock read, so the day key and its midnight cannot disagree when the
+  // call lands on the boundary.
+  const now = Date.now()
+  const today = dayKey(now)
+  if (learner.quest.day === today) return learner.quest
+  return planToday({
+    day: today,
+    dayStart: startOfDay(now),
+    band: learner.profile.ageBand,
+    answers: learner.answers,
+    reviewCount: learner.review.length,
+  })
+}
+
+function coerceQuest(raw: unknown): QuestState {
+  const value = (raw && typeof raw === 'object' ? raw : {}) as Partial<QuestState>
+  const lab = (id: unknown): SubjectId | null =>
+    typeof id === 'string' && SUBJECTS.some((subject) => subject.id === id) ? (id as SubjectId) : null
+  const day = typeof value.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.day) ? value.day : ''
+  const need = value.reviewNeed === 1 || value.reviewNeed === 2 ? value.reviewNeed : 0
+  const cleared =
+    typeof value.cleared === 'number' && Number.isFinite(value.cleared)
+      ? Math.max(0, Math.min(200, Math.round(value.cleared)))
+      : 0
+  const reason = value.staleReason === 'never' || value.staleReason === 'week' ? value.staleReason : null
+  // A board with no valid day is no board: Home chooses a fresh one.
+  if (!day) return { ...EMPTY_TODAY }
+  return {
+    day,
+    focus: lab(value.focus),
+    stale: lab(value.stale),
+    staleReason: day ? reason : null,
+    reviewNeed: day ? need : 0,
+    cleared: day ? cleared : 0,
+  }
+}
+
 function coerceLearner(raw: unknown): Learner | null {
   if (!raw || typeof raw !== 'object') return null
   const value = raw as Partial<Learner> & { profile?: Partial<Profile> }
@@ -348,6 +395,7 @@ function coerceLearner(raw: unknown): Learner | null {
       value.buildNotes && typeof value.buildNotes === 'object'
         ? Object.fromEntries(Object.entries(value.buildNotes).filter(([, note]) => typeof note === 'string'))
         : {},
+    quest: coerceQuest(value.quest),
   }
 }
 
@@ -557,6 +605,8 @@ interface AcademyContextValue {
   /** Load an exported record in, replacing the learner the caller matched or adding one. */
   restoreLearner: (learner: Learner, replaceId: string | null) => void
   recordAnswer: (question: Question, correct: boolean, picked?: string) => void
+  /** Choose today's board if the stored one is from an earlier day. */
+  ensureToday: () => void
   finishSession: (
     subject: SubjectId,
     score: number,
@@ -688,6 +738,11 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
           streak = learner.lastDay === yesterdayKey() ? learner.streak + 1 : 1
         }
         const gained = correct ? question.xp : 0
+        // The board was chosen before this answer, and a cleared review card
+        // is counted here because the queue itself only keeps what is left.
+        const wasQueued = learner.review.some((item) => item.id === question.id)
+        const rolled = rollQuest(learner)
+        const quest = correct && wasQueued ? { ...rolled, cleared: rolled.cleared + 1 } : rolled
         const entry: AnswerLog = {
           id: `${question.id}-${Math.random().toString(36).slice(2, 6)}`,
           subject: question.subject,
@@ -706,12 +761,23 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
           streak,
           longestStreak: Math.max(learner.longestStreak, streak),
           lastDay: today,
+          quest,
           answers: [...learner.answers, entry].slice(-600),
           // Every miss joins the one review queue; a right answer clears it.
           review: correct ? withoutMiss(learner.review, question.id) : withMiss(learner.review, question),
         }
       }),
     )
+  }, [])
+
+  const ensureToday = useCallback(() => {
+    setVault((prev) => {
+      const active = activeLearner(prev)
+      // No learner, or today's board is already chosen: return the same vault,
+      // so the minute tick cannot rewrite storage or re-render the app.
+      if (!active || active.quest.day === dayKey()) return prev
+      return updateActive(prev, (learner) => ({ ...learner, quest: rollQuest(learner) }))
+    })
   }, [])
 
   const finishSession = useCallback(
@@ -892,6 +958,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       artworks: active.artworks,
       built: active.built,
       buildNotes: active.buildNotes,
+      quest: active.quest,
       pin: vault.pin,
       dailyGoal: vault.dailyGoal,
       sound: vault.sound,
@@ -915,6 +982,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       removeLearner,
       restoreLearner,
       recordAnswer,
+      ensureToday,
       finishSession,
       unlockReward,
       equipReward,
@@ -943,6 +1011,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       removeLearner,
       restoreLearner,
       recordAnswer,
+      ensureToday,
       finishSession,
       unlockReward,
       equipReward,

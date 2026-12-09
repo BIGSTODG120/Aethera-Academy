@@ -174,3 +174,47 @@ describe('vault migrations', () => {
     expect(readVault(storage({})).learners).toEqual([])
   })
 })
+
+describe("today's board is stored safely", () => {
+  test('a vault written before the board loads with an empty one', () => {
+    expect(vaultWith({}).learners[0].quest).toEqual({
+      day: '',
+      focus: null,
+      stale: null,
+      staleReason: null,
+      reviewNeed: 0,
+      cleared: 0,
+    })
+  })
+
+  test('a board with no real day is dropped instead of shown as today', () => {
+    const quest = vaultWith({
+      learners: [
+        {
+          ...learner('Ada', 12),
+          quest: { day: '09/12/2026', focus: 'math', stale: 'reading', staleReason: 'week', reviewNeed: 2, cleared: 4 },
+        },
+      ],
+    }).learners[0].quest
+    expect(quest.day).toBe('')
+    expect(quest.reviewNeed).toBe(0)
+    expect(quest.cleared).toBe(0)
+    expect(quest.focus).toBeNull()
+  })
+
+  test('an unknown lab and a wild count are clamped, not trusted', () => {
+    const quest = vaultWith({
+      learners: [
+        {
+          ...learner('Ada', 12),
+          quest: { day: '2026-12-09', focus: 'astrology', stale: 'reading', staleReason: 'soon', reviewNeed: 9, cleared: 900 },
+        },
+      ],
+    }).learners[0].quest
+    expect(quest.focus).toBeNull()
+    expect(quest.stale).toBe('reading')
+    expect(quest.staleReason).toBeNull()
+    expect(quest.reviewNeed).toBe(0)
+    expect(quest.cleared).toBe(200)
+  })
+})

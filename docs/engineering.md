@@ -20,6 +20,7 @@ bun run time:services           # the Services demo at 4x CPU / Fast 3G (see bel
 bun run check:print             # renders the printable pages to Letter PDFs (see below)
 bun run replay:labs             # all 14 labs to the results screen; BASE_URL (see below)
 bun run replay:review           # a review round from fresh misses; BASE_URL (see below)
+bun run replay:today            # Home's daily board, its tick and two learners; BASE_URL
 bun run replay:games            # the game room, one move in each game; BASE_URL (see below)
 bun run replay:session          # the 20-minute block, a reload, two learners; BASE_URL (see below)
 bun run replay:cta              # every call to action is one link and one Tab stop; BASE_URL (see below)
@@ -354,6 +355,40 @@ sits on the Welcome screen (no PIN: a cleared device has no record to protect)
 and in Parent → Settings → This device; it replaces the learner with that name
 or adds the record as a new learner, and drops that learner's paused block and
 saved game so neither resumes on top of a different history.
+
+## Today's Three
+
+Home opens with a small board for the day. It is a plan, not a score, and it
+holds at most three rows:
+
+- clear one or two cards from the review queue (one when only one is queued);
+- finish one mission in the lab that needs it most;
+- get one right answer in a lab that has not been opened for a week.
+
+`src/app/academy/today.ts` chooses the board from the answers, the review
+count and the session log already in the vault. It is pure and deterministic:
+the weakest practised lab (at least three answers, lowest accuracy, then most
+attempts) gets the mission; the lab whose last answer is oldest — or that was
+never opened — gets the single question, and never the same lab as the mission;
+a lab the band does not open is never named. The vault stores only
+`{ day, focus, stale, staleReason, reviewNeed, cleared }` per learner, so the
+tasks cannot drift while a child is halfway through one.
+
+The board rolls over on the next answer, on the next Home visit, and on a
+minute tick, so a tab left open past midnight does not keep yesterday's ticks.
+`cleared` rises in `recordAnswer` when a right answer removes a card from the
+queue, because the queue itself only keeps what is left. A tick is read from
+the record: a mission ticks when a session for that lab is logged today, and
+the single-question row ticks when a right answer for that lab is logged today.
+
+A vault written before this build loads with an empty board; a board with no
+real day is dropped, an unknown lab becomes null, and the count is clamped
+(0–200), so a hand-edited file cannot draw a task that was never earned. Export
+and restore carry the board with the rest of the record.
+
+Home reads `today.ts` and nothing else that is heavy: the module does not
+reach `bank/index.ts`, and `tests/chunk-graph.test.ts` holds that. The entry
+went from 350,204 to 352,448 bytes; the budget guard still passes.
 
 ## What loads when
 

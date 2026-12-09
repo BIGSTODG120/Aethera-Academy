@@ -125,8 +125,17 @@ with sync_playwright() as p:
         page.wait_for_selector("text=One block.", timeout=30000)
         page.get_by_role("button", name="Start the 20").click()
         page.wait_for_function("() => /warm up/i.test(document.body.innerText)", timeout=20000)
+        # Wait for the block to be saved *and* for its deck to be dealt: the
+        # block is persisted one render before the cards, so a snapshot taken on
+        # the first save is an empty deck and the comparison is a race, not a
+        # defect. The assertion below is unchanged.
         page.wait_for_function(
-            "() => { const raw = localStorage.getItem('aethera-academy/session'); return !!raw && !!JSON.parse(raw).by?.l1 }",
+            """() => {
+              const raw = localStorage.getItem('aethera-academy/session')
+              if (!raw) return false
+              const block = JSON.parse(raw).by?.l1
+              return !!block && Array.isArray(block.deckIds) && block.deckIds.length > 0
+            }""",
             timeout=20000,
         )
         before = saved(page, "l1")

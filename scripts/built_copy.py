@@ -26,6 +26,14 @@ class BuiltCopy(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 - the name http.server looks for
         path, _, query = self.path.partition("?")
+        # The Home link renders the app root without its trailing slash. A
+        # static host redirects that to the directory, so do the same: the app
+        # then boots at a URL the worker's scope covers, and a reload works.
+        if path == self.base.rstrip("/"):
+            self.send_response(302)
+            self.send_header("Location", self.base)
+            self.end_headers()
+            return
         if not path.startswith(self.base):
             self.send_error(404)
             return

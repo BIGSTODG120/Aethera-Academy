@@ -26,6 +26,12 @@ Pick a name. Pick a grade band. The first question is already on screen.
 
 That is the entire onboarding. No email to verify, no password to reset, no parent dashboard to configure, nothing to cancel later.
 
+## Three small things, then stop.
+
+Home shows up to three things for today: clear a card or two from the review queue, finish one mission in the lab that needs it most, and get one right answer in a lab you have not opened for a week.
+
+They reset at midnight. Nothing is sent, so the board never nags — it is there when the app is open, and it says so. Finish all three and the card says the day is done.
+
 ## A wrong answer is the most useful thing in the app.
 
 Every question comes with four options and a worked reason. A right answer is a tick. A wrong one is a lesson:

@@ -1,7 +1,7 @@
 # Aethera Academy — the next three features
 
-Written 2026-12-09 after a competitor pass. This is a plan. No feature in this
-file is built yet.
+Written 2026-12-09 after a competitor pass. Pick 1 is built and checked (see
+"Pick 1 — built" below). Picks 2 and 3 are still a plan.
 
 Rules that still hold, and that each pick must keep:
 
@@ -87,6 +87,14 @@ the entry chunk must not change.
 
 **Kill criteria.** If choosing the three needs the bank or takes more than one
 frame, stop and pick three fixed tasks instead. Do not import `bank/index.ts`.
+
+**Pick 1 — built.** `src/app/academy/today.ts` holds the pure planner,
+`src/app/components/TodayCard.tsx` draws it, and the vault stores the chosen
+day. One correction to the plan above: a learner with an empty queue gets two
+rows, not three, and the review row is fixed when the day starts, so a miss
+made later in the day does not add a task. Copy says "up to three". The test
+plan ran as written, with 15 unit tests instead of 8: the band gate, the
+seven-day rule and the per-learner split each needed a case of their own.
 
 ## Pick 2 — Skill mastery and a review schedule
 
@@ -182,8 +190,8 @@ feature is broken is not acceptable.
 3. Three tasks, no duplicate ids.
 4. Every task id maps to a route that exists in `App.tsx`.
 5. No task names a lab that the learner's band cannot open.
-6. A learner with no answers gets three starter tasks, and none of them is
-   "clear two review cards".
+6. A learner with no answers gets two starter tasks (a mission and a lab that
+   was never opened), and neither is "clear two review cards".
 7. A task that is finished reads finished, and one that is not does not.
 8. A corrupt stored `quest` (bad date, unknown ids, NaN count) loads as an
    empty quest and does not crash.

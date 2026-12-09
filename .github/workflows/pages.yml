@@ -135,6 +135,26 @@ jobs:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-review.py
 
+      # Today's Three is a claim of its own, gated the same way: a build
+      # without the card skips its replay instead of going red.
+      - name: Does this build ship Today's Three?
+        id: today
+        run: |
+          if [ -f src/app/components/TodayCard.tsx ] && grep -q 'TodayCard' src/app/pages/Home.tsx; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Today's Three is not in this build; its replay is skipped"
+          fi
+
+      # A deploy that loses the board, its tick, the per-learner split or the
+      # 360 px fit turns the run red here, against the copy that is live.
+      - name: Replay Today's Three on the deployed build
+        if: steps.today.outputs.present == 'true'
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-today.py
+
       # The game room is a claim of its own too, gated the same way so a revert
       # of it does not leave every later deploy red.
       - name: Does this build ship the game room?

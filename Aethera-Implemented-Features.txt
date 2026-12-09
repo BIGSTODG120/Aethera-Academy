@@ -458,7 +458,7 @@ from 8 to 5. The map's own cost after the load event is about 0.8 s.
 
 After this pass: 0 band-rule violations, no thin pools, template families in
 three bands down from 10 to 9, axe-core clean on the new page at 1440 px and at
-200% zoom, and 197 tests across 23 files.
+200% zoom, and 217 tests across 24 files (197 across 23 before the daily board).
 
 PERFORMANCE. A first mission used to build all fourteen labs and assemble all
 20,000 questions before drawing a card. The bank now builds one lab's pool and
@@ -580,6 +580,57 @@ Print with the network off: the server was killed, then /worksheet and
 Print / Save PDF button and the @media print block (@page letter, 0.5in
 margin) were present, and nine .no-print nodes were in the DOM. The print
 dialogue itself was not opened.
+
+
+--------------------------------------------------------------------------
+TODAY'S THREE (this pass)
+--------------------------------------------------------------------------
+What was added:
+- Home shows up to three small tasks for the day: clear a card or two from
+  the review queue, finish one mission in the lab that needs it most, and get
+  one right answer in a lab that has not been opened for a week.
+- The tasks are chosen once when the day starts, from the answers, the review
+  queue and the session log already in the vault, and kept until local
+  midnight. An answer cannot change the task it counts toward.
+- src/app/academy/today.ts chooses the board; the vault stores only
+  { day, focus, stale, staleReason, reviewNeed, cleared } per learner. Nothing
+  in the path reads the question bank, so the entry chunk did not gain the
+  bank: 350,204 -> 352,448 bytes against a 409,600-byte budget.
+- A new day rolls over on the next answer, on the next Home visit, and on a
+  minute tick, so a tab left open past midnight does not keep yesterday's
+  ticks. A tick is read from the record: a mission counts when its session is
+  logged today, and the single-question row counts a right answer today.
+- Old vaults load with an empty board. A corrupt board (bad day, unknown lab,
+  wild count) is dropped or clamped instead of drawn, and export/restore
+  carries the board with the record.
+- The card says plainly that no reminder is sent, because a reminder needs a
+  server.
+
+Checked:
+- bun run typecheck 0 errors; bun test tests 217 pass, 0 fail, 24 files
+  (tests/today.test.ts adds 15, tests/store.test.ts 3, chunk graph 2).
+- bun run check:entry ok at 352,448 bytes; the bank is not reachable from the
+  entry.
+- bun run replay:today against the built copy at /Aethera-Academy/, Edge
+  through Playwright: the board drew 2 rows for a fresh learner, the mission
+  row opened /quest/math, ten answers ticked it after the results screen, a
+  reload kept the tick, a second learner on the device had their own 0-of-2
+  board, switching back restored the first, 0 px sideways scroll at 360, no
+  console or page error. It was run three times, including twice after a type
+  fix.
+- Existing replays re-run on the same build: all 14 labs, every call to
+  action, the review round, the game room, the 20-minute block (twice) and the
+  record restore all passed with no console error.
+- scripts/built_copy.py now redirects the app root without its trailing slash
+  to the directory, as a static host does, so a reload after "Back to academy"
+  exercises the app instead of a 404.
+- scripts/replay-session.py waits for the dealt deck before it snapshots the
+  block. The block is saved one render before its cards; the old wait could
+  read that empty deck and call it a failure. The assertion is unchanged, and
+  the run passed twice after the fix.
+
+Not done: nobody read the board with a screen reader. See
+ docs/screen-reader-checklist.md.
 
 
 --------------------------------------------------------------------------

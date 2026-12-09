@@ -1,4 +1,5 @@
 import { ArrowUpRight, BookOpen, Brain, Calculator, Coins, Compass, Cpu, FlaskConical, Flame, Globe2, Hammer, HardHat, HeartPulse, Layers, MessagesSquare, Music2, ShieldCheck, Sparkles, Timer, Trophy, Truck, Volume2, Wrench } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, CORE_SUBJECTS, FUTURE_SUBJECTS, QUEST_LENGTH, SUBJECTS, computeRank, subjectOpensFor, subjectStartGrade, type Subject } from '../academy/curriculum'
@@ -6,9 +7,11 @@ import { BUILD_PROJECTS } from '../academy/projects'
 import { Reveal } from '../components/Reveal'
 import { avatarGlyph, nameStyleClass, rewardById } from '../academy/rewards'
 import { getStandard } from '../academy/standards'
-import { activityByDay, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
+import { activityByDay, dayKey, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
+import { startOfDay, todayRows } from '../academy/today'
 import { Crest, KipMark } from '../components/Crest'
 import { StreakCard } from '../components/StreakCard'
+import { TodayCard } from '../components/TodayCard'
 import { useVoice } from '../components/VoiceProvider'
 import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -76,8 +79,17 @@ function SubjectCard({ subject, accuracy, answered, open }: { subject: Subject; 
 }
 
 export function Home() {
-  const { data, learners, activeId, switchLearner } = useAcademy()
+  const { data, learners, activeId, switchLearner, ensureToday } = useAcademy()
   const { prefs: voicePrefs, setPrefs: setVoicePrefs, speak: speakVoice, supported: voiceReady } = useVoice()
+
+  // The board is chosen on the first visit of the day. A minute tick lets a tab
+  // left open past midnight roll over instead of showing yesterday's ticks.
+  useEffect(() => {
+    ensureToday()
+    const timer = window.setInterval(ensureToday, 60_000)
+    return () => window.clearInterval(timer)
+  }, [ensureToday, data.id])
+
   const profile = data.profile
   if (!profile) return null
 
@@ -211,6 +223,8 @@ export function Home() {
           </div>
         </div>
       </Patch>
+
+      <TodayCard rows={todayRows(data.quest, dayKey(), startOfDay(), data.answers, data.sessionLog)} />
 
       <Patch flat className="flex flex-col gap-3 bg-card p-4 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
