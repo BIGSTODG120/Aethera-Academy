@@ -35,7 +35,8 @@
     "replay:curriculum": "python scripts/replay-curriculum.py",
     "replay:save": "python scripts/replay-save-warning.py",
     "replay:new": "python scripts/replay-new-pages.py",
-    "shots:readme": "python scripts/shoot-readme.py"
+    "shots:readme": "python scripts/shoot-readme.py",
+    "shots:walkthrough": "python scripts/shoot-walkthrough.py"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

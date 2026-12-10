@@ -32,13 +32,32 @@ SHOTS = {
     "home": "docs/screenshots/home.png",
     "mastery": "docs/screenshots/mastery.png",
     "challenge": "docs/screenshots/challenge.png",
+    "review": "docs/screenshots/review-queue.png",
+    "quest": "docs/screenshots/quest.png",
+    "question": "docs/screenshots/question.png",
+    "session": "docs/screenshots/session-block.png",
+    "progress": "docs/screenshots/progress.png",
+    "parent": "docs/screenshots/parent.png",
+    "certificate": "docs/screenshots/certificate.png",
 }
 
 # Maya, grades 6-8, the same learner the rest of the gallery shows: 120 answers
 # this week (106 right) across five labs, nine misses queued, six blocks.
 SEED = """(() => {
+  // An init script runs on every navigation. Seed once, so the missions played
+  // for the review shot are still in the vault when the queue is opened.
+  if (localStorage.getItem('aethera-academy/v5')) return
   const now = Date.now()
   const day = 86400000
+  // Real-looking prompts, so the parent corner's "missed lately" list does not
+  // show placeholder text in a screenshot.
+  const prompts = {
+    math: 'What is the perimeter of a rectangle 15 m by 18 m?',
+    reading: 'Which word means the same as "brief"?',
+    science: 'A train moves at 110 km/h for 6 hours. How far does it travel?',
+    social: 'Which of these states is in the West region?',
+    money: 'What is 15% of $60?',
+  }
   const plans = [
     ['math', ['frac', 'mul', 'pct', 'place', 'dec'], 30, 24],
     ['reading', ['main', 'infer', 'idiom', 'syn'], 25, 23],
@@ -56,7 +75,7 @@ SEED = """(() => {
         subject,
         family: families[i % families.length],
         standard: 'Seed',
-        prompt: 'Seed answer',
+        prompt: prompts[subject],
         correct: i < correct,
         xp: 5,
         at,
@@ -89,7 +108,9 @@ SEED = """(() => {
       xp: 6925,
       streak: 6,
       longestStreak: 6,
-      lastDay: new Date().toISOString().slice(0, 10),
+      // The app counts days on the local clock, so the streak day must be local
+      // too, or a UTC evening reads as yesterday and the streak drops to 1.
+      lastDay: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`,
       sessions: 12,
       sessionLog,
       answers,
@@ -104,6 +125,24 @@ SEED = """(() => {
 
 server = None
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
+
+
+def play_mission(page, lab: str) -> None:
+    """Answer a ten-question mission, first option each time."""
+    page.goto(f"{BASE}/quest/{lab}", wait_until="load")
+    page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
+    for index in range(10):
+        # A key press goes to whatever has focus; a leftover control from the
+        # previous page would swallow it, so drop focus first.
+        page.evaluate("document.activeElement && document.activeElement.blur()")
+        page.keyboard.press("1")
+        page.wait_for_function("() => /correct|not quite/i.test(document.body.innerText)", timeout=20000)
+        print(f"  {lab}: answered {index + 1}/10")
+        page.evaluate("document.activeElement && document.activeElement.blur()")
+        page.keyboard.press("Enter")
+        if index < 9:
+            page.wait_for_function(f"() => document.body.innerText.includes('Question {index + 2} of 10')", timeout=20000)
+            page.evaluate("document.activeElement && document.activeElement.blur()")
 if not BASE:
     BASE, server = serve_built_copy()
     print(f"serving dist/client at {BASE}")
@@ -186,6 +225,48 @@ with sync_playwright() as p:
     page.wait_for_timeout(600)
     page.screenshot(path=SHOTS["challenge"])
     print("challenge: question 1 on screen")
+
+    # The review queue, a mission, a real answer and the 20-minute block: the
+    # screens a child is actually in the middle of.
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{BASE}/quest/math", wait_until="load")
+    page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
+    page.wait_for_timeout(700)
+    page.screenshot(path=SHOTS["quest"])
+    page.keyboard.press("1")
+    page.wait_for_function("() => /correct|not quite/i.test(document.body.innerText)", timeout=15000)
+    page.evaluate("document.activeElement && document.activeElement.blur()")
+    page.mouse.move(4, 4)
+    page.wait_for_timeout(500)
+    page.screenshot(path=SHOTS["question"])
+
+    page.goto(f"{BASE}/session", wait_until="load")
+    page.wait_for_timeout(1500)
+    page.screenshot(path=SHOTS["session"])
+
+    page.goto(f"{BASE}/progress", wait_until="load")
+    page.wait_for_timeout(1300)
+    page.screenshot(path=SHOTS["progress"])
+
+    page.goto(f"{BASE}/parent", wait_until="load")
+    page.wait_for_timeout(600)
+    page.fill("#parent-pin", "2026")
+    page.get_by_role("button", name=re.compile(r"^Unlock$")).first.click()
+    page.wait_for_timeout(1300)
+    page.screenshot(path=SHOTS["parent"])
+
+    page.goto(f"{BASE}/certificate", wait_until="load")
+    page.wait_for_timeout(1500)
+    page.screenshot(path=SHOTS["certificate"])
+
+    # The queue only keeps ids this build can deal, so a seeded id would be
+    # dropped. Play two real missions and take the queue those misses make.
+    play_mission(page, "reading")
+    play_mission(page, "science")
+    page.goto(f"{BASE}/review", wait_until="load")
+    page.wait_for_function("() => /review/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(900)
+    page.screenshot(path=SHOTS["review"])
 
     context.close()
     browser.close()

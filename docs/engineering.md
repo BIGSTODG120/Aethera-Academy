@@ -72,10 +72,17 @@ leave every later deploy red.
 ## Screenshots
 
 `scripts/shoot-readme.py` seeds one learner (Maya, grades 6–8, 120 answers,
-106 right, nine misses, 6,925 XP), loads the built copy and writes
-`docs/screenshots/home.png`, `mastery.png` and `challenge.png`. Every number on
-those screens comes from that local record. Re-run it after a change to any of
-those three pages, or the gallery shows a build that no longer exists.
+106 right, 6,925 XP, six blocks and a streak), loads the built copy and writes
+ten gallery screens: Home, mastery, challenge, review queue, mission, answered
+question, the 20-minute block, progress, parent corner and certificate. The
+seed runs once per browser context, so missions played for the review shot stay
+in the vault. Re-run it after a change to any of those pages, or the gallery
+shows a build that no longer exists.
+
+`scripts/shoot-walkthrough.py` records the README video: home, Play, a mission,
+Trace, Art, Music, the block, progress, the parent corner and the certificate
+at 1440×900. Playwright writes WebM; the docstring carries the ffmpeg command
+that turns it into `docs/walkthrough.gif` (1000 px, 10 fps, about 6 MB).
 
 ## Mastery, the challenge and a refused save
 

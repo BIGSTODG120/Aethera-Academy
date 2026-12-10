@@ -18,9 +18,9 @@
 
 A free K–12 academy that runs in the browser and keeps every answer, streak, drawing and report on the device in front of you.
 
-No account. No cloud profile. No “upgrade to keep learning”.
+No account. No cloud profile. No "upgrade to keep learning".
 
-## Your child’s name is the whole sign-up.
+## Your child's name is the whole sign-up.
 
 Pick a name. Pick a grade band. The first question is already on screen.
 
@@ -34,13 +34,19 @@ They reset at midnight. Nothing is sent, so the board never nags — it is there
 
 ## A wrong answer is the most useful thing in the app.
 
-Every question comes with four options and a worked reason. A right answer is a tick. A wrong one is a lesson:
+Every question comes with four options and a reason written out in full. A right answer is a tick. A wrong one is a lesson:
 
 - **It lands in one queue**, whatever lab it came from. Ten cards on Home, mixed across the labs, and a right answer clears its card.
 - **Kip Coach names the mistake.** It reads the option your child actually picked, starts the hint ladder from there, then shows the reasoning and a similar question.
-- **The record keeps the evidence** — lab, standard, prompt, what was picked, when it was picked.
+- **The record keeps the evidence** — lab, skill, prompt, what was picked, when it was picked.
 
 Nothing on the parent report is invented: every row traces back to an answer or a block the child actually did.
+
+## A score that grows, and a challenge at the table.
+
+Every skill gets a practice score from 0 to 100, worked out from the record already on this device: a right answer adds 8, a miss takes 12 off, and the next review comes back in 1, 3, 7, 16, then 35 days. **Progress → Mastery** lists every skill, the ones due today, and a button that starts a mission on that very skill. It is a practice score on this device, not a grade.
+
+**Household Challenge** deals the same five questions to everyone on the device at the same grade band. One try each, no timer, and a small chart that marks a finished round as clearly as a score. It changes no XP, no rank and no streak.
 
 ## Twenty minutes. Four parts. Nothing to keep open.
 
@@ -52,7 +58,7 @@ Close the tab and the block comes back where it stopped. Two children on one dev
 
 Screens are where practice happens. The rest is where it sticks.
 
-**Trace** letters and digits with a finger or a mouse. **Paint** on a full canvas. **Play** a rhythm in the music room. **Build** one of 36 things from what is already in the house. **Print** a worksheet, a grade plan, a portfolio report or a certificate — Letter-size, sharp at any size, answer key on its own page.
+**Trace** letters and digits with a finger or a mouse. **Paint** on a full canvas. **Play** a rhythm in the music room. **Build** one of 36 things from what is already in the house. **Print** a worksheet, a grade plan, a portfolio report or a certificate — Letter size, sharp at any size, answer key on its own page.
 
 ## The only screen with no questions.
 
@@ -60,17 +66,9 @@ Chess and checkers against Kip, and a pool table to clear on your own.
 
 They are not a reward and they do not touch the record: no XP, no answers, no session. They are just there — offline, untimed — and a game left mid-play comes back where it stopped.
 
-## The score behind the answers, and a challenge at the table.
-
-Every skill you meet gets a practice score from 0 to 100, worked out from the record already on this device: a right answer adds 8, a miss takes 12 off, and the next review comes back in 1, 3, 7, 16, then 35 days. **Progress → Mastery** lists every skill, the ones due today and a button that starts a mission on that very skill. It is a practice score on this device, not a grade.
-
-**Household Challenge** deals the same five questions to everyone on the device at the same grade band. One try each, no timer, and a small chart that marks a finished round as clearly as a score. It changes no XP, no rank and no streak.
-
-If the browser refuses to save, the app says so at the top of every page and offers a record file, so work made in a full or locked browser is never lost in silence.
-
 ## A report a parent can read in a minute.
 
-Behind a PIN: the week, the streak, the labs covered, the skills that need work, the misses, the work samples, time on task, and a printable one-page report.
+Behind a PIN: the week, the streak, the labs covered, the skills that need work, the misses, the work samples, time on task, the last four weeks side by side, and a printable one-page report.
 
 One child or five. The device belongs to the family, not to an account.
 
@@ -82,7 +80,7 @@ Auto-read stays off until a grown-up turns it on.
 
 ## Free is the business model.
 
-No trial clock. No locked lab. No upsell after question ten. No ads inside a lesson. Open source under AGPL-3.0, so there is nothing to take away later.
+No trial clock. No locked lab. No upsell after question ten. No ads inside a lesson. Open source, so there is nothing to take away later.
 
 ## What it refuses to do.
 
@@ -96,7 +94,9 @@ No trial clock. No locked lab. No upsell after question ten. No ads inside a les
 
 The built copy installs like an app. One visit online, then it opens, runs a mission and shows its print pages with the network off — and *Add to Home Screen* puts it on a tablet like any other app.
 
-Progress stays on the device. That is the point — and the parent corner's JSON file loads back in, on the welcome screen or in Settings, when a browser is cleared or a child moves to a new tablet.
+Progress stays on the device. That is the point — and the parent corner's record file loads back in, on the welcome screen or in Settings, when a browser is cleared or a child moves to a new tablet.
+
+If the browser ever refuses to save, the academy says so at the top of every page and hands over that record file, so a term of work is never lost in silence.
 
 ---
 
@@ -106,19 +106,23 @@ Real screens, real print, no mockups.
 
 | Home | A real question, answered |
 | --- | --- |
-| ![Home](docs/screenshots/home.png) | ![A real question from the bank, marked and explained](docs/screenshots/question.png) |
+| ![Home: the daily board, the review queue and 22,026 questions](docs/screenshots/home.png) | ![A real question from the bank, marked and explained](docs/screenshots/question.png) |
 
 | A ten-question mission | Progress ledger |
 | --- | --- |
-| ![Quest](docs/screenshots/quest.png) | ![Progress](docs/screenshots/progress.png) |
+| ![A mission question with four options and a listen button](docs/screenshots/quest.png) | ![Progress: XP, accuracy, streak and trouble spots](docs/screenshots/progress.png) |
 
 | Parent corner | On a phone |
 | --- | --- |
-| ![Parent corner](docs/screenshots/parent.png) | ![Phone](docs/screenshots/mobile-home.png) |
+| ![Parent corner: the week, the streak, the four-week trend and the misses](docs/screenshots/parent.png) | ![Phone](docs/screenshots/mobile-home.png) |
+
+| Skill mastery | The household challenge |
+| --- | --- |
+| ![Skill mastery: nineteen skills with a 0-100 practice score, the due day and a link to practise each one](docs/screenshots/mastery.png) | ![The household challenge: question one of five for Grades 6-8, four options and no timer](docs/screenshots/challenge.png) |
 
 ### Watch the walkthrough
 
-A minute across the whole academy: home, the labs, Trace, Art, Music, Learn & Build, the 20-minute session, progress, the parent corner and a one-page certificate.
+A quick pass across the whole academy: home, the labs, Trace, Art, Music, Learn & Build, the 20-minute session, progress, the parent corner and a one-page certificate.
 
 ![Aethera Academy walkthrough](docs/walkthrough.gif)
 
@@ -128,7 +132,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | The game room | The review queue |
 | --- | --- |
-| ![The game room: chess, checkers and a solo pool table](docs/screenshots/games-hub.png) | ![Nine missed questions from five labs, queued as one round](docs/screenshots/review-queue.png) |
+| ![The game room: chess, checkers and a solo pool table](docs/screenshots/games-hub.png) | ![A cross-lab review round drawn from the queue](docs/screenshots/review-queue.png) |
 
 | Worksheet studio | Word builder |
 | --- | --- |
@@ -136,7 +140,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | Core and practical skills | The 20-minute learning block |
 | --- | --- |
-| ![Core and practical skills](docs/screenshots/core-skills.png) | ![The 20-minute learning block](docs/screenshots/session-block.png) |
+| ![Core and practical skills](docs/screenshots/core-skills.png) | ![The 20-minute learning block: warm up, mission, make, close](docs/screenshots/session-block.png) |
 
 | Trace Lab | Art Studio |
 | --- | --- |
@@ -164,11 +168,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | The curriculum map | The certificate |
 | --- | --- |
-| ![The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank](docs/screenshots/curriculum-map.png) | ![A printed certificate of progress: Maya, 120 questions across five labs, 106 correct, Password Keeper at 6,925 XP](docs/screenshots/certificate.png) |
-
-| Skill mastery | The household challenge |
-| --- | --- |
-| ![Skill mastery: nineteen skills with a 0-100 practice score, the due day and a link to practise each one](docs/screenshots/mastery.png) | ![The household challenge: question one of five for Grades 6-8, four options and no timer](docs/screenshots/challenge.png) |
+| ![The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank](docs/screenshots/curriculum-map.png) | ![A printed certificate of progress: Maya, 121 questions across five labs, 106 correct, Password Keeper at 6,925 XP](docs/screenshots/certificate.png) |
 
 ## Inside the academy
 
@@ -186,6 +186,6 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 Made for the kitchen table, not the cloud.
 
-<sub>AGPL-3.0 · [music credits](docs/music-credits.md) · [voice guide](docs/voice-guide.md) · [how it is built](docs/engineering.md)</sub>
+<sub>Open source · [music credits](docs/music-credits.md) · [voice guide](docs/voice-guide.md) · [how it is built](docs/engineering.md)</sub>
 
 </div>

@@ -956,3 +956,44 @@ Checked on this machine, after every fix:
   read: the warning strip, the mastery bars and the challenge card are legible;
   the mastery crop ends on a whole row; the challenge shot has no hovered
   option; Home shows 22,026 questions, the daily board and the review queue.
+
+
+--------------------------------------------------------------------------
+README, WALKTHROUGH AND FRESH SCREENS (this pass)
+--------------------------------------------------------------------------
+The README is now written for a parent, not for a build: the school, the child,
+the daily board, the wrong answer, the practice score, the household challenge,
+the 20-minute block, the paper work, the games, the parent corner, the read-aloud
+and the promise. Build talk (licence codes, route counts, framework acronyms in
+the prose) is gone from the body; the engineering lives in docs/engineering.md.
+The gallery still says twenty-eight screens, and a script now counts them: 33
+doc paths, 28 images, all present.
+
+The walkthrough was re-recorded from the running build, not re-used:
+scripts/shoot-walkthrough.py drives Home, Play, a mission with one real answer,
+Trace, Art, Music, the 20-minute block, Progress, the parent corner behind its
+PIN and the certificate at 1440x900, and Playwright records WebM. ffmpeg turns
+that into docs/walkthrough.gif at 1000x625, 10 fps, 6.3 MB (the old one was
+820x513, 3.2 MB and showed a build from 2 December). The tour is sped to about
+17 seconds so the whole academy fits a README-sized file.
+
+Ten gallery screens were re-shot from the same seeded learner (Maya, grades 6-8,
+120 answers, 106 right, 6,925 XP): home, mastery, challenge, review queue,
+mission, answered question, 20-minute block, progress, parent corner and
+certificate. Four faults were found in the shooting script and fixed:
+1. The init script ran on every navigation, so it re-seeded the vault and wiped
+   the missions played for the review shot. It now seeds once per context.
+2. A key press went to whatever had focus from the previous page, so a mission
+   stalled after the first answer. Focus is dropped before every press.
+3. The seed's answers carried the placeholder prompt "Seed answer", which the
+   parent corner's "missed lately" list then printed. They now carry real-looking
+   prompts per lab.
+4. The seeded streak day used a UTC date, so an evening seed read as yesterday
+   and the parent corner showed a 1-day streak against Home's 6.
+
+Checked: bun run typecheck 0 errors; bun test tests 282 pass, 0 fail, 30 files;
+verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0 violations; audit:k2 OK;
+build 356,346 bytes of 409,600 with the bank out of the entry; replay:save,
+replay:new, replay:curriculum (4 bands, 9 of 9 K-2 labs) and replay:labs (14/14)
+all exit 0. shots:readme exits 0 with no console or page error; the walkthrough
+recording exits 0 with no page error and ends on the certificate.
