@@ -27,6 +27,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 from built_copy import serve_built_copy
+from claims import fields
 
 SHOTS = {
     "home": "docs/screenshots/home.png",
@@ -190,7 +191,7 @@ with sync_playwright() as p:
     page.wait_for_function("() => /Welcome back/.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1500)
     home = page.inner_text("body")
-    if "22,455" not in home:
+    if fields()["QUESTIONS"] not in home:
         problems.append("Home does not print the current bank size")
     if "Today's three" not in home and "TODAY'S THREE" not in home:
         problems.append("Home does not show the daily board")

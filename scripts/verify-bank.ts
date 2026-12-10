@@ -52,10 +52,22 @@ const printed = report.target.toLocaleString('en-US')
 for (const { file, expected } of [
   { file: 'index.html', expected: 2 },
   { file: 'public/manifest.webmanifest', expected: 1 },
+  { file: 'README.md', expected: 4 },
 ]) {
   const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
   const seen = text.split(printed).length - 1
   if (seen < expected) failures.push(`${file} prints ${printed} ${seen} time(s), expected ${expected}`)
+}
+
+// The infographic and the link card are pictures of the same numbers, so they
+// carry tokens that their render scripts fill from BANK_SIZE. A typed number in
+// either file would land in a published picture and stay there after the bank
+// moved. scripts/check-social.py also stamps each PNG with what it was drawn
+// with, so a picture that was never re-rendered fails the build.
+for (const file of ['docs/infographic.html', 'docs/social-card.html']) {
+  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+  if (!text.includes('{{QUESTIONS}}')) failures.push(`${file} does not carry the {{QUESTIONS}} token`)
+  if (text.includes(printed)) failures.push(`${file} types ${printed}; use the {{QUESTIONS}} token`)
 }
 
 console.log('total          ', report.total)

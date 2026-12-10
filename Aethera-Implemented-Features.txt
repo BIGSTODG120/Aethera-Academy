@@ -1141,3 +1141,35 @@ Checked twice on this machine, both passes green: typecheck 0; 282 tests pass,
 0 fail, 44,295 expects; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0
 violations; audit:k2 OK; check:social ok; check:announce ok; replay:review twice
 with no console or page error; build 356,346 of 409,600 bytes.
+
+--------------------------------------------------------------------------
+THE PICTURES READ THE BANK, NOT A COPY OF IT (this pass)
+--------------------------------------------------------------------------
+The share card, the infographic and the walkthrough end card printed 22,455 as
+typed text. A bank change would have left all three false, and a PNG cannot be
+read back to check it.
+
+- scripts/print-claims.ts prints the numbers from the app's own source:
+  BANK_SIZE, SUBJECTS.length, PROJECT_COUNT and 0 accounts.
+- scripts/claims.py fills {{QUESTIONS}} {{LABS}} {{PROJECTS}} {{ACCOUNTS}} in a
+  page as it is served, refuses a page that still holds an unknown token, and
+  writes the values into the PNG as tEXt metadata after the picture is drawn.
+- docs/infographic.html and docs/social-card.html carry tokens. Both shoot
+  scripts fill them and stamp the PNG they write.
+- verify:bank now fails if either page types the published number or loses its
+  {{QUESTIONS}} token, and it reads README.md (4 prints) as well as index.html
+  (2) and the manifest (1).
+- check-social.py compares each PNG's stamp with the bank, so a picture drawn
+  before a bank change fails the build and names the number it was drawn with.
+  The previous card was put back to prove it: "carries no claim stamp: re-run
+  its shoot script".
+- shoot-readme.py and shoot-walkthrough.py read the same claims, so the
+  recording's caption and end card cannot print an old count either.
+
+Drawn: og-card.png 158,102 bytes, 1,200x630, stamp 22,455 / 14 / 36;
+docs/infographic.png 898,390 bytes, 2,400x3,000, same stamp.
+
+Checked twice, both passes green: typecheck 0; 282 tests, 0 fail, 44,295
+expects; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0 violations;
+audit:k2 OK; check:social ok; check:announce ok; check:print Letter 2 and 1
+pages; build 356,346 of 409,600 bytes, 75 assets.

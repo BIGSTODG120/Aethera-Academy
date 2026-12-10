@@ -4,8 +4,9 @@
     <meta charset="utf-8" />
     <title>Aethera Academy — the one-page promise</title>
     <!-- Rendered to docs/infographic.png by scripts/shoot-infographic.py.
-         Every number here is printed by the running app: 22,455 bank
-         questions, 14 labs, 36 things to build, 0 accounts. -->
+         Every number here is a token, filled from the bank when the picture is
+         drawn: the question count, the labs, the projects to build and the
+         accounts. A typed number would go stale in silence. -->
     <style>
       @font-face {
         font-family: 'Jakarta';
@@ -300,10 +301,10 @@
       </p>
 
       <section class="numbers">
-        <div class="num first"><b>22,455</b><span>questions, K&ndash;12</span></div>
-        <div class="num"><b>14</b><span>labs</span></div>
-        <div class="num"><b>36</b><span>things to build</span></div>
-        <div class="num zero"><b>0</b><span>accounts</span></div>
+        <div class="num first"><b>{{QUESTIONS}}</b><span>questions, K&ndash;12</span></div>
+        <div class="num"><b>{{LABS}}</b><span>labs</span></div>
+        <div class="num"><b>{{PROJECTS}}</b><span>things to build</span></div>
+        <div class="num zero"><b>{{ACCOUNTS}}</b><span>accounts</span></div>
       </section>
 
       <div class="middle">

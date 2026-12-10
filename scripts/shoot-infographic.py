@@ -1,72 +1,78 @@
 """Renders docs/infographic.html to docs/infographic.png at 2x.
 
-The infographic is the one-page promise at the top of the README. It is HTML so
-the type and the numbers stay exact and editable; this script turns it into a
-PNG that renders at full size on GitHub, and checks the printed claims against
-the bank before it writes a file.
+The infographic is the one-page promise at the top of the README. The page
+carries tokens, not typed numbers, and `claims.py` fills them from the bank when
+the picture is drawn, so a bank change cannot leave a false count on the page
+that carries the promise. The numbers are written into the PNG's metadata too,
+so a picture drawn before a bank change is caught rather than trusted.
 
     python scripts/shoot-infographic.py
+
+Then run `bun run build` if the site also carries the picture.
 """
 
 from __future__ import annotations
 
-import functools
-import http.server
 import os
-import socketserver
-import threading
+import struct
 
 from playwright.sync_api import sync_playwright
 
+from claims import claims, fields, serve_page, stamp
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = "docs/infographic.html"
 OUT = os.path.join(ROOT, "docs", "infographic.png")
-
-# The numbers the page prints, in the same words the README uses.
-CLAIMS = [
-    ("22,455", "questions"),
-    ("14", "labs"),
-    ("36", "things to build"),
-    ("0", "accounts"),
-]
+WIDTH, HEIGHT = 1200, 1500
+SCALE = 2
 
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args) -> None:  # keep the output to the result line
-        pass
+def png_size(path: str) -> tuple[int, int]:
+    """Read width and height from the PNG header, with no image library."""
+    with open(path, "rb") as handle:
+        header = handle.read(24)
+    if header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit(f"{path} is not a PNG")
+    return struct.unpack(">II", header[16:24])
 
 
-handler = functools.partial(Quiet, directory=ROOT)
-with socketserver.TCPServer(("127.0.0.1", 0), handler) as server:
-    port = server.server_address[1]
-    def serve() -> None:
-        try:
-            server.serve_forever()
-        except OSError:  # the socket closes while the page is still finishing
-            pass
+numbers = fields()
+print(
+    f"claims from the bank: {numbers['QUESTIONS']} questions, {numbers['LABS']} labs, "
+    f"{numbers['PROJECTS']} things to build, {numbers['ACCOUNTS']} accounts"
+)
 
-    threading.Thread(target=serve, daemon=True).start()
+url, server = serve_page(PAGE)
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE)
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url, wait_until="load")
+    page.evaluate("() => document.fonts.ready")
+    page.wait_for_timeout(400)
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 1200, "height": 1500}, device_scale_factor=2)
-        errors: list[str] = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"http://127.0.0.1:{port}/docs/infographic.html", wait_until="load")
-        page.evaluate("() => document.fonts.ready")
-        page.wait_for_timeout(400)
-
-        text = page.inner_text("body")
-        missing = [f"{n} {w}" for n, w in CLAIMS if n not in text]
-        if missing:
-            browser.close()
-            raise SystemExit(f"infographic is missing a claim: {missing}")
-
-        page.screenshot(path=OUT)
+    text = page.inner_text("body").lower()
+    missing = [
+        claim
+        for claim in (numbers["QUESTIONS"], numbers["LABS"], numbers["PROJECTS"])
+        if claim.lower() not in text
+    ]
+    if missing:
         browser.close()
+        raise SystemExit(f"infographic is missing a claim: {missing}")
+
+    page.screenshot(path=OUT)
+    browser.close()
 
 server.shutdown()
 
-print(f"wrote {OUT} ({os.path.getsize(OUT)} bytes)")
+stamp(OUT, PAGE)
+drawn = png_size(OUT)
+if drawn != (WIDTH * SCALE, HEIGHT * SCALE):
+    raise SystemExit(f"{OUT} is {drawn[0]}x{drawn[1]}, want {WIDTH * SCALE}x{HEIGHT * SCALE}")
+
+print(f"wrote {OUT} ({os.path.getsize(OUT):,} bytes, {drawn[0]}x{drawn[1]})")
 if errors:
     raise SystemExit(f"page errors: {errors}")
-print("infographic rendered with every claim on the page")
+print(f"infographic drawn from the bank: {claims()['questions']} questions on the page and in the file")

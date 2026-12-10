@@ -34,6 +34,11 @@ import tempfile
 from playwright.sync_api import sync_playwright
 
 from built_copy import serve_built_copy
+from claims import fields
+
+# The numbers on the end card and in the captions are read from the bank, so a
+# recording made after a bank change cannot print an old count.
+NUMBERS = fields()
 
 SEED = """(() => {
   if (localStorage.getItem('aethera-academy/v5')) return
@@ -149,7 +154,7 @@ END_CARD = """() => {
     <img src="${location.pathname.replace(/\\/[^/]*$/, '')}/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;border:3px solid #15161a" />
     <div style="font-size:20px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#454a53">Aethera Academy</div>
     <div style="font-size:76px;font-weight:800;line-height:0.98;letter-spacing:-0.045em;max-width:960px">Start with<br />one question.</div>
-    <div style="font-size:24px;font-weight:700;color:#454a53">22,455 questions &middot; 14 labs &middot; 0 accounts</div>
+    <div style="font-size:24px;font-weight:700;color:#454a53">__BANK__ questions &middot; __LABS__ labs &middot; 0 accounts</div>
     <div style="margin-top:10px;font-size:22px;font-weight:800;background:#15161a;color:#fffdf6;padding:16px 30px;border-radius:999px">bigstodg120.github.io/Aethera-Academy</div>
   `
   document.body.appendChild(el)
@@ -205,7 +210,7 @@ with sync_playwright() as p:
     caption("Pick a name. That is the whole sign-up.")
     page.wait_for_timeout(1400)
     glide(300, 900)
-    caption("22,455 questions. No email, no account.")
+    caption(f"{NUMBERS['QUESTIONS']} questions. No email, no account.")
     page.wait_for_timeout(1200)
 
     # Today's Three.
@@ -289,7 +294,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1900)
 
     # End card.
-    page.evaluate(END_CARD)
+    page.evaluate(END_CARD.replace("__BANK__", NUMBERS["QUESTIONS"]).replace("__LABS__", NUMBERS["LABS"]))
     page.wait_for_timeout(3000)
 
     video = page.video

@@ -5,8 +5,8 @@
     <title>Aethera Academy — link card</title>
     <!-- Rendered to public/og-card.png by scripts/shoot-social.py at exactly
          1200x630, the size Facebook, LinkedIn, Slack, Discord and iMessage
-         show for a shared link. Same numbers as the infographic: 22,455 bank
-         questions, 14 labs, 36 things to build, 0 accounts. -->
+         show for a shared link. The numbers are tokens, filled from the bank
+         when the picture is drawn: a typed count would go stale in silence. -->
     <style>
       @font-face {
         font-family: 'Jakarta';
@@ -190,10 +190,10 @@
       <h1>The school that <span class="mark">never</span> asks<br />for your email.</h1>
 
       <section class="numbers">
-        <div class="num"><b>22,455</b><span>questions, K&ndash;12</span></div>
-        <div class="num"><b>14</b><span>labs</span></div>
-        <div class="num"><b>36</b><span>things to build</span></div>
-        <div class="num zero"><b>0</b><span>accounts</span></div>
+        <div class="num"><b>{{QUESTIONS}}</b><span>questions, K&ndash;12</span></div>
+        <div class="num"><b>{{LABS}}</b><span>labs</span></div>
+        <div class="num"><b>{{PROJECTS}}</b><span>things to build</span></div>
+        <div class="num zero"><b>{{ACCOUNTS}}</b><span>accounts</span></div>
       </section>
 
       <div class="proof">
