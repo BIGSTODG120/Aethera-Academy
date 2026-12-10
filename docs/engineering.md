@@ -44,6 +44,10 @@ the `index-*.js` hash that build just produced.
 It then plays all fourteen labs on that same page with `scripts/replay-labs.py`,
 so a deploy that breaks a lab turns the run red instead of leaving the all-labs
 claim silently false.
+It then replays the curriculum map on that page with `scripts/replay-curriculum.py`
+— the four band counts against the card headers, the totals line, the three links
+and ten K-2 questions in each of the nine labs that open there — so the published
+copy has to add up, not only the built copy.
 It then plays a review round built from fresh misses with `scripts/replay-review.py`,
 so a deploy that breaks `/review` turns the run red the same way.
 It then plays the game room with `scripts/replay-games.py` — the hub, one move in

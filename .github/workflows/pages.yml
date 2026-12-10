@@ -140,6 +140,15 @@ jobs:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/replay-labs.py
 
+      # The map's band counts and the K-2 questions are claims about the copy
+      # that is live, so the same replay that passed the build runs again on the
+      # published URL. A map that adds up locally but not after the upload turns
+      # the run red here.
+      - name: Replay the curriculum map on the deployed build
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python scripts/replay-curriculum.py
+
       # A revert of the feature must not leave every later deploy red, so the
       # replay only runs when the checked-out source ships the page and its
       # route. A build that has them must still play the round.

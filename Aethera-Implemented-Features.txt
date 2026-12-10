@@ -803,3 +803,32 @@ Checked on this machine with the same commands the workflow runs:
   game room, the 20-minute block and the call-to-action walk all passed against
   the live copy. The Actions run for that commit is the record.
 - The brief (Aethera-Product-Brief.txt, project root) stays out of the site build.
+
+
+--------------------------------------------------------------------------
+LIVE MAP GATE (this pass)
+--------------------------------------------------------------------------
+The gap: the build job replayed the curriculum map against dist/client, so the
+map was proven before upload but not after publishing. A half-finished upload,
+a stale cache or a host that rewrites the deep link could still leave a live
+copy whose band counts or K-2 questions are wrong while the run was green.
+
+What changed in .github/workflows/pages.yml (deploy job): "Replay the curriculum
+map on the deployed build" runs python scripts/replay-curriculum.py with
+BASE_URL set to the published page URL, right after "Replay every lab on the
+deployed build". It is not gated on a feature check, because the map is a
+shipped page.
+
+Checked on this machine:
+- python yaml.safe_load parsed the workflow; the deploy job's steps now read
+  deploy-pages, checkout, download-artifact, setup-python, Install Playwright,
+  Verify the deployed build, Replay every lab, Replay the curriculum map,
+  then the gated review, Today's Three, game room, 20-minute block, calls to
+  action and record restore replays.
+- The same command against the live copy (BASE_URL=https://bigstodg120.github.io/
+  Aethera-Academy python scripts/replay-curriculum.py) exited 0: 4 of 4 bands,
+  K-2 9 cards / 1,225 questions / 144 skills, 3-5 11 / 9,055 / 181, 6-8 14 /
+  5,756 / 106, 9-12 14 / 4,954 / 127. The four bands plus the 1,106 in labs
+  that open later add to the 22,096 the page prints, and the bank prints
+  22,026. 3 links, 9 of 9 K-2 labs to the results screen, 0 K-2 prompt
+  problems, no missing asset, no console or page error.
