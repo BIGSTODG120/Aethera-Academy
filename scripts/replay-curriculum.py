@@ -270,8 +270,12 @@ if len(band_totals) == len(BANDS):
     reported_all = report.get("all_labs", 0)
     if sum(band_totals) != reported_all:
         report["problems"].append(f"the four bands add to {sum(band_totals)} but the page says {reported_all} in all 14 labs")
-    if report.get("bank", 0) != reported_all - 70:
-        report["problems"].append(f"the bank is {report.get('bank')} but 14 labs minus 70 repeats is {reported_all - 70}")
+    # The bank drops only a prompt another lab already teaches, so it is never
+    # bigger than the pools and never far smaller. A number that was capped to a
+    # target fails here with a gap of thousands.
+    gap = reported_all - report.get("bank", 0)
+    if gap < 0 or gap > 300:
+        report["problems"].append(f"the bank is {report.get('bank')} but the 14 labs hold {reported_all}: {gap} repeats is out of range")
 
 for row in report["bands"]:
     print(json.dumps(row))

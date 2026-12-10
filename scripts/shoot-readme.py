@@ -39,6 +39,7 @@ SHOTS = {
     "progress": "docs/screenshots/progress.png",
     "parent": "docs/screenshots/parent.png",
     "certificate": "docs/screenshots/certificate.png",
+    "map": "docs/screenshots/curriculum-map.png",
 }
 
 # Maya, grades 6-8, the same learner the rest of the gallery shows: 120 answers
@@ -172,7 +173,7 @@ with sync_playwright() as p:
     page.wait_for_function("() => /Welcome back/.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1500)
     home = page.inner_text("body")
-    if "22,026" not in home:
+    if "22,455" not in home:
         problems.append("Home does not print the current bank size")
     if "Today's three" not in home and "TODAY'S THREE" not in home:
         problems.append("Home does not show the daily board")
@@ -243,6 +244,11 @@ with sync_playwright() as p:
     page.goto(f"{BASE}/session", wait_until="load")
     page.wait_for_timeout(1500)
     page.screenshot(path=SHOTS["session"])
+
+    # The map counts the bank, so it is re-shot whenever the bank grows.
+    page.goto(f"{BASE}/curriculum", wait_until="load")
+    page.wait_for_timeout(1300)
+    page.screenshot(path=SHOTS["map"])
 
     page.goto(f"{BASE}/progress", wait_until="load")
     page.wait_for_timeout(1300)

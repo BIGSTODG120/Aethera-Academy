@@ -1,7 +1,7 @@
 AETHERA ACADEMY — PRODUCT BRIEF
 ===============================
 Version 1 · December 2, 2026
-Free K-12 academy · 22,026 questions · 14 labs · no accounts
+Free K-12 academy · 22,455 questions · 14 labs · no accounts
 
 This file is the honest version: what exists, what it does, what the
 competition does better, and what is next. Claims marked [SHIPPED] are in the
@@ -11,7 +11,7 @@ means we have decided against it, with the reason.
 ---------------------------------------------------------------
 0. THE ONE LINE
 ---------------------------------------------------------------
-A free K-12 academy that refuses the login screen: 22,026 questions across 14
+A free K-12 academy that refuses the login screen: 22,455 questions across 14
 labs, a tutor on the device, a voice that reads to a child who cannot read yet,
 and a print studio that turns the screen into paper.
 
@@ -36,7 +36,7 @@ network request is loading the app. That is a claim almost no competitor can
 copy without dismantling their revenue model.
 
 Three things make it a product rather than a demo:
-  1. A real bank: 22,026 unique questions, hand-banded K-2 to 9-12, each with
+  1. A real bank: 22,455 unique questions, hand-banded K-2 to 9-12, each with
      four options, one answer and a worked explanation.
   2. A real tutor: a three-step hint ladder that names the mistake behind the
      option the child actually chose, with no model call and no invented facts.
@@ -51,7 +51,7 @@ Curriculum
     money & ownership, cyber defense, AI logic, communication & debate, music,
     engineering & making, trades & repair, construction & site, logistics &
     trade.
-  - 22,026 questions, 22,026 unique prompts, 22,026 unique ids.
+  - 22,455 questions, 22,455 unique prompts, 22,455 unique ids.
   - Four grade bands: K-2, 3-5, 6-8, 9-12. A lab opens at the grade its bank
     fits; the quest draws from the learner's own band.
   - Every question carries a band and a framework label; the default is the
@@ -256,7 +256,7 @@ THE PATTERN IN THE TABLE
 A parent should be able to run a whole learning week here without a second app.
 That means eight pillars, not eight features:
 
-  1. CURRICULUM CORE      14 labs, 22,026 questions, four bands.      [SHIPPED]
+  1. CURRICULUM CORE      14 labs, 22,455 questions, four bands.      [SHIPPED]
   2. TUTORING             hint ladder, diagnosis, plan, Kip Coach.    [SHIPPED]
   3. VOICE LAYER          read-aloud, two narrators, pacing, karaoke. [SHIPPED]
   4. PRACTICE SURFACES    missions, flashcards, word builder, the
@@ -367,7 +367,7 @@ What is not on the roadmap:
 8. GUARDRAILS (non-negotiable)
 ---------------------------------------------------------------
   - No accounts, no server, no analytics, no tracking. Everything on device.
-  - The bank stays at its measured count (22,026) unless the count and every claim change
+  - The bank stays at its measured count (22,455) unless the count and every claim change
     in the same commit.
   - audit:bands must keep reporting 0 violations; no lab may open below its
     200-question floor where that floor applies.
@@ -391,7 +391,7 @@ What is not on the roadmap:
 What this build passed (December 2, 2026):
   - bun run typecheck            clean
   - bun test tests               76 pass, 0 fail
-  - bun run verify:bank          BANK OK - 22,026 total, unique prompts, unique ids
+  - bun run verify:bank          BANK OK - 22,455 total, unique prompts, unique ids
   - bun run audit:bands          0 violations, 0 thin pools
   - bun run build                see the deploy run
 
@@ -405,7 +405,7 @@ recorded audio test.
 ---------------------------------------------------------------
 "Every kids' learning app asks for something before it teaches: an account, a
 card, an email, a download. Aethera asks for a name and a grade band. It has
-22,026 hand-banded questions in 14 labs, a tutor that names the exact mistake
+22,455 hand-banded questions in 14 labs, a tutor that names the exact mistake
 without inventing a fact, a voice that reads the question and the reason to a
 child who cannot read yet, and a print studio that turns any of it into paper.
 No login, no ads, no uploads, no subscription for the next lesson. Open the

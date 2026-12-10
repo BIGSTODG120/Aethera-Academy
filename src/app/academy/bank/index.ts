@@ -1,6 +1,6 @@
 // Assembles the deterministic question bank. Generators over-produce; this
 // module de-duplicates by prompt text and publishes every distinct prompt the
-// fourteen labs hold (22,026 of 22,096, because 70 prompts teach in two labs).
+// fourteen labs hold (22,455 of 22,530, because 75 prompts teach in two labs).
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
 import { BANK_SIZE } from './target'
@@ -44,6 +44,11 @@ import { buildScience } from './science'
 import { buildSocial } from './social'
 import { earlyDebate, earlyEngineering, earlyMoney, earlyScience, earlySocial } from './early-labs'
 import { k2Depth } from './k2-depth'
+import { k2MathMore } from './k2-math-more'
+import { k2ScienceMore } from './k2-science-more'
+import { k2SocialMore } from './k2-social-more'
+import { k2MoneyMore } from './k2-money-more'
+import { k2EngineeringMore } from './k2-engineering-more'
 
 export type { BankQuestion, SubjectId } from './core'
 
@@ -77,20 +82,20 @@ interface SubjectBuild {
 }
 
 // Caps bound how long one lab takes to build. They are not a bank total: every
-// capped question a lab builds is published, which is why the size is 22,026
+// capped question a lab builds is published, which is why the size is 22,455
 // and not a round target.
 const SUBJECT_BUILDS: SubjectBuild[] = [
   // Hand-written K-2 families come first for every lab that has them: a cap is
   // a first-N cut, and the youngest band is the one that used to be starved.
-  { id: 'math', parts: [() => k2Depth('math'), earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5900, xp: 60 },
+  { id: 'math', parts: [() => k2Depth('math'), k2MathMore, earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5942, xp: 60 },
   { id: 'reading', parts: [() => k2Depth('reading'), advancedReading, middleReading, buildReading, advancedReadingExtra, middleReadingExtra, earlyReadingExtra], cap: 1750, xp: 65 },
-  { id: 'science', parts: [() => k2Depth('science'), earlyScience, buildScience, scienceExtras, scienceExtras2], cap: 3600, xp: 65 },
-  { id: 'social', parts: [() => k2Depth('social'), earlySocial, buildSocial], cap: 821, xp: 65 },
+  { id: 'science', parts: [() => k2Depth('science'), k2ScienceMore, earlyScience, buildScience, scienceExtras, scienceExtras2], cap: 3666, xp: 65 },
+  { id: 'social', parts: [() => k2Depth('social'), k2SocialMore, earlySocial, buildSocial], cap: 888, xp: 65 },
   { id: 'health', parts: [() => k2Depth('health'), buildHealth, healthExtras, healthExtras2], cap: 890, xp: 65 },
-  { id: 'money', parts: [() => k2Depth('money'), earlyMoney, buildMoney, moneyExtras, moneyExtras2], cap: 2520, xp: 75 },
+  { id: 'money', parts: [() => k2Depth('money'), k2MoneyMore, earlyMoney, buildMoney, moneyExtras, moneyExtras2], cap: 2646, xp: 75 },
   { id: 'cyber', parts: [buildCyber, earlyCyberExtra, middleCyberExtra, advancedCyberExtra], cap: 700, xp: 85 },
   { id: 'ai', parts: [buildAi], cap: 704, xp: 75 },
-  { id: 'engineering', parts: [() => k2Depth('engineering'), earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1205, xp: 70 },
+  { id: 'engineering', parts: [() => k2Depth('engineering'), k2EngineeringMore, earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1338, xp: 70 },
   { id: 'trades', parts: [buildTrades, tradesExtras], cap: 950, xp: 70 },
   { id: 'debate', parts: [earlyDebate, buildDebate, debateExtras, earlyDebateExtra, middleDebateExtra, upperDebateExtra, advancedDebateExtra], cap: 1000, xp: 70 },
   { id: 'construction', parts: [constructionExtras, constructionExtras2], cap: 1000, xp: 75 },

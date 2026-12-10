@@ -997,3 +997,60 @@ build 356,346 bytes of 409,600 with the bank out of the entry; replay:save,
 replay:new, replay:curriculum (4 bands, 9 of 9 K-2 labs) and replay:labs (14/14)
 all exit 0. shots:readme exits 0 with no console or page error; the walkthrough
 recording exits 0 with no page error and ends on the certificate.
+
+
+--------------------------------------------------------------------------
+K-2 CONTENT: MATH, SCIENCE, MONEY, ENGINEERING, SOCIAL (this pass)
+--------------------------------------------------------------------------
+The build plan named the five thinnest cells in the app: K-2 math 151,
+science 58, social 41, money 44 and engineering 43. All five were hand-written
+for a five-to-eight-year-old in this pass, in five new draft files that sit next
+to k2-depth.ts and are wired straight after it, before any generator:
+
+  bank/k2-math-more.ts          42 questions, 5 families   (position, left and
+                                right, sorting, parts of the day, length in
+                                blocks)
+  bank/k2-science-more.ts       66, 8 families  (animal food, animal bodies,
+                                night sky, loud and quiet, how materials feel,
+                                pet care, plant needs, soil)
+  bank/k2-social-more.ts        67, 9 families  (family words, manners, being a
+                                friend, town places, why a rule exists, land and
+                                water, jobs, then and now, map words)
+  bank/k2-money-more.ts        132, 16 families (coin faces and values, needs
+                                and wants, saving, fair choices, jobs, keeping
+                                money safe, prices, shops, giving, borrowing,
+                                earning, the dollar bill)
+  bank/k2-engineering-more.ts  133, 15 families (tools and how to hold them,
+                                material for the job, what things are made of,
+                                wheels, ramps, joining, steady builds, taking
+                                apart, planning, fixes, safety gear, push/pull)
+
+Every prompt asks a question, offers four distinct options, carries a true
+one-sentence explanation, and passes the K-2 branch of band-rules.ts (no
+arithmetic symbols for these labs, 16 words or fewer, no measurement units, no
+refused vocabulary, money at or below 25 cents). scripts/k2-check.ts reads a
+draft file directly and reports the count, the families and every rule or
+duplicate it breaks; all five print "all K-2 rules pass".
+
+Five of the new prompts are also taught in another lab ("How many wheels does a
+bicycle have?" math + engineering, "When do most people sleep?" math + science,
+and three who-does-this-job prompts social + money), so the bank counts each
+once: 75 repeats, up from 70.
+
+What changed with the count:
+- BANK_SIZE 22,026 -> 22,455 (pools 22,096 -> 22,530). math cap 5,900 -> 5,942,
+  science 3,600 -> 3,666, social 821 -> 888, money 2,520 -> 2,646, engineering
+  1,205 -> 1,338, so the tail of each lab kept every question it had before.
+- coverage-table.ts and sample-questions.ts rebuilt (the map and the Services
+  demo read them); 633 band skills, 144 sampled questions.
+- audit-bands now counts the pool total and the repeat gap from the bank
+  itself instead of printing literals, and replay-curriculum checks the gap is
+  in range instead of subtracting a hard-coded 70.
+- Band audit: 22,455 scanned, 0 violations, 0 K-2 violations, 0 thin pools.
+  K-2 now: math 252, science 189, social 180, money 172, engineering 182,
+  reading 250, debate 201, music 170.
+- README, package description, engineering.md, build-plan.md, the product brief
+  and the top of this file carry 22,455 / 22,530 / 75.
+- Screenshots re-shot from the new bank: home (prints 22,455), the curriculum
+  map (1,656 K-2 questions, 195 skills, 9 labs, totals line 22,530 / 22,455 /
+  75), and the walkthrough GIF (its Play Lab card prints 22,455).

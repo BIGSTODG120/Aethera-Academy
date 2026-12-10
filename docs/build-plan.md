@@ -15,7 +15,7 @@ gate a deploy.
 
 - **14 labs**: math, reading, science, social, health, money, cyber, ai, debate,
   music, engineering, trades, construction, logistics.
-- **22,026 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
+- **22,455 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
   **4 print formats**, **22 routes**, **16 test files**, **13 package scripts**.
 - Commands: `bun run dev`, `build`, `typecheck`, `test`, `verify:bank`,
   `audit:bank`, `audit:bands`, plus `check:trace`.
@@ -33,25 +33,27 @@ gate a deploy.
 
 | Lab | K-2 | 3-5 | 6-8 | 9-12 |
 |---|---|---|---|---|
-| math | 151 | 1243 | 1349 | 1139 |
-| reading | 220 | 1078 | 214 | 208 |
-| science | 58 | 1732 | 874 | 936 |
-| social | 41 | 381 | **197** | 202 |
-| health | 210 | 210 | 210 | 209 |
-| money | 44 | 1214 | 629 | 629 |
+| math | 252 | 2743 | 1743 | 1139 |
+| reading | 250 | 1078 | 214 | 208 |
+| science | 189 | 1634 | 911 | 932 |
+| social | 180 | 370 | **183** | 153 |
+| health | 50 | 391 | 318 | 123 |
+| money | 172 | 1145 | 662 | 661 |
 | cyber | – | 252 | 200 | 200 |
 | ai | – | 352 | 176 | 176 |
 | debate | 201 | 222 | 200 | 233 |
-| music | 162 | 211 | 285 | 242 |
-| engineering | 43 | 560 | 301 | 300 |
+| music | 170 | 211 | 285 | 234 |
+| engineering | 182 | 488 | 335 | 331 |
 | trades | – | 277 | 138 | 138 |
 | construction | – | 452 | 298 | 250 |
 | logistics | – | 377 | 188 | 188 |
 
 Dashes are labs that do not open at K-2 by design (`grades: 4-12`/`5-12`/
-`6-12`). Reading, cyber and debate now clear the 200 floor in every band they
-open. The bolded cell is the last non-K-2 front on the 200 floor; the K-2 cells
-of math, science, money, engineering and social are still below it.
+`6-12`). Reading, cyber and debate clear the 200 floor in every band they open.
+The five K-2 cells named as the next content job—math, science, money,
+engineering and social—now hold 252, 189, 172, 182 and 180. Science and social
+are a few short of 200 and money 28 short; everything else in a band the lab
+opens is at or above the floor except social 6-8 (183) and health 9-12 (123).
 
 ## Ranked expansions
 
@@ -66,12 +68,12 @@ shipped silently.
 count and map checks. No new dependency.
 
 **Done.** The build job runs `bun run typecheck` and `bun test tests`, then
-`bun run verify:bank` and `bun run audit:bank`: a bank that is not 22,026,
+`bun run verify:bank` and `bun run audit:bank`: a bank that is not 22,455,
 repeats a prompt or id, loses an answer option or falls below supply fails there.
 After the build it plays the curriculum map with
 `python scripts/replay-curriculum.py` against the built copy, so a band tile
-that differs from its cards, a totals line that does not reconcile with 22,096
-and 22,026, or a K-2 prompt outside the band rules fails before the artifact is
+that differs from its cards, a totals line that does not reconcile with 22,530
+and 22,455, or a K-2 prompt outside the band rules fails before the artifact is
 uploaded.
 
 **Verify:** `bun run typecheck && bun test tests && bun run verify:bank &&
@@ -111,10 +113,15 @@ bank walk must stay green).
 non-empty explanation, keep hand-set bands inside the rules in
 `bank/band-rules.ts`.
 
-**Still open:** social 6-8 (197) is the only non-K-2 cell below 200. The K-2
-bands of math (151), science (58), money (44), engineering (43) and social (41)
-need hand-authored kindergarten content, not more variants of the same
-generators: that is the next content job.
+**Closed this pass:** the K-2 bands of math, science, money, engineering and
+social, which were the thinnest content in the app. Math went 151 → 252,
+science 58 → 189, money 44 → 172, engineering 43 → 182 and social 41 → 180, all
+hand-written for a five-to-eight-year-old in five separate draft files
+(`bank/k2-*-more.ts`), each checked against the K-2 band rules before it joined
+the bank.
+
+**Still open:** science and social K-2 (189, 180), money K-2 (172), social 6-8
+(183) and health 9-12 (123) are below the 200 floor.
 
 ### 3. Offline / installable PWA ✓ done
 
@@ -305,7 +312,7 @@ families or a new screen, **L** = a new dependency or a new renderer.
 |---|---|---|---|---|
 | 1 | K. AI tutoring | high | S | every wrong answer in all 14 labs gets a hint that names that mistake: one data file plus the existing three-step ladder, no bank change, no network |
 | 2 | A. Mastery and diagnosis | high | M | turns the `answers` log already in the store into a weak-standard action plan: no bank change, one `diagnose()` plus the Progress screen |
-| 3 | E. Visual math | high (K-2) | M | the thinnest math cell is K-2 (151); models generated from the question's own numbers, but it needs bank changes |
+| 3 | E. Visual math | high (K-2) | M | K-2 math now holds 252 questions, so this is a teaching aid rather than a supply fix; models generated from the question's own numbers, but it needs bank changes |
 | 4 | D. Reading volume | medium | S | read-aloud with word highlighting via `speechSynthesis`: no bank change, helps K-2 and accessibility |
 | 5 | H. Writing revision | medium | M | sentence combining and proofreading families; bank changes under the bank-size rule |
 | 6 | C. Early literacy | medium | M | one phonics order for K-2 reading; data work with no UI risk |
@@ -317,7 +324,7 @@ families or a new screen, **L** = a new dependency or a new renderer.
 
 **Build these two first: K, then A.** K is the highest leverage per line: it
 improves every wrong answer in every lab without touching a single question.
-A is the strongest job in the table and the only one that turns the 22,026
+A is the strongest job in the table and the only one that turns the 22,455
 questions into targeted practice. D is the cheapest third if time remains.
 
 ### Where each lands here
@@ -484,7 +491,7 @@ or a claim to make a check pass. Run `bun run typecheck`, `bun test tests`,
 ## Guardrails for every expansion
 
 - No accounts, no server, no analytics, no tracking. Everything stays on-device.
-- Keep the bank equal to every distinct prompt the labs build (22,026 now).
+- Keep the bank equal to every distinct prompt the labs build (22,455 now).
   A test counts it from the pools, so a change to the content changes the
   published number openly instead of leaving questions out;
   `bun run verify:bank` must print `BANK OK` after any bank change.

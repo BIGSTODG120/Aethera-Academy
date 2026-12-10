@@ -10,7 +10,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-import { QUESTION_BAND, QUESTION_BANK } from '../src/app/academy/bank'
+import { QUESTION_BAND, QUESTION_BANK, SUBJECT_IDS, labQuestions } from '../src/app/academy/bank'
 import { violationFor } from '../src/app/academy/bank/band-rules'
 import type { QuestionBand } from '../src/app/academy/bank/difficulty'
 import { SUBJECTS, subjectOpensFor } from '../src/app/academy/curriculum'
@@ -145,7 +145,8 @@ lines.push(`- Thin pools: ${thinPools.length}`)
 lines.push('')
 lines.push('## Band pools')
 lines.push('')
-lines.push(`Counts are of all ${QUESTION_BANK.length.toLocaleString()} questions in the bank, which is now every distinct prompt the labs build. The curriculum map counts each lab’s own pool (22,096 in all); the bank drops only a prompt that another lab already teaches (70 of them), so no question is lost to a size cap.`)
+const pools = SUBJECT_IDS.reduce((sum, id) => sum + labQuestions(id).length, 0)
+lines.push(`Counts are of all ${QUESTION_BANK.length.toLocaleString()} questions in the bank, which is now every distinct prompt the labs build. The curriculum map counts each lab’s own pool (${pools.toLocaleString()} in all); the bank drops only a prompt that another lab already teaches (${(pools - QUESTION_BANK.length).toLocaleString()} of them), so no question is lost to a size cap.`)
 lines.push('')
 lines.push('| Lab | K-2 | 3-5 | 6-8 | 9-12 |')
 lines.push('|---|---|---|---|---|')

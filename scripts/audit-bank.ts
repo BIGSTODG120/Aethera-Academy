@@ -61,7 +61,7 @@ if (supplyTotal < TARGET_TOTAL) note(`pools hold ${supplyTotal}, below the publi
 
 // A bank that matches its own constant can still be cut short: the 20,000 cap
 // did exactly that. Every prompt a lab can deal must be in the bank. The prompt
-// is the key, not the id, because the 70 prompts written in two labs keep one
+// is the key, not the id, because the 75 prompts written in two labs keep one
 // copy and drop the other copy's id by design.
 const bankPrompts = new Set(QUESTION_BANK.map((question) => norm(question.prompt)))
 const poolPrompts = new Set<string>()

@@ -1,7 +1,7 @@
 // Verifies the generated question bank: exact size, no duplicate prompts,
 // no duplicate ids, four options each, answer always present.
 //
-// The size is the published number the pages print (BANK_SIZE = 22,026, every
+// The size is the published number the pages print (BANK_SIZE = 22,455, every
 // distinct prompt the fourteen labs build), not a target the bank fills to.
 // tests/quests.test.ts recomputes that number from the pools.
 //
@@ -16,7 +16,7 @@ const failures: string[] = []
 
 if (report.total !== report.target) failures.push(`total is ${report.total}, expected ${report.target}`)
 
-// The key is the prompt, not the id: 70 prompts are written in two labs, and
+// The key is the prompt, not the id: 75 prompts are written in two labs, and
 // the bank keeps one copy, so the other copy's id is absent by design while the
 // text a learner sees is there.
 const key = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim()

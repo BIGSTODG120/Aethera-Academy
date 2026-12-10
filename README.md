@@ -6,7 +6,7 @@
 
 ### The school that never asks for your email.
 
-**22,026 questions. 14 labs. 36 things to build. 0 accounts.**
+**22,455 questions. 14 labs. 36 things to build. 0 accounts.**
 
 [**Open the academy →**](https://bigstodg120.github.io/Aethera-Academy/)
 
@@ -106,7 +106,7 @@ Real screens, real print, no mockups.
 
 | Home | A real question, answered |
 | --- | --- |
-| ![Home: the daily board, the review queue and 22,026 questions](docs/screenshots/home.png) | ![A real question from the bank, marked and explained](docs/screenshots/question.png) |
+| ![Home: the daily board, the review queue and 22,455 questions](docs/screenshots/home.png) | ![A real question from the bank, marked and explained](docs/screenshots/question.png) |
 
 | A ten-question mission | Progress ledger |
 | --- | --- |
@@ -174,7 +174,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 **Math · Reading & Language · Science · Social Studies · Health & Body · Money & Ownership · Cyber Defense · AI Logic · Communication & Debate · Music · Engineering & Making · Trades & Repair · Construction & Site · Logistics & Trade**
 
-22,026 questions banded K–2 through 9–12. Twelve-week grade plans. Flash cards. A word builder. A worksheet studio with four print formats. A solo pool table, chess and checkers. A game room, four narrators, 60 ranks, and a field kit earned with XP, never with money — never timed, never randomised.
+22,455 questions banded K–2 through 9–12. Twelve-week grade plans. Flash cards. A word builder. A worksheet studio with four print formats. A solo pool table, chess and checkers. A game room, four narrators, 60 ranks, and a field kit earned with XP, never with money — never timed, never randomised.
 
 ---
 
