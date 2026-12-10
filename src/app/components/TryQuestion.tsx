@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { GradeBandId } from '../academy/curriculum'
+import { BANK_SIZE, type GradeBandId } from '../academy/curriculum'
 import { SAMPLE_QUESTIONS } from '../academy/sample-questions'
 import type { DemoQuestion } from '../academy/samples'
 import { spokenOptions } from '../academy/voice'
@@ -28,7 +28,7 @@ function sampleFor(band: GradeBandId, avoid?: string): DemoQuestion {
  * shortest honest demo of the product: pick a band, answer, read the reason.
  *
  * The questions are drawn from the bank at build time (`samples.ts`), so the
- * page does not fetch the whole 22,026-question bank to show one card.
+ * page does not fetch the whole bank to show one card.
  */
 export function TryQuestion() {
   const [band, setBand] = useState<GradeBandId>('3-5')
@@ -103,7 +103,7 @@ export function TryQuestion() {
           <div className="flex flex-wrap items-center gap-1.5">
             <Chip tone="blue">Math</Chip>
             <Chip tone="paper">Grade {band}</Chip>
-            <Chip tone="paper">From the 22,026-question bank</Chip>
+            <Chip tone="paper">From the {BANK_SIZE.toLocaleString()}-question bank</Chip>
           </div>
           <p className="mt-3 text-[17px] font-extrabold leading-snug tracking-[-0.01em]">{current.prompt}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">

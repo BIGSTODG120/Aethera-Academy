@@ -16,6 +16,14 @@ function family(key: string, rows: Array<[string, string, string[]]>, explanatio
   }))
 }
 
+/** A table whose explanation depends on the row, not only on the answer. */
+function table(key: string, rows: Array<[string, string, string[], string]>): Draft[] {
+  return rows.map(([prompt, answer, wrong, explanation]) => ({
+    ...draft(`${key}:${prompt}`, prompt, answer, wrong, explanation),
+    band: BAND,
+  }))
+}
+
 export function k2ScienceMore(): Draft[] {
   return [
     ...family(
@@ -33,48 +41,36 @@ export function k2ScienceMore(): Draft[] {
       ],
       (answer) => `${answer} is food for that animal.`,
     ),
-    ...family(
-      'k2-night-sky',
-      [
-        ['What do we see in the sky on a clear night?', 'Stars', ['Rain', 'Sand', 'Leaves']],
-        ['What makes the sky bright during the day?', 'The sun', ['The moon', 'Stars', 'A lamp']],
-        ['What do we call the time when the sun is up?', 'Day', ['Night', 'Evening', 'Midnight']],
-        ['What comes after night?', 'Morning', ['Winter', 'Midnight', 'Evening']],
-        ['When do most people sleep?', 'At night', ['At noon', 'At lunch', 'In the morning']],
-        ['What shape is a full moon?', 'A circle', ['A square', 'A triangle', 'A star']],
-        ['What do we call the tiny lights in the night sky?', 'Stars', ['Boats', 'Leaves', 'Birds']],
-        ['What can hide the stars on a cloudy night?', 'Clouds', ['Trees', 'Water', 'Sand']],
-      ],
-      (answer) => `${answer} is the sky fact here.`,
-    ),
-    ...family(
-      'k2-sound-loud',
-      [
-        ['Which one makes a loud sound?', 'A drum', ['A feather', 'A leaf', 'Cotton']],
-        ['Which one makes a quiet sound?', 'A whisper', ['A drum', 'Thunder', 'A horn']],
-        ['Which one rings?', 'A bell', ['A leaf', 'A rock', 'A sock']],
-        ['Which one honks?', 'A car horn', ['A drum', 'A bell', 'A flute']],
-        ['Which one chirps?', 'A bird', ['A drum', 'A truck', 'Thunder']],
-        ['Which one booms in a storm?', 'Thunder', ['A whisper', 'A leaf', 'A sock']],
-        ['What do we use to hear sounds?', 'Our ears', ['Our eyes', 'Our nose', 'Our toes']],
-        ['Which one plays music?', 'A radio', ['A rock', 'A leaf', 'A spoon']],
-      ],
-      (answer) => `${answer} is the sound clue here.`,
-    ),
-    ...family(
-      'k2-material-feel',
-      [
-        ['Which one is soft?', 'Cotton', ['A rock', 'Glass', 'Metal']],
-        ['Which one is hard?', 'A rock', ['Cotton', 'Wool', 'A sponge']],
-        ['Which one is smooth?', 'Glass', ['Sandpaper', 'A pinecone', 'A brick']],
-        ['Which one is rough?', 'Sandpaper', ['Glass', 'Silk', 'A mirror']],
-        ['Which one soaks up water?', 'A sponge', ['A rock', 'Glass', 'Metal']],
-        ['Which one bends easily?', 'A rubber band', ['A rock', 'Glass', 'A coin']],
-        ['Which one is see-through?', 'Glass', ['Wood', 'Metal', 'Brick']],
-        ['Which one keeps you warm?', 'Wool', ['Ice', 'Glass', 'Sand']],
-      ],
-      (answer) => `${answer} has that property.`,
-    ),
+    ...table('k2-night-sky', [
+      ['What do we see in the sky on a clear night?', 'Stars', ['Rain', 'Sand', 'Leaves'], 'Stars are the tiny lights you can see on a clear night.'],
+      ['What makes the sky bright during the day?', 'The sun', ['The moon', 'Stars', 'A lamp'], 'The sun lights the whole sky in the daytime; the moon and stars are too faint.'],
+      ['What do we call the time when the sun is up?', 'Day', ['Night', 'Evening', 'Midnight'], 'Day is the hours when the sun is above the ground.'],
+      ['What comes after night?', 'Morning', ['Winter', 'Midnight', 'Evening'], 'After the dark hours comes morning, when the sun rises.'],
+      ['When do most people sleep?', 'At night', ['At noon', 'At lunch', 'In the morning'], 'Most people sleep in the dark hours and wake with the sun.'],
+      ['What shape is a full moon?', 'A circle', ['A square', 'A triangle', 'A star'], 'A full moon looks round, like a circle.'],
+      ['What do we call the tiny lights in the night sky?', 'Stars', ['Boats', 'Leaves', 'Birds'], 'Those points of light are stars, like our sun but very far away.'],
+      ['What can hide the stars on a cloudy night?', 'Clouds', ['Trees', 'Water', 'Sand'], 'Clouds sit between you and the stars, so the stars are out of sight.'],
+    ]),
+    ...table('k2-sound-loud', [
+      ['Which one makes a loud sound?', 'A drum', ['A feather', 'A leaf', 'Cotton'], 'Hit a drum and it booms; a feather, leaf and cotton make no sound at all.'],
+      ['Which one makes a quiet sound?', 'A whisper', ['A drum', 'Thunder', 'A horn'], 'A whisper is soft; a drum, thunder and a horn are all loud.'],
+      ['Which one rings?', 'A bell', ['A leaf', 'A rock', 'A sock'], 'A bell is made to ring; a leaf, rock and sock just sit there.'],
+      ['Which one honks?', 'A car horn', ['A drum', 'A bell', 'A flute'], 'A horn is built to honk; a drum, bell and flute make other sounds.'],
+      ['Which one chirps?', 'A bird', ['A drum', 'A truck', 'Thunder'], 'Birds chirp; a drum, a truck and thunder do not.'],
+      ['Which one booms in a storm?', 'Thunder', ['A whisper', 'A leaf', 'A sock'], 'Thunder is the loud rumble that comes after lightning.'],
+      ['What do we use to hear sounds?', 'Our ears', ['Our eyes', 'Our nose', 'Our toes'], 'Ears catch sound; eyes see, the nose smells, and toes feel.'],
+      ['Which one plays music?', 'A radio', ['A rock', 'A leaf', 'A spoon'], 'A radio plays music; a rock, a leaf and a spoon do not.'],
+    ]),
+    ...table('k2-material-feel', [
+      ['Which one is soft?', 'Cotton', ['A rock', 'Glass', 'Metal'], 'Cotton gives when you press it; rock, glass and metal stay hard.'],
+      ['Which one is hard?', 'A rock', ['Cotton', 'Wool', 'A sponge'], 'A rock cannot be squashed; cotton, wool and a sponge can.'],
+      ['Which one is smooth?', 'Glass', ['Sandpaper', 'A pinecone', 'A brick'], 'Your hand slides on glass; sandpaper, a pinecone and a brick feel bumpy.'],
+      ['Which one is rough?', 'Sandpaper', ['Glass', 'Silk', 'A mirror'], 'Sandpaper is rough on purpose, so it can rub wood smooth.'],
+      ['Which one soaks up water?', 'A sponge', ['A rock', 'Glass', 'Metal'], 'A sponge is full of tiny holes that fill with water; rock, glass and metal keep it out.'],
+      ['Which one bends easily?', 'A rubber band', ['A rock', 'Glass', 'A coin'], 'Rubber bends and springs back; rock, glass and a coin do not bend.'],
+      ['Which one is see-through?', 'Glass', ['Wood', 'Metal', 'Brick'], 'Light passes through glass, so you can see the other side.'],
+      ['Which one keeps you warm?', 'Wool', ['Ice', 'Glass', 'Sand'], 'Wool traps the heat your body makes; ice, glass and sand take heat away.'],
+    ]),
     ...family(
       'k2-animal-body',
       [
@@ -108,7 +104,7 @@ export function k2ScienceMore(): Draft[] {
       'k2-plant-needs',
       [
         ['What happens to a plant that gets no water?', 'It wilts', ['It grows taller', 'It turns into a rock', 'It flies away']],
-        ['What do leaves use to make food?', 'Light', ['Sand', 'Stones', 'Plastic']],
+        ['What do leaves catch from the sun to make food?', 'Light', ['Sand', 'Stones', 'Plastic']],
         ['What do roots hold?', 'The plant in the soil', ['The leaves in the air', 'The flower open', 'The seeds in a bag']],
         ['What part of a plant is usually green?', 'The leaves', ['The roots', 'The soil', 'The pot']],
         ['What happens to a plant kept in a dark closet?', 'It stops growing', ['It grows faster', 'It turns into a tree', 'It makes fruit']],
@@ -118,19 +114,15 @@ export function k2ScienceMore(): Draft[] {
       ],
       (answer) => `${answer} is what the plant does.`,
     ),
-    ...family(
-      'k2-earth-ground',
-      [
-        ['What is under the grass in a yard?', 'Soil', ['Clouds', 'Snow', 'Glass']],
-        ['What do we call the ground we walk on?', 'The earth', ['The sky', 'The moon', 'A cloud']],
-        ['Which one comes from a rock?', 'Sand', ['Milk', 'Wool', 'Bread']],
-        ['What do you get when soil and water mix?', 'Mud', ['Ice', 'Salt', 'Sugar']],
-        ['Where does sand often come from?', 'Rocks worn down', ['Trees', 'Clouds', 'Bees']],
-        ['Which one is a very small rock?', 'A pebble', ['A leaf', 'A feather', 'A petal']],
-        ['What grows in soil?', 'Plants', ['Stars', 'Clouds', 'Glass']],
-        ['Which one is soil?', 'The dark dirt in a garden', ['A cloud in the sky', 'A rock on a path', 'A leaf on a tree']],
-      ],
-      (answer) => `${answer} is the earth fact here.`,
-    ),
+    ...table('k2-earth-ground', [
+      ['What is under the grass in a yard?', 'Soil', ['Clouds', 'Snow', 'Glass'], 'Grass grows in soil, the dark dirt under the lawn.'],
+      ['What do we call the ground we walk on?', 'The earth', ['The sky', 'The moon', 'A cloud'], 'The earth is the ground under your feet, not the sky.'],
+      ['Which one comes from a rock?', 'Sand', ['Milk', 'Wool', 'Bread'], 'Sand is rock worn down into tiny pieces.'],
+      ['What do you get when soil and water mix?', 'Mud', ['Ice', 'Salt', 'Sugar'], 'Water mixed into soil makes mud.'],
+      ['Where does sand often come from?', 'Rocks worn down', ['Trees', 'Clouds', 'Bees'], 'Water and wind wear rock away, and the grit left behind is sand.'],
+      ['Which one is a very small rock?', 'A pebble', ['A leaf', 'A feather', 'A petal'], 'A pebble is a small stone; a leaf, feather and petal are not rock.'],
+      ['What grows in soil?', 'Plants', ['Stars', 'Clouds', 'Glass'], 'Plants put their roots into soil and grow there.'],
+      ['Which one is soil?', 'The dark dirt in a garden', ['A cloud in the sky', 'A rock on a path', 'A leaf on a tree'], 'Soil is the dark dirt a plant grows in.'],
+    ]),
   ]
 }

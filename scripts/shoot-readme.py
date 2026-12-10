@@ -40,6 +40,11 @@ SHOTS = {
     "parent": "docs/screenshots/parent.png",
     "certificate": "docs/screenshots/certificate.png",
     "map": "docs/screenshots/curriculum-map.png",
+    "services": "docs/screenshots/services.png",
+    "one-academy": "docs/screenshots/one-academy.png",
+    "worksheet": "docs/screenshots/worksheet-studio.png",
+    "practice-print": "docs/screenshots/practice-print.png",
+    "mobile": "docs/screenshots/mobile-home.png",
 }
 
 # Maya, grades 6-8, the same learner the rest of the gallery shows: 120 answers
@@ -264,6 +269,28 @@ with sync_playwright() as p:
     page.goto(f"{BASE}/certificate", wait_until="load")
     page.wait_for_timeout(1500)
     page.screenshot(path=SHOTS["certificate"])
+
+    # Every page that prints the bank size, so no gallery image can keep an old
+    # count after the bank grows.
+    page.goto(f"{BASE}/services", wait_until="load")
+    page.wait_for_timeout(1300)
+    page.screenshot(path=SHOTS["services"])
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.42)")
+    page.wait_for_timeout(700)
+    page.screenshot(path=SHOTS["one-academy"])
+
+    page.goto(f"{BASE}/worksheet", wait_until="load")
+    page.wait_for_timeout(1600)
+    page.screenshot(path=SHOTS["worksheet"])
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.3)")
+    page.wait_for_timeout(700)
+    page.screenshot(path=SHOTS["practice-print"])
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{BASE}/", wait_until="load")
+    page.wait_for_timeout(1400)
+    page.screenshot(path=SHOTS["mobile"])
+    page.set_viewport_size({"width": 1440, "height": 900})
 
     # The queue only keeps ids this build can deal, so a seeded id would be
     # dropped. Play two real missions and take the queue those misses make.

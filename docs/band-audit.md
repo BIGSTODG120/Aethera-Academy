@@ -1,6 +1,6 @@
 # Grade-band audit
 
-Generated: 2026-12-10T02:21:54.533Z
+Generated: 2026-12-10T02:46:35.518Z
 
 - Questions scanned: 22,455
 - Labs: 14
@@ -19,7 +19,7 @@ Counts are of all 22,455 questions in the bank, which is now every distinct prom
 | Science | 189 | 1634 | 911 | 932 |
 | Social Studies | 180 | 370 | 183 | 153 |
 | Health & Body | 50 | 391 | 318 | 123 |
-| Money & Ownership | 172 | 1145 | 662 | 661 |
+| Money & Ownership | 169 | 1148 | 662 | 661 |
 | Cyber Defense | 0 | 252 | 200 | 200 |
 | AI Logic | 0 | 352 | 176 | 176 |
 | Communication & Debate | 201 | 222 | 200 | 233 |

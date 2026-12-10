@@ -458,7 +458,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
   money: [
     {
       band: "K-2",
-      count: 174,
+      count: 171,
       skills: [
         { key: "k2m-need", label: "k2m need", count: 13 },
         { key: "k2m-work", label: "k2m work", count: 12 },
@@ -486,14 +486,13 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
         { key: "k2m-dollar", label: "k2m dollar", count: 3 },
         { key: "k2-pennies", label: "pennies (K–2)", count: 3 },
         { key: "k2-shop", label: "shop (K–2)", count: 3 },
-        { key: "k2-dimes", label: "dimes (K–2)", count: 2 },
-        { key: "k2-more-coins", label: "more coins (K–2)", count: 2 },
         { key: "k2-change", label: "change (K–2)", count: 1 },
+        { key: "k2-more-coins", label: "more coins (K–2)", count: 1 },
       ],
     },
     {
       band: "3-5",
-      count: 1149,
+      count: 1152,
       skills: [
         { key: "discount", label: "discounts", count: 197 },
         { key: "monthly", label: "monthly budgets", count: 180 },
@@ -509,7 +508,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
         { key: "wage", label: "wages", count: 47 },
         { key: "unit", label: "unit price", count: 40 },
         { key: "goal", label: "saving goals", count: 34 },
-        { key: "interest", label: "interest", count: 19 },
+        { key: "interest", label: "interest", count: 22 },
         { key: "need", label: "needs and wants", count: 12 },
         { key: "term", label: "savings terms", count: 10 },
         { key: "yearly", label: "yearly savings", count: 9 },

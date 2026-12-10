@@ -1054,3 +1054,48 @@ What changed with the count:
 - Screenshots re-shot from the new bank: home (prints 22,455), the curriculum
   map (1,656 K-2 questions, 195 skills, 9 labs, totals line 22,530 / 22,455 /
   75), and the walkthrough GIF (its Play Lab card prints 22,455).
+
+
+--------------------------------------------------------------------------
+GALLERY AUDIT AND A READ OF EVERY NEW K-2 QUESTION (this pass)
+--------------------------------------------------------------------------
+The gallery was read screen by screen for a stale bank number. Five images
+still carried an older count, and all five showed 20,000, not 22,026, because
+they predate the 22,026 measured bank:
+- services.png and one-academy.png: the demo card reads "From the
+  22,026-question bank" from a literal inside TryQuestion.tsx, not from the
+  bank constant. That literal is gone; the card reads BANK_SIZE.
+- worksheet-studio.png and practice-print.png: "Four printable formats from the
+  20,000-question bank".
+- mobile-home.png: the Welcome screen with "20,000 questions" and "13 labs".
+All five are re-shot from the current build, and shoot-readme.py now takes
+sixteen screens, including Services, the worksheet at two scroll positions and
+Home at 390x844, so the next count change cannot leave one behind. The other
+gallery images carry no bank number (checked: games room, coach, rewards,
+spotlight, missions, plans, core skills, Learn & Build, word builder, Trace,
+Art, Music).
+
+Every one of the 440 new K-2 questions was then read for wrong, ambiguous or
+flat content:
+- Wrong or above the band: the money "change" family (subtraction), the
+  "how many dimes make a dollar" family (100-cent counting), a rubber-band coin
+  roll question, a torn-bill question and a 25+5=30 jar question are gone.
+  Money now keeps only coin facts a K-2 child meets, at or below 25 cents.
+- Ambiguous: "Which shape does not bend as easily?" (bends what?) became
+  "Which shape keeps its shape when you push its corners?"; the wheelchair-ramp
+  answer now says it lets the chair roll up without a step; "What do leaves use
+  to make food?" became "What do leaves catch from the sun to make food?";
+  "How many nickels are in 5 cents?" now says "make", like its siblings.
+- Flat: 135 explanations that only restated the answer were rewritten to give
+  the reason, in science (night sky, sounds, how materials feel, soil), money
+  (coin faces, paper and coin, jobs, shopping, keeping money safe), engineering
+  (what things are made of, build words) and social studies (family words, town
+  places, land and water, map words).
+- Position questions in math used to repeat the answer inside the prompt ("The
+  ball is under the chair. Where is the ball?"). They now put two things in the
+  sentence and ask which one is in that place, in 14 words or fewer.
+
+Checked after the edits: all five files print "all K-2 rules pass"; typecheck 0;
+282 tests pass; verify:bank BANK OK; audit:bank AUDIT OK; audit:k2 OK;
+audit:bands 0 violations, 0 thin pools; samples and coverage tables rebuilt
+(632 band skills); build 356,346 of 409,600 bytes; shoot-readme.py exits 0.

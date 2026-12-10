@@ -16,24 +16,28 @@ function family(key: string, rows: Array<[string, string, string[]]>, explanatio
   }))
 }
 
+/** A table whose explanation depends on the row, not only on the answer. */
+function table(key: string, rows: Array<[string, string, string[], string]>): Draft[] {
+  return rows.map(([prompt, answer, wrong, explanation]) => ({
+    ...draft(`${key}:${prompt}`, prompt, answer, wrong, explanation),
+    band: BAND,
+  }))
+}
+
 export function k2MoneyMore(): Draft[] {
   return [
     // What a coin looks like, and who is on it.
-    ...family(
-      'k2m-coin-face',
-      [
-        ['Which coin has a picture of Abraham Lincoln?', 'A penny', ['A nickel', 'A dime', 'A quarter']],
-        ['Which coin has a picture of George Washington?', 'A quarter', ['A penny', 'A nickel', 'A dime']],
-        ['Which coin has a picture of Thomas Jefferson?', 'A nickel', ['A penny', 'A dime', 'A quarter']],
-        ['Which coin has a picture of Franklin Roosevelt?', 'A dime', ['A penny', 'A nickel', 'A quarter']],
-        ['Which coin is the smallest?', 'A dime', ['A penny', 'A nickel', 'A quarter']],
-        ['Which coin is copper-colored?', 'A penny', ['A nickel', 'A dime', 'A quarter']],
-        ['Which coin is worth the most?', 'A quarter', ['A penny', 'A nickel', 'A dime']],
-        ['Which coin is worth the least?', 'A penny', ['A nickel', 'A dime', 'A quarter']],
-        ['Which coin would you hand over for 25 cents?', 'A quarter', ['A penny', 'A nickel', 'A dime']],
-      ],
-      (answer) => `${answer} is the coin with that face or that value.`,
-    ),
+    ...table('k2m-coin-face', [
+      ['Which coin has a picture of Abraham Lincoln?', 'A penny', ['A nickel', 'A dime', 'A quarter'], 'Abraham Lincoln is on the penny.'],
+      ['Which coin has a picture of George Washington?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'George Washington is on the quarter.'],
+      ['Which coin has a picture of Thomas Jefferson?', 'A nickel', ['A penny', 'A dime', 'A quarter'], 'Thomas Jefferson is on the nickel.'],
+      ['Which coin has a picture of Franklin Roosevelt?', 'A dime', ['A penny', 'A nickel', 'A quarter'], 'Franklin Roosevelt is on the dime.'],
+      ['Which coin is the smallest?', 'A dime', ['A penny', 'A nickel', 'A quarter'], 'A dime is the smallest coin, even though it is worth more than a penny.'],
+      ['Which coin is copper-colored?', 'A penny', ['A nickel', 'A dime', 'A quarter'], 'The penny is the copper-colored coin; the others look silver.'],
+      ['Which coin is worth the most?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'A quarter is 25 cents, more than a dime, a nickel or a penny.'],
+      ['Which coin is worth the least?', 'A penny', ['A nickel', 'A dime', 'A quarter'], 'A penny is 1 cent, less than a nickel, a dime or a quarter.'],
+      ['Which coin would you hand over for 25 cents?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'A quarter is worth exactly 25 cents.'],
+    ]),
     ...family(
       'k2m-coin-more',
       [
@@ -50,30 +54,26 @@ export function k2MoneyMore(): Draft[] {
     ...family(
       'k2m-coin-make',
       [
-        ['How many nickels are in 5 cents?', '1', ['2', '3', '5']],
+        ['How many nickels make 5 cents?', '1', ['2', '3', '5']],
         ['How many nickels make 20 cents?', '4', ['2', '3', '5']],
         ['How many nickels make 25 cents?', '5', ['2', '4', '10']],
-        ['How many nickels are in 15 cents?', '3', ['2', '4', '5']],
-        ['How many dimes are in 20 cents?', '2', ['1', '3', '4']],
-        ['How many dimes are in 10 cents?', '1', ['2', '5', '10']],
+        ['How many nickels make 15 cents?', '3', ['2', '4', '5']],
+        ['How many dimes make 20 cents?', '2', ['1', '3', '4']],
+        ['How many dimes make 10 cents?', '1', ['2', '5', '10']],
         ['How many quarters make 25 cents?', '1', ['2', '3', '4']],
       ],
       (answer) => `Count the coins until you reach the amount: ${answer}.`,
     ),
-    ...family(
-      'k2m-money-kind',
-      [
-        ['Which of these is paper money?', 'A one-dollar bill', ['A penny', 'A dime', 'A nickel']],
-        ['Which of these is a coin?', 'A nickel', ['A one-dollar bill', 'A five-dollar bill', 'A ten-dollar bill']],
-        ['Which of these is worth a dollar?', 'A one-dollar bill', ['A penny', 'A dime', 'A quarter']],
-        ['Which one is not money?', 'A button', ['A penny', 'A nickel', 'A dime']],
-        ['Which one can you fold?', 'A one-dollar bill', ['A penny', 'A nickel', 'A quarter']],
-        ['Which one is round?', 'A quarter', ['A one-dollar bill', 'A five-dollar bill', 'A ten-dollar bill']],
-        ['Which one is worth more than a quarter?', 'A one-dollar bill', ['A penny', 'A dime', 'A nickel']],
-        ['Which one is worth less than a nickel?', 'A penny', ['A dime', 'A quarter', 'A one-dollar bill']],
-      ],
-      (answer) => `${answer} is the one that fits the question.`,
-    ),
+    ...table('k2m-money-kind', [
+      ['Which of these is paper money?', 'A one-dollar bill', ['A penny', 'A dime', 'A nickel'], 'A bill is printed on paper; pennies, dimes and nickels are metal coins.'],
+      ['Which of these is a coin?', 'A nickel', ['A one-dollar bill', 'A five-dollar bill', 'A ten-dollar bill'], 'A nickel is a coin; the bills are paper money.'],
+      ['Which of these is worth a dollar?', 'A one-dollar bill', ['A penny', 'A dime', 'A quarter'], 'A one-dollar bill is worth 100 cents, which is a dollar.'],
+      ['Which one is not money?', 'A button', ['A penny', 'A nickel', 'A dime'], 'A button is not money; the coins are.'],
+      ['Which one can you fold?', 'A one-dollar bill', ['A penny', 'A nickel', 'A quarter'], 'Paper folds; coins are metal and stay flat.'],
+      ['Which one is round?', 'A quarter', ['A one-dollar bill', 'A five-dollar bill', 'A ten-dollar bill'], 'A quarter is a round coin; bills are rectangles.'],
+      ['Which one is worth more than a quarter?', 'A one-dollar bill', ['A penny', 'A dime', 'A nickel'], 'A dollar is 100 cents, far more than the 25 cents in a quarter.'],
+      ['Which one is worth less than a nickel?', 'A penny', ['A dime', 'A quarter', 'A one-dollar bill'], 'A penny is 1 cent, less than the 5 cents in a nickel.'],
+    ]),
     ...family(
       'k2m-need',
       [
@@ -122,39 +122,31 @@ export function k2MoneyMore(): Draft[] {
       ],
       (answer) => `${answer} is the fair and honest choice.`,
     ),
-    ...family(
-      'k2m-work',
-      [
-        ['What does a cashier do?', 'Takes payment at a store', ['Flies a plane', 'Grows corn', 'Fixes teeth']],
-        ['Who bakes bread?', 'A baker', ['A dentist', 'A pilot', 'A farmer']],
-        ['Who grows food on a farm?', 'A farmer', ['A cashier', 'A nurse', 'A mail carrier']],
-        ['Who brings the mail?', 'A mail carrier', ['A baker', 'A bus driver', 'A librarian']],
-        ['Who helps you find a book?', 'A librarian', ['A plumber', 'A pilot', 'A chef']],
-        ['Who drives a bus?', 'A bus driver', ['A dentist', 'A farmer', 'A cashier']],
-        ['Who takes care of you when you are sick?', 'A nurse', ['A baker', 'A mail carrier', 'A librarian']],
-        ['Who cooks food in a restaurant?', 'A chef', ['A pilot', 'A cashier', 'A farmer']],
-        ['Who keeps swimmers safe at a pool?', 'A lifeguard', ['A baker', 'A librarian', 'A mail carrier']],
-        ['Who fixes a leaking pipe?', 'A plumber', ['A pilot', 'A baker', 'A librarian']],
-        ['Who cuts your hair?', 'A barber', ['A farmer', 'A bus driver', 'A cashier']],
-        ['Who paints a house?', 'A painter', ['A nurse', 'A chef', 'A librarian']],
-      ],
-      (answer) => `${answer} is the person who does that job.`,
-    ),
-    ...family(
-      'k2m-keep',
-      [
-        ['Where can you keep coins so they do not get lost?', 'In a wallet', ['On the floor', 'In the yard', 'Under the couch']],
-        ['What is a piggy bank for?', 'Saving coins', ['Baking bread', 'Storing socks', 'Washing dishes']],
-        ['Who keeps money safe at a bank?', 'A bank worker', ['A baker', 'A bus driver', 'A mail carrier']],
-        ['Why keep money in a wallet?', 'So it stays together', ['So it gets wet', 'So it gets lost', 'So it turns into paper']],
-        ['Where do you put coins at a checkout?', 'In the cashier\'s hand', ['On the floor', 'In your shoe', 'In the trash']],
-        ['What helps you know how much money you have?', 'Counting it', ['Hiding it', 'Losing it', 'Spilling it']],
-        ['What is a safe place for a family\'s money?', 'A bank', ['A toy box', 'A garden', 'A trash can']],
-        ['Where should you keep a coin in your pocket?', 'In a pocket that zips', ['In an open pocket', 'In your hand', 'On your chair']],
-        ['What do you do if you drop a coin outside?', 'Pick it up and put it away', ['Leave it there', 'Kick it away', 'Bury it']],
-      ],
-      (answer) => `${answer} keeps the money safe and in one place.`,
-    ),
+    ...table('k2m-work', [
+      ['What does a cashier do?', 'Takes payment at a store', ['Flies a plane', 'Grows corn', 'Fixes teeth'], 'A cashier takes your money and gives you change at the checkout.'],
+      ['Who bakes bread?', 'A baker', ['A dentist', 'A pilot', 'A farmer'], 'A baker mixes dough and bakes bread in an oven.'],
+      ['Who grows food on a farm?', 'A farmer', ['A cashier', 'A nurse', 'A mail carrier'], 'A farmer plants crops and looks after animals.'],
+      ['Who brings the mail?', 'A mail carrier', ['A baker', 'A bus driver', 'A librarian'], 'A mail carrier brings letters and parcels to your door.'],
+      ['Who helps you find a book?', 'A librarian', ['A plumber', 'A pilot', 'A chef'], 'A librarian keeps the books in order and helps you find one.'],
+      ['Who drives a bus?', 'A bus driver', ['A dentist', 'A farmer', 'A cashier'], 'A bus driver steers the bus along its route.'],
+      ['Who takes care of you when you are sick?', 'A nurse', ['A baker', 'A mail carrier', 'A librarian'], 'A nurse checks on sick people and helps them get better.'],
+      ['Who cooks food in a restaurant?', 'A chef', ['A pilot', 'A cashier', 'A farmer'], 'A chef cooks the food in a restaurant kitchen.'],
+      ['Who keeps swimmers safe at a pool?', 'A lifeguard', ['A baker', 'A librarian', 'A mail carrier'], 'A lifeguard watches the water so swimmers stay safe.'],
+      ['Who fixes a leaking pipe?', 'A plumber', ['A pilot', 'A baker', 'A librarian'], 'A plumber fixes pipes and taps that leak.'],
+      ['Who cuts your hair?', 'A barber', ['A farmer', 'A bus driver', 'A cashier'], 'A barber cuts and trims hair.'],
+      ['Who paints a house?', 'A painter', ['A nurse', 'A chef', 'A librarian'], 'A painter puts paint on walls and houses.'],
+    ]),
+    ...table('k2m-keep', [
+      ['Where can you keep coins so they do not get lost?', 'In a wallet', ['On the floor', 'In the yard', 'Under the couch'], 'A wallet holds coins together, so they stay with you.'],
+      ['What is a piggy bank for?', 'Saving coins', ['Baking bread', 'Storing socks', 'Washing dishes'], 'A piggy bank is a safe place to drop coins you are saving.'],
+      ['Who keeps money safe at a bank?', 'A bank worker', ['A baker', 'A bus driver', 'A mail carrier'], 'A bank worker looks after money in a locked vault.'],
+      ['Why keep money in a wallet?', 'So it stays together', ['So it gets wet', 'So it gets lost', 'So it turns into paper'], 'A wallet keeps notes and coins in one place, so none falls out.'],
+      ['Where do you put coins at a checkout?', 'In the cashier\'s hand', ['On the floor', 'In your shoe', 'In the trash'], 'You put the coins into the cashier\'s hand to pay.'],
+      ['What helps you know how much money you have?', 'Counting it', ['Hiding it', 'Losing it', 'Spilling it'], 'Counting tells you how much you have.'],
+      ['What is a safe place for a family\'s money?', 'A bank', ['A toy box', 'A garden', 'A trash can'], 'A bank has a vault and guards, so money is safer there than in a toy box.'],
+      ['Where should you keep a coin in your pocket?', 'In a pocket that zips', ['In an open pocket', 'In your hand', 'On your chair'], 'A zip keeps the coin from falling out.'],
+      ['What do you do if you drop a coin outside?', 'Pick it up and put it away', ['Leave it there', 'Kick it away', 'Bury it'], 'Pick it up, so it is not lost.'],
+    ]),
     ...family(
       'k2m-price',
       [
@@ -172,21 +164,17 @@ export function k2MoneyMore(): Draft[] {
       ],
       (answer) => `${answer} costs far more than the other thing here.`,
     ),
-    ...family(
-      'k2m-shop',
-      [
-        ['What do you use to carry food at a store?', 'A shopping cart', ['A pillow', 'A bed', 'A bucket']],
-        ['Who scans your food at the checkout?', 'The cashier', ['The baker', 'The farmer', 'The pilot']],
-        ['What do you get after you pay?', 'A receipt', ['A library card', 'A bus ticket', 'A map']],
-        ['What do you look at to know a price?', 'The price tag', ['The window', 'The floor', 'The cart']],
-        ['Where do you pay for food?', 'At the checkout', ['In the parking lot', 'At the door', 'In the cart']],
-        ['What do you do before you buy a toy?', 'Check the price', ['Break the box', 'Hide it', 'Run out']],
-        ['What is a shopping list for?', 'Remembering what to buy', ['Drawing pictures', 'Counting cars', 'Washing dishes']],
-        ['What do you do with food you do not buy?', 'Put it back on the shelf', ['Leave it on the floor', 'Hide it in a bag', 'Throw it outside']],
-        ['Who helps you at a store?', 'A store worker', ['A pilot', 'A farmer', 'A librarian']],
-      ],
-      (answer) => `${answer} is what people do at a shop.`,
-    ),
+    ...table('k2m-shop', [
+      ['What do you use to carry food at a store?', 'A shopping cart', ['A pillow', 'A bed', 'A bucket'], 'A cart has wheels and a basket, so it carries the food around the store.'],
+      ['Who scans your food at the checkout?', 'The cashier', ['The baker', 'The farmer', 'The pilot'], 'The cashier scans each item and takes your payment.'],
+      ['What do you get after you pay?', 'A receipt', ['A library card', 'A bus ticket', 'A map'], 'A receipt shows what you bought and what you paid.'],
+      ['What do you look at to know a price?', 'The price tag', ['The window', 'The floor', 'The cart'], 'The price tag says how much the item costs.'],
+      ['Where do you pay for food?', 'At the checkout', ['In the parking lot', 'At the door', 'In the cart'], 'The checkout is the counter where you pay before you leave.'],
+      ['What do you do before you buy a toy?', 'Check the price', ['Break the box', 'Hide it', 'Run out'], 'Look at the price first, so you know if you have enough money.'],
+      ['What is a shopping list for?', 'Remembering what to buy', ['Drawing pictures', 'Counting cars', 'Washing dishes'], 'A list reminds you what you came to buy.'],
+      ['What do you do with food you do not buy?', 'Put it back on the shelf', ['Leave it on the floor', 'Hide it in a bag', 'Throw it outside'], 'Food you do not buy goes back so the next family can find it.'],
+      ['Who helps you at a store?', 'A store worker', ['A pilot', 'A farmer', 'A librarian'], 'A store worker stacks the shelves and helps shoppers.'],
+    ]),
     ...family(
       'k2m-give',
       [

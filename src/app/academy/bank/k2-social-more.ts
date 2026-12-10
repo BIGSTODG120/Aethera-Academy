@@ -16,22 +16,26 @@ function family(key: string, rows: Array<[string, string, string[]]>, explanatio
   }))
 }
 
+/** A table whose explanation depends on the row, not only on the answer. */
+function table(key: string, rows: Array<[string, string, string[], string]>): Draft[] {
+  return rows.map(([prompt, answer, wrong, explanation]) => ({
+    ...draft(`${key}:${prompt}`, prompt, answer, wrong, explanation),
+    band: BAND,
+  }))
+}
+
 export function k2SocialMore(): Draft[] {
   return [
-    ...family(
-      'k2x-family-word',
-      [
-        ['What do you call your mother’s mother?', 'Grandmother', ['Aunt', 'Cousin', 'Sister']],
-        ['What do you call your father’s father?', 'Grandfather', ['Uncle', 'Brother', 'Cousin']],
-        ['What do you call your mother’s sister?', 'Aunt', ['Cousin', 'Sister', 'Grandmother']],
-        ['What do you call your father’s brother?', 'Uncle', ['Brother', 'Cousin', 'Grandfather']],
-        ['What do you call the child of your aunt?', 'Cousin', ['Sister', 'Aunt', 'Neighbor']],
-        ['What do you call a girl who shares your parents?', 'Sister', ['Cousin', 'Aunt', 'Friend']],
-        ['What do you call a boy who shares your parents?', 'Brother', ['Cousin', 'Uncle', 'Friend']],
-        ['What do we call the people who care for you at home?', 'Your family', ['Your class', 'Your team', 'Your street']],
-      ],
-      (answer) => `${answer} is the family word for that person.`,
-    ),
+    ...table('k2x-family-word', [
+      ['What do you call your mother’s mother?', 'Grandmother', ['Aunt', 'Cousin', 'Sister'], 'Your mother’s mother is your grandmother.'],
+      ['What do you call your father’s father?', 'Grandfather', ['Uncle', 'Brother', 'Cousin'], 'Your father’s father is your grandfather.'],
+      ['What do you call your mother’s sister?', 'Aunt', ['Cousin', 'Sister', 'Grandmother'], 'Your mother’s sister is your aunt.'],
+      ['What do you call your father’s brother?', 'Uncle', ['Brother', 'Cousin', 'Grandfather'], 'Your father’s brother is your uncle.'],
+      ['What do you call the child of your aunt?', 'Cousin', ['Sister', 'Aunt', 'Neighbor'], 'A cousin is the child of your aunt or uncle.'],
+      ['What do you call a girl who shares your parents?', 'Sister', ['Cousin', 'Aunt', 'Friend'], 'A sister is a girl with the same parents as you.'],
+      ['What do you call a boy who shares your parents?', 'Brother', ['Cousin', 'Uncle', 'Friend'], 'A brother is a boy with the same parents as you.'],
+      ['What do we call the people who care for you at home?', 'Your family', ['Your class', 'Your team', 'Your street'], 'The people who care for you at home are your family.'],
+    ]),
     ...family(
       'k2x-manners',
       [
@@ -60,20 +64,16 @@ export function k2SocialMore(): Draft[] {
       ],
       (answer) => `Being a good friend means this: ${answer.toLowerCase()}.`,
     ),
-    ...family(
-      'k2x-town-place',
-      [
-        ['Where do firefighters keep their truck?', 'The fire station', ['The bakery', 'The library', 'The clinic']],
-        ['Where do people buy bread and cake?', 'The bakery', ['The fire station', 'The zoo', 'The garage']],
-        ['Where can you see lions and elephants?', 'The zoo', ['The bakery', 'The clinic', 'The garage']],
-        ['Where do you go when you are very sick?', 'The hospital', ['The library', 'The park', 'The bakery']],
-        ['Where do many people watch a film on a big screen?', 'The movie theater', ['The bakery', 'The fire station', 'The garage']],
-        ['Where do people go to get a haircut?', 'The barber shop', ['The bakery', 'The clinic', 'The park']],
-        ['Where do people take a car that is broken?', 'The garage', ['The bakery', 'The library', 'The zoo']],
-        ['Where can you swim indoors when it is cold?', 'The pool', ['The bakery', 'The garage', 'The library']],
-      ],
-      (answer) => `That is what ${answer.toLowerCase().replace(/^the /, 'the ')} is for.`,
-    ),
+    ...table('k2x-town-place', [
+      ['Where do firefighters keep their truck?', 'The fire station', ['The bakery', 'The library', 'The clinic'], 'A fire station is built to hold the fire trucks and the crew.'],
+      ['Where do people buy bread and cake?', 'The bakery', ['The fire station', 'The zoo', 'The garage'], 'A bakery bakes bread, cakes and rolls to sell.'],
+      ['Where can you see lions and elephants?', 'The zoo', ['The bakery', 'The clinic', 'The garage'], 'A zoo keeps animals from around the world so people can see them.'],
+      ['Where do you go when you are very sick?', 'The hospital', ['The library', 'The park', 'The bakery'], 'A hospital helps very sick or hurt people at any hour.'],
+      ['Where do many people watch a film on a big screen?', 'The movie theater', ['The bakery', 'The fire station', 'The garage'], 'A movie theater has a huge screen and rows of seats.'],
+      ['Where do people go to get a haircut?', 'The barber shop', ['The bakery', 'The clinic', 'The park'], 'A barber shop is where hair is cut and trimmed.'],
+      ['Where do people take a car that is broken?', 'The garage', ['The bakery', 'The library', 'The zoo'], 'A garage is where a mechanic fixes a car.'],
+      ['Where can you swim indoors when it is cold?', 'The pool', ['The bakery', 'The garage', 'The library'], 'A pool is a warm indoor place to swim.'],
+    ]),
     ...family(
       'k2x-rule-why',
       [
@@ -88,20 +88,16 @@ export function k2SocialMore(): Draft[] {
       ],
       (answer) => `That is why we follow the rule: ${answer.toLowerCase()}.`,
     ),
-    ...family(
-      'k2x-landform',
-      [
-        ['What is a very high hill called?', 'A mountain', ['A lake', 'A beach', 'A field']],
-        ['What is a very large body of salt water?', 'The ocean', ['A river', 'A pond', 'A puddle']],
-        ['What is water that flows across the land?', 'A river', ['A hill', 'A road', 'A cave']],
-        ['What is land with sand next to water?', 'A beach', ['A forest', 'A desert', 'A farm']],
-        ['What is land with very little rain and much sand?', 'A desert', ['A swamp', 'A forest', 'A lake']],
-        ['What is land with water all around it?', 'An island', ['A hill', 'A valley', 'A road']],
-        ['What is a large area with many trees?', 'A forest', ['A desert', 'A beach', 'A field']],
-        ['What is low land between two hills called?', 'A valley', ['A mountain', 'A cliff', 'A beach']],
-      ],
-      (answer) => `${answer} is the land or water word that matches.`,
-    ),
+    ...table('k2x-landform', [
+      ['What is a very high hill called?', 'A mountain', ['A lake', 'A beach', 'A field'], 'A mountain is a very high hill with steep sides.'],
+      ['What is a very large body of salt water?', 'The ocean', ['A river', 'A pond', 'A puddle'], 'The ocean is a huge body of salty water.'],
+      ['What is water that flows across the land?', 'A river', ['A hill', 'A road', 'A cave'], 'A river is water that flows across the land toward the sea.'],
+      ['What is land with sand next to water?', 'A beach', ['A forest', 'A desert', 'A farm'], 'A beach is the sand at the edge of the water.'],
+      ['What is land with very little rain and much sand?', 'A desert', ['A swamp', 'A forest', 'A lake'], 'A desert gets very little rain, so it is mostly dry sand and rock.'],
+      ['What is land with water all around it?', 'An island', ['A hill', 'A valley', 'A road'], 'An island is land with water on every side.'],
+      ['What is a large area with many trees?', 'A forest', ['A desert', 'A beach', 'A field'], 'A forest is a large area covered in trees.'],
+      ['What is low land between two hills called?', 'A valley', ['A mountain', 'A cliff', 'A beach'], 'A valley is the low land between two hills.'],
+    ]),
     ...family(
       'k2x-then-now',
       [
@@ -114,18 +110,14 @@ export function k2SocialMore(): Draft[] {
       ],
       (answer) => `That is how we do it today: ${answer.toLowerCase()}.`,
     ),
-    ...family(
-      'k2x-map-word',
-      [
-        ['On a map, what does a blue line often show?', 'A river', ['A road', 'A house', 'A fence']],
-        ['On a map, what does a star often mark?', 'An important place', ['A river', 'A sand hill', 'A park bench']],
-        ['Which word tells you a place is close?', 'Near', ['Far', 'Above', 'Below']],
-        ['Which word tells you a place is not close?', 'Far', ['Near', 'Inside', 'Under']],
-        ['What helps you know what the shapes on a map mean?', 'The key', ['The cover', 'The page number', 'The title only']],
-        ['Which one is a map of the whole world?', 'A globe', ['A menu', 'A calendar', 'A letter']],
-      ],
-      (answer) => `${answer} is the map word that matches.`,
-    ),
+    ...table('k2x-map-word', [
+      ['On a map, what does a blue line often show?', 'A river', ['A road', 'A house', 'A fence'], 'Maps usually draw rivers as blue lines.'],
+      ['On a map, what does a star often mark?', 'An important place', ['A river', 'A sand hill', 'A park bench'], 'A star marks a place you should notice, like a city or a park.'],
+      ['Which word tells you a place is close?', 'Near', ['Far', 'Above', 'Below'], 'Near means a short way away.'],
+      ['Which word tells you a place is not close?', 'Far', ['Near', 'Inside', 'Under'], 'Far means a long way away.'],
+      ['What helps you know what the shapes on a map mean?', 'The key', ['The cover', 'The page number', 'The title only'], 'The key lists what each symbol on the map stands for.'],
+      ['Which one is a map of the whole world?', 'A globe', ['A menu', 'A calendar', 'A letter'], 'A globe is a round model of the whole world.'],
+    ]),
     ...family(
       'k2x-job-more',
       [

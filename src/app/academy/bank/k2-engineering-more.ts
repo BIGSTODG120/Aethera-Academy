@@ -16,6 +16,14 @@ function family(key: string, rows: Array<[string, string, string[]]>, explanatio
   }))
 }
 
+/** A table whose explanation depends on the row, not only on the answer. */
+function table(key: string, rows: Array<[string, string, string[], string]>): Draft[] {
+  return rows.map(([prompt, answer, wrong, explanation]) => ({
+    ...draft(`${key}:${prompt}`, prompt, answer, wrong, explanation),
+    band: BAND,
+  }))
+}
+
 export function k2EngineeringMore(): Draft[] {
   return [
     ...family(
@@ -65,22 +73,18 @@ export function k2EngineeringMore(): Draft[] {
       ],
       (answer) => `${answer} is the right material for that job.`,
     ),
-    ...family(
-      'k2-made-of',
-      [
-        ['Which of these is made of wood?', 'A chair', ['A glass jar', 'A sock', 'A spoon']],
-        ['Which of these is made of metal?', 'A spoon', ['A book', 'A towel', 'A candle']],
-        ['Which of these is made of glass?', 'A jar', ['A sock', 'A pencil', 'A pillow']],
-        ['Which of these is made of cloth?', 'A shirt', ['A key', 'A cup', 'A brick']],
-        ['Which of these is made of paper?', 'A book', ['A fork', 'A window', 'A tire']],
-        ['Which of these is made of plastic?', 'A bottle', ['A leaf', 'A stone', 'A glass']],
-        ['Which of these is made of rubber?', 'A tire', ['A window', 'A book', 'A spoon']],
-        ['Which of these is made of brick?', 'A house wall', ['A shirt', 'A spoon', 'A pillow']],
-        ['Which of these is made of wool?', 'A sweater', ['A cup', 'A nail', 'A window']],
-        ['Which of these is made of cardboard?', 'A box', ['A fork', 'A mirror', 'A sock']],
-      ],
-      (answer) => `${answer} is made from the material the question names.`,
-    ),
+    ...table('k2-made-of', [
+      ['Which of these is made of wood?', 'A chair', ['A glass jar', 'A sock', 'A spoon'], 'A chair is built from wood, cut and joined together.'],
+      ['Which of these is made of metal?', 'A spoon', ['A book', 'A towel', 'A candle'], 'A spoon is metal, so it can be washed and will not snap.'],
+      ['Which of these is made of glass?', 'A jar', ['A sock', 'A pencil', 'A pillow'], 'A jar is glass, so you can see what is inside.'],
+      ['Which of these is made of cloth?', 'A shirt', ['A key', 'A cup', 'A brick'], 'A shirt is cloth, which bends with your body.'],
+      ['Which of these is made of paper?', 'A book', ['A fork', 'A window', 'A tire'], 'A book is paper, printed and bound.'],
+      ['Which of these is made of plastic?', 'A bottle', ['A leaf', 'A stone', 'A glass'], 'A bottle is plastic: light, strong and not breakable like glass.'],
+      ['Which of these is made of rubber?', 'A tire', ['A window', 'A book', 'A spoon'], 'A tire is rubber, so it grips the road and softens bumps.'],
+      ['Which of these is made of brick?', 'A house wall', ['A shirt', 'A spoon', 'A pillow'], 'A house wall is brick, laid in rows and held with mortar.'],
+      ['Which of these is made of wool?', 'A sweater', ['A cup', 'A nail', 'A window'], 'A sweater is wool, spun from fleece and warm to wear.'],
+      ['Which of these is made of cardboard?', 'A box', ['A fork', 'A mirror', 'A sock'], 'A box is cardboard: light, stiff and easy to fold.'],
+    ]),
     ...family(
       'k2-wheel-roll',
       [
@@ -101,7 +105,7 @@ export function k2EngineeringMore(): Draft[] {
         ['What can help you move a heavy box up a step?', 'A ramp', ['A cup', 'A pillow', 'A bell']],
         ['Which is easier: lifting a sled or pulling it up a ramp?', 'Pulling it up a ramp', ['Lifting it', 'Pushing it up a wall', 'Throwing it']],
         ['What is a slide at the playground?', 'A ramp', ['A wheel', 'A lever', 'A ladder']],
-        ['What does a ramp do for a wheelchair?', 'Makes a step easier to pass', ['Makes it louder', 'Makes it colder', 'Makes it heavier']],
+        ['What does a ramp do for a wheelchair?', 'Lets the chair roll up without a step', ['Makes it louder', 'Makes it colder', 'Makes it heavier']],
         ['If you make a ramp longer and gentler, is a box easier to push?', 'Yes', ['No', 'It stops working', 'It turns into stairs']],
         ['Which way does a ball roll on a ramp?', 'Down', ['Up', 'Sideways', 'It stays still']],
         ['What can a ramp help you load into a truck?', 'A heavy box', ['A song', 'A story', 'A shadow']],
@@ -129,7 +133,7 @@ export function k2EngineeringMore(): Draft[] {
       [
         ['Why do chairs have four legs?', 'To stand steady', ['To look tall', 'To hold paint', 'To roll away']],
         ['Why is a wide base better for a tower?', 'It spreads the weight', ['It looks nicer', 'It uses more glue', 'It is taller']],
-        ['Which shape does not bend as easily?', 'A triangle', ['A circle', 'A star', 'A heart']],
+        ['Which shape keeps its shape when you push its corners?', 'A triangle', ['A circle', 'A star', 'A heart']],
         ['Why does folded paper hold more weight than flat paper?', 'It is stiffer', ['It is wetter', 'It is smaller', 'It is softer']],
         ['What makes a tall stack fall?', 'A narrow base', ['A wide base', 'A level floor', 'A heavy bottom']],
         ['What holds a sandcastle together?', 'Damp sand', ['Dry sand', 'Loose gravel', 'Leaves']],
@@ -196,21 +200,17 @@ export function k2EngineeringMore(): Draft[] {
       ],
       (answer) => `${answer} is the machine that does that job.`,
     ),
-    ...family(
-      'k2-build-word',
-      [
-        ['What do we call the bottom part a build stands on?', 'The base', ['The top', 'The handle', 'The lid']],
-        ['What do we call a drawing of a build?', 'A plan', ['A story', 'A song', 'A list']],
-        ['What do we call a tool that measures length?', 'A ruler', ['A hammer', 'A brush', 'A clamp']],
-        ['What do we call a strong shape with three sides?', 'A triangle', ['A circle', 'A star', 'A heart']],
-        ['What do we call a person who builds things?', 'A builder', ['A singer', 'A cook', 'A driver']],
-        ['What do we call the pieces you use to build?', 'Materials', ['Songs', 'Snacks', 'Shoes']],
-        ['What do we call a build that does not fall down?', 'Strong', ['Loud', 'Wet', 'Slow']],
-        ['What do we call the place where you keep tools?', 'A toolbox', ['A fridge', 'A garden', 'A closet']],
-        ['What do we call the part you hold on a tool?', 'The handle', ['The base', 'The blade', 'The lid']],
-      ],
-      (answer) => `${answer} is the word for that part of building.`,
-    ),
+    ...table('k2-build-word', [
+      ['What do we call the bottom part a build stands on?', 'The base', ['The top', 'The handle', 'The lid'], 'The base is the bottom: the part that touches the floor and holds the rest up.'],
+      ['What do we call a drawing of a build?', 'A plan', ['A story', 'A song', 'A list'], 'A plan shows what you mean to build before you start.'],
+      ['What do we call a tool that measures length?', 'A ruler', ['A hammer', 'A brush', 'A clamp'], 'A ruler has marks along its edge for measuring length.'],
+      ['What do we call a strong shape with three sides?', 'A triangle', ['A circle', 'A star', 'A heart'], 'A triangle has three sides, and it keeps its shape when pushed.'],
+      ['What do we call a person who builds things?', 'A builder', ['A singer', 'A cook', 'A driver'], 'A builder puts materials together to make a structure.'],
+      ['What do we call the pieces you use to build?', 'Materials', ['Songs', 'Snacks', 'Shoes'], 'Wood, tape and card are materials: the pieces a build is made from.'],
+      ['What do we call a build that does not fall down?', 'Strong', ['Loud', 'Wet', 'Slow'], 'A strong build carries its own weight and stays standing.'],
+      ['What do we call the place where you keep tools?', 'A toolbox', ['A fridge', 'A garden', 'A closet'], 'A toolbox keeps tools together, in one safe place.'],
+      ['What do we call the part you hold on a tool?', 'The handle', ['The base', 'The blade', 'The lid'], 'The handle is the part you hold, away from the working end.'],
+    ]),
     ...family(
       'k2-safety-gear',
       [

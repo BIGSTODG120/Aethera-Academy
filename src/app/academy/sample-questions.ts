@@ -174,11 +174,11 @@ export const SAMPLE_QUESTIONS: Record<GradeBandId, DemoQuestion[]> = {
       explanation: "The sentence puts right of the door on that side.",
     },
     {
-      id: "math-1rupfbm",
-      prompt: "The ball is under the chair. Where is the ball?",
-      options: ["Under the chair", "Beside the door", "On the chair", "In the chair"],
-      answer: "Under the chair",
-      explanation: "The sentence says the thing is under the chair.",
+      id: "math-r4ut8u",
+      prompt: "A ball sits under a chair. A book sits on it. Which is under?",
+      options: ["The ball", "The chair", "The floor", "The book"],
+      answer: "The ball",
+      explanation: "The sentence puts the ball in that place, not the other thing.",
     },
     {
       id: "math-1tbjgux",

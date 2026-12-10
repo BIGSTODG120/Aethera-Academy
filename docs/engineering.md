@@ -73,9 +73,12 @@ leave every later deploy red.
 
 `scripts/shoot-readme.py` seeds one learner (Maya, grades 6–8, 120 answers,
 106 right, 6,925 XP, six blocks and a streak), loads the built copy and writes
-eleven gallery screens: Home, mastery, challenge, review queue, mission,
-answered question, the 20-minute block, progress, parent corner, certificate and
-the curriculum map (which prints the bank counts). The
+sixteen gallery screens: Home, mastery, challenge, review queue, mission,
+answered question, the 20-minute block, progress, parent corner, certificate,
+the curriculum map (which prints the bank counts), Services twice, the worksheet
+at two scroll positions and Home at phone width. Every screen that prints the
+bank size is in that list, so a grown bank cannot leave an old count in the
+README. The
 seed runs once per browser context, so missions played for the review shot stay
 in the vault. Re-run it after a change to any of those pages, or the gallery
 shows a build that no longer exists.
