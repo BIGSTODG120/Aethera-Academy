@@ -190,7 +190,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | Kip Coach | The Field Kit |
 | --- | --- |
-| ![Kip Coach: one Math question with a hint ladder and the tutor's chat beneath it](docs/screenshots/coach-personal.png) | ![The Field Kit: 27 earned tokens to spend on frames, pins, pennants, gear, avatars and name styles](docs/screenshots/rewards.png) |
+| ![Kip Coach: one Math question with a hint ladder and the tutor's chat beneath it](docs/screenshots/coach-personal.png) | ![The Field Kit: 27 tokens to spend on frames, pins, pennants, gear, avatars and name styles](docs/screenshots/rewards.png) |
 
 | The curriculum map | The certificate |
 | --- | --- |
