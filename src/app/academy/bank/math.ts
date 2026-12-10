@@ -1,7 +1,7 @@
 // Math: arithmetic, place value, fractions, decimals, percentages, geometry,
 // rates, averages, simple interest and order of operations.
 
-import { numeric, type Draft } from './core'
+import { numeric, numericUsd, usd, type Draft } from './core'
 
 const RANGE = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
@@ -422,12 +422,12 @@ export function buildMath(): Draft[] {
     for (const b of [0.75, 1.5, 2.25, 3.1]) {
       const answer = Math.round((a + b) * 100) / 100
       out.push(
-        numeric(
+        numericUsd(
           `money:${a}+${b}`,
-          `You buy a snack for $${a} and a drink for $${b}. What is the total?`,
+          `You buy a snack for ${usd(a)} and a drink for ${usd(b)}. What is the total?`,
           answer,
           [0.1, -0.1, 1, -0.5],
-          `Add carefully: $${a} + $${b} = $${answer}.`,
+          `Add carefully: ${usd(a)} + ${usd(b)} = ${usd(answer)}.`,
         ),
       )
     }

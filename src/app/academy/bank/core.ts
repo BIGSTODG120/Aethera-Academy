@@ -108,13 +108,16 @@ export function draft(key: string, prompt: string, answer: string, pool: string[
 }
 
 const MONEY = new Intl.NumberFormat('en-US')
+const CENTS = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 // Money questions reuse a small set of amounts; Intl formatting is costly.
 const moneyText = new Map<number, string>()
 export const fmt = (value: number) => {
   const rounded = Math.round(value * 100) / 100
   const cached = moneyText.get(rounded)
   if (cached !== undefined) return cached
-  const text = MONEY.format(rounded)
+  // An amount with cents keeps both places: $2.50, not $2.5. Whole dollars stay
+  // short, so $25 does not become $25.00 on every money question in the bank.
+  const text = Number.isInteger(rounded) ? MONEY.format(rounded) : CENTS.format(rounded)
   moneyText.set(rounded, text)
   return text
 }

@@ -45,6 +45,16 @@ SHOTS = {
     "worksheet": "docs/screenshots/worksheet-studio.png",
     "practice-print": "docs/screenshots/practice-print.png",
     "mobile": "docs/screenshots/mobile-home.png",
+    "art": "docs/screenshots/art-studio.png",
+    "music": "docs/screenshots/music-lab.png",
+    "trace": "docs/screenshots/trace-lab.png",
+    "missions": "docs/screenshots/missions.png",
+    "plan": "docs/screenshots/grade-plans.png",
+    "spotlight": "docs/screenshots/project-spotlight.png",
+    "games": "docs/screenshots/games-hub.png",
+    "core": "docs/screenshots/core-skills.png",
+    "build-shelf": "docs/screenshots/learn-build.png",
+    "word-builder": "docs/screenshots/word-builder.png",
 }
 
 # Maya, grades 6-8, the same learner the rest of the gallery shows: 120 answers
@@ -246,6 +256,75 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     page.screenshot(path=SHOTS["question"])
 
+    # Every other screen in the gallery, from the same seeded build, so no
+    # image keeps an old XP count or a bank size the app no longer prints.
+    page.goto(f"{BASE}/quest/science", wait_until="load")
+    page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
+    page.wait_for_timeout(700)
+    page.mouse.move(4, 4)
+    page.screenshot(path=SHOTS["missions"])
+
+    page.goto(f"{BASE}/art", wait_until="load")
+    page.wait_for_function("() => /Pick a tool/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    page.screenshot(path=SHOTS["art"])
+
+    page.goto(f"{BASE}/music", wait_until="load")
+    page.wait_for_function("() => /Hear the beat/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    page.screenshot(path=SHOTS["music"])
+
+    page.goto(f"{BASE}/trace", wait_until="load")
+    page.wait_for_function("() => /Trace it until/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    page.screenshot(path=SHOTS["trace"])
+
+    page.goto(f"{BASE}/plan", wait_until="load")
+    page.wait_for_function("() => /Twelve weeks/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    page.screenshot(path=SHOTS["plan"])
+
+    page.goto(f"{BASE}/projects", wait_until="load")
+    page.wait_for_function("() => /Build something/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(900)
+    page.screenshot(path=SHOTS["build-shelf"])
+    # The shelf, starting on a whole project card instead of the hero again.
+    page.evaluate(
+        """() => {
+            const name = [...document.querySelectorAll('h2, h3, p')].find((n) => n.textContent.trim() === 'Sink or float tank')
+            const card = name ? name.closest('button, article, div') : null
+            if (card) card.scrollIntoView({ block: 'start' })
+            window.scrollBy(0, -110)
+        }"""
+    )
+    page.wait_for_timeout(600)
+    page.screenshot(path=SHOTS["spotlight"])
+
+    page.goto(f"{BASE}/games", wait_until="load")
+    page.wait_for_function("() => /Sharpen up/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    page.screenshot(path=SHOTS["games"])
+
+    page.goto(f"{BASE}/builder", wait_until="load")
+    page.wait_for_function("() => /Build the word/i.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(900)
+    page.mouse.move(4, 4)
+    page.screenshot(path=SHOTS["word-builder"])
+
+    # The lab cards on Home, where the page names every lab and its grade span.
+    page.goto(f"{BASE}/", wait_until="load")
+    page.wait_for_function("() => /Welcome back/.test(document.body.innerText)", timeout=25000)
+    page.evaluate(
+        """() => {
+            // Land on the top edge of the first card row, not on the label: a
+            // card cut by the sticky header reads as a broken page.
+            const card = [...document.querySelectorAll('a')].find((n) => n.textContent.includes('Money & Ownership'))
+            if (card) window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - 140)
+        }"""
+    )
+    page.wait_for_timeout(900)
+    page.screenshot(path=SHOTS["core"])
+
     page.goto(f"{BASE}/session", wait_until="load")
     page.wait_for_timeout(1500)
     page.screenshot(path=SHOTS["session"])
@@ -318,4 +397,4 @@ if problems or errors:
     for problem in problems:
         print("FAIL:", problem)
     raise SystemExit(1)
-print("the three README shots match the current build")
+print("every README shot matches the current build")

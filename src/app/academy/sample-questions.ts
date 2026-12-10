@@ -386,11 +386,11 @@ export const SAMPLE_QUESTIONS: Record<GradeBandId, DemoQuestion[]> = {
       explanation: "Area = width × height = 7 × 5 = 35 cm².",
     },
     {
-      id: "math-1bw8ce4",
-      prompt: "You buy a snack for $2.5 and a drink for $1.5. What is the total?",
-      options: ["25", "32", "4", "5"],
-      answer: "4",
-      explanation: "Add carefully: $2.5 + $1.5 = $4.",
+      id: "math-1co9l4i",
+      prompt: "You buy a snack for $2.50 and a drink for $1.50. What is the total?",
+      options: ["$3.90", "$5", "$4", "$4.10"],
+      answer: "$4",
+      explanation: "Add carefully: $2.50 + $1.50 = $4.",
     },
     {
       id: "math-1x9inbg",

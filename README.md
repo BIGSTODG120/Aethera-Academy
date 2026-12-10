@@ -140,23 +140,23 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | Core and practical skills | The 20-minute learning block |
 | --- | --- |
-| ![Core and practical skills](docs/screenshots/core-skills.png) | ![The 20-minute learning block: warm up, mission, make, close](docs/screenshots/session-block.png) |
+| ![The lab cards on Home: money, cyber safety, AI, engineering, trades and construction, each with its grade span](docs/screenshots/core-skills.png) | ![The 20-minute learning block: warm up, mission, make, close](docs/screenshots/session-block.png) |
 
 | Trace Lab | Art Studio |
 | --- | --- |
-| ![Trace Lab](docs/screenshots/trace-lab.png) | ![Art Studio](docs/screenshots/art-studio.png) |
+| ![Trace Lab: 62 letters, digits and numbers, a dotted model to follow and no timer](docs/screenshots/trace-lab.png) | ![Art Studio: a real canvas, six colours and six stamps, with the work kept on the device](docs/screenshots/art-studio.png) |
 
 | Music Lab | Learn & Build |
 | --- | --- |
-| ![Music Lab](docs/screenshots/music-lab.png) | ![Learn & Build](docs/screenshots/learn-build.png) |
+| ![Music Lab: six instruments and five drums, a rhythm to echo and a bar you build yourself](docs/screenshots/music-lab.png) | ![Learn & Build: 36 household projects, nine per grade band, with filters for time and materials](docs/screenshots/learn-build.png) |
 
 | Project Spotlight | Learning missions |
 | --- | --- |
-| ![Project Spotlight](docs/screenshots/project-spotlight.png) | ![Learning missions](docs/screenshots/missions.png) |
+| ![The project shelf: each build names its grade band, its time and the subjects it touches](docs/screenshots/project-spotlight.png) | ![A science mission: one question at a time, with the grade band, the standard and the XP on the card](docs/screenshots/missions.png) |
 
 | Practice and print | Grade plans |
 | --- | --- |
-| ![Practice and print](docs/screenshots/practice-print.png) | ![Grade plans](docs/screenshots/grade-plans.png) |
+| ![Practice and print](docs/screenshots/practice-print.png) | ![Grade plan: twelve weeks, two labs at a time, and a print button for the whole plan](docs/screenshots/grade-plans.png) |
 
 | One academy | Services |
 | --- | --- |
