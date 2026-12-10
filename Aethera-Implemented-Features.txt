@@ -1,6 +1,8 @@
 AETHERA ACADEMY — WHAT IS IMPLEMENTED
 Plain text. Internal record. Not published with the site.
-Written 2026-12-03.
+Written 2026-12-03. Update 2026-12-10: the bank now holds 22,455 questions
+(22,530 pool questions, 75 taught in two labs). Sections below that say 22,026
+record the state before that pass.
 
 This file lists only work that is in the repository and was checked. It does
 not repeat the strategy brief and does not claim anything that was not run.

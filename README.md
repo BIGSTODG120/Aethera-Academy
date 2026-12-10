@@ -118,7 +118,7 @@ Real screens, real print, no mockups.
 
 | Skill mastery | The household challenge |
 | --- | --- |
-| ![Skill mastery: nineteen skills with a 0-100 practice score, the due day and a link to practise each one](docs/screenshots/mastery.png) | ![The household challenge: question one of five for Grades 6-8, four options and no timer](docs/screenshots/challenge.png) |
+| ![Skill mastery: twenty skills with a 0-100 practice score, the due day and a link to practise each one](docs/screenshots/mastery.png) | ![The household challenge: question one of five for Grades 6-8, four options and no timer](docs/screenshots/challenge.png) |
 
 ### Watch the walkthrough
 

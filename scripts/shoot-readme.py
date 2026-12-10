@@ -205,31 +205,6 @@ with sync_playwright() as p:
     page.screenshot(path=SHOTS["home"], full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
     print(f"home: board {('TODAY' in home.upper())}, cropped to {height} px")
 
-    # Mastery: the list of skills, their score and the due day.
-    page.set_viewport_size({"width": 1440, "height": 900})
-    page.goto(f"{BASE}/mastery", wait_until="load")
-    page.wait_for_function("() => /What you can do/.test(document.body.innerText)", timeout=25000)
-    page.wait_for_timeout(1200)
-    mastery = page.inner_text("body")
-    if "practice score on this device" not in mastery:
-        problems.append("mastery does not say what the score is")
-    if page.get_by_role("link", name="Practise").count() == 0:
-        problems.append("mastery shows no Practise link")
-    # End on a whole skill row, never halfway through one. Measured in the page,
-    # because a row that sits below the fold still has a real bottom edge.
-    height = int(
-        page.evaluate(
-            """() => {
-                const rows = [...document.querySelectorAll('main li')];
-                const row = rows[3] || rows[rows.length - 1];
-                if (!row) return 900;
-                return Math.round(row.getBoundingClientRect().bottom + window.scrollY + 12);
-            }"""
-        )
-    )
-    page.screenshot(path=SHOTS["mastery"], full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
-    print(f"mastery: {page.get_by_role('link', name='Practise').count()} skills listed, {height} px")
-
     # Challenge: a real question from today's five, unanswered.
     page.goto(f"{BASE}/challenge", wait_until="load")
     page.wait_for_function("() => /Household challenge/i.test(document.body.innerText)", timeout=25000)
@@ -255,6 +230,34 @@ with sync_playwright() as p:
     page.mouse.move(4, 4)
     page.wait_for_timeout(500)
     page.screenshot(path=SHOTS["question"])
+
+    # Mastery: the list of skills, their score and the due day. Shot after the
+    # one math answer above, so its answer count agrees with the certificate
+    # (both read data.answers.length); shooting it before left 120 on one screen
+    # and 121 on the other.
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{BASE}/mastery", wait_until="load")
+    page.wait_for_function("() => /What you can do/.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    mastery = page.inner_text("body")
+    if "practice score on this device" not in mastery:
+        problems.append("mastery does not say what the score is")
+    if page.get_by_role("link", name="Practise").count() == 0:
+        problems.append("mastery shows no Practise link")
+    # End on a whole skill row, never halfway through one. Measured in the page,
+    # because a row that sits below the fold still has a real bottom edge.
+    height = int(
+        page.evaluate(
+            """() => {
+                const rows = [...document.querySelectorAll('main li')];
+                const row = rows[3] || rows[rows.length - 1];
+                if (!row) return 900;
+                return Math.round(row.getBoundingClientRect().bottom + window.scrollY + 12);
+            }"""
+        )
+    )
+    page.screenshot(path=SHOTS["mastery"], full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
+    print(f"mastery: {page.get_by_role('link', name='Practise').count()} skills listed, {height} px")
 
     # Every other screen in the gallery, from the same seeded build, so no
     # image keeps an old XP count or a bank size the app no longer prints.

@@ -75,8 +75,8 @@ export function Mastery() {
         <SectionTitle
           right={
             due.length ? (
-              <Link to="/review" className={buttonClass('lime', 'sm')}>
-                Review now
+              <Link to={due[0].href} className={buttonClass('lime', 'sm')}>
+                Practise {due[0].label}
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-ink-faint">
@@ -89,7 +89,7 @@ export function Mastery() {
         </SectionTitle>
         <p className="mt-2 text-[12px] font-semibold leading-relaxed text-ink-soft">
           {due.length
-            ? 'The review round deals these first, oldest due day first. A right answer moves the skill one rung along the ladder.'
+            ? 'The button opens a ten-question mission on the skill that has waited longest. A right answer moves that skill one rung along the ladder.'
             : 'A miss comes back tomorrow. A right answer pushes the next review out by 1, 3, 7, 16, then 35 days.'}
         </p>
       </Patch>

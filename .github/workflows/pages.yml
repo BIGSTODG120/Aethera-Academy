@@ -36,7 +36,7 @@ jobs:
         run: bun test tests
 
       # The published size is a claim, not a constant to trust. verify:bank
-      # rebuilds the bank and compares it with the 22,026 the site prints;
+      # rebuilds the bank and compares it with the 22,455 the site prints;
       # audit:bank re-checks supply, uniqueness and option integrity. A wrong
       # count fails here, before anything is built or uploaded.
       - name: Verify the bank size

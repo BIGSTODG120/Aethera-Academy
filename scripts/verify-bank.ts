@@ -9,6 +9,8 @@
 // be a 20,000 cap, and a bank cut to it still matched. So every question a lab
 // can deal is looked up in the bank here, which is the failure a learner saw
 // (a mission dealt a question the bank did not hold).
+import { readFileSync } from 'node:fs'
+
 import { QUESTION_BANK, SUBJECT_IDS, bankReport, labQuestions } from '../src/app/academy/bank/index'
 
 const report = bankReport()
@@ -41,6 +43,20 @@ if (report.uniquePrompts !== report.total) failures.push(`duplicate prompts: ${r
 if (report.uniqueIds !== report.total) failures.push(`duplicate ids: ${report.total - report.uniqueIds}`)
 if (report.fourOptions !== report.total) failures.push(`${report.total - report.fourOptions} questions without four options`)
 if (report.answerInOptions !== report.total) failures.push(`${report.total - report.answerInOptions} questions missing their answer`)
+
+// The browser tab, the search snippet and the PWA install card are the first
+// place a family meets the published count, and neither file is built from
+// BANK_SIZE: index.html and the manifest are hand-written. Both printed 22,026
+// long after the bank grew to 22,455, so the gate reads them too.
+const printed = report.target.toLocaleString('en-US')
+for (const { file, expected } of [
+  { file: 'index.html', expected: 2 },
+  { file: 'public/manifest.webmanifest', expected: 1 },
+]) {
+  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+  const seen = text.split(printed).length - 1
+  if (seen < expected) failures.push(`${file} prints ${printed} ${seen} time(s), expected ${expected}`)
+}
 
 console.log('total          ', report.total)
 console.log('published      ', report.target)
