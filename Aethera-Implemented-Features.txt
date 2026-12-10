@@ -1101,3 +1101,43 @@ Checked after the edits: all five files print "all K-2 rules pass"; typecheck 0;
 282 tests pass; verify:bank BANK OK; audit:bank AUDIT OK; audit:k2 OK;
 audit:bands 0 violations, 0 thin pools; samples and coverage tables rebuilt
 (632 band skills); build 356,346 of 409,600 bytes; shoot-readme.py exits 0.
+
+--------------------------------------------------------------------------
+LINK CARD, AND THE CHECKS THAT WERE MISSING (this pass)
+--------------------------------------------------------------------------
+A shared link used to show a bare URL: the shell had a title and a description
+but no Open Graph or Twitter tags, and no picture for them.
+
+- docs/social-card.html draws the card at 1200x630: the crest, "The school that
+  never asks for your email.", the four numbers (22,455 / 14 / 36 / 0), three
+  proof lines and the live address. scripts/shoot-social.py renders it to
+  public/og-card.png (157,997 bytes) and refuses to write a file that is not
+  exactly 1200x630, spills past the card, or is missing a claim.
+- index.html carries og:type, og:site_name, og:title, og:description, og:url,
+  og:image (absolute), width, height, alt, og:locale, twitter:card
+  summary_large_image, twitter:title, twitter:description, twitter:image,
+  twitter:image:alt and rel=canonical. The picture is precached with the rest
+  of the build (75 assets).
+- scripts/check-social.py reads the built copy and requires every tag, an
+  absolute https picture, a 1200x630 PNG under 5 MB, its precache entry and the
+  claims on the card. It runs in CI on every push, and the deploy job fetches
+  the live og-card.png and the live tags.
+
+Three items the record listed as unchecked are now checked by machine. The
+fourth still needs a person:
+
+- The verdict was read twice with a narrator on: Quest and Review wrote the same
+  sentence into an aria-live region that the device voice also spoke. The region
+  now stays empty when narration is on and the engine is supported.
+  scripts/check-announce.py answers a mission in both modes with speech stubbed:
+  45 characters in the live region with the narrator off, 0 with it on and 234
+  characters spoken.
+- check:print runs in CI now, so the Letter sheets are rendered on every push
+  (worksheet 2 pages, certificate 1 page, both Letter).
+- Still a person's job: the listening pass in docs/screen-reader-checklist.md
+  and paper out of a printer.
+
+Checked twice on this machine, both passes green: typecheck 0; 282 tests pass,
+0 fail, 44,295 expects; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0
+violations; audit:k2 OK; check:social ok; check:announce ok; replay:review twice
+with no console or page error; build 356,346 of 409,600 bytes.

@@ -43,7 +43,10 @@ audit, and NVDA plus VoiceOver is two readers, not every reader.
 
 ## Known risks to listen for
 
-- The verdict may be spoken twice (step 3) when narration is on.
+- The verdict may be spoken twice (step 3) when narration is on. The wiring is
+  fixed: the live region only carries the verdict when narration is off, and
+  `bun run check:announce` proves which channel speaks. Still listen for it —
+  a reader can announce a mounted region that a script cannot hear.
 - The celebration overlay may not move focus, so it could be read out of order.
 - The demo's band buttons use `aria-pressed`; a reader should say "pressed", not
   just repeat the grade.

@@ -38,6 +38,9 @@
     "shots:readme": "python scripts/shoot-readme.py",
     "shots:sections": "python scripts/shoot-sections.py",
     "shots:infographic": "python scripts/shoot-infographic.py",
+    "shots:social": "python scripts/shoot-social.py",
+    "check:social": "python scripts/check-social.py",
+    "check:announce": "python scripts/check-announce.py",
     "shots:walkthrough": "python scripts/shoot-walkthrough.py"
   },
   "dependencies": {

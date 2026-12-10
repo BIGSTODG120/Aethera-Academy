@@ -400,9 +400,12 @@ export function Quest() {
           </h1>
 
           {/* The verdict is written into a live region that stays mounted, so a
-              screen reader hears it when it appears instead of only on focus. */}
+              screen reader hears it when it appears instead of only on focus.
+              One reading only: with a narrator on, the device already speaks
+              this same sentence, so the region stays empty to stop a screen
+              reader and the narrator saying it together. */}
           <p className="sr-only" role="status" aria-live="polite">
-            {answered
+            {answered && !(voicePrefs.autoRead && voiceReady)
               ? `${isCorrect ? 'Correct.' : `Not quite. The answer is ${current.answer}.`} ${current.explanation}`
               : ''}
           </p>

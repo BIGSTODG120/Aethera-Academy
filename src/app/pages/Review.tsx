@@ -293,9 +293,11 @@ export function Review() {
           </h1>
 
           {/* Mounted for the whole card, so the verdict is announced when it
-              changes rather than only when a screen-reader user reaches it. */}
+              changes rather than only when a screen-reader user reaches it.
+              One reading only: with a narrator on, the device already speaks
+              this same sentence, so the region stays empty. */}
           <p className="sr-only" role="status" aria-live="polite">
-            {answered
+            {answered && !(voicePrefs.autoRead && voiceReady)
               ? `${isCorrect ? 'Correct. Cleared from the queue.' : `Not quite. The answer is ${current.answer}. It stays in the queue.`} ${current.explanation}`
               : ''}
           </p>
