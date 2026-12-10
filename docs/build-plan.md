@@ -231,7 +231,7 @@ to 1–4 and Enter like a mission, so every question surface is keyboard-playabl
 Header navigation moved to `lg` with the phone bar carrying everything below it,
 which also removed the 640–890 px overflow measured on every route.
 
-### 8. Search across standards and labs
+### 8. Search across standards and labs ✓ done
 
 **Why:** `/services` holds the standards map for teachers; there is no way to
 search "which lab covers this standard" or find a question by keyword.
@@ -240,6 +240,15 @@ search "which lab covers this standard" or find a question by keyword.
 service.
 
 **Done when:** typing a standard code or a lab name narrows the map instantly.
+
+**Done.** `/services` has a labelled search field that narrows the coverage cards,
+the lab list and the state/framework list as the user types, with a live result
+count, a Clear button and a "Nothing matches" panel. The matcher is
+`src/app/academy/search.ts` (pure, every token must appear); `tests/search.test.ts`
+covers a name, a state, case, extra spaces, an empty query, a nonsense query and
+no mutation. Code was the plan's example, but the repo has no per-question standard
+codes on purpose, so the page says frameworks are names and the search matches
+names, labs and services.
 
 ### 9. Session and plan customization
 

@@ -14,6 +14,7 @@ import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
 import { clearSession } from './session'
 import { clearSheetLedger } from './sheet-ledger'
 import { clearGames, clearLearnerGames } from '../games/resume'
+import { clearAllChallenges, clearChallengeFor } from './challenge-store'
 
 const STORAGE_KEY = 'aethera-academy/v5'
 /** v4 kept the same learner list as v5, under its own key. */
@@ -563,12 +564,13 @@ function load(): Vault {
   }
 }
 
-function persist(vault: Vault): boolean {
+export function persistVault(vault: Vault): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(vault))
     return true
   } catch {
-    // Private-mode storage limits should not break a quest.
+    // Private-mode storage limits should not break a quest, but the shell has
+    // to say so: a child's work otherwise vanishes with no message.
     return false
   }
 }
@@ -600,6 +602,8 @@ interface AcademyContextValue {
   data: AcademyData
   learners: Learner[]
   activeId: string | null
+  /** True when the browser refused the last write, so new work is at risk. */
+  saveFailed: boolean
   saveProfile: (profile: Omit<Profile, 'createdAt'>) => void
   updateProfile: (patch: Partial<Omit<Profile, 'createdAt'>>) => void
   addLearner: (profile: NewLearner) => void
@@ -653,6 +657,9 @@ const EMPTY_DATA: AcademyData = {
 
 export function AcademyProvider({ children }: { children: ReactNode }) {
   const [vault, setVault] = useState<Vault>(load)
+  // A refused write leaves the work in memory only, so the shell shows a
+  // warning with a record file until a later write succeeds.
+  const [saveFailed, setSaveFailed] = useState(false)
   const booted = useRef(false)
 
   useEffect(() => {
@@ -665,7 +672,12 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     }
     // Once v5 is on disk, the older keys it migrated from are only a second
     // copy of the same data — and would survive "delete everything".
-    if (persist(vault)) clearLegacyKeys()
+    if (persistVault(vault)) {
+      clearLegacyKeys()
+      setSaveFailed(false)
+    } else {
+      setSaveFailed(true)
+    }
   }, [vault])
 
   const saveProfile = useCallback((profile: Omit<Profile, 'createdAt'>) => {
@@ -702,6 +714,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     // with the learner.
     clearLearnerGames(id)
     clearSession(id)
+    clearChallengeFor(id)
     setVault((prev) => {
       const learners = prev.learners.filter((learner) => learner.id !== id)
       const activeId = learners.some((learner) => learner.id === prev.activeId) ? prev.activeId : (learners[0]?.id ?? null)
@@ -924,6 +937,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     // block, a printed-sheet ledger or an old vault behind.
     clearGames()
     clearSession()
+    clearAllChallenges()
     clearSheetLedger()
     clearLegacyKeys()
     setVault({ ...EMPTY_VAULT, learners: [] })
@@ -978,6 +992,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       data,
       learners: vault.learners,
       activeId: vault.activeId,
+      saveFailed,
       saveProfile,
       updateProfile,
       addLearner,
@@ -1007,6 +1022,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       data,
       vault.learners,
       vault.activeId,
+      saveFailed,
       saveProfile,
       updateProfile,
       addLearner,

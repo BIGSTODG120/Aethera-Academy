@@ -1,4 +1,4 @@
-import { ArrowUpRight, Blocks, Brush, Gamepad2, Hammer, Layers, MessagesSquare, Music2, PenLine, Printer, Sparkles, Timer } from 'lucide-react'
+import { ArrowUpRight, Blocks, Brush, Gamepad2, Hammer, Layers, MessagesSquare, Music2, PenLine, Printer, Sparkles, Timer, Users } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
@@ -16,6 +16,15 @@ const TOOLS = [
     light: true,
     blurb: 'Chess and checkers against Kip, plus a pool table for solo practice. Real rules, no clock, no XP — just a game.',
     meta: '3 classics',
+  },
+  {
+    to: '/challenge',
+    title: 'Household Challenge',
+    icon: Users,
+    tone: 'bg-lime',
+    light: false,
+    blurb: 'Five questions for everyone on this device at the same grade band. One try each, no timer, and a chart for today.',
+    meta: 'On this device',
   },
   {
     to: '/trace',

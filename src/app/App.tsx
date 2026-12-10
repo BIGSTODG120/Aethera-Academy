@@ -16,10 +16,12 @@ import { Home } from './pages/Home'
 const Art = lazy(() => import('./pages/Art').then((m) => ({ default: m.Art })))
 const Builder = lazy(() => import('./pages/Builder').then((m) => ({ default: m.Builder })))
 const Certificate = lazy(() => import('./pages/Certificate').then((m) => ({ default: m.Certificate })))
+const Challenge = lazy(() => import('./pages/Challenge').then((m) => ({ default: m.Challenge })))
 const Coach = lazy(() => import('./pages/Coach').then((m) => ({ default: m.Coach })))
 const Curriculum = lazy(() => import('./pages/Curriculum').then((m) => ({ default: m.Curriculum })))
 const Flashcards = lazy(() => import('./pages/Flashcards').then((m) => ({ default: m.Flashcards })))
 const Games = lazy(() => import('./pages/Games').then((m) => ({ default: m.Games })))
+const Mastery = lazy(() => import('./pages/Mastery').then((m) => ({ default: m.Mastery })))
 const Music = lazy(() => import('./pages/Music').then((m) => ({ default: m.Music })))
 const Parent = lazy(() => import('./pages/Parent').then((m) => ({ default: m.Parent })))
 const Plan = lazy(() => import('./pages/Plan').then((m) => ({ default: m.Plan })))
@@ -74,6 +76,8 @@ export function App() {
             <Route path="quest/:trackId" element={<Quest />} />
             <Route path="review" element={<Review />} />
             <Route path="progress" element={<Progress />} />
+            <Route path="mastery" element={<Mastery />} />
+            <Route path="challenge" element={<Challenge />} />
             <Route path="play" element={<Play />} />
             <Route path="services" element={<Services />} />
             <Route path="curriculum" element={<Curriculum />} />

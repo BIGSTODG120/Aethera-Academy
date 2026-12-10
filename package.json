@@ -32,7 +32,10 @@
     "replay:labs": "python scripts/replay-labs.py",
     "replay:review": "python scripts/replay-review.py",
     "replay:today": "python scripts/replay-today.py",
-    "replay:curriculum": "python scripts/replay-curriculum.py"
+    "replay:curriculum": "python scripts/replay-curriculum.py",
+    "replay:save": "python scripts/replay-save-warning.py",
+    "replay:new": "python scripts/replay-new-pages.py",
+    "shots:readme": "python scripts/shoot-readme.py"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { dayKey, recordSetFileFor, useAcademy } from '../academy/store'
 import { Button } from './ui'
 
-function save(filename: string, content: string) {
+export function saveJsonFile(filename: string, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
@@ -24,7 +24,7 @@ export function ExportAll() {
 
   function saveAll() {
     if (!learners.length) return
-    save(`aethera-records-${dayKey()}.json`, JSON.stringify(recordSetFileFor(learners), null, 2))
+    saveJsonFile(`aethera-records-${dayKey()}.json`, JSON.stringify(recordSetFileFor(learners), null, 2))
     setNote(
       learners.length === 1
         ? `Saved ${learners[0].profile.explorer}'s record.`

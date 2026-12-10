@@ -60,6 +60,14 @@ Chess and checkers against Kip, and a pool table to clear on your own.
 
 They are not a reward and they do not touch the record: no XP, no answers, no session. They are just there — offline, untimed — and a game left mid-play comes back where it stopped.
 
+## The score behind the answers, and a challenge at the table.
+
+Every skill you meet gets a practice score from 0 to 100, worked out from the record already on this device: a right answer adds 8, a miss takes 12 off, and the next review comes back in 1, 3, 7, 16, then 35 days. **Progress → Mastery** lists every skill, the ones due today and a button that starts a mission on that very skill. It is a practice score on this device, not a grade.
+
+**Household Challenge** deals the same five questions to everyone on the device at the same grade band. One try each, no timer, and a small chart that marks a finished round as clearly as a score. It changes no XP, no rank and no streak.
+
+If the browser refuses to save, the app says so at the top of every page and offers a record file, so work made in a full or locked browser is never lost in silence.
+
 ## A report a parent can read in a minute.
 
 Behind a PIN: the week, the streak, the labs covered, the skills that need work, the misses, the work samples, time on task, and a printable one-page report.
@@ -116,7 +124,7 @@ A minute across the whole academy: home, the labs, Trace, Art, Music, Learn & Bu
 
 ### See every screen
 
-Twenty pages, full size, straight out of the running build. No mockups, no stock art, no composited UI — if a child can reach it, it is on this page.
+Twenty-eight screens, full size, straight out of the running build. No mockups, no stock art, no composited UI.
 
 | The game room | The review queue |
 | --- | --- |
@@ -157,6 +165,10 @@ Twenty pages, full size, straight out of the running build. No mockups, no stock
 | The curriculum map | The certificate |
 | --- | --- |
 | ![The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank](docs/screenshots/curriculum-map.png) | ![A printed certificate of progress: Maya, 120 questions across five labs, 106 correct, Password Keeper at 6,925 XP](docs/screenshots/certificate.png) |
+
+| Skill mastery | The household challenge |
+| --- | --- |
+| ![Skill mastery: nineteen skills with a 0-100 practice score, the due day and a link to practise each one](docs/screenshots/mastery.png) | ![The household challenge: question one of five for Grades 6-8, four options and no timer](docs/screenshots/challenge.png) |
 
 ## Inside the academy
 

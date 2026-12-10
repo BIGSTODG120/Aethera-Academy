@@ -39,6 +39,9 @@ export function Progress() {
           <Chip tone="paper">
             {data.sessions} {data.sessions === 1 ? 'quest' : 'quests'}
           </Chip>
+          <Link to="/mastery" className={buttonClass('paper', 'sm')}>
+            Mastery
+          </Link>
           <Link to="/certificate" className={buttonClass('ink', 'sm')}>
             Certificate
           </Link>

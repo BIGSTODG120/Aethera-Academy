@@ -25,16 +25,24 @@ bun run replay:games            # the game room, one move in each game; BASE_URL
 bun run replay:session          # the 20-minute block, a reload, two learners; BASE_URL (see below)
 bun run replay:cta              # every call to action is one link and one Tab stop; BASE_URL (see below)
 bun run replay:curriculum       # four bands, both links, ten K-2 questions in each lab; BASE_URL (see below)
+bun run replay:save             # a refused write warns, saves a record file, keeps playing; BASE_URL
+bun run replay:new              # /mastery and /challenge: five answers, one try, the chart; BASE_URL
+bun run shots:readme            # re-takes the Home, mastery and challenge README shots (see below)
 bun run time:curriculum         # throttled map timing (4x CPU, Fast 3G); built copy, no BASE_URL needed
 ```
 
 The published copy at `/Aethera-Academy/` is built with `VITE_BASE=/Aethera-Academy/
 bun run build`, which prefixes assets and the router basename for the GitHub Pages
-sub-path; `.github/workflows/pages.yml` does that on every push to `main`. The build job also runs `verify:bank` and `audit:bank` before it builds, and
-plays the curriculum map with `scripts/replay-curriculum.py` against the built
-copy before the artifact is uploaded, so a wrong count or a map that does not
+sub-path; `.github/workflows/pages.yml` does that on every push to `main`. The build job also runs `verify:bank`, `audit:bank`, `audit:bands` and
+`audit:k2` before it builds, and plays the curriculum map with
+`scripts/replay-curriculum.py` against the built copy before the artifact is
+uploaded, so a wrong count, a question in the wrong band or a map that does not
 add up fails the run instead of shipping. That replay walks the four bands,
-follows both links and plays a K-2 mission in every lab that opens there.
+follows both links and plays a K-2 mission in every lab that opens there. Two
+more replays run on the built copy: `scripts/replay-save-warning.py` makes only
+the vault write fail and requires the warning, a record file and a playable
+mission, and `scripts/replay-new-pages.py` lists the mastery skills, follows a
+Practise link into a mission and answers all five challenge questions.
 
 The build itself writes the `404.html` copy of the shell that deep links resolve to
 (`scripts/postbuild.mjs`), and the workflow checks it is there instead of copying
@@ -60,6 +68,32 @@ either turns the run red as well.
 The review, game-room and 20-minute-block steps are skipped when the checked-out
 source no longer ships the page and its route, so a revert of any of them does not
 leave every later deploy red.
+
+## Screenshots
+
+`scripts/shoot-readme.py` seeds one learner (Maya, grades 6–8, 120 answers,
+106 right, nine misses, 6,925 XP), loads the built copy and writes
+`docs/screenshots/home.png`, `mastery.png` and `challenge.png`. Every number on
+those screens comes from that local record. Re-run it after a change to any of
+those three pages, or the gallery shows a build that no longer exists.
+
+## Mastery, the challenge and a refused save
+
+`src/app/academy/mastery.ts` turns the answer log already in the vault into a
+0–100 practice score per skill and a due date on a 1/3/7/16/35-day ladder. It
+stores nothing new: `/mastery` is a view of the log, so an older vault shows the
+same numbers and a hand-edited log cannot leave a stale score behind. A right
+answer adds 8, a miss takes 12 off, and a miss sets the next review to tomorrow.
+
+`src/app/academy/challenge.ts` seeds the same five questions for a date and band
+and keeps each learner's round under `aethera-academy/challenge/v1`, beside the
+vault like the game room. `/challenge` deals them once, shows a chart for every
+learner on the device, and writes no XP, answer, session or streak.
+
+`src/app/components/SaveWarning.tsx` appears when `persistVault()` returns false:
+a full store, a private window or a locked profile. It names the risk and offers
+the record-set file from `ExportAll`, the one copy that outlives the device. The
+warning stays until a write succeeds.
 
 `verify:bank` asserts the bank holds 22,026 questions — every distinct prompt
 the 14 labs build — with unique prompts and ids, four options each, and the

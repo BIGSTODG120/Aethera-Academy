@@ -832,3 +832,127 @@ Checked on this machine:
   that open later add to the 22,096 the page prints, and the bank prints
   22,026. 3 links, 9 of 9 K-2 labs to the results screen, 0 K-2 prompt
   problems, no missing asset, no console or page error.
+
+
+--------------------------------------------------------------------------
+SAVE WARNING, MASTERY, CHALLENGE, SEARCH, TREND (this pass)
+--------------------------------------------------------------------------
+The headline defect: persist() returned false when the browser refused the
+vault write and nothing showed it, so work made in a full store or a private
+window vanished when the tab closed with no message.
+
+What changed:
+- src/app/academy/store.tsx: persist() is now persistVault() and its result sets
+  a saveFailed flag on the context. The flag clears when a later write lands.
+- src/app/components/SaveWarning.tsx: a clay strip under the header with
+  role="alert", the words "This device is not saving new work", what causes it,
+  what to do (free space, another browser profile) and a "Save a record file"
+  button that writes the same record-set JSON the parent corner exports. It
+  stays until a write succeeds. SaveWarning is rendered by Shell, so it shows on
+  every learner page.
+- src/app/components/ExportAll.tsx: its file writer is exported as saveJsonFile
+  and reused, so the warning and the parent corner cannot save different shapes.
+
+Five planned features landed with it:
+- /mastery: src/app/academy/mastery.ts (pure, from the answer log, no new vault
+  field), src/app/pages/Mastery.tsx, tests/mastery.test.ts. 8 up, 12 down, a
+  1/3/7/16/35-day ladder, one rung a day, due skills oldest first, a Practise
+  link to /quest/<lab>?focus=<skill>.
+- /challenge: src/app/academy/challenge.ts (same five per date and band, own key
+  beside the vault), src/app/pages/Challenge.tsx, tests/challenge.test.ts. One
+  try, no timer, a chart per learner, no XP, rank or streak change.
+- Services search: src/app/academy/search.ts, tests/search.test.ts and the field
+  on src/app/pages/Services.tsx. Matches a state, a framework name, a lab and a
+  service; live count, Clear, nothing-matches panel.
+- Parent trend: src/app/academy/trend.ts, tests/trend.test.ts and a "Last four
+  weeks" chart on the parent Overview. Monday-to-Monday, from the log only. The
+  rolling stat was relabelled "Last 7 days" so the two windows cannot be read as
+  one.
+- CI: the build job now runs audit:bands, audit:k2, replay-save-warning.py and
+  replay-new-pages.py before the artifact is uploaded.
+
+One real bug was found by the new browser replay, not by the unit tests: clicking
+"Start today's five" left the intro on screen, because the page treated a fresh
+round (ids saved, no answers yet) as "not started". Fixed in Challenge.tsx; the
+replay now answers all five and checks the result, the chart and the reload.
+
+Checked on this machine:
+- bun run typecheck: 0 errors. bun test tests: 276 pass, 0 fail, 29 files.
+- VITE_BASE=/Aethera-Academy/ bun run build: entry 356,338 bytes of 409,600,
+  bank not reachable from the entry, 74 assets precached.
+- replay:save: warning shown, record file named aethera-records-<day>.json with
+  1 record and kind aethera-record-set, mission still deals question 1, 0 px
+  sideways at 360, and no warning on a normal load.
+- replay:new: mastery lists adding and multiplication, a due skill is named, the
+  Practise link opens /quest/math?focus=mul, the challenge answers five, shows
+  the score, lists both learners and offers no second try after a reload.
+  0 px sideways at 360 on both pages.
+- replay:labs 14/14, replay:curriculum 4 bands / 3 links / 9 of 9 K-2 labs,
+  replay:today, replay:review and replay:cta all exit 0 on the same build.
+- audit:bands 0 violations, audit:k2 K-2 AUDIT OK.
+- Eye test: home with the warning (1280 and 360), mastery (1280), a challenge
+  question (1280), the parent trend (1280 and 360). All were read. The warning
+  is legible and does not cover the header; mastery shows 0-100 bars with due
+  chips; the challenge card reads clearly; the trend bars and their four labels
+  are legible and the page does not scroll sideways at 360.
+
+NOT DONE in this pass (do not read this file as a claim that they are):
+- Item 3, hand-authored K-2 questions for math (151), science (58), money (44),
+  engineering (43) and social (41). Content work; the pools are unchanged.
+- Item 9, visual math models (ten-frames, number lines) for K-2.
+- Item 11, the question quality pass: 7 thin explanations, 20 very short prompts
+  and 5 prompts over 220 characters are still as audit:bank reports them.
+- Item 7, the screen-reader pass: still needs a person with NVDA or VoiceOver.
+- Item 8's print half: nobody has held a printed sheet; check:print is not in CI.
+- The README screenshot gallery still shows the old screens; the two new pages
+  have no screenshot, and the paragraph that promised every reachable screen
+  was corrected to say what the twenty images are.
+
+
+--------------------------------------------------------------------------
+CODE REVIEW AND README SHOTS (this pass)
+--------------------------------------------------------------------------
+A fresh-eyes review of the save warning, mastery, challenge, search and parent
+trend found six faults. All six are fixed and checked:
+
+1. A removed learner's household challenge round stayed on the device, and a
+   full reset left every round behind, although resetEverything's own comment
+   promises it leaves nothing. The vault cannot import challenge.ts (that would
+   pull the question bank into the entry chunk), so the key and the two clear
+   helpers moved to src/app/academy/challenge-store.ts, which imports nothing.
+   store.tsx calls clearChallengeFor() in removeLearner and clearAllChallenges()
+   in resetEverything. tests/challenge-store.test.ts holds five cases.
+2. A mastery answer with no usable timestamp was dated from 1970, so the skill
+   showed as decades overdue. It now counts as an attempt but sets no rung on
+   the ladder. tests/mastery.test.ts has a case for it.
+3. The parent "This week" stat is a rolling seven days while the new trend bars
+   are Monday-to-Sunday, so two different numbers carried the same words. The
+   stat is now "Last 7 days".
+4. docs/screenshots/home.png was from 3 December and showed 20,000 questions and
+   no daily board. It also showed an app that no longer exists.
+5. The README promised that every reachable screen was in the gallery, which
+   stopped being true when /mastery and /challenge shipped.
+6. The first challenge shot caught the pointer over option 1, so its hover style
+   looked like a chosen answer in a still image.
+
+Screenshots: scripts/shoot-readme.py (bun run shots:readme) seeds one learner
+(Maya, grades 6-8: 120 answers this week, 106 right, nine misses across five
+labs, six 20-minute blocks, 6,925 XP), loads the built copy and writes
+docs/screenshots/home.png (1440x975, cropped under the review card),
+mastery.png (1440x901) and challenge.png (1440x900). The README gallery gained
+a mastery/challenge row and now says twenty-eight screens.
+
+Checked on this machine, after every fix:
+- bun run typecheck: 0 errors. bun test tests: 282 pass, 0 fail, 30 files.
+- bun run verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0 violations;
+  audit:k2 K-2 AUDIT OK.
+- VITE_BASE=/Aethera-Academy/ bun run build: entry 356,338 bytes of 409,600,
+  bank not reachable from the entry, 74 assets precached.
+- Every browser replay on the current build: save warning, mastery/challenge,
+  curriculum map (4 bands, 9 of 9 K-2 labs), all 14 labs, Today's Three,
+  review, calls to action, game room, 20-minute block and record restore. All
+  exit 0 with no page error.
+- shots:readme exits 0 with no console or page error, and the three images were
+  read: the warning strip, the mastery bars and the challenge card are legible;
+  the mastery crop ends on a whole row; the challenge shot has no hovered
+  option; Home shows 22,026 questions, the daily board and the review queue.

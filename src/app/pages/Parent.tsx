@@ -41,6 +41,7 @@ import {
   weeklySummary,
 } from '../academy/store'
 import { BUILD_PROJECTS } from '../academy/projects'
+import { weeklyTrend } from '../academy/trend'
 import { Button, buttonClass, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
 import { ExportAll } from '../components/ExportAll'
 import { RestoreRecord } from '../components/RestoreRecord'
@@ -105,6 +106,9 @@ export function Parent() {
   const week = useMemo(() => weeklySummary(data.answers, data.sessionLog, 7), [data.answers, data.sessionLog])
   const today = useMemo(() => activityByDay(data.answers, 1)[0]?.count ?? 0, [data.answers])
   const days = useMemo(() => activityByDay(data.answers, 28), [data.answers])
+  const trend = useMemo(() => weeklyTrend(data.answers), [data.answers])
+  const trendMax = Math.max(1, ...trend.map((week) => week.answers))
+  const trendEmpty = trend.every((week) => week.answers === 0)
 
   const [draftName, setDraftName] = useState(profile?.explorer ?? '')
   const [draftBand, setDraftBand] = useState<AgeBandId>(profile?.ageBand ?? '3-5')
@@ -237,7 +241,9 @@ export function Parent() {
         <Stat label="Total XP" value={data.xp} tone="lime" note={`Level ${rank.level} · ${rank.title}`} />
         <Stat label="Accuracy" value={`${accuracy}%`} note={`${correct}/${answered} correct`} tone="paper" />
         <Stat label="Streak" value={`${data.streak}d`} note={`Best ${data.longestStreak}d`} tone="clay" />
-        <Stat label="This week" value={`${week.minutes}m`} note={`${week.answers} answers · ${week.activeDays} days`} tone="paper" />
+        {/* A rolling seven days, unlike the Monday-to-Sunday bars below, so
+            the two labels cannot be read as the same window. */}
+        <Stat label="Last 7 days" value={`${week.minutes}m`} note={`${week.answers} answers · ${week.activeDays} days`} tone="paper" />
       </div>
 
       <div className="no-print grid grid-cols-2 gap-2.5 lg:grid-cols-4">
@@ -323,6 +329,40 @@ export function Parent() {
                 ))}
               </div>
               <p className="mt-1.5 text-[10.5px] font-semibold text-ink-faint">Last 28 days · {labsCovered} labs covered</p>
+
+              {/* Four weeks of real answers, straight from the log. */}
+              <div className="mt-4 border-t-2 border-dashed border-ink/15 pt-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">Last four weeks</p>
+                  <p className="text-[10.5px] font-semibold text-ink-faint">answers · right</p>
+                </div>
+                <ul className="mt-2 grid grid-cols-4 items-end gap-1.5">
+                  {trend.map((week, index) => {
+                    const label = index === trend.length - 1
+                      ? 'This week'
+                      : new Date(week.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    const height = week.answers ? Math.max(6, Math.round((week.answers / trendMax) * 100)) : 0
+                    return (
+                      <li key={week.start} className="flex min-w-0 flex-col justify-end gap-1">
+                        <div
+                          className="flex h-12 items-end overflow-hidden rounded-[3px] border border-ink/15 bg-paper"
+                          title={`${label}: ${week.answers === 0 ? 'no answers' : `${week.answers} answers, ${week.correct} right`}`}
+                        >
+                          <div className="w-full rounded-[2px] bg-lime" style={{ height: `${height}%` }} />
+                        </div>
+                        <p className="text-center text-[11px] font-black leading-none tabular-nums">{week.answers}</p>
+                        <p className="text-center text-[9.5px] font-semibold leading-tight tabular-nums text-ink-faint">{week.correct} right</p>
+                        <p className="text-center text-[9.5px] font-extrabold uppercase tracking-[0.04em] leading-tight text-ink-soft">{label}</p>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <p className="mt-1.5 text-[10.5px] font-semibold text-ink-faint">
+                  {trendEmpty
+                    ? 'No answers in the last four weeks yet.'
+                    : 'Each bar is one Monday-to-Sunday week, oldest on the left.'}
+                </p>
+              </div>
             </Patch>
 
             <Patch flat className="p-5">

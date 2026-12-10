@@ -45,6 +45,15 @@ jobs:
       - name: Audit the bank
         run: bun run audit:bank
 
+      # The band rules keep a five-year-old away from compound interest. They
+      # were only run by hand, so a question in the wrong band could ship. Both
+      # walks read every question and exit non-zero on the first violation.
+      - name: Audit the grade bands
+        run: bun run audit:bands
+
+      - name: Audit the K-2 rules
+        run: bun run audit:k2
+
       - name: Build for /Aethera-Academy/
         run: bun run build
         env:
@@ -91,6 +100,18 @@ jobs:
 
       - name: Replay the curriculum map on the built copy
         run: python scripts/replay-curriculum.py
+
+      # A browser that refuses the vault write used to lose the work in
+      # silence. This makes only that write fail and requires the warning, a
+      # record file and a playable mission, so the fix cannot regress.
+      - name: Replay the save warning on the built copy
+        run: python scripts/replay-save-warning.py
+
+      # The two pages added with the mastery and challenge work: the mastery
+      # list and its Practise link, five answered challenge questions, one try,
+      # and the chart of every learner on the device.
+      - name: Replay the mastery and challenge pages
+        run: python scripts/replay-new-pages.py
 
       - uses: actions/configure-pages@v5
 

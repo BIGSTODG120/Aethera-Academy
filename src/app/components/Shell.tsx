@@ -10,6 +10,7 @@ import { useSound } from './SoundProvider'
 import { KipMark } from './Crest'
 import { ErrorBoundary } from './ErrorBoundary'
 import { PageLoading } from './PageLoading'
+import { SaveWarning } from './SaveWarning'
 
 const navLink =
   'inline-flex h-9 items-center rounded-[11px] px-3 text-[13.5px] font-bold tracking-[-0.01em] transition-colors'
@@ -134,6 +135,10 @@ export function Shell() {
           aria-hidden
         />
       </header>
+
+      {/* A refused write is invisible otherwise: the child keeps working and
+          the work dies with the tab. This strip stays until a write lands. */}
+      <SaveWarning />
 
       <main
         id="main"

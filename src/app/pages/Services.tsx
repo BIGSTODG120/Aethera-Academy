@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { COMPARE } from '../academy/compare'
-import { BANK_SIZE, RANKS, SUBJECTS } from '../academy/curriculum'
+import { BANK_SIZE, RANKS, SUBJECTS, type Subject } from '../academy/curriculum'
 import { REWARDS } from '../academy/rewards'
+import { filterByQuery, matchesQuery } from '../academy/search'
+import { STATE_LIST } from '../academy/standards'
 import { BUILD_WORDS } from '../academy/words'
 import { KipMascot, Sprout } from '../components/KipMascot'
 import { TryQuestion } from '../components/TryQuestion'
-import { Button, buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
+import { Button, buttonClass, Chip, Input, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
 /** Scrolls to a section without relying on native smooth scrolling, which
@@ -286,9 +288,75 @@ function labsForBand(start: number, end: number) {
   })
 }
 
+/** Everything a search may look at for one lab. */
+const labText = (lab: Subject) =>
+  `${lab.name} ${lab.short} ${lab.label} ${lab.skill} ${lab.blurb} ${lab.grades}`
+
+const serviceText = (service: Service, tab: string) =>
+  `${service.title} ${service.body} ${service.meta} ${service.cta} ${tab}`
+
+const standardText = (standard: { code: string; name: string; framework: string }) =>
+  `${standard.code} ${standard.name} ${standard.framework}`
+
+function ServiceCard({ service, origin }: { service: Service; origin?: string }) {
+  const Icon = service.icon
+  return (
+    <article className="flex flex-col overflow-hidden rounded-[20px] border-[2.5px] border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]">
+      <div className={cx('flex items-center justify-between border-b-[2.5px] border-ink px-4 py-2.5', service.tone)}>
+        <span className={cx('flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.13em]', service.light && 'text-white')}>
+          <Icon className="size-3.5" strokeWidth={3} />
+          {service.meta}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        {origin ? (
+          <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-faint">{origin}</p>
+        ) : null}
+        <h2 className="text-[17px] font-black leading-tight tracking-[-0.02em]">{service.title}</h2>
+        <p className="mt-1.5 flex-1 text-[12.5px] font-semibold leading-relaxed text-ink-soft">{service.body}</p>
+        {service.scrollTo ? (
+          <div className="mt-3 inline-flex">
+            <Button size="sm" variant="paper" onClick={() => scrollToSection(service.scrollTo!)}>
+              {service.cta}
+              <ArrowUpRight className="size-3.5" strokeWidth={3} />
+            </Button>
+          </div>
+        ) : (
+          <Link to={service.to} className={buttonClass('paper', 'sm', 'mt-3 inline-flex')}>
+            {service.cta}
+            <ArrowUpRight className="size-3.5" strokeWidth={3} />
+          </Link>
+        )}
+      </div>
+    </article>
+  )
+}
+
 export function Services() {
   const [tab, setTab] = useState<TabId>('learn')
+  const [query, setQuery] = useState('')
   const list = SERVICES[tab]
+
+  const trimmed = query.trim()
+  const searching = trimmed.length > 0
+
+  // The search looks at every tab, every lab and every framework name, so a
+  // teacher does not have to guess which tab holds the answer.
+  const allServices = TABS.flatMap((item) =>
+    SERVICES[item.id].map((service) => ({ service, tab: item.label, text: serviceText(service, item.label) })),
+  )
+  const matchedServices = searching
+    ? filterByQuery(trimmed, allServices, (row) => row.text)
+    : []
+  const matchedLabs = searching ? filterByQuery(trimmed, SUBJECTS, labText) : []
+  const matchedStandards = searching ? filterByQuery(trimmed, STATE_LIST, standardText) : []
+  const total = matchedServices.length + matchedLabs.length + matchedStandards.length
+
+  const status = !searching
+    ? ''
+    : total === 0
+      ? `Nothing matches “${trimmed}”. Try a state, a lab or a service name.`
+      : `${total} ${total === 1 ? 'match' : 'matches'}: ${matchedServices.length} services, ${matchedLabs.length} labs, ${matchedStandards.length} standards.`
 
   return (
     <div className="flex flex-col gap-5">
@@ -320,64 +388,130 @@ export function Services() {
         </div>
       </Patch>
 
-      <div className="flex flex-wrap gap-2">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={cx(
-              'h-10 rounded-[12px] border-[2.5px] border-ink px-4 text-[13px] font-extrabold transition-colors',
-              tab === item.id ? 'bg-ink text-paper shadow-[3px_3px_0_var(--color-ink)]' : 'bg-card hover:bg-lime/40',
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <form role="search" className="flex flex-col gap-1.5" onSubmit={(event) => event.preventDefault()}>
+        <label htmlFor="services-search" className="text-[12px] font-extrabold">
+          Find a lab, a standard or a service
+        </label>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1 sm:max-w-[440px]">
+            <Input
+              id="services-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Georgia, reading, worksheet…"
+              autoComplete="off"
+              aria-describedby="services-search-note"
+            />
+          </div>
+          {searching ? (
+            <Button size="sm" variant="paper" onClick={() => setQuery('')}>
+              Clear
+            </Button>
+          ) : null}
+        </div>
+        <p id="services-search-note" className="text-[11px] font-semibold text-ink-faint">
+          Matches a state or framework name and a lab or service as you type. The search runs on this device and nothing is sent.
+        </p>
+        <p role="status" aria-live="polite" className="min-h-4 text-[12px] font-extrabold">
+          {status}
+        </p>
+      </form>
 
-      <TryQuestion />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((service) => {
-          const Icon = service.icon
-          return (
-            <article
-              key={service.title}
-              className="flex flex-col overflow-hidden rounded-[20px] border-[2.5px] border-ink bg-card shadow-[4px_4px_0_var(--color-ink)]"
-            >
-              <div className={cx('flex items-center justify-between border-b-[2.5px] border-ink px-4 py-2.5', service.tone)}>
-                <span className={cx('flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-[0.13em]', service.light && 'text-white')}>
-                  <Icon className="size-3.5" strokeWidth={3} />
-                  {service.meta}
-                </span>
+      {searching ? (
+        <div className="flex flex-col gap-4">
+          {total === 0 ? (
+            <Patch flat className="p-5">
+              <p className="text-[13.5px] font-extrabold">Nothing matches “{trimmed}”.</p>
+              <p className="mt-1 text-[12px] font-semibold text-ink-soft">
+                Try a state name, a lab such as math or reading, or a service such as worksheet or certificate.
+              </p>
+              <div className="mt-3 inline-flex">
+                <Button size="sm" variant="paper" onClick={() => setQuery('')}>
+                  Clear the search
+                </Button>
               </div>
-              <div className="flex flex-1 flex-col p-4">
-                <h2 className="text-[17px] font-black leading-tight tracking-[-0.02em]">{service.title}</h2>
-                <p className="mt-1.5 flex-1 text-[12.5px] font-semibold leading-relaxed text-ink-soft">{service.body}</p>
-                {service.scrollTo ? (
-                  <div className="mt-3 inline-flex">
-                    <Button
-                      size="sm"
-                      variant="paper"
-                      onClick={() => scrollToSection(service.scrollTo!)}
-                    >
-                      {service.cta}
-                      <ArrowUpRight className="size-3.5" strokeWidth={3} />
-                    </Button>
+            </Patch>
+          ) : (
+            <>
+              {matchedServices.length ? (
+                <section aria-labelledby="services-matches">
+                  <SectionTitle>
+                    <span id="services-matches">Services</span>
+                  </SectionTitle>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {matchedServices.map(({ service, tab: origin }) => (
+                      <ServiceCard key={`${origin}-${service.title}`} service={service} origin={origin} />
+                    ))}
                   </div>
-                ) : (
-                  <Link to={service.to} className={buttonClass('paper', 'sm', 'mt-3 inline-flex')}>
-                    {service.cta}
-                    <ArrowUpRight className="size-3.5" strokeWidth={3} />
-                  </Link>
+                </section>
+              ) : null}
+
+              {matchedLabs.length ? (
+                <section aria-labelledby="labs-matches">
+                  <SectionTitle>
+                    <span id="labs-matches">Labs</span>
+                  </SectionTitle>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {matchedLabs.map((lab) => (
+                      <Link key={lab.id} to={`/quest/${lab.id}`} className={buttonClass('paper', 'sm')}>
+                        {lab.short}
+                        <span className="text-[11px] font-bold text-ink-faint">{lab.grades}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {matchedStandards.length ? (
+                <section aria-labelledby="standards-matches">
+                  <SectionTitle>
+                    <span id="standards-matches">State standards</span>
+                  </SectionTitle>
+                  <p className="mt-1 text-[11.5px] font-semibold text-ink-soft">
+                    Frameworks are names, not per-question codes. Open Parent → Settings to set yours.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {matchedStandards.map((standard) => (
+                      <Link key={standard.code} to="/parent" className={buttonClass('paper', 'sm')}>
+                        <span className="rounded-[6px] bg-ink px-1.5 py-0.5 text-[10px] font-extrabold text-paper">{standard.code}</span>
+                        {standard.name}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={tab === item.id}
+                onClick={() => setTab(item.id)}
+                className={cx(
+                  'h-10 rounded-[12px] border-[2.5px] border-ink px-4 text-[13px] font-extrabold transition-colors',
+                  tab === item.id ? 'bg-ink text-paper shadow-[3px_3px_0_var(--color-ink)]' : 'bg-card hover:bg-lime/40',
                 )}
-              </div>
-            </article>
-          )
-        })}
-      </div>
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <TryQuestion />
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((service) => (
+              <ServiceCard key={service.title} service={service} />
+            ))}
+          </div>
+        </>
+      )}
 
       <Patch flat className="p-5 scroll-mt-4" id="coverage">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -386,15 +520,16 @@ export function Services() {
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {GRADE_BANDS.map((band) => {
-            const labs = labsForBand(band.start, band.end)
+            const bandLabs = labsForBand(band.start, band.end)
+            const shown = searching ? bandLabs.filter((lab) => matchesQuery(trimmed, labText(lab))) : bandLabs
             return (
               <div key={band.label} className="rounded-[13px] border-2 border-ink/15 bg-paper px-3 py-2.5">
                 <p className="flex items-baseline justify-between text-[13px] font-black">
                   Grades {band.label}
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">{labs.length} labs</span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">{shown.length} labs</span>
                 </p>
                 <p className="mt-1 text-[11.5px] font-semibold leading-relaxed text-ink-soft">
-                  {labs.map((lab) => lab.short).join(' · ')}
+                  {shown.length ? shown.map((lab) => lab.short).join(' · ') : 'No lab in this band matches.'}
                 </p>
               </div>
             )
