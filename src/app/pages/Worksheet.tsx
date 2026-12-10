@@ -139,7 +139,9 @@ export function Worksheet() {
       </div>
 
       {/* ---------------- printed sheet ---------------- */}
-      <article className="print-sheet mx-auto w-full max-w-[820px] bg-white text-ink">
+      {/* The page inset is for the screen preview only: the print rules drop
+          every side and keep the measured 0.75 in binding edge. */}
+      <article className="print-sheet mx-auto w-full max-w-[820px] bg-white p-6 text-ink">
         <section className="page-1">
           <header className="flex items-end justify-between gap-4 border-b-[3px] border-ink pb-2">
             <div className="flex items-center gap-3">

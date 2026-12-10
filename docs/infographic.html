@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aethera Academy — the one-page promise</title>
+    <!-- Rendered to docs/infographic.png by scripts/shoot-infographic.py.
+         Every number here is printed by the running app: 22,455 bank
+         questions, 14 labs, 36 things to build, 0 accounts. -->
+    <style>
+      @font-face {
+        font-family: 'Jakarta';
+        src: url('../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 200 800;
+        font-display: block;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1200px; height: 1500px; }
+      body {
+        font-family: 'Jakarta', 'Segoe UI', system-ui, sans-serif;
+        background: #f6f2e7;
+        color: #15161a;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* The same colour washes and dot grid the app uses. */
+      .wash {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(52rem 38rem at -6% -10%, rgba(185, 239, 82, 0.95), transparent 58%),
+          radial-gradient(44rem 34rem at 108% -4%, rgba(246, 168, 182, 0.9), transparent 60%),
+          radial-gradient(40rem 32rem at 104% 40%, rgba(53, 216, 240, 0.55), transparent 62%),
+          radial-gradient(44rem 34rem at -8% 108%, rgba(76, 140, 245, 0.45), transparent 62%),
+          radial-gradient(38rem 30rem at 62% 112%, rgba(242, 168, 120, 0.55), transparent 64%);
+      }
+      .dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(21, 22, 26, 0.18) 1.5px, transparent 1.5px);
+        background-size: 26px 26px;
+        opacity: 0.45;
+      }
+      .sheet {
+        position: relative;
+        height: 100%;
+        padding: 52px 62px 46px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border-bottom: 3px solid #15161a;
+        padding-bottom: 20px;
+      }
+      .crest { width: 62px; height: 74px; display: block; }
+      .brand { font-size: 30px; font-weight: 800; letter-spacing: 0.02em; line-height: 1; }
+      .tag {
+        margin-left: auto;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        background: #15161a;
+        color: #fffdf6;
+        padding: 11px 18px;
+        border-radius: 999px;
+      }
+
+      h1 {
+        margin-top: 34px;
+        font-size: 82px;
+        line-height: 0.95;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+      }
+      h1 .mark { position: relative; display: inline-block; }
+      h1 .mark::before {
+        content: '';
+        position: absolute;
+        left: -8px;
+        right: -8px;
+        bottom: 4px;
+        height: 26px;
+        background: #b9ef52;
+        z-index: -1;
+        transform: rotate(-1.2deg);
+      }
+
+      .kicker {
+        margin-top: 20px;
+        font-size: 23px;
+        font-weight: 600;
+        color: #454a53;
+        max-width: 940px;
+        line-height: 1.35;
+      }
+
+      .numbers {
+        margin-top: 34px;
+        display: grid;
+        grid-template-columns: 1.55fr 1fr 1fr 1fr;
+        border: 3px solid #15161a;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #fffdf6;
+      }
+      .num {
+        padding: 22px 22px 20px;
+        border-right: 3px solid #15161a;
+      }
+      .num:last-child { border-right: 0; }
+      .num b {
+        display: block;
+        font-size: 62px;
+        font-weight: 800;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+      }
+      .num span {
+        display: block;
+        margin-top: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #454a53;
+      }
+      .num.zero { background: #15161a; color: #fffdf6; }
+      .num.zero span { color: #b9ef52; }
+      .num.first b { font-size: 66px; }
+
+      .middle {
+        margin-top: 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 3px solid #15161a;
+        border-radius: 22px;
+        padding: 24px 26px 26px;
+        background: #fffdf6;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel.dark { background: #15161a; color: #fffdf6; }
+      .label {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #666c78;
+        margin-bottom: 16px;
+      }
+      .panel.dark .label { color: #b9ef52; }
+
+      ul { list-style: none; }
+      .refuse li {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.25;
+        padding: 9px 0;
+        border-bottom: 1.5px solid rgba(21, 22, 26, 0.14);
+      }
+      .refuse li:last-child { border-bottom: 0; }
+      .refuse .x {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: #f6a8b6;
+        border: 2px solid #15161a;
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        font-weight: 800;
+        margin-top: 1px;
+      }
+
+      .block {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        padding: 10px 0;
+        border-bottom: 1.5px solid rgba(255, 253, 246, 0.16);
+      }
+      .block:last-child { border-bottom: 0; }
+      .block b {
+        flex: none;
+        width: 34px;
+        font-size: 26px;
+        font-weight: 800;
+        color: #b9ef52;
+      }
+      .block span { font-size: 20px; font-weight: 600; line-height: 1.25; }
+      .block em { font-style: normal; color: #35d8f0; font-weight: 700; }
+
+      .strip {
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        border: 3px solid #15161a;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #fffdf6;
+      }
+      .chip {
+        padding: 18px 20px 20px;
+        border-right: 3px solid #15161a;
+      }
+      .chip:last-child { border-right: 0; }
+      .chip b {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #666c78;
+        margin-bottom: 8px;
+      }
+      .chip span { font-size: 18px; font-weight: 700; line-height: 1.2; display: block; }
+      .chip.lime { background: #e6f9c0; }
+      .chip.cyan { background: #d5f7fc; }
+      .chip.berry { background: #fde3e8; }
+
+      .labs-in {
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 2px solid rgba(21, 22, 26, 0.18);
+      }
+      .labs-in .label { margin-bottom: 10px; }
+      .labs-in p {
+        font-size: 14.5px;
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+      }
+      .labs-in .dot { color: #a4551a; padding: 0 3px; }
+
+      .close {
+        margin-top: auto;
+        border: 3px solid #15161a;
+        border-radius: 22px;
+        background: #f2a878;
+        padding: 22px 28px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+      .close p { font-size: 25px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; }
+      .close .url {
+        margin-left: auto;
+        text-align: right;
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.4;
+        letter-spacing: 0;
+      }
+      .close .url b { display: block; font-size: 17px; }
+
+      .foot {
+        margin-top: 16px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #454a53;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wash"></div>
+    <div class="dots"></div>
+    <main class="sheet">
+      <div class="top">
+        <img class="crest" src="aethera-crest.svg" alt="" />
+        <div class="brand">AETHERA ACADEMY</div>
+        <div class="tag">Free &middot; no sign-up</div>
+      </div>
+
+      <h1>The school that <span class="mark">never</span> asks<br />for your email.</h1>
+      <p class="kicker">
+        Pick a name. Pick a grade band. The first question is already on screen.
+        That is the whole sign-up.
+      </p>
+
+      <section class="numbers">
+        <div class="num first"><b>22,455</b><span>questions, K&ndash;12</span></div>
+        <div class="num"><b>14</b><span>labs</span></div>
+        <div class="num"><b>36</b><span>things to build</span></div>
+        <div class="num zero"><b>0</b><span>accounts</span></div>
+      </section>
+
+      <div class="middle">
+        <section class="panel">
+          <div class="label">What it refuses to do</div>
+          <ul class="refuse">
+            <li><span class="x">&times;</span>Ask for an email address</li>
+            <li><span class="x">&times;</span>Show a child an ad</li>
+            <li><span class="x">&times;</span>Upload a single answer</li>
+            <li><span class="x">&times;</span>Sell a streak back to you</li>
+            <li><span class="x">&times;</span>Put a five-year-old in front of compound interest</li>
+          </ul>
+          <div class="labs-in">
+            <div class="label">Fourteen labs &middot; four grade bands</div>
+            <p>
+              Math <span class="dot">&middot;</span> Reading &amp; Language <span class="dot">&middot;</span> Science <span class="dot">&middot;</span> Social Studies <span class="dot">&middot;</span> Health &amp; Body <span class="dot">&middot;</span> Money &amp; Ownership <span class="dot">&middot;</span> Cyber Defense <span class="dot">&middot;</span> AI Logic <span class="dot">&middot;</span> Communication &amp; Debate <span class="dot">&middot;</span> Music <span class="dot">&middot;</span> Engineering &amp; Making <span class="dot">&middot;</span> Trades &amp; Repair <span class="dot">&middot;</span> Construction &amp; Site <span class="dot">&middot;</span> Logistics &amp; Trade
+            </p>
+          </div>
+        </section>
+
+        <section class="panel dark">
+          <div class="label">Twenty minutes, four parts</div>
+          <div class="block"><b>01</b><span>Warm up on the lab that needs it most</span></div>
+          <div class="block"><b>02</b><span>A real ten-question mission, every answer explained</span></div>
+          <div class="block"><b>03</b><span>Four minutes making something with your hands</span></div>
+          <div class="block"><b>04</b><span>One line for the record &mdash; then it is done</span></div>
+          <div class="block" style="margin-top: auto; border-bottom: 0; padding-top: 16px">
+            <span>Screen to paper in one click: worksheets, grade plans, a report and a <em>certificate</em>.</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="strip">
+        <div class="chip lime"><b>The tutor</b><span>Kip names the exact mistake, not just &ldquo;wrong&rdquo;</span></div>
+        <div class="chip cyan"><b>The voice</b><span>Four narrators read the question and the reason</span></div>
+        <div class="chip berry"><b>The hands</b><span>Trace 62 letters and digits, paint, play, build</span></div>
+        <div class="chip"><b>The break</b><span>Chess, checkers and a solo pool table</span></div>
+      </section>
+
+      <div class="close">
+        <p>Open the link.<br />Start with one question.</p>
+        <div class="url">
+          <b>bigstodg120.github.io/Aethera-Academy</b>
+          Works offline after one visit
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>No ads &middot; no uploads &middot; no tracking</span>
+        <span>Progress stays on the device</span>
+      </div>
+    </main>
+  </body>
+</html>

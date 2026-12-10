@@ -55,6 +55,8 @@ SHOTS = {
     "core": "docs/screenshots/core-skills.png",
     "build-shelf": "docs/screenshots/learn-build.png",
     "word-builder": "docs/screenshots/word-builder.png",
+    "rewards": "docs/screenshots/rewards.png",
+    "coach": "docs/screenshots/coach-personal.png",
 }
 
 # Maya, grades 6-8, the same learner the rest of the gallery shows: 120 answers
@@ -351,6 +353,21 @@ with sync_playwright() as p:
     page.goto(f"{BASE}/certificate", wait_until="load")
     page.wait_for_timeout(1500)
     page.screenshot(path=SHOTS["certificate"])
+
+    # The two gallery screens the first pass shot by hand: the tutor and the
+    # field kit. Both read the same seeded record, so their XP and tokens agree
+    # with every other shot.
+    page.goto(f"{BASE}/coach", wait_until="load")
+    page.wait_for_function("() => /Kip Coach/.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1400)
+    page.mouse.move(4, 4)
+    page.screenshot(path=SHOTS["coach"])
+
+    page.goto(f"{BASE}/rewards", wait_until="load")
+    page.wait_for_function("() => /What XP is for/.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    page.mouse.move(4, 4)
+    page.screenshot(path=SHOTS["rewards"])
 
     # Every page that prints the bank size, so no gallery image can keep an old
     # count after the bank grows.

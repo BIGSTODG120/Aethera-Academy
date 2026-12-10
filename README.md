@@ -12,6 +12,8 @@
 
 <sub>Free forever · no sign-up · no ads · no uploads · works offline after the first visit</sub>
 
+<img src="docs/infographic.png" alt="The one-page promise: 22,455 questions, 14 labs, 36 things to build, 0 accounts, and the five things the academy refuses to do." width="760" />
+
 </div>
 
 ---
@@ -31,6 +33,14 @@ That is the entire onboarding. No email to verify, no password to reset, no pare
 Home shows up to three things for today: clear a card or two from the review queue, finish one mission in the lab that needs it most, and get one right answer in a lab you have left alone — the one you have not opened for a week, or the quietest one this week when every lab is fresh.
 
 They reset at midnight. Nothing is sent, so the board never nags — it is there when the app is open, and it says so. Finish all three and the card says the day is done.
+
+<div align="center">
+
+<img src="docs/sections/today.png" alt="Today's three: clear two review cards, one mission in Math ticked done, and one right answer in Health &amp; Body still open" width="720" />
+
+<sub>Straight from the record on this device. It resets at midnight and it never sends a reminder.</sub>
+
+</div>
 
 ## A wrong answer is the most useful thing in the app.
 
@@ -54,11 +64,27 @@ The 20-minute block is a warm up on the weakest lab, a real ten-question mission
 
 Close the tab and the block comes back where it stopped. Two children on one device each come back to their own.
 
+<div align="center">
+
+<img src="docs/sections/session.png" alt="The 20-minute block in four cards: a 3-minute warm up, a 10-minute mission, 4 minutes making, and a 3-minute close" width="760" />
+
+<sub>Warm up and mission come from the lab that needs it most. Nothing locks the child out when the clock runs down.</sub>
+
+</div>
+
 ## The work leaves the screen.
 
 Screens are where practice happens. The rest is where it sticks.
 
 **Trace** letters and digits with a finger or a mouse. **Paint** on a full canvas. **Play** a rhythm in the music room. **Build** one of 36 things from what is already in the house. **Print** a worksheet, a grade plan, a portfolio report or a certificate — Letter size, sharp at any size, answer key on its own page.
+
+<div align="center">
+
+<img src="docs/sections/worksheet.png" alt="A printable practice sheet: Math, mission sheet 1, ten questions with A to D bubbles, and the answer key on page two" width="470" />
+
+<sub>A real sheet from the current bank. Ten questions, one page, the key on its own page.</sub>
+
+</div>
 
 ## The only screen with no questions.
 
@@ -122,13 +148,13 @@ Real screens, real print, no mockups.
 
 ### Watch the walkthrough
 
-A quick pass across the whole academy: home, the labs, Trace, Art, Music, Learn & Build, the 20-minute session, progress, the parent corner and a one-page certificate.
+A quick pass across the whole academy: home and today's three, a real mission and its reason, the review queue, mastery, the 20-minute block, a printable sheet, the game room, the parent corner and a one-page certificate. Recorded at 1080p from the running build, with nothing mocked up.
 
 ![Aethera Academy walkthrough](docs/walkthrough.gif)
 
 ### See every screen
 
-Twenty-eight screens, full size, straight out of the running build. No mockups, no stock art, no composited UI.
+Twenty-eight screens, full size, straight out of the running build. No mockups, no stock art, no composited UI. The three close-ups higher up are crops of these same screens.
 
 | The game room | The review queue |
 | --- | --- |
@@ -168,7 +194,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | The curriculum map | The certificate |
 | --- | --- |
-| ![The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank](docs/screenshots/curriculum-map.png) | ![A printed certificate of progress: Maya, 121 questions across five labs, 106 correct, Password Keeper at 6,925 XP](docs/screenshots/certificate.png) |
+| ![The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank](docs/screenshots/curriculum-map.png) | ![A printed certificate of progress: Maya, 121 questions across five labs, the rank she earned and 6,925 XP](docs/screenshots/certificate.png) |
 
 ## Inside the academy
 

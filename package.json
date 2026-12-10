@@ -36,6 +36,8 @@
     "replay:save": "python scripts/replay-save-warning.py",
     "replay:new": "python scripts/replay-new-pages.py",
     "shots:readme": "python scripts/shoot-readme.py",
+    "shots:sections": "python scripts/shoot-sections.py",
+    "shots:infographic": "python scripts/shoot-infographic.py",
     "shots:walkthrough": "python scripts/shoot-walkthrough.py"
   },
   "dependencies": {

@@ -1,15 +1,19 @@
 """Records the README walkthrough: one pass across the academy, in a browser.
 
 The tour seeds one learner (Maya, grades 6-8, the same record as the gallery),
-loads the built copy and moves through Home, Play, a real mission, Trace, Art,
-Music, the 20-minute block, Progress, the parent corner and the certificate.
-Playwright writes a 1440x900 WebM; convert it to the README GIF with ffmpeg:
+loads the built copy and moves through Home, today's three, a real mission and
+its reason, the review queue, mastery, the 20-minute block, a printable sheet,
+the game room, the parent corner and the certificate, then ends on a card.
 
-    ffmpeg -y -i <recorded.webm> \
-      -vf "fps=12,scale=1200:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=2" \
-      -loop 0 docs/walkthrough.gif
+It records 1920x1080 at 25 fps into a WebM. Convert it to the README GIF with
+the ffmpeg that ships inside imageio-ffmpeg:
 
-Then check the file size: a GIF over roughly 8 MB loads slowly on GitHub.
+    python -c "import imageio_ffmpeg,subprocess,sys; \
+      subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-i','RECORDED.webm', \
+      '-vf','fps=12,scale=1100:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=3', \
+      '-loop','0','docs/walkthrough.gif'])"
+
+Keep the GIF under roughly 8 MB: GitHub loads it inline.
 
 Requires Python 3 with Playwright. Run `bun run build` first, with the same
 sub-path base the site is published under.
@@ -19,8 +23,6 @@ sub-path base the site is published under.
 
 Options (environment variables):
     BASE_URL  app root to tour instead of the local dist/client copy
-
-The script prints the recorded file's path, then exits. It writes no other file.
 """
 
 from __future__ import annotations
@@ -86,6 +88,73 @@ SEED = """(() => {
   }))
 })()"""
 
+# A caption bar sits over the page for each scene, so the video says what the
+# viewer is looking at. It is decoration for the recording only: the app itself
+# is never changed and the overlay is removed with the browser.
+CAPTION = """(text) => {
+  let el = document.getElementById('tour-caption')
+  if (!el) {
+    el = document.createElement('div')
+    el.id = 'tour-caption'
+    document.body.appendChild(el)
+  }
+  el.textContent = text
+  Object.assign(el.style, {
+    position: 'fixed',
+    left: '50%',
+    bottom: '30px',
+    transform: 'translateX(-50%)',
+    background: 'rgba(21, 22, 26, 0.94)',
+    color: '#fffdf6',
+    padding: '13px 26px',
+    borderRadius: '999px',
+    border: '2px solid rgba(255, 253, 246, 0.22)',
+    fontFamily: '"Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif',
+    fontSize: '21px',
+    fontWeight: '800',
+    letterSpacing: '-0.01em',
+    lineHeight: '1.2',
+    whiteSpace: 'nowrap',
+    zIndex: '2147483646',
+    pointerEvents: 'none',
+    boxShadow: '0 10px 30px rgba(21, 22, 26, 0.25)',
+    opacity: '1',
+    transition: 'opacity 220ms ease',
+  })
+}"""
+
+END_CARD = """() => {
+  const el = document.createElement('div')
+  el.id = 'tour-end'
+  Object.assign(el.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '2147483647',
+    background: '#f6f2e7',
+    backgroundImage:
+      'radial-gradient(52rem 38rem at -6% -10%, rgba(185,239,82,0.95), transparent 58%),' +
+      'radial-gradient(48rem 36rem at 106% 8%, rgba(246,168,182,0.85), transparent 60%),' +
+      'radial-gradient(46rem 36rem at 96% 104%, rgba(53,216,240,0.55), transparent 62%)',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '18px',
+    fontFamily: '"Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif',
+    color: '#15161a',
+    textAlign: 'center',
+    padding: '40px',
+  })
+  el.innerHTML = `
+    <img src="${location.pathname.replace(/\\/[^/]*$/, '')}/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;border:3px solid #15161a" />
+    <div style="font-size:20px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#454a53">Aethera Academy</div>
+    <div style="font-size:76px;font-weight:800;line-height:0.98;letter-spacing:-0.045em;max-width:960px">Start with<br />one question.</div>
+    <div style="font-size:24px;font-weight:700;color:#454a53">22,455 questions &middot; 14 labs &middot; 0 accounts</div>
+    <div style="margin-top:10px;font-size:22px;font-weight:800;background:#15161a;color:#fffdf6;padding:16px 30px;border-radius:999px">bigstodg120.github.io/Aethera-Academy</div>
+  `
+  document.body.appendChild(el)
+}"""
+
 server = None
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
 if not BASE:
@@ -102,9 +171,9 @@ with sync_playwright() as p:
         print(f"note: Edge unavailable ({error}); recording bundled Chromium instead")
         browser = p.chromium.launch(headless=True)
     context = browser.new_context(
-        viewport={"width": 1440, "height": 900},
+        viewport={"width": 1920, "height": 1080},
         record_video_dir=video_dir,
-        record_video_size={"width": 1440, "height": 900},
+        record_video_size={"width": 1920, "height": 1080},
         device_scale_factor=1,
     )
     context.add_init_script(SEED)
@@ -117,84 +186,111 @@ with sync_playwright() as p:
         else None,
     )
 
-    def glide(pixels: int) -> None:
+    def glide(pixels: int, wait: int = 1100) -> None:
         """Scroll like a hand on a trackpad, not a jump."""
         page.evaluate(
             """(px) => window.scrollTo({ top: px, behavior: 'smooth' })""",
             pixels,
         )
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(wait)
+
+    def caption(text: str) -> None:
+        page.evaluate(CAPTION, text)
+        page.wait_for_timeout(320)
 
     # Home.
     page.goto(f"{BASE}/", wait_until="load")
     page.wait_for_function("() => /Welcome back/.test(document.body.innerText)", timeout=30000)
-    page.wait_for_timeout(2200)
-    glide(520)
+    page.wait_for_timeout(1600)
+    caption("Pick a name. That is the whole sign-up.")
+    page.wait_for_timeout(1400)
+    glide(300, 900)
+    caption("22,455 questions. No email, no account.")
+    page.wait_for_timeout(1200)
 
-    # Play.
-    page.goto(f"{BASE}/play", wait_until="load")
+    # Today's Three.
+    page.evaluate(
+        """() => {
+            const card = document.querySelector('[aria-labelledby="today-three"]')
+            if (card) window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' })
+        }"""
+    )
+    page.wait_for_timeout(1200)
+    caption("Three small things for today. Then stop.")
     page.wait_for_timeout(1800)
-    glide(420)
 
     # A real mission: one answer, the reason, then the next question.
     page.goto(f"{BASE}/quest/math", wait_until="load")
     page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
-    page.wait_for_timeout(1600)
+    page.wait_for_timeout(1200)
+    caption("A ten-question mission, four options, no timer.")
+    page.wait_for_timeout(900)
     page.evaluate("document.activeElement && document.activeElement.blur()")
     page.keyboard.press("1")
     page.wait_for_function("() => /correct|not quite/i.test(document.body.innerText)", timeout=20000)
     page.mouse.move(4, 4)
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(600)
+    caption("Every answer comes with the reason, written out in full.")
+    page.wait_for_timeout(2400)
     page.evaluate("document.activeElement && document.activeElement.blur()")
     page.keyboard.press("Enter")
     page.wait_for_timeout(1400)
 
-    # Trace, with a real stroke.
-    page.goto(f"{BASE}/trace", wait_until="load")
+    # The review queue: every miss comes back.
+    page.goto(f"{BASE}/review", wait_until="load")
     page.wait_for_timeout(1500)
-    try:
-        box = page.locator("canvas").first.bounding_box(timeout=3000)
-    except Exception:  # the lab may draw with SVG instead
-        box = None
-    if box:
-        x0 = box["x"] + box["width"] * 0.3
-        y0 = box["y"] + box["height"] * 0.3
-        page.mouse.move(x0, y0)
-        page.mouse.down()
-        for step in range(1, 24):
-            page.mouse.move(x0 + step * 6, y0 + (step % 6) * 8)
-            page.wait_for_timeout(18)
-        page.mouse.up()
-        page.wait_for_timeout(1200)
+    caption("A wrong answer lands in one queue, whatever lab it came from.")
+    page.wait_for_timeout(1900)
 
-    # Art.
-    page.goto(f"{BASE}/art", wait_until="load")
-    page.wait_for_timeout(1500)
-
-    # Music.
-    page.goto(f"{BASE}/music", wait_until="load")
-    page.wait_for_timeout(1500)
+    # Mastery: a score per skill, from the record on this device.
+    page.goto(f"{BASE}/mastery", wait_until="load")
+    page.wait_for_function("() => /What you can do/.test(document.body.innerText)", timeout=25000)
+    page.wait_for_timeout(1200)
+    caption("A practice score for every skill. Not a grade.")
+    page.wait_for_timeout(1700)
+    glide(300, 900)
+    page.wait_for_timeout(900)
 
     # The 20-minute block.
     page.goto(f"{BASE}/session", wait_until="load")
     page.wait_for_timeout(1600)
+    caption("Twenty minutes: warm up, mission, make, close.")
+    page.wait_for_timeout(2000)
 
-    # Progress.
-    page.goto(f"{BASE}/progress", wait_until="load")
-    page.wait_for_timeout(1500)
-    glide(460)
+    # A printable sheet: the same questions, on paper.
+    page.goto(f"{BASE}/worksheet", wait_until="load")
+    page.wait_for_timeout(1900)
+    caption("Screen to paper in one click. Answer key on page two.")
+    page.wait_for_timeout(2200)
+    glide(320, 900)
+    page.wait_for_timeout(700)
+
+    # The game room: a break that touches nothing.
+    page.goto(f"{BASE}/games", wait_until="load")
+    page.wait_for_timeout(1600)
+    caption("Chess, checkers and a solo pool table. No XP, no streak.")
+    page.wait_for_timeout(1800)
 
     # The parent corner, behind its PIN.
     page.goto(f"{BASE}/parent", wait_until="load")
     page.wait_for_timeout(700)
     page.fill("#parent-pin", "2026")
     page.get_by_role("button", name=re.compile(r"^Unlock$")).first.click()
-    page.wait_for_timeout(2000)
-    glide(360)
+    page.wait_for_timeout(1700)
+    caption("A parent report built from the child's own work.")
+    page.wait_for_timeout(1700)
+    glide(280, 900)
+    page.wait_for_timeout(600)
 
     # The certificate.
     page.goto(f"{BASE}/certificate", wait_until="load")
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(1800)
+    caption("And a certificate you can print and keep.")
+    page.wait_for_timeout(1900)
+
+    # End card.
+    page.evaluate(END_CARD)
+    page.wait_for_timeout(3000)
 
     video = page.video
     context.close()
