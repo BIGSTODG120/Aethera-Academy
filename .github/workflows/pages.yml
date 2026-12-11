@@ -200,10 +200,10 @@ jobs:
           APP_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           curl -fsS "${APP_URL}" -o live.html
-          grep -q 'property="og:image" content="https://bigstodg120.github.io/Aethera-Academy/og-card.png"' live.html
+          grep -q 'property="og:image" content="https://bigstodg120.github.io/Aethera-Academy/og-card-2.png"' live.html
           grep -q 'name="twitter:card" content="summary_large_image"' live.html
-          curl -fsS "${APP_URL}og-card.png" -o live-og-card.png
-          python -c "import struct,sys;h=open('live-og-card.png','rb').read(24);raise SystemExit(0 if h[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',h[16:24])==(1200,630) else 1)"
+          curl -fsS "${APP_URL}og-card-2.png" -o live-og-card-2.png
+          python -c "import struct,sys;h=open('live-og-card-2.png','rb').read(24);raise SystemExit(0 if h[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',h[16:24])==(1200,630) else 1)"
           echo "live link card: 1200x630 PNG with absolute og:image and twitter:card"
 
       # The install files are what a phone actually reads, so the published

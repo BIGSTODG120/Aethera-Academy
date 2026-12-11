@@ -13,7 +13,10 @@
     <!-- A shared link shows this card, not a bare URL. The picture is drawn by
          scripts/shoot-social.py at exactly 1200x630 and lives in public/, so a
          crawler that never runs the app still finds it. The address must be
-         absolute: a crawler does not know where a relative path ends up. -->
+         absolute: a crawler does not know where a relative path ends up. The
+         -2 name is deliberate: Facebook, LinkedIn and X cache a picture by its
+         address, so a redrawn card at the old address keeps showing the old
+         picture. A new drawing gets a new name. -->
     <link rel="canonical" href="https://bigstodg120.github.io/Aethera-Academy/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Aethera Academy" />
@@ -23,7 +26,7 @@
       content="22,455 questions, 14 labs and 36 things to build, grades K–12. Free, no ads, no accounts, no tracking. Works offline after one visit."
     />
     <meta property="og:url" content="https://bigstodg120.github.io/Aethera-Academy/" />
-    <meta property="og:image" content="https://bigstodg120.github.io/Aethera-Academy/og-card.png" />
+    <meta property="og:image" content="https://bigstodg120.github.io/Aethera-Academy/og-card-2.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -38,7 +41,7 @@
       name="twitter:description"
       content="22,455 questions, 14 labs and 36 things to build, grades K–12. Free, no ads, no accounts, no tracking. Works offline after one visit."
     />
-    <meta name="twitter:image" content="https://bigstodg120.github.io/Aethera-Academy/og-card.png" />
+    <meta name="twitter:image" content="https://bigstodg120.github.io/Aethera-Academy/og-card-2.png" />
     <meta
       name="twitter:image:alt"
       content="The school that never asks for your email: 22,455 questions, 14 labs, 36 things to build, 0 accounts, and a twenty-minute block in four parts."

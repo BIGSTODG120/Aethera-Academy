@@ -1349,3 +1349,20 @@ making something, one line for the record), plus the orange close and the
 
 Not done: no push, so the live site still serves the old card until the next
 deploy. Not checked: how a real crawler caches the picture.
+
+--------------------------------------------------------------------------
+THE NEW CARD GETS A NEW ADDRESS (this pass)
+--------------------------------------------------------------------------
+Facebook, LinkedIn and X keep a picture under its address. The redrawn card
+sat on the old address, so a shared link would have kept the old picture even
+after a deploy. The card now lives at a fresh address.
+
+- public/og-card.png became public/og-card-2.png (1200x630, 156,005 bytes,
+  stamped 22,455). Nothing was redrawn: the file is the same picture.
+- index.html: og:image and twitter:image point at .../og-card-2.png. The head
+  comment now says why a redrawn card takes a new name.
+- scripts/shoot-social.py writes the new name and says in its docstring that a
+  redraw must take a new name. scripts/check-social.py checks the new name.
+- .github/workflows/pages.yml: the live check greps the new og:image and
+  fetches og-card-2.png, still 200, still a 1200x630 PNG.
+- Build green, service worker precaches og-card-2.png, check:social passed.

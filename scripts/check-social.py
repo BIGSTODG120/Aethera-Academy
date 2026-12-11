@@ -34,7 +34,7 @@ DIST = os.path.join(ROOT, "dist", "client")
 HTML = os.path.join(DIST, "index.html")
 
 SITE = "https://bigstodg120.github.io/Aethera-Academy/"
-IMAGE = "og-card.png"
+IMAGE = "og-card-2.png"
 CARD = (1200, 630)
 MAX_BYTES = 5 * 1024 * 1024
 

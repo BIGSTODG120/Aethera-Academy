@@ -1,4 +1,4 @@
-"""Renders docs/social-card.html to public/og-card.png at 1200x630.
+"""Renders docs/social-card.html to public/og-card-2.png at 1200x630.
 
 This is the picture a shared link shows. The page carries tokens, not typed
 numbers, and `claims.py` fills them from the bank when the picture is drawn, so
@@ -10,6 +10,10 @@ can be caught instead of trusted (`scripts/check-social.py` does the catching).
 
 Then run `bun run build` so the picture lands in dist/client/ with the meta tags
 that point at it.
+
+When the card is redrawn, give the file a new name and point the tags at it.
+Facebook, LinkedIn and X cache a picture by its address, so a new drawing at
+the old address never reaches the people who see a shared link.
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ from claims import claims, fields, serve_page, stamp
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "docs/social-card.html"
-OUT = os.path.join(ROOT, "public", "og-card.png")
+OUT = os.path.join(ROOT, "public", "og-card-2.png")
 WIDTH, HEIGHT = 1200, 630
 
 # A shared-card picture has to stay small enough for every crawler to fetch it.
