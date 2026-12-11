@@ -1366,3 +1366,14 @@ after a deploy. The card now lives at a fresh address.
 - .github/workflows/pages.yml: the live check greps the new og:image and
   fetches og-card-2.png, still 200, still a 1200x630 PNG.
 - Build green, service worker precaches og-card-2.png, check:social passed.
+
+Pushed fcb4468. Local build and check:social were green, and the deploy run
+(48701821355, rerun) reported success: at 03:11 UTC its own live check read the
+new og:image and fetched a 1200x630 og-card-2.png from the public URL.
+
+Thirty minutes later the site and the repository stopped answering. The repo
+page, the REST API for the repo, the raw file and the Pages URL all return 404;
+eight check-host nodes on four continents show "Site not found"; the repo still
+appears in the account's repo list, and other repos on the account still serve.
+So the publish is correct and GitHub is not serving this repository. Not checked
+from here: whether the card is live for a visitor, because nothing is served.
