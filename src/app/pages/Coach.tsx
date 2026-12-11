@@ -20,7 +20,7 @@ import { Link, useSearchParams } from 'react-router'
 import { QUESTION_BAND, QUESTION_BANK } from '../academy/bank'
 import { distractorHint, firstSentence, hintLadder, JOKES, openingStep, tipsFor } from '../academy/coach-lines'
 import { gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
-import { buildQuest } from '../academy/quests'
+import { buildRotatingQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
 import { scoreBySubject, useAcademy } from '../academy/store'
 import { spokenOptions } from '../academy/voice'
@@ -98,7 +98,9 @@ export function Coach() {
   const startSubject = (requestedOpen ? requested : openLabs[0]?.id ?? 'math') as SubjectId
 
   const [subjectId, setSubjectId] = useState<SubjectId>(startSubject)
-  const [questions, setQuestions] = useState<Question[]>(() => buildQuest(startSubject, standard, 8, [], profile?.ageBand))
+  const [questions, setQuestions] = useState<Question[]>(() =>
+    buildRotatingQuest(startSubject, standard, profile?.ageBand, data.answers, 8),
+  )
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -253,7 +255,7 @@ export function Coach() {
 
   const newQuestion = useCallback(
     (nextSubject: SubjectId = subjectId, announce = true) => {
-      const deck = buildQuest(nextSubject, standard, 8, [], profile?.ageBand)
+      const deck = buildRotatingQuest(nextSubject, standard, profile?.ageBand, data.answers, 8)
       setSubjectId(nextSubject)
       setQuestions(deck)
       setIndex(0)

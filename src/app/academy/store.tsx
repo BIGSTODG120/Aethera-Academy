@@ -31,7 +31,10 @@ export interface Profile {
 }
 
 export interface AnswerLog {
+  /** Unique per answer, so two answers to one question are two log rows. */
   id: string
+  /** The bank question that was answered; rotation reads this, not the id. */
+  questionId?: string
   subject: SubjectId
   standard: string
   prompt: string
@@ -761,6 +764,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
         const quest = correct && wasQueued ? { ...rolled, cleared: rolled.cleared + 1 } : rolled
         const entry: AnswerLog = {
           id: `${question.id}-${Math.random().toString(36).slice(2, 6)}`,
+          questionId: question.id,
           subject: question.subject,
           standard: question.standardLabel,
           prompt: question.prompt,

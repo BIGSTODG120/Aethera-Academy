@@ -22,51 +22,11 @@ import sys
 
 from built_copy import serve_built_copy, DIST
 from playwright.sync_api import sync_playwright
+from routes import ROUTES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATTERNS = json.load(open(os.path.join(ROOT, "scripts", "british-spellings.json"), encoding="utf-8"))
 BAD = re.compile(r"\b(?:" + "|".join(PATTERNS) + r")\b", re.IGNORECASE)
-
-# Every route in src/app/App.tsx that renders without a click.
-ROUTES = [
-    "/",
-    "/welcome",
-    "/quest/math",
-    "/quest/science",
-    "/quest/reading",
-    "/quest/social",
-    "/quest/money",
-    "/quest/cyber",
-    "/quest/ai",
-    "/quest/health",
-    "/quest/engineering",
-    "/quest/trades",
-    "/quest/debate",
-    "/quest/construction",
-    "/quest/logistics",
-    "/review",
-    "/progress",
-    "/mastery",
-    "/challenge",
-    "/play",
-    "/services",
-    "/curriculum",
-    "/flashcards",
-    "/games",
-    "/games/chess",
-    "/builder",
-    "/coach",
-    "/rewards",
-    "/plan",
-    "/certificate",
-    "/worksheet",
-    "/trace",
-    "/art",
-    "/music",
-    "/projects",
-    "/session",
-    "/parent",
-]
 
 SEED = """(() => {
   if (localStorage.getItem('aethera-academy/v5')) return

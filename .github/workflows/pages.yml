@@ -136,6 +136,13 @@ jobs:
       - name: Check every page is US English
         run: python scripts/check-english.py
 
+      # A parent report showed the same questions twice in one band. This walks
+      # all 37 routes (no error, one heading, a name on every control, no
+      # sideways scroll at 1440 and 390 px) and then plays six full missions in
+      # the browser: 60 prompts, no repeat. A regression fails the deploy.
+      - name: Audit every page and six live turns
+        run: python scripts/audit-app.py
+
       # The verdict is announced through one channel, not two: the live region
       # with the narrator off, the device voice with it on.
       - name: Check the verdict is announced once

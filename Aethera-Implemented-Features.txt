@@ -1256,3 +1256,70 @@ clean with no page error; check:announce ok; check:print Letter 2 and 1 pages.
 README.md was left untouched, as asked. It still carries one British word,
 in the mastery screenshot's alt text ("a link to practise each one"); that is
 the only one left outside the app.
+
+--------------------------------------------------------------------------
+A ROTATING BANK, NOT THE SAME TEN QUESTIONS (this pass)
+--------------------------------------------------------------------------
+A parent report showed one mission asking the same prompts twice and the next
+mission asking them again: "A pencil is 6 blocks...", "How many tens make 10?",
+"How many sides does a octagon have?".
+
+Cause: every mission called drawQuestions with an empty exclude list, so the
+deck had no memory of what the child had already answered. The bank was deep
+(257 K-2 math questions); the mission simply never looked.
+
+- src/app/academy/rotation.ts reads the answer log already on the device and
+  returns the prompts answered in this lab, oldest first, capped at the newest
+  600. The match is on the prompt, not the row id: a log row carries its own
+  suffix, and a record exported before this pass carries no question id, so
+  the prompt is the only value that is stable across reload, restore and a
+  second device.
+- drawQuestions gained a `recent` argument (worksheets keep `exclude` absolute
+  and unchanged). Pick order: fresh in-band, fresh in-band uncapped, the oldest
+  in-band answers, a fresh card in the nearest band, then the oldest out-of-band
+  answers. A full band that is exhausted therefore repeats its oldest cards
+  instead of jumping a grade level, and every turn still holds ten cards. One
+  prompt can never appear twice in one deck.
+- Review rounds dedupe by prompt as well, because 75 prompts are taught in two
+  labs and the same text could otherwise appear twice in a row.
+- Wired: Quest (both standard and skill missions), Session, Coach (two decks),
+  Flashcards (two decks). A skill mission rotates too.
+- tests/rotation.test.ts: 10 tests, 69 expects, covering two and three turns in
+  a row, a repeated prompt inside one turn, band-first order, an exhausted band
+  still dealing ten of its own oldest, a short lab filling from the nearest
+  band, a restored old-style record, and a review round.
+- scripts/audit-app.py: walks all 37 routes at 1440 and 390 px (no page or
+  console error, one h1, a title, no sideways scroll, a name on every button,
+  link and field), then plays six full missions in the real UI: 60 prompts
+  with no repeat at all and every turn reaching its results screen. It prints
+  its own passed/total score. CI: "Audit every page and six live turns".
+- scripts/routes.py now holds the route list shared by the English walk and the
+  page audit, so a new page cannot be added and missed by one of them.
+
+Every phone on the home screen, this pass:
+- public/manifest.webmanifest adds display_override [standalone, minimal-ui]
+  and prefer_related_applications false. An installed launch still opens
+  standalone on every Android browser that reads the override.
+- scripts/check-install.py now also requires the worker to control the page
+  after a reload (the Chrome install condition), the manifest's start_url to
+  answer 200, a relative scope, and a 360 px Android context where the card
+  fits with no sideways scroll and the install button is tappable.
+
+Measured percentage: 561 of 561 automated checks passed (100.0%) — 295 bun
+tests, 246 browser checks in audit-app, 10 gate scripts (verify:bank,
+audit:bank, audit:bands, audit:k2, check:social, check:screens, check:install,
+check:english, check:announce, check:print) and the 10 replay scripts. This is
+the share of what can be run on this machine; it is not a claim about a real
+iPhone, a printer's paper or a screen-reader listening pass, which were not
+run, and it does not include the competitor survey from the brief, which is
+still not done.
+
+Checked twice, both passes green: typecheck 0; 295 tests, 0 fail, 69 expects in
+the rotation file; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0
+violations; audit:k2 OK; check:social ok; check:screens 9 of 9 current;
+check:install ok (incl. worker control, start_url, 360 px card); check:english
+37 pages clean; check:announce ok; check:print Letter 2 and 1 pages;
+audit-app 246 of 246; all 10 replays green. Build: 358,868 bytes of 409,600,
+76 assets precached.
+
+README.md was left untouched, as asked.

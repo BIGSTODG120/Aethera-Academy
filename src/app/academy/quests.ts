@@ -17,6 +17,7 @@ import {
   type Subject,
   type SubjectId,
 } from './curriculum'
+import { promptKey, seenPrompts, type SeenAnswer } from './rotation'
 import { skillKey } from './skills'
 
 function labelFor(subject: Subject, standard: StandardRef): string {
@@ -31,10 +32,29 @@ export function buildQuest(
   count = QUEST_LENGTH,
   exclude: string[] = [],
   band?: GradeBandId,
+  recent: string[] = [],
 ): Question[] {
   const subject = subjectById(subjectId) ?? SUBJECTS[0]
   const label = labelFor(subject, standard)
-  return drawQuestions(subjectId, count, Date.now(), exclude, band).map((question) => ({ ...question, standardLabel: label }))
+  return drawQuestions(subjectId, count, Date.now(), exclude, band, recent).map((question) => ({
+    ...question,
+    standardLabel: label,
+  }))
+}
+
+/**
+ * A mission that rotates: every card is one this learner has not answered yet,
+ * in their band first. Only when that band has no new question left do the
+ * oldest answers come back, so the same ten never arrive twice in a row.
+ */
+export function buildRotatingQuest(
+  subjectId: SubjectId,
+  standard: StandardRef,
+  band: GradeBandId | undefined,
+  answers: readonly SeenAnswer[],
+  count = QUEST_LENGTH,
+): Question[] {
+  return buildQuest(subjectId, standard, count, [], band, seenPrompts(answers, subjectId))
 }
 
 /**
@@ -48,6 +68,7 @@ export function buildFocusedQuest(
   family: string,
   count = QUEST_LENGTH,
   band?: GradeBandId,
+  recent: string[] = [],
 ): Question[] {
   const subject = subjectById(subjectId) ?? SUBJECTS[0]
   const label = labelFor(subject, standard)
@@ -55,15 +76,33 @@ export function buildFocusedQuest(
   const pool = QUESTION_BANK.filter(
     (question) => question.subject === subjectId && question.family && skillKey(question.family) === wanted,
   )
-  if (!pool.length) return buildQuest(subjectId, standard, count, [], band)
+  if (!pool.length) return buildQuest(subjectId, standard, count, [], band, recent)
+
+  // A skill mission rotates too: fresh cards first, then the oldest answers.
+  const age = new Map<string, number>()
+  recent.forEach((prompt, index) => {
+    const key = promptKey(prompt)
+    if (!age.has(key)) age.set(key, index)
+  })
+  const fresh = pool.filter((question) => !age.has(promptKey(question.prompt)))
+  const returning = pool
+    .filter((question) => age.has(promptKey(question.prompt)))
+    .sort(
+      (left, right) =>
+        (age.get(promptKey(left.prompt)) ?? 0) - (age.get(promptKey(right.prompt)) ?? 0),
+    )
 
   // Shuffle inside each group, never across them: the learner's band stays
   // first, and a short pool reaches only as far as the nearest band.
   const target = band ? bandIndex(band) : null
-  const inBand = target === null ? [] : pool.filter((question) => QUESTION_BAND[question.id] === band)
-  const rest = target === null ? pool : pool.filter((question) => !inBand.includes(question))
+  const inBand = target === null ? [] : fresh.filter((question) => QUESTION_BAND[question.id] === band)
+  const inBandIds = new Set(inBand.map((question) => question.id))
+  const rest = fresh.filter((question) => !inBandIds.has(question.id))
+  const backInBand =
+    target === null ? [] : returning.filter((question) => QUESTION_BAND[question.id] === band)
+  const backRest = returning.filter((question) => !backInBand.includes(question))
   const seed = `focus:${subjectId}:${wanted}:${Date.now()}`
-  const ordered = [...shuffleWith(inBand, `${seed}:band`)]
+  const ordered: BankQuestion[] = [...shuffleWith(inBand, `${seed}:band`)]
   const rows = new Map<number, BankQuestion[]>()
   for (const item of rest) {
     const distance = target === null ? 0 : Math.abs(bandIndex(QUESTION_BAND[item.id] ?? '3-5') - target)
@@ -72,6 +111,7 @@ export function buildFocusedQuest(
   for (const distance of [...rows.keys()].sort((a, b) => a - b)) {
     ordered.push(...shuffleWith(rows.get(distance) ?? [], `${seed}:${distance}`))
   }
+  ordered.push(...backInBand, ...backRest)
 
   // The mission is on this skill, so every card may share its shape: variety
   // comes from the numbers. Duplicate prompts are the only thing skipped.
@@ -79,13 +119,22 @@ export function buildFocusedQuest(
   const prompts = new Set<string>()
   for (const item of ordered) {
     if (deck.length >= count) break
-    const key = item.prompt.toLowerCase()
+    const key = item.prompt.toLowerCase().replace(/\s+/g, ' ').trim()
     if (prompts.has(key)) continue
     prompts.add(key)
     deck.push(item)
   }
   if (deck.length < count) {
-    deck.push(...drawQuestions(subjectId, count - deck.length, Date.now(), deck.map((item) => item.id), band))
+    deck.push(
+      ...drawQuestions(
+        subjectId,
+        count - deck.length,
+        Date.now(),
+        deck.map((item) => item.id),
+        band,
+        recent,
+      ).filter((item) => !deck.some((card) => card.id === item.id)),
+    )
   }
   return deck.map((question) => ({ ...question, standardLabel: label }))
 }
@@ -116,10 +165,17 @@ export function buildReviewQuest(
 
   const groups = new Map<SubjectId, Question[]>()
   const seen = new Set<string>()
+  // Two labs teach 75 of the same prompts, and both can hold a miss. The round
+  // shows the question once: the same card twice in one review is the fault a
+  // parent sees first.
+  const prompts = new Set<string>()
   for (const miss of newest) {
     const question = found.get(miss.id)
     if (!question || seen.has(question.id)) continue
     seen.add(question.id)
+    const key = question.prompt.toLowerCase().replace(/\s+/g, ' ').trim()
+    if (prompts.has(key)) continue
+    prompts.add(key)
     const lab = subjectById(question.subject) ?? SUBJECTS[0]
     const group = groups.get(question.subject) ?? []
     group.push({ ...question, standardLabel: labelFor(lab, standard) })

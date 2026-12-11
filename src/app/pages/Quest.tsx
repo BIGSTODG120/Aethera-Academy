@@ -11,7 +11,8 @@ import {
   subjectStartGrade,
   type Question,
 } from '../academy/curriculum'
-import { buildFocusedQuest, buildQuest } from '../academy/quests'
+import { buildFocusedQuest, buildRotatingQuest } from '../academy/quests'
+import { seenPrompts } from '../academy/rotation'
 import { skillLabel } from '../academy/skills'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
@@ -65,9 +66,13 @@ export function Quest() {
   const deal = useCallback(
     (count: number): Question[] => {
       if (!subject || !standard || !opens) return []
-      return focus ? buildFocusedQuest(subject.id, standard, focus, count, band) : buildQuest(subject.id, standard, count, [], band)
+      // The answer log is the rotation: a card this learner already answered
+      // waits until the band has nothing new, so two turns never share a ten.
+      return focus
+        ? buildFocusedQuest(subject.id, standard, focus, count, band, seenPrompts(data.answers, subject.id))
+        : buildRotatingQuest(subject.id, standard, band, data.answers, count)
     },
-    [band, focus, opens, standard, subject],
+    [band, data.answers, focus, opens, standard, subject],
   )
 
   // The bank is built the first time a deck is dealt — this lab's first

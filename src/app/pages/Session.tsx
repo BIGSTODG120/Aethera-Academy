@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 
 import { labQuestions, type BankQuestion } from '../academy/bank'
 import { subjectById, type Question, type SubjectId } from '../academy/curriculum'
-import { buildQuest } from '../academy/quests'
+import { buildRotatingQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
 import {
   SESSION_BLOCKS,
@@ -135,7 +135,7 @@ export function Session() {
       }
     }
     const count = id === 'warm' ? 5 : 10
-    const deck = buildQuest(subject, standard, count, [], band)
+    const deck = buildRotatingQuest(subject, standard, band, data.answers, count)
     setQuestions(deck)
     setQIndex(0)
     setPicked(null)

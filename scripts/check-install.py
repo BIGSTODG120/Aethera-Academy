@@ -61,6 +61,10 @@ for field in ("name", "short_name", "id", "start_url", "scope", "display", "them
         fail(f"manifest has no {field}")
 if manifest.get("display") != "standalone":
     fail(f"manifest display is {manifest.get('display')!r}, want 'standalone'")
+if "standalone" not in manifest.get("display_override", []):
+    fail("manifest display_override does not keep standalone")
+if manifest.get("prefer_related_applications") is not False:
+    fail("manifest does not set prefer_related_applications to false")
 if not isinstance(manifest.get("icons"), list) or not manifest["icons"]:
     fail("manifest has no icons")
 else:
@@ -191,18 +195,49 @@ with sync_playwright() as p:
     page.wait_for_function("() => window.__prompted === true", timeout=5000)
     seen.append("browser offer: the button opened the install prompt")
 
-    # Installable means registered: the worker keeps the shell for the offline
-    # first mission the card promises.
+    # Installable means registered and in control: Chrome only offers the
+    # install button when the worker answers the page's own requests.
     page.wait_for_function(
         "async () => Boolean(await navigator.serviceWorker.getRegistration())", timeout=20000
     )
+    page.reload(wait_until="load")
+    page.wait_for_function("() => Boolean(navigator.serviceWorker.controller)", timeout=20000)
     response = page.request.get(f"{base}/manifest.webmanifest")
     if response.status != 200:
         fail(f"manifest is served with status {response.status}")
     landed = json.loads(response.text())
     if landed.get("display") != "standalone":
         fail(f"served manifest display is {landed.get('display')!r}")
-    seen.append("service worker registered, manifest served")
+    start = landed.get("start_url", "")
+    scope = landed.get("scope", "")
+    shell = page.request.get(f"{base}/{start.lstrip('./')}")
+    if shell.status != 200:
+        fail(f"start_url {start!r} answers {shell.status}")
+    if scope and not scope.startswith("./"):
+        fail(f"scope {scope!r} is not relative to the manifest")
+    seen.append("service worker in control, manifest served, start_url opens the shell")
+
+    # A small Android phone: the same card must fit and the button must be
+    # tappable without a sideways scroll.
+    small = browser.new_context(viewport={"width": 360, "height": 640}, is_mobile=True, has_touch=True)
+    small.add_init_script(SEED)
+    page = small.new_page()
+    page.goto(f"{base}/", wait_until="load")
+    page.wait_for_function("() => /Welcome back/.test(document.body.innerText)", timeout=25000)
+    page.evaluate(
+        """() => {
+            const event = new Event('beforeinstallprompt')
+            event.prompt = () => Promise.resolve()
+            event.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'test' })
+            window.dispatchEvent(event)
+        }"""
+    )
+    page.get_by_role("button", name="Put it on the home screen").wait_for(timeout=5000)
+    wide = page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1")
+    if wide:
+        fail("a 360 px Android phone scrolls sideways with the install card on Home")
+    seen.append("360 px Android: card fits, install button is there")
+    small.close()
 
     desktop.close()
     browser.close()

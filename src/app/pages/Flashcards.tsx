@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import { labsForGrade, subjectById, type Question } from '../academy/curriculum'
-import { buildQuest } from '../academy/quests'
+import { buildRotatingQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
 import { spokenAnswer } from '../academy/voice'
@@ -25,7 +25,9 @@ export function Flashcards() {
   const labs = labsForGrade(profile?.ageBand ?? '3-5')
   const [subjectId, setSubjectId] = useState<string>(labs[0].id)
   const [round, setRound] = useState(0)
-  const [deck, setDeck] = useState<Question[]>(() => buildQuest(labs[0].id, standard, DECK, [], profile?.ageBand))
+  const [deck, setDeck] = useState<Question[]>(() =>
+    buildRotatingQuest(labs[0].id, standard, profile?.ageBand, data.answers, DECK),
+  )
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
   const [known, setKnown] = useState(0)
@@ -39,7 +41,13 @@ export function Flashcards() {
 
   const rebuild = useCallback(
     (nextSubject: string) => {
-      const deckQuestions = buildQuest(subjectById(nextSubject)?.id ?? labs[0].id, standard, DECK, [], profile?.ageBand)
+      const deckQuestions = buildRotatingQuest(
+        subjectById(nextSubject)?.id ?? labs[0].id,
+        standard,
+        profile?.ageBand,
+        data.answers,
+        DECK,
+      )
       setDeck(deckQuestions)
       setIndex(0)
       setFlipped(false)

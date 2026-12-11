@@ -41,6 +41,7 @@
     "shots:social": "python scripts/shoot-social.py",
     "check:social": "python scripts/check-social.py",
     "check:install": "python scripts/check-install.py",
+    "audit:app": "python scripts/audit-app.py",
     "check:english": "python scripts/check-english.py",
     "check:screens": "python scripts/check-screens.py",
     "check:announce": "python scripts/check-announce.py",

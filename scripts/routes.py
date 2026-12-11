@@ -1,0 +1,45 @@
+"""Every route the app renders without a click, shared by the audit scripts.
+
+Kept in one place so a new page cannot be added to the router and missed by the
+English walk or the page audit.
+"""
+
+ROUTES = [
+    "/",
+    "/welcome",
+    "/quest/math",
+    "/quest/science",
+    "/quest/reading",
+    "/quest/social",
+    "/quest/money",
+    "/quest/cyber",
+    "/quest/ai",
+    "/quest/health",
+    "/quest/engineering",
+    "/quest/trades",
+    "/quest/debate",
+    "/quest/construction",
+    "/quest/logistics",
+    "/review",
+    "/progress",
+    "/mastery",
+    "/challenge",
+    "/play",
+    "/services",
+    "/curriculum",
+    "/flashcards",
+    "/games",
+    "/games/chess",
+    "/builder",
+    "/coach",
+    "/rewards",
+    "/plan",
+    "/certificate",
+    "/worksheet",
+    "/trace",
+    "/art",
+    "/music",
+    "/projects",
+    "/session",
+    "/parent",
+]

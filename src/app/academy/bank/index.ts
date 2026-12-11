@@ -298,8 +298,15 @@ export const BANK_COUNTS = new Proxy({} as Record<SubjectId, number>, {
 export { BANK_SIZE } from './target'
 
 /**
- * Draw `count` questions for a subject, avoiding the recently seen ids.
- * Deterministic per seed so a quest is stable while it is open.
+ * Draw `count` questions for a subject.
+ *
+ * `exclude` is absolute: those ids are never dealt (the worksheet ledger uses
+ * it). `recent` is a preference: prompts this learner already answered wait
+ * until the band has nothing new, then the oldest come back first, so a second
+ * mission is fresh without ever leaving the child short of ten cards. Prompts,
+ * not ids, because an answer log row carries its own suffix and an older
+ * record may hold no question id. Deterministic per seed so a quest is stable
+ * while it is open.
  */
 /** Numeric science is never early elementary, however small the numbers. */
 const SCORE_DIGIT = /\d/
@@ -466,17 +473,51 @@ export function drawQuestions(
   seed = Date.now(),
   exclude: string[] = [],
   band?: QuestionBand,
+  recent: string[] = [],
 ): BankQuestion[] {
   const pool = labPool(subject)
   if (pool.length === 0) return []
   const blocked = new Set(exclude)
+  const keyOf = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').trim()
+  const answered = new Set(recent.map(keyOf))
+  // The list arrives oldest first, so its position is how long ago it was seen.
+  const age = new Map<string, number>()
+  recent.forEach((prompt, index) => {
+    const key = keyOf(prompt)
+    if (!age.has(key)) age.set(key, index)
+  })
+
   const ordered = ordering(subject, band)
+  const inBand =
+    band ? pool.filter((question) => bandMapFor(question.subject).get(question.id) === band) : ordered
+  const inBandIds = new Set(inBand.map((item) => item.id))
+  const usable = (item: BankQuestion) => !blocked.has(item.id)
+  const seenBefore = (item: BankQuestion) => answered.has(keyOf(item.prompt))
+  const freshBand = inBand.filter((item) => usable(item) && !seenBefore(item))
+  const freshElsewhere = ordered.filter(
+    (item) => usable(item) && !seenBefore(item) && !inBandIds.has(item.id),
+  )
+  // The band is empty of new cards: the answers seen longest ago return first.
+  const returning = ordered
+    .filter((item) => usable(item) && seenBefore(item))
+    .sort(
+      (left, right) =>
+        (age.get(keyOf(left.prompt)) ?? 0) - (age.get(keyOf(right.prompt)) ?? 0),
+    )
+  const returningBand = returning.filter((item) => inBandIds.has(item.id))
+  const returningElsewhere = returning.filter((item) => !inBandIds.has(item.id))
 
   const picked: BankQuestion[] = []
-  // One question per family: "3 + 5" and "3 + 7" should not both be in a set.
+  // Never two cards with the same words in one set: a repeated prompt is the
+  // thing a family notices first, and a PNG of it cannot be corrected later.
+  const prompts = new Set<string>()
+  // One question per family while there is room: "3 + 5" and "3 + 7" should
+  // not both be in a set.
   const stems = new Set<string>()
   const families = new Map<string, number>()
-  const stem = (prompt: string) => prompt.toLowerCase().replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 64)
+  const promptKey = (prompt: string) => prompt.toLowerCase().replace(/\s+/g, ' ').trim()
+  const stem = (prompt: string) =>
+    prompt.toLowerCase().replace(/\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 64)
   const shape = (prompt: string) => {
     const text = stem(prompt)
     const marks: [string, string][] = [
@@ -505,35 +546,33 @@ export function drawQuestions(
       .slice(0, 3)
       .join(' ')
   }
-  const take = (item: BankQuestion, force = false) => {
-    if (blocked.has(item.id) || picked.includes(item)) return
-    const key = stem(item.prompt)
-    if (!force && stems.has(key) && picked.length < count) return
+  const take = (item: BankQuestion, capped: boolean) => {
+    if (picked.length >= count || picked.includes(item)) return
+    const key = promptKey(item.prompt)
+    if (prompts.has(key)) return
+    const stemKey = stem(item.prompt)
+    if (capped && stems.has(stemKey) && picked.length < count) return
     const family = shape(item.prompt)
     const used = families.get(family) ?? 0
-    if (!force && used >= 2 && picked.length < count) return
-    stems.add(key)
+    if (capped && used >= 2 && picked.length < count) return
+    prompts.add(key)
+    stems.add(stemKey)
     families.set(family, used + 1)
     picked.push(item)
   }
 
-  // Exact band first, shuffled so one big family cannot take the whole set.
-  // Reading the lab's own map skips the id-to-subject map; a pool question
-  // that never made the bank has no band, exactly as the id lookup said.
-  const exact = band ? pool.filter((question) => bandMapFor(question.subject).get(question.id) === band) : ordered
-  const exactItems = shuffleWith(exact, `draw:${seed}:${subject}`)
-  for (const item of exactItems) {
-    if (picked.length >= count) break
-    take(item)
-  }
-  for (const item of exactItems) {
-    if (picked.length >= count) break
-    take(item, true)
-  }
-  // Only a genuinely short band spills into the nearest other band.
-  for (let step = 0; step < ordered.length && picked.length < count; step += 1) {
-    take(ordered[step], true)
-  }
+  // Reading the lab's own map skips the id-to-subject map; a pool question that
+  // never made the bank has no band, exactly as the id lookup said.
+  const shuffledBand = shuffleWith(freshBand, `draw:${seed}:${subject}`)
+  for (const item of shuffledBand) take(item, true)
+  for (const item of shuffledBand) take(item, false)
+  // Every card in the band has been answered: the oldest come back before a
+  // grade level above, because a wrong band is worse than a familiar card.
+  for (const item of returningBand) take(item, false)
+  // Only a genuinely short band spills into the nearest other band, and only
+  // for a card this learner has not answered yet.
+  for (const item of shuffleWith(freshElsewhere, `draw:${seed}:${subject}:wide`)) take(item, false)
+  for (const item of returningElsewhere) take(item, false)
   return picked
 }
 
