@@ -88,7 +88,7 @@ export function constructionExtras2(): Draft[] {
     out.push(
       numeric(
         `y-concrete:${i}`,
-        `A slab is ${length} m by ${width} m and ${depth} m deep. How many cubic metres of concrete does it need?`,
+        `A slab is ${length} m by ${width} m and ${depth} m deep. How many cubic meters of concrete does it need?`,
         answer,
         [1, -1, 2],
         `Volume = ${length} × ${width} × ${depth} = ${answer} m³.`,

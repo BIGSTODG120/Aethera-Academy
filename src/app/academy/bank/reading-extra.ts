@@ -309,7 +309,7 @@ const ADVANCED_WORDS: Word[] = [
   ['lucid', 'clear and easy to follow', 'intelligible', 'murky', 'The chapter gives a ___ explanation.'],
   ['negligible', 'too small to matter', 'insignificant', 'substantial', 'The price difference was ___.'],
   ['ostensible', 'stated but not necessarily true', 'supposed', 'actual', 'The ___ reason was safety.'],
-  ['pernicious', 'harmful in a gradual way', 'destructive', 'harmless', 'The rumour had a ___ effect on trust.'],
+  ['pernicious', 'harmful in a gradual way', 'destructive', 'harmless', 'The rumor had a ___ effect on trust.'],
   ['reticent', 'unwilling to speak freely', 'reserved', 'talkative', 'The witness was ___ at first.'],
   ['vindicate', 'to clear of blame', 'exonerate', 'accuse', 'The recording ___ the driver.'],
 ]

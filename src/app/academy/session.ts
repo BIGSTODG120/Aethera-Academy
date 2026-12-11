@@ -207,7 +207,7 @@ export function clearSession(learnerId?: string | null): void {
 
 /**
  * Where a resumed block should claim it started, given how much time was left
- * when it was paused. Kept here so the timer maths can be tested without a DOM.
+ * when it was paused. Kept here so the timer math can be tested without a DOM.
  */
 export function resumeStartedAt(now: number, blockSeconds: number, remainingMs: number): number {
   const left = Math.min(Math.max(0, remainingMs), Math.max(0, blockSeconds * 1000))

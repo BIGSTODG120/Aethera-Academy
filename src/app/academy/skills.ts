@@ -7,9 +7,14 @@
 /** Generator prefixes that mean "another pass at the same skill". */
 const VARIANT = /^(?:[xy]|adv|mid)-/
 
+// A family id is written into the answer log, so the two ids spelled the
+// British way keep working for a record exported before this pass. The labels
+// beside them are spelled the US way, which is all a family ever reads.
+const RENAMED: Record<string, string> = { litres: 'liters', labour: 'labor' }
+
 export function skillKey(family: string): string {
   const key = family.trim().toLowerCase()
-  return key.replace(VARIANT, '')
+  return (RENAMED[key] ?? key).replace(VARIANT, '')
 }
 
 /** Shared labels, keyed by the merged skill key. */
@@ -168,7 +173,7 @@ const LABELS: Record<string, string> = {
   fever: 'fever',
   group: 'food groups',
   growth: 'growth',
-  litres: 'hydration',
+  liters: 'hydration',
   nutrient: 'nutrients',
   organ: 'organs',
   pulse: 'pulse',
@@ -254,7 +259,7 @@ const LABELS: Record<string, string> = {
   estimate: 'estimating',
   fastener: 'fasteners',
   fraction: 'fractions on a tape',
-  labour: 'labour cost',
+  labor: 'labor cost',
   lumber: 'lumber counts',
   maintenance: 'maintenance',
   paint: 'paint coverage',

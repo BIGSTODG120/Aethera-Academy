@@ -18,7 +18,7 @@ import { cx } from '../lib/cx'
 
 /**
  * The cross-lab review round: ten cards dealt from the misses the learner left
- * in any lab, each still labelled with the lab it came from. Answering one
+ * in any lab, each still labeled with the lab it came from. Answering one
  * right clears it from the queue, so the queue is a list of what is left to
  * learn rather than a permanent record of mistakes.
  */

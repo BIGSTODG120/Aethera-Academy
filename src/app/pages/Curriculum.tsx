@@ -14,7 +14,7 @@ import {
 import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
 
-// A lab's accent is its own; the header uses the same colour the lab card on
+// A lab's accent is its own; the header uses the same color the lab card on
 // Home uses, so the map reads as the same fourteen labs.
 const TONE: Record<string, string> = {
   lime: 'bg-lime',

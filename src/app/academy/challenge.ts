@@ -75,7 +75,7 @@ export function challengeIds(day: string, band: GradeBandId): string[] {
   return picked.map((question) => question.id)
 }
 
-/** The five questions themselves, labelled with this learner's framework. */
+/** The five questions themselves, labeled with this learner's framework. */
 export function challengeDeck(day: string, band: GradeBandId, standard: StandardRef): Question[] {
   const byId = new Map(QUESTION_BANK.map((question) => [question.id, question]))
   return challengeIds(day, band).flatMap((id) => {

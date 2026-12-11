@@ -256,8 +256,8 @@ with sync_playwright() as p:
     mastery = page.inner_text("body")
     if "practice score on this device" not in mastery:
         problems.append("mastery does not say what the score is")
-    if page.get_by_role("link", name="Practise").count() == 0:
-        problems.append("mastery shows no Practise link")
+    if page.get_by_role("link", name="Practice").count() == 0:
+        problems.append("mastery shows no Practice link")
     # End on a whole skill row, never halfway through one. Measured in the page,
     # because a row that sits below the fold still has a real bottom edge.
     height = int(
@@ -271,7 +271,7 @@ with sync_playwright() as p:
         )
     )
     shoot(page, "mastery", full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
-    print(f"mastery: {page.get_by_role('link', name='Practise').count()} skills listed, {height} px")
+    print(f"mastery: {page.get_by_role('link', name='Practice').count()} skills listed, {height} px")
 
     # Every other screen in the gallery, from the same seeded build, so no
     # image keeps an old XP count or a bank size the app no longer prints.

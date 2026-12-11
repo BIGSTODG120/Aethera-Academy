@@ -267,7 +267,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     idea: 'Filtration traps particles by size, layer by layer; it does not make water safe to drink.',
     safety: 'The water is dirty, not poisonous: wash hands after, do not drink any of it, and cut the bottle with adult hands only. Ages 8+ with an adult cutting.',
     check: 'The filtered water is visibly clearer and the child can name which layer caught the most.',
-    evidence: 'Two labelled cups, before and after, plus a labelled drawing of the layers.',
+    evidence: 'Two labeled cups, before and after, plus a labeled drawing of the layers.',
   },
   {
     id: '35-pretend-shop',
@@ -324,7 +324,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     idea: 'A triangle cannot change shape without a side changing length, which is why bridges and roofs are full of them.',
     safety: 'Scissors for ages 7+ with an adult nearby; do not bend paper strips toward faces. Ages 8+.',
     check: 'The braced square resists the same push that flattened the unbraced one.',
-    evidence: 'Both frames side by side, plus a labelled sketch of the diagonal brace.',
+    evidence: 'Both frames side by side, plus a labeled sketch of the diagonal brace.',
   },
   {
     id: '35-pulse-check',
@@ -343,7 +343,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     idea: 'Your heart speeds up to deliver oxygen when muscles work, then settles back down when they stop.',
     safety: 'Stop at once if the child feels dizzy or short of breath; this is not a fitness test and never a competition. Ages 8+.',
     check: 'Three numbers are recorded and the middle one is the highest.',
-    evidence: 'A three-row table of pulse counts with the times labelled.',
+    evidence: 'A three-row table of pulse counts with the times labeled.',
   },
   {
     id: '35-secret-code',
@@ -421,7 +421,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     idea: 'Strength is not only material; it is geometry, and a ratio tells you how much the shape bought you.',
     safety: 'Cut cardboard with adult hands or a guarded cutter; no craft knives for children. Keep the load low so nothing falls from height. Ages 11+.',
     check: 'The truss holds at least twice the flat beam and the ratio is written down.',
-    evidence: 'A load table with both masses and the calculated ratio, plus a labelled sketch.',
+    evidence: 'A load table with both masses and the calculated ratio, plus a labeled sketch.',
   },
   {
     id: '68-delivery-route',
@@ -573,7 +573,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     idea: 'More water slows the glass, so pitch falls as the water rises — the same relationship a tuned instrument uses.',
     safety: 'Glass can chip or break: tap gently, use bottles without cracks, keep bare feet away from the floor area, adult handles any broken glass. Ages 11+.',
     check: 'Five distinct pitches in a rising ladder, with the water levels recorded.',
-    evidence: 'A labelled row of water levels matched to low-to-high pitch.',
+    evidence: 'A labeled row of water levels matched to low-to-high pitch.',
   },
 
   // ----------------------------------------------------------------- 9-12
@@ -585,7 +585,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     minutes: 60,
     materials: ['cardboard or balsa-like strips', 'tape', 'two supports', 'weights (coins, rice, books)', 'kitchen scale', 'ruler', 'notebook'],
     steps: [
-      'Design a truss on paper with a labelled span and height.',
+      'Design a truss on paper with a labeled span and height.',
       'Build it, then weigh the finished structure on the kitchen scale.',
       'Load until failure and record the failing mass.',
       'Calculate load-to-weight ratio.',
@@ -594,7 +594,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     idea: 'Efficiency is load carried per unit of material, which is why the ratio matters more than the absolute load.',
     safety: 'Use a guarded cutter or adult-cut strips; keep the load stack low and the floor clear; safety glasses if anything is under tension. Ages 14+.',
     check: 'Two builds with weights, failing loads and ratios, and one variable isolated between them.',
-    evidence: 'A data table plus a labelled design sketch for each build.',
+    evidence: 'A data table plus a labeled design sketch for each build.',
   },
   {
     id: '912-month-budget',
@@ -678,7 +678,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     band: '9-12',
     labs: ['trades', 'science', 'engineering'],
     minutes: 40,
-    materials: ['AA battery', 'small torch bulb', 'aluminium foil', 'tape', 'card', 'paper', 'pencil'],
+    materials: ['AA battery', 'small torch bulb', 'aluminum foil', 'tape', 'card', 'paper', 'pencil'],
     steps: [
       'Tape foil strips from each battery terminal, leaving a gap.',
       'Bridge the gap with a folded foil tab to complete the circuit.',
@@ -737,7 +737,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     minutes: 50,
     materials: ['tape measure or long ruler', 'paper', 'pencil', 'ruler', 'cardboard', 'scissors'],
     steps: [
-      'Measure the length and width of one room in centimetres.',
+      'Measure the length and width of one room in centimeters.',
       'Choose a scale, such as 1:50, and calculate the drawing size.',
       'Draw the plan with walls, door and one window to scale.',
       'Cut cardboard furniture to the same scale and arrange it.',
@@ -745,7 +745,7 @@ export const BUILD_PROJECTS: BuildProject[] = [
     ],
     idea: 'A scale drawing is a ratio applied to every length, which is how builders and designers work before touching material.',
     safety: 'Tape measures retract fast and can pinch; scissors for ages 12+. Ages 14+.',
-    check: 'A real dimension divided by the scale matches the drawing within a millimetre or two.',
+    check: 'A real dimension divided by the scale matches the drawing within a millimeter or two.',
     evidence: 'The scaled plan with the scale written on it and one verification calculation.',
   },
 ]

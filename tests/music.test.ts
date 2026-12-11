@@ -22,7 +22,7 @@ describe('background music', () => {
     expect(coerceMusic({ volume: Number.NaN }).volume).toBe(DEFAULT_MUSIC.volume)
   })
 
-  test('every track carries a file, a credit and a licence', () => {
+  test('every track carries a file, a credit and a license', () => {
     for (const track of MUSIC_TRACKS) {
       expect(track.file).toMatch(/^music\/.+\.mp3$/)
       expect(track.credit.length).toBeGreaterThan(3)

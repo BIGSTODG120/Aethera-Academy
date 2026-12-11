@@ -32,16 +32,16 @@ const MACHINE_EXAMPLES: [string, string][] = [
   ['a screwdriver handle', 'Wheel and axle'],
 ]
 
-const MATERIALS = ['Glass', 'Steel', 'Wood', 'Copper', 'Rubber', 'Ceramic', 'Aluminium', 'Nylon', 'Foam', 'Graphite']
+const MATERIALS = ['Glass', 'Steel', 'Wood', 'Copper', 'Rubber', 'Ceramic', 'Aluminum', 'Nylon', 'Foam', 'Graphite']
 
 const MATERIAL_USES: [string, string][] = [
   ['a window pane', 'Glass'],
   ['bridge cables', 'Steel'],
   ['a house frame', 'Wood'],
   ['electrical wire', 'Copper'],
-  ['a bicycle tyre', 'Rubber'],
+  ['a bicycle tire', 'Rubber'],
   ['a coffee mug', 'Ceramic'],
-  ['a drink can', 'Aluminium'],
+  ['a drink can', 'Aluminum'],
   ['a climbing rope', 'Nylon'],
   ['a cushion', 'Foam'],
   ['a pencil lead', 'Graphite'],
@@ -204,7 +204,7 @@ export function buildEngineering(): Draft[] {
     out.push(
       numeric(
         `cm-mm:${value}`,
-        `A bolt is ${value} cm long. How many millimetres is that?`,
+        `A bolt is ${value} cm long. How many millimeters is that?`,
         value * 10,
         [value, -value, 100, -100],
         `1 cm = 10 mm, so ${value} × 10 = ${value * 10} mm.`,
@@ -213,7 +213,7 @@ export function buildEngineering(): Draft[] {
     out.push(
       numeric(
         `m-cm:${value}`,
-        `A plank is ${value} m long. How many centimetres is that?`,
+        `A plank is ${value} m long. How many centimeters is that?`,
         value * 100,
         [value * 10, -value * 10, 10, -10],
         `1 m = 100 cm, so ${value} × 100 = ${value * 100} cm.`,
@@ -224,7 +224,7 @@ export function buildEngineering(): Draft[] {
     out.push(
       numeric(
         `km-m:${value}`,
-        `A trail is ${value} km long. How many metres is that?`,
+        `A trail is ${value} km long. How many meters is that?`,
         value * 1000,
         [value * 100, -value * 100, 100, -100],
         `1 km = 1000 m, so ${value} × 1000 = ${value * 1000} m.`,
@@ -235,7 +235,7 @@ export function buildEngineering(): Draft[] {
     out.push(
       numeric(
         `mm-cm:${value}`,
-        `A screw is ${value} mm long. How many centimetres is that?`,
+        `A screw is ${value} mm long. How many centimeters is that?`,
         value / 10,
         [value, -value, 10, -10],
         `10 mm = 1 cm, so ${value} ÷ 10 = ${value / 10} cm.`,
@@ -249,7 +249,7 @@ export function buildEngineering(): Draft[] {
       out.push(
         numeric(
           `scale:${scale}:${length}`,
-          `On a plan, 1 cm stands for ${scale} m. A wall measures ${length} cm on the plan. How long is the real wall in metres?`,
+          `On a plan, 1 cm stands for ${scale} m. A wall measures ${length} cm on the plan. How long is the real wall in meters?`,
           scale * length,
           [scale, length, -scale, 10],
           `${length} × ${scale} = ${scale * length} m.`,
@@ -264,7 +264,7 @@ export function buildEngineering(): Draft[] {
       out.push(
         numeric(
           `area:${width}:${depth}`,
-          `A robot needs a rectangular deck ${width} m by ${depth} m. What is its area in square metres?`,
+          `A robot needs a rectangular deck ${width} m by ${depth} m. What is its area in square meters?`,
           width * depth,
           [2 * (width + depth), width + depth, -width, 10],
           `Area = ${width} × ${depth} = ${width * depth} m².`,
@@ -279,7 +279,7 @@ export function buildEngineering(): Draft[] {
       out.push(
         numeric(
           `fence:${width}:${depth}`,
-          `A garden is ${width} m by ${depth} m. How many metres of fence go around the edge?`,
+          `A garden is ${width} m by ${depth} m. How many meters of fence go around the edge?`,
           2 * (width + depth),
           [width * depth, width + depth, 4, -4],
           `Perimeter = 2 × (${width} + ${depth}) = ${2 * (width + depth)} m.`,

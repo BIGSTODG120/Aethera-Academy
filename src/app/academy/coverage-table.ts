@@ -450,7 +450,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
         { key: "sugar", label: "sugar", count: 12 },
         { key: "fever", label: "fever", count: 5 },
         { key: "wash", label: "hygiene", count: 5 },
-        { key: "litres", label: "hydration", count: 4 },
+        { key: "liters", label: "hydration", count: 4 },
         { key: "aid", label: "first aid", count: 1 },
       ],
     },
@@ -726,7 +726,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
       count: 277,
       skills: [
         { key: "trim", label: "trim", count: 107 },
-        { key: "labour", label: "labour cost", count: 59 },
+        { key: "labor", label: "labor cost", count: 59 },
         { key: "clips", label: "cable clips", count: 38 },
         { key: "cut", label: "board cuts", count: 12 },
         { key: "material", label: "materials", count: 10 },

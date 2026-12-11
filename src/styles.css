@@ -84,7 +84,7 @@
     -webkit-text-stroke: 2px var(--color-ink);
   }
 
-  /* Paper texture: a faint dotted grid over the colour washes. */
+  /* Paper texture: a faint dotted grid over the color washes. */
   body::before {
     content: '';
     position: fixed;

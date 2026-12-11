@@ -507,7 +507,7 @@ export function buildAi(): Draft[] {
     ['What is a deepfake?', 'Fake audio or video made to look real'],
     ['What is machine learning?', 'Finding patterns in data without explicit rules'],
     ['What is a neural network?', 'A layered model loosely inspired by neurons'],
-    ['What is supervised learning?', 'Learning from labelled examples'],
+    ['What is supervised learning?', 'Learning from labeled examples'],
     ['What is unsupervised learning?', 'Finding structure in unlabelled data'],
     ['What is reinforcement learning?', 'Learning from rewards and penalties'],
     ['What is an algorithm?', 'A step-by-step procedure'],
@@ -741,10 +741,10 @@ export function buildAi(): Draft[] {
 
   // Which learning type?
   const LEARNING: [string, string][] = [
-    ['Sorting emails into spam and not-spam using 5,000 labelled examples', 'Supervised learning'],
+    ['Sorting emails into spam and not-spam using 5,000 labeled examples', 'Supervised learning'],
     ['Grouping customers by behavior with no labels', 'Unsupervised learning'],
     ['Teaching a robot to walk using rewards', 'Reinforcement learning'],
-    ['Predicting house prices from labelled sales', 'Supervised learning'],
+    ['Predicting house prices from labeled sales', 'Supervised learning'],
     ['Finding clusters in unlabelled sensor data', 'Unsupervised learning'],
     ['Training a game agent with points for winning', 'Reinforcement learning'],
   ]

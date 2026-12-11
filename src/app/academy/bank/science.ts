@@ -172,10 +172,10 @@ export function buildScience(): Draft[] {
 
   // Unit conversions.
   const conversions: [string, string, number, string][] = [
-    ['metres', 'centimetres', 100, 'cm'],
-    ['kilometres', 'metres', 1000, 'm'],
+    ['meters', 'centimeters', 100, 'cm'],
+    ['kilometers', 'meters', 1000, 'm'],
     ['kilograms', 'grams', 1000, 'g'],
-    ['litres', 'millilitres', 1000, 'mL'],
+    ['liters', 'milliliters', 1000, 'mL'],
     ['hours', 'minutes', 60, 'min'],
     ['minutes', 'seconds', 60, 's'],
   ]
@@ -398,7 +398,7 @@ export function buildScience(): Draft[] {
         { prompt: 'What is a mixture of two or more metals called?', answer: 'Alloy', category: 'matter' },
       ],
       {
-        matter: ['Solid, liquid, gas', 'Solid, plasma, gas', 'Liquid, gas, energy', 'Solid, liquid, vapour'],
+        matter: ['Solid, liquid, gas', 'Solid, plasma, gas', 'Liquid, gas, energy', 'Solid, liquid, vapor'],
         symbol: ['H₂O', 'O', 'CO₂', 'Au', 'Fe', 'Na', 'C', 'N', 'Ag', 'Cu'],
       },
       'chem',
@@ -433,8 +433,8 @@ export function buildScience(): Draft[] {
         { prompt: 'What cloud is thin, wispy and high in the sky?', answer: 'Cirrus', category: 'cloud' },
         { prompt: 'What cloud is flat and gray and covers the sky?', answer: 'Stratus', category: 'cloud' },
         { prompt: 'What cloud looks like a fluffy cotton ball?', answer: 'Cumulus', category: 'cloud' },
-        { prompt: 'What is the water cycle step where water vapour becomes droplets?', answer: 'Condensation', category: 'cycle' },
-        { prompt: 'What is the water cycle step where the sun heats water into vapour?', answer: 'Evaporation', category: 'cycle' },
+        { prompt: 'What is the water cycle step where water vapor becomes droplets?', answer: 'Condensation', category: 'cycle' },
+        { prompt: 'What is the water cycle step where the sun heats water into vapor?', answer: 'Evaporation', category: 'cycle' },
         { prompt: 'What is rain, snow or hail called?', answer: 'Precipitation', category: 'cycle' },
         { prompt: 'What instrument measures temperature?', answer: 'Thermometer', category: 'tool' },
         { prompt: 'What instrument measures wind speed?', answer: 'Anemometer', category: 'tool' },

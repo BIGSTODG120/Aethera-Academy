@@ -82,7 +82,7 @@ interface Row {
 
 /**
  * Every skill in the log with its practice score and next review day.
- * Ordered weakest first, then most practised, then by name, so the list is the
+ * Ordered weakest first, then most practiced, then by name, so the list is the
  * same on every render.
  */
 export function masteryFor(answers: readonly MasteryInput[], now = Date.now()): SkillMastery[] {
@@ -170,7 +170,7 @@ export function masteryLabel(value: number): string {
   const score = clampMastery(value)
   if (score >= 80) return 'strong on this device'
   if (score >= 50) return 'steady'
-  if (score >= 20) return 'practising'
+  if (score >= 20) return 'practicing'
   return 'just starting'
 }
 

@@ -157,8 +157,8 @@ describe('skill mastery from the local log', () => {
 
   test('the words stay honest', () => {
     expect(masteryLabel(0)).toBe('just starting')
-    expect(masteryLabel(19.6)).toBe('practising')
-    expect(masteryLabel(40)).toBe('practising')
+    expect(masteryLabel(19.6)).toBe('practicing')
+    expect(masteryLabel(40)).toBe('practicing')
     expect(masteryLabel(50)).toBe('steady')
     expect(masteryLabel(100)).toBe('strong on this device')
     expect(masteryLabel(Number.NaN)).toBe('just starting')

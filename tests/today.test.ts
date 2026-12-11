@@ -29,7 +29,7 @@ describe('today’s board is chosen from the record', () => {
     expect(plan(answers)).toEqual(plan(answers))
   })
 
-  test('the weakest practised lab gets the mission', () => {
+  test('the weakest practiced lab gets the mission', () => {
     const answers = [
       ...Array.from({ length: 10 }, (_, index) => answer('math', index < 5, 1)),
       ...Array.from({ length: 10 }, (_, index) => answer('reading', index < 9, 1)),

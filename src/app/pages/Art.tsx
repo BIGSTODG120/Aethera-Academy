@@ -708,7 +708,7 @@ export function Art() {
         </div>
         <p className="mt-1.5 text-[11px] font-semibold text-ink-faint">
           Printing draws the same outline as a vector on a full US Letter page at Actual Size (100%); nothing is scaled
-          down or softened, so the lines stay crisp and the white space stays open for colouring.
+          down or softened, so the lines stay crisp and the white space stays open for coloring.
         </p>
       </Patch>
 

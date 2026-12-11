@@ -12,7 +12,7 @@ import { getStandard } from '../src/app/academy/standards'
 const US = getStandard('US')
 const BANDS: QuestionBand[] = ['K-2', '3-5', '6-8', '9-12']
 const DECK = 20
-const normalise = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').replace(/[“”]/g, '"').trim()
+const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, ' ').replace(/[“”]/g, '"').trim()
 
 describe('flashcard decks', () => {
   for (const band of BANDS) {
@@ -23,10 +23,10 @@ describe('flashcard decks', () => {
           const deck = buildQuest(lab.id, US, DECK, [], band)
           if (deck.length !== DECK) failures.push(`${lab.id}: dealt ${deck.length} cards`)
           if (new Set(deck.map((card) => card.id)).size !== deck.length) failures.push(`${lab.id}: repeated id`)
-          if (new Set(deck.map((card) => normalise(card.prompt))).size !== deck.length) {
+          if (new Set(deck.map((card) => normalize(card.prompt))).size !== deck.length) {
             const seen = new Set<string>()
             for (const card of deck) {
-              const key = normalise(card.prompt)
+              const key = normalize(card.prompt)
               if (seen.has(key)) failures.push(`${lab.id}: repeated prompt — ${card.prompt}`)
               seen.add(key)
             }

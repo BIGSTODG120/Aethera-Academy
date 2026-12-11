@@ -346,33 +346,33 @@ export function tradesExtras(): Draft[] {
     }),
     ...series(180, 4402, (rng, i) => {
       const coverage = pick(rng, [6, 8, 10, 12, 14])
-      const litres = int(rng, 2, 14)
-      const area = coverage * litres
+      const liters = int(rng, 2, 14)
+      const area = coverage * liters
       return numeric(
         `x-paint:${i}`,
-        `One liter covers ${coverage} m². How many litres cover ${area} m²?`,
-        litres,
+        `One liter covers ${coverage} m². How many liters cover ${area} m²?`,
+        liters,
         [1, -1, 2],
-        `${area} ÷ ${coverage} = ${litres} litres.`,
+        `${area} ÷ ${coverage} = ${liters} liters.`,
       )
     }),
     ...series(150, 4403, (rng, i) => {
-      const metres = int(rng, 4, 30)
+      const meters = int(rng, 4, 30)
       const perMetre = int(rng, 2, 5)
       return numeric(
         `x-clips:${i}`,
-        `A ${metres} m cable run needs ${perMetre} clips per meter. How many clips?`,
-        metres * perMetre,
-        [metres, -metres, perMetre],
-        `${metres} × ${perMetre} = ${metres * perMetre} clips.`,
+        `A ${meters} m cable run needs ${perMetre} clips per meter. How many clips?`,
+        meters * perMetre,
+        [meters, -meters, perMetre],
+        `${meters} × ${perMetre} = ${meters * perMetre} clips.`,
       )
     }),
     ...series(160, 4404, (rng, i) => {
       const hours = int(rng, 2, 9)
       const rate = pick(rng, [25, 30, 35, 40, 45, 55, 60, 75])
       return numericUsd(
-        `x-labour:${i}`,
-        `A repair takes ${hours} hours at ${usd(rate)} an hour. What is the labour cost?`,
+        `x-labor:${i}`,
+        `A repair takes ${hours} hours at ${usd(rate)} an hour. What is the labor cost?`,
         hours * rate,
         [rate, -rate, hours],
         `${hours} × ${usd(rate)} = ${usd(hours * rate)}.`,
@@ -383,7 +383,7 @@ export function tradesExtras(): Draft[] {
       const depth = int(rng, 2, 12)
       return numeric(
         `x-trim:${i}`,
-        `A room is ${width} m by ${depth} m. How many metres of trim go around the walls?`,
+        `A room is ${width} m by ${depth} m. How many meters of trim go around the walls?`,
         2 * (width + depth),
         [width * depth, width + depth, 4],
         `Perimeter = 2 × (${width} + ${depth}) = ${2 * (width + depth)} m.`,
@@ -572,7 +572,7 @@ const CONSTRUCTION_FACTS: [string, string][] = [
   ['What is a hard limit of a ladder?', 'Its maximum safe load'],
   ['What does a cut list tell you?', 'Which pieces to cut and how long'],
   ['What is a subfloor?', 'The surface laid over the joists'],
-  ['What does a vapour barrier stop?', 'Moisture moving through a wall'],
+  ['What does a vapor barrier stop?', 'Moisture moving through a wall'],
 ]
 
 const LOGISTICS_FACTS: [string, string][] = [
@@ -624,7 +624,7 @@ export function constructionExtras(): Draft[] {
       const answer = Math.round(length * width * depth * 100) / 100
       return numeric(
         `x-concrete:${i}`,
-        `A slab is ${length} m long, ${width} m wide and ${depth} m deep. How many cubic metres of concrete does it need?`,
+        `A slab is ${length} m long, ${width} m wide and ${depth} m deep. How many cubic meters of concrete does it need?`,
         answer,
         [1, -1, 2],
         `Volume = ${length} × ${width} × ${depth} = ${answer} m³.`,
@@ -677,14 +677,14 @@ export function constructionExtras(): Draft[] {
       )
     }),
     ...series(120, 8806, (rng, i) => {
-      const metres = int(rng, 2, 15) * 10
+      const meters = int(rng, 2, 15) * 10
       const perBar = pick(rng, [3, 4, 5, 6])
       return numeric(
         `x-rebar:${i}`,
-        `A run is ${metres} m long. Each rebar is ${perBar} m. How many bars are needed?`,
-        Math.ceil(metres / perBar),
+        `A run is ${meters} m long. Each rebar is ${perBar} m. How many bars are needed?`,
+        Math.ceil(meters / perBar),
         [1, -1, 2],
-        `${metres} ÷ ${perBar} = ${Math.ceil(metres / perBar)} bars.`,
+        `${meters} ÷ ${perBar} = ${Math.ceil(meters / perBar)} bars.`,
       )
     }),
     ...facts,
@@ -748,10 +748,10 @@ export function logisticsExtras(): Draft[] {
       const mpg = pick(rng, [10, 12, 15, 18, 20])
       return numeric(
         `x-fuel:${i}`,
-        `A van travels ${distance} km on ${mpg} km per liter. How many litres does it use?`,
+        `A van travels ${distance} km on ${mpg} km per liter. How many liters does it use?`,
         Math.round((distance / mpg) * 10) / 10,
         [mpg, -mpg, 5],
-        `${distance} ÷ ${mpg} = ${Math.round((distance / mpg) * 10) / 10} litres.`,
+        `${distance} ÷ ${mpg} = ${Math.round((distance / mpg) * 10) / 10} liters.`,
       )
     }),
     ...series(120, 9906, (rng, i) => {

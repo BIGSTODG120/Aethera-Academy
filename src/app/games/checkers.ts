@@ -162,7 +162,7 @@ export function pieceCount(state: CheckersState, color: CheckersColor): number {
 const MAN = 100
 const KING = 178
 
-/** Score from the side to move's point of view: material, advancement, centre. */
+/** Score from the side to move's point of view: material, advancement, center. */
 function evaluate(state: CheckersState): number {
   let score = 0
   for (let index = 0; index < state.board.length; index += 1) {
@@ -171,8 +171,8 @@ function evaluate(state: CheckersState): number {
     const row = rowOf(index)
     const col = colOf(index)
     const advance = piece.color === 'r' ? 7 - row : row
-    const centre = 3.5 - Math.abs(3.5 - col)
-    const value = piece.king ? KING : MAN + advance * 3 + centre
+    const center = 3.5 - Math.abs(3.5 - col)
+    const value = piece.king ? KING : MAN + advance * 3 + center
     score += piece.color === state.turn ? value : -value
   }
   return score

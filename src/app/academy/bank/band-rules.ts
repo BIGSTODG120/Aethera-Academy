@@ -34,7 +34,7 @@ const TIER2_DEFINITION = /what does\s*[“"']\w+[“"']?\s*mean/i
 
 const ARITHMETIC = /\d\s*[+\-−×x*÷/]\s*\d/
 const MEASUREMENT =
-  /\b(km|km\/h|m\/s|mph|kg|mg|ml|liters?|litres?|celsius|fahrenheit|°c|newtons?|joules?|watts?|volts?|amps?|ohms?)\b/i
+  /\b(km|km\/h|m\/s|mph|kg|mg|ml|liters?|liters?|celsius|fahrenheit|°c|newtons?|joules?|watts?|volts?|amps?|ohms?)\b/i
 
 const MULTIPLY_DIVIDE = /[×*÷]|\bx\b/i
 const POWERS = /[²³^]|squared|cubed|square root/i

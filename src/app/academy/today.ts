@@ -81,7 +81,7 @@ interface LabStat {
 }
 
 /**
- * Choose the day's tasks. The weakest practised lab gets the mission; the lab
+ * Choose the day's tasks. The weakest practiced lab gets the mission; the lab
  * left alone longest (never opened, or not opened for a week) gets the single
  * question. A lab that is already the mission target is never both.
  *
@@ -110,10 +110,10 @@ export function planToday(input: {
   const accuracy = (stat: LabStat) => stat.correct / Math.max(1, stat.attempts)
   const order = (a: SubjectId, b: SubjectId) => labs.indexOf(a) - labs.indexOf(b)
 
-  // Weakest lab with enough evidence; then the least practised; then the first
+  // Weakest lab with enough evidence; then the least practiced; then the first
   // lab the band opens, so a new learner always has a mission.
-  const practised = labs.filter((id) => (stats.get(id) as LabStat).attempts >= MIN_EVIDENCE)
-  practised.sort((a, b) => {
+  const practiced = labs.filter((id) => (stats.get(id) as LabStat).attempts >= MIN_EVIDENCE)
+  practiced.sort((a, b) => {
     const left = stats.get(a) as LabStat
     const right = stats.get(b) as LabStat
     return accuracy(left) - accuracy(right) || right.attempts - left.attempts || order(a, b)
@@ -123,7 +123,7 @@ export function planToday(input: {
     const right = stats.get(b) as LabStat
     return left.attempts - right.attempts || order(a, b)
   })
-  const focus = practised[0] ?? leastUsed[0] ?? null
+  const focus = practiced[0] ?? leastUsed[0] ?? null
 
   const staleCutoff = input.dayStart - WEEK
   const stale = labs

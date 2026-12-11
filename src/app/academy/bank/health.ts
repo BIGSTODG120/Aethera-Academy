@@ -515,7 +515,7 @@ export function buildHealth(): Draft[] {
     out.push(
       numeric(
         `water:${glasses}`,
-        `A glass holds 250 mL of water. How many millilitres are in ${glasses} glasses?`,
+        `A glass holds 250 mL of water. How many milliliters are in ${glasses} glasses?`,
         glasses * 250,
         [250, -250, 500, -100],
         `${glasses} × 250 = ${glasses * 250} mL.`,
@@ -539,8 +539,8 @@ export function buildHealth(): Draft[] {
   for (const bottles of [2, 4, 6, 8]) {
     out.push(
       numeric(
-        `litres:${bottles}`,
-        `Each bottle holds 500 mL. How many litres are in ${bottles} bottles?`,
+        `liters:${bottles}`,
+        `Each bottle holds 500 mL. How many liters are in ${bottles} bottles?`,
         (bottles * 500) / 1000,
         [1, -1, 2, 4],
         `${bottles} × 500 = ${bottles * 500} mL = ${(bottles * 500) / 1000} L.`,

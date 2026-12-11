@@ -7,7 +7,7 @@ second try after the fifth answer.
 
 This checks both against the built copy or the live one:
 
-1. /mastery lists the seeded skills, says which are due, and its Practise link
+1. /mastery lists the seeded skills, says which are due, and its Practice link
    opens a mission that deals question 1.
 2. /challenge deals five questions, records a score, shows a chart with the
    second learner on the device, and a reload shows the finished round with no
@@ -99,7 +99,7 @@ with sync_playwright() as p:
         else None,
     )
 
-    # 1: mastery reads the log and its Practise link deals a mission.
+    # 1: mastery reads the log and its Practice link deals a mission.
     page.goto(f"{BASE}/mastery", wait_until="load")
     page.wait_for_function("() => /What you can do/.test(document.body.innerText)", timeout=20000)
     body = page.inner_text("body")
@@ -112,16 +112,16 @@ with sync_playwright() as p:
         problems.append("mastery does not say the score is a practice score on this device")
     print(f"mastery: {page.locator('li').count()} rows, due text present")
 
-    practise = page.get_by_role("link", name="Practise").first
-    if practise.count() == 0:
-        problems.append("mastery has no Practise link")
+    practice = page.get_by_role("link", name="Practice").first
+    if practice.count() == 0:
+        problems.append("mastery has no Practice link")
     else:
-        practise.click()
+        practice.click()
         try:
             page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
-            print(f"practise link: opens {page.url.split('/Aethera-Academy')[-1]}")
+            print(f"practice link: opens {page.url.split('/Aethera-Academy')[-1]}")
         except Exception as exc:  # noqa: BLE001
-            problems.append(f"the Practise link did not open a mission: {str(exc).splitlines()[0][:160]}")
+            problems.append(f"the Practice link did not open a mission: {str(exc).splitlines()[0][:160]}")
 
     # 2: the household challenge deals five and finishes once.
     page.goto(f"{BASE}/challenge", wait_until="load")

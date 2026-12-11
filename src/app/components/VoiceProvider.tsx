@@ -56,7 +56,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const [charIndex, setCharIndex] = useState(0)
 
-  // Every speak call gets a run number; a cancelled run's events are ignored.
+  // Every speak call gets a run number; a canceled run's events are ignored.
   const runRef = useRef(0)
   const endRef = useRef<(() => void) | null>(null)
 

@@ -138,16 +138,6 @@ describe('every age band, every lab', () => {
     expect(failures.length).toBe(0)
   })
 
-  test('no US spelling slips in a prompt or explanation', () => {
-    // Misspelled words that exist only as answer options (the spelling lab) are
-    // not scanned: they are the exercise, not an error.
-    const BAD =
-      /practise|colour|behaviour|organis(?:e|ed|ing|ation)|realis(?:e|ed|ing)|centre|programme|defence|licence|towards|whilst|learnt|spelt|favourite|\bgrey\b|recieve|seperate|definately|occured|\bteh\b|\bwich\b|thier|accomodate|neccessary|enviroment|begining|calender|concious|embarass|existance|familar|foriegn|goverment|harrass|independant|maintainance|noticable|occassion|persistant|publically|recomend|refered|succesful|tommorow|untill|wierd|\ba (?:email|apple|hour|idea|answer|example|orange|elephant|umbrella)\b|\ban (?:user|university|european)\b/i
-    const hits = QUESTION_BANK.filter((question) => BAD.test(question.prompt) || BAD.test(question.explanation))
-    expect(hits.slice(0, 8).map((question) => `${question.subject}: ${question.prompt}`)).toEqual([])
-    expect(hits.length).toBe(0)
-  })
-
   test('math answers are arithmetically true', () => {
     for (const question of QUESTION_BANK) {
       if (question.subject !== 'math') continue

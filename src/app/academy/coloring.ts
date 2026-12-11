@@ -2,7 +2,7 @@
 // no fills, so the paint-bucket tool treats every line as a boundary and a
 // child's color stays inside the drawing.
 //
-// Every shape here is closed where it holds colour, every circle is two arcs
+// Every shape here is closed where it holds color, every circle is two arcs
 // with distinct endpoints, and no path is repeated. Outlines are thick enough
 // to fill against and print as vectors at any paper size.
 

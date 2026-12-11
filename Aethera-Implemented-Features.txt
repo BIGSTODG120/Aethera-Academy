@@ -1219,3 +1219,40 @@ expects; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0 violations;
 audit:k2 OK; check:social ok; check:screens 9 of 9 current; check:install ok;
 check:announce ok; check:print Letter 2 and 1 pages; build 358,877 of 409,600
 bytes, 76 assets precached.
+
+--------------------------------------------------------------------------
+ONE ENGLISH, US SPELLING, EVERYWHERE (this pass)
+--------------------------------------------------------------------------
+The app mixed US and British spelling: the mastery button said "Practise",
+a score read "practising", and prompts asked for metres, litres, labour,
+aluminium, tyres, vapour, neighbours and rumours.
+
+- 148 word fixes across 38 source and test files, in prompts, options,
+  explanations, project evidence and materials, word clues, skill labels,
+  game terms, comments and identifiers. Examples: metres -> meters,
+  litres -> liters, labour -> labor, aluminium -> aluminum, tyre -> tire,
+  vapour -> vapor, neighbour -> neighbor, labelled -> labeled.
+- The two bank family ids renamed with the words (liters, labor) keep their
+  old spelling as an alias in skills.ts, so a record exported before this
+  pass still finds its skill name.
+- The Music page now says "3/4 and 4/4 time signatures" instead of "bar math".
+- scripts/british-spellings.json is one list of 149 British spellings and
+  known typos. tests/english.test.ts reads it and checks every question
+  (prompt, answer, explanation), all 36 projects, the word builder, the 14
+  labs and every reward. scripts/check-english.py reads the same list and
+  walks 37 routes in a browser, plus aria labels, alt text, titles, the built
+  shell and the manifest. CI: "Check every page is US English".
+- The old spelling check inside tests/quests.test.ts was folded into the new
+  test so one list covers the bank and the pages.
+
+Refreshed from the new build: 28 gallery shots (9 restamped with 22,455),
+the 3 section close-ups and the walkthrough recording.
+
+Checked twice, both passes green: typecheck 0; 285 tests, 0 fail; verify:bank
+BANK OK; audit:bank AUDIT OK; audit:bands 0 violations; audit:k2 OK;
+check:social ok; check:screens 9 of 9; check:install ok; check:english 37 pages
+clean with no page error; check:announce ok; check:print Letter 2 and 1 pages.
+
+README.md was left untouched, as asked. It still carries one British word,
+in the mastery screenshot's alt text ("a link to practise each one"); that is
+the only one left outside the app.

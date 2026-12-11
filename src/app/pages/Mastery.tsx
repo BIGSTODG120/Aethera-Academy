@@ -76,7 +76,7 @@ export function Mastery() {
           right={
             due.length ? (
               <Link to={due[0].href} className={buttonClass('lime', 'sm')}>
-                Practise {due[0].label}
+                Practice {due[0].label}
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-ink-faint">
@@ -135,7 +135,7 @@ export function Mastery() {
                         'inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.06em] underline decoration-2 underline-offset-2',
                       )}
                     >
-                      Practise
+                      Practice
                       <ArrowRight className="size-3" strokeWidth={3} />
                     </Link>
                   </span>

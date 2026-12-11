@@ -110,7 +110,7 @@ const WHITESPACE = /\s+/g
 // Only written copy needs collapsing: a run of whitespace, leading or trailing
 // whitespace, or a non-space whitespace character.
 const NEEDS_TIDY = /\s{2}|^\s|\s$|[^\S ]/
-function normalise(text: string): string {
+function normalize(text: string): string {
   const lower = text.toLowerCase()
   if (!NEEDS_TIDY.test(lower)) return lower
   return lower.replace(WHITESPACE, ' ').trim()
@@ -142,7 +142,7 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
   for (const item of drafts) {
     if (out.length >= cap) break
     if (unplaceable(item, subject)) continue
-    const key = normalise(item.prompt)
+    const key = normalize(item.prompt)
     if (seen.has(key)) continue
     if (!item.answer || item.distractors.length < 3) continue
     seen.add(key)
@@ -152,7 +152,7 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
     let unique = true
     const distinct: string[] = []
     for (const option of options) {
-      const choice = normalise(option)
+      const choice = normalize(option)
       if (distinct.includes(choice)) {
         unique = false
         break
@@ -226,7 +226,7 @@ function assemble(total: number): BankQuestion[] {
       while (cursor < pool.length) {
         const candidate = pool[cursor]
         cursor += 1
-        const key = promptKeys.get(candidate) ?? normalise(candidate.prompt)
+        const key = promptKeys.get(candidate) ?? normalize(candidate.prompt)
         if (seen.has(key)) continue
         seen.add(key)
         out.push(candidate)
@@ -365,7 +365,7 @@ const bandMaps = new Map<SubjectId, Map<string, QuestionBand>>()
 /**
  * Band labels for one lab, ranked and lifted exactly as they always were — but
  * computed when that lab is first opened, not for all fourteen labs at once.
- * A closed lab keeps its questions; none of them may be labelled K-2, because a
+ * A closed lab keeps its questions; none of them may be labeled K-2, because a
  * deep link must never surface grade-6 work to a five-year-old.
  */
 function bandMapFor(subject: SubjectId): Map<string, QuestionBand> {

@@ -130,6 +130,12 @@ jobs:
       - name: Check the home-screen install
         run: python scripts/check-install.py
 
+      # Every word a family reads is US English. The bank and the written
+      # content are walked by tests/english.test.ts; this reads every page,
+      # label, alt text and the shell in a browser, from the same word list.
+      - name: Check every page is US English
+        run: python scripts/check-english.py
+
       # The verdict is announced through one channel, not two: the live region
       # with the narrator off, the device voice with it on.
       - name: Check the verdict is announced once

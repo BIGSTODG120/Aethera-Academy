@@ -76,12 +76,12 @@ const MAINTENANCE: [string, string][] = [
 ]
 
 const ESTIMATES: [string, string][] = [
-  ['Which length is closest to a doorway?', '2 metres'],
+  ['Which length is closest to a doorway?', '2 meters'],
   ['Which weight is closest to a bag of cement?', '25 kilograms'],
-  ['Which length is closest to a sheet of plywood?', '2.4 metres'],
+  ['Which length is closest to a sheet of plywood?', '2.4 meters'],
   ['Which temperature is right for indoor comfort?', '21 °C'],
-  ['Which volume is closest to a bucket of paint?', '4 litres'],
-  ['Which length is closest to a pencil?', '18 centimetres'],
+  ['Which volume is closest to a bucket of paint?', '4 liters'],
+  ['Which length is closest to a pencil?', '18 centimeters'],
 ]
 
 const FRACTIONS: [string, string][] = [
@@ -127,25 +127,25 @@ export function buildTrades(): Draft[] {
       out.push(
         numeric(
           `paint:${area}:${coverage}`,
-          `One liter of paint covers ${coverage} m². How many litres cover ${area} m²?`,
+          `One liter of paint covers ${coverage} m². How many liters cover ${area} m²?`,
           area / coverage,
           [1, -1, 2, coverage],
-          `${area} ÷ ${coverage} = ${area / coverage} litres.`,
+          `${area} ÷ ${coverage} = ${area / coverage} liters.`,
         ),
       )
     }
   }
 
   // Clips along a run of cable.
-  for (const metres of [6, 8, 10, 12, 15, 18, 20]) {
+  for (const meters of [6, 8, 10, 12, 15, 18, 20]) {
     for (const perMetre of [2, 3, 4]) {
       out.push(
         numeric(
-          `clips:${metres}:${perMetre}`,
-          `A cable run is ${metres} m long and needs ${perMetre} clips per meter. How many clips?`,
-          metres * perMetre,
-          [metres, -metres, perMetre, 5],
-          `${metres} × ${perMetre} = ${metres * perMetre} clips.`,
+          `clips:${meters}:${perMetre}`,
+          `A cable run is ${meters} m long and needs ${perMetre} clips per meter. How many clips?`,
+          meters * perMetre,
+          [meters, -meters, perMetre, 5],
+          `${meters} × ${perMetre} = ${meters * perMetre} clips.`,
         ),
       )
     }
@@ -156,7 +156,7 @@ export function buildTrades(): Draft[] {
     out.push(
       numeric(
         `pipe:${cm}`,
-        `A pipe is ${cm} cm long. How many metres is that?`,
+        `A pipe is ${cm} cm long. How many meters is that?`,
         cm / 100,
         [1, -1, 10, -0.5],
         `${cm} ÷ 100 = ${cm / 100} m.`,
@@ -193,13 +193,13 @@ export function buildTrades(): Draft[] {
     }
   }
 
-  // Labour cost.
+  // Labor cost.
   for (const hours of [2, 3, 4, 5, 6, 8]) {
     for (const rate of [25, 35, 45, 60]) {
       out.push(
         numericUsd(
-          `labour:${hours}:${rate}`,
-          `A repair takes ${hours} hours at ${usd(rate)} an hour. What is the labour cost?`,
+          `labor:${hours}:${rate}`,
+          `A repair takes ${hours} hours at ${usd(rate)} an hour. What is the labor cost?`,
           hours * rate,
           [rate, -rate, hours, 25],
           `${hours} × ${usd(rate)} = ${usd(hours * rate)}.`,
@@ -214,7 +214,7 @@ export function buildTrades(): Draft[] {
       out.push(
         numeric(
           `trim:${width}:${depth}`,
-          `A room is ${width} m by ${depth} m. How many metres of baseboard trim go around the walls?`,
+          `A room is ${width} m by ${depth} m. How many meters of baseboard trim go around the walls?`,
           2 * (width + depth),
           [width * depth, width + depth, 4, -4],
           `Perimeter = 2 × (${width} + ${depth}) = ${2 * (width + depth)} m.`,

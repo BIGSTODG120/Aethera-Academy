@@ -61,9 +61,9 @@ export function clearCanvas(canvas: HTMLCanvasElement, color = '#ffffff') {
 }
 
 /**
- * Scanline flood fill with a colour tolerance, so anti-aliased outlines stop a
+ * Scanline flood fill with a color tolerance, so anti-aliased outlines stop a
  * fill instead of leaking through a one-pixel gap. Returns false when the seed
- * is already the target colour (nothing to do).
+ * is already the target color (nothing to do).
  */
 export function floodFill(
   ctx: CanvasRenderingContext2D,
@@ -87,7 +87,7 @@ export function floodFill(
   const start = index(x, y)
   const target = { r: data[start], g: data[start + 1], b: data[start + 2], a: data[start + 3] }
 
-  // Already the fill colour: no work, and no pointless undo entry.
+  // Already the fill color: no work, and no pointless undo entry.
   if (
     Math.abs(target.r - fill.r) <= 2 &&
     Math.abs(target.g - fill.g) <= 2 &&

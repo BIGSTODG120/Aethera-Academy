@@ -991,7 +991,7 @@ export function Music() {
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {[
             ['K–2', 'Count the beats in a whole note, name the instrument family, hear loud and soft.'],
-            ['3–5', 'Rests, dotted notes, 3/4 and 4/4 bar maths, tempo words.'],
+            ['3–5', 'Rests, dotted notes, 3/4 and 4/4 time signatures, tempo words.'],
             ['6–8 and 9–12', 'Intervals, key signatures, chords, cadences and harmony.'],
           ].map(([label, body]) => (
             <div key={label} className="rounded-[14px] border-[2.5px] border-ink bg-paper p-3.5">

@@ -51,7 +51,7 @@ const VOCAB: [string, string][] = [
   ['What does "concede" mean?', 'To admit a point is true'],
   ['What does "persuade" mean?', 'To move someone toward your view'],
   ['What does "credible" mean?', 'Believable and trustworthy'],
-  ['What does "bias" mean?', 'A slant that favours one side'],
+  ['What does "bias" mean?', 'A slant that favors one side'],
   ['What does "consensus" mean?', 'General agreement in a group'],
   ['What does "rhetoric" mean?', 'The art of speaking or writing persuasively'],
   ['What does "concise" mean?', 'Short and clear'],
@@ -59,7 +59,7 @@ const VOCAB: [string, string][] = [
   ['What does "anecdote" mean?', 'A short personal story'],
 ]
 
-const VOCAB_POOL = ['The statement you want accepted', 'Facts that support a claim', 'A reply to an opposing argument', 'To admit a point is true', 'To move someone toward your view', 'Believable and trustworthy', 'A slant that favours one side', 'General agreement', 'The art of persuasion', 'Short and clear', 'A close connection to the point', 'A short personal story']
+const VOCAB_POOL = ['The statement you want accepted', 'Facts that support a claim', 'A reply to an opposing argument', 'To admit a point is true', 'To move someone toward your view', 'Believable and trustworthy', 'A slant that favors one side', 'General agreement', 'The art of persuasion', 'Short and clear', 'A close connection to the point', 'A short personal story']
 
 const TONE: [string, string][] = [
   ['How should you speak to a worried parent?', 'Calmly and with clear next steps'],

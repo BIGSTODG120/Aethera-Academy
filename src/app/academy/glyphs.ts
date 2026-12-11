@@ -6,7 +6,7 @@
 // The trace page samples these paths with getPointAtLength to score coverage.
 //
 // Geometry: cap height 18, x-height 46, baseline 82, descender 94. Stems sit
-// between x=30 and x=70 so every letter sits on the same centre line, and round
+// between x=30 and x=70 so every letter sits on the same center line, and round
 // forms are true ellipses rather than guessed arcs.
 
 export interface Glyph {

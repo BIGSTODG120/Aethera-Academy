@@ -41,10 +41,10 @@ const WORDS: Word[] = [
 ]
 
 const TONES: [string, string][] = [
-  ['“Wonderful,” she said, staring at the flat tyre. ', 'Sarcastic'],
+  ['“Wonderful,” she said, staring at the flat tire. ', 'Sarcastic'],
   ['The old photographs smelled of cedar and summer. ', 'Nostalgic'],
   ['Submit the form by noon or the application will not be reviewed. ', 'Urgent'],
-  ['The river rises 0.4 metres each spring, according to the gauge record. ', 'Objective'],
+  ['The river rises 0.4 meters each spring, according to the gauge record. ', 'Objective'],
   ['How dare they close the only library in town! ', 'Indignant'],
   ['Perhaps we should consider what the other side has said. ', 'Tentative'],
   ['The little boat bobbed bravely against the gray sea. ', 'Sympathetic'],
