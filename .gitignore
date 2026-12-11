@@ -21,3 +21,6 @@ __pycache__/
 # working notes: kept on this machine, not in the repository
 Aethera-Implemented-Features.txt
 Aethera-Product-Brief.txt
+
+# Local backup bundle and note copies
+backups/
