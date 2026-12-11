@@ -17,3 +17,7 @@ __pycache__/
 
 # editor/agent local state
 .freebuff/
+
+# working notes: kept on this machine, not in the repository
+Aethera-Implemented-Features.txt
+Aethera-Product-Brief.txt

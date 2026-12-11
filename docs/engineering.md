@@ -584,4 +584,5 @@ The parent corner PIN is the demo value `2026`. Progress, work samples and the
 printable worksheet are all local; the only network use is loading the app.
 
 The full record of what was built, what was measured and what remains unchecked
-is in [Aethera-Implemented-Features.txt](../Aethera-Implemented-Features.txt).
+is in a working note, `Aethera-Implemented-Features.txt`. That note is kept off
+this repository, like the product brief; it is not part of the app or its docs.

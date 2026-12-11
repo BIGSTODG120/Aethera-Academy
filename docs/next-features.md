@@ -286,7 +286,8 @@ pass:
    goes after the board that links to review.
 3. **Household Challenge.** The only one that adds a route and a bank chunk.
 4. **Docs and claims.** README (product words only), `docs/engineering.md`
-   (engineering detail), `Aethera-Implemented-Features.txt` (what was run).
+   (engineering detail), and the working note `Aethera-Implemented-Features.txt`
+   (what was run), which stays off the repository.
 
 Before each push: `bun run typecheck`, `bun test tests`, `bun run check:entry`,
 `bun run build` with `VITE_BASE=/Aethera-Academy/`.

@@ -36,7 +36,8 @@ not claim screen-reader support.**
 
 ## Recording the result
 
-Write what was heard, per step, in `Aethera-Implemented-Features.txt` section 10
+Write what was heard, per step, in the working note `Aethera-Implemented-Features.txt`
+(kept off this repository), section 10
 (NOT DONE / NOT VERIFIED), and remove the "nobody listened" line once every step
 has been heard. Keep the wording narrow: a screen-reader pass is not a WCAG
 audit, and NVDA plus VoiceOver is two readers, not every reader.
