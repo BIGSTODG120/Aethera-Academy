@@ -1323,3 +1323,29 @@ audit-app 246 of 246; all 10 replays green. Build: 358,868 bytes of 409,600,
 76 assets precached.
 
 README.md was left untouched, as asked.
+
+--------------------------------------------------------------------------
+THE SHARE PICTURE IS THE INFOGRAPHIC, AT LINK SIZE (this pass)
+--------------------------------------------------------------------------
+A posted link already showed a card, but it was a separate design. It is now
+the landscape cut of the one-page promise: the same headline, the kicker "pick
+a name, pick a grade band", the same four numbers, and the twenty-minute block
+laid out as one row of four (warm up, a real ten-question mission, four minutes
+making something, one line for the record), plus the orange close and the
+"no ads, no uploads, no tracking" line.
+
+- docs/social-card.html was redrawn to that layout. The tokens are unchanged,
+  so scripts/shoot-social.py still fills 22,455 / 14 / 36 / 0 from the bank and
+  stamps them into the PNG.
+- public/og-card.png: 1200x630, 156,005 bytes, stamped 22,455 and drawn from
+  docs/social-card.html.
+- index.html already carried every Open Graph and Twitter tag, an absolute
+  og:image, 1200x630 and the summary_large_image card; the one change is the
+  image alt text, which now also names the four-part block so the description
+  matches the picture.
+- check:social passed twice: 1200x630, under the 5 MB crawler limit, stamped
+  numbers equal to the bank, both drawn pages token-only, and the card text
+  carrying the counts, "never asks" and the address.
+
+Not done: no push, so the live site still serves the old card until the next
+deploy. Not checked: how a real crawler caches the picture.
