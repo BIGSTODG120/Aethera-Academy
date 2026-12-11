@@ -10,6 +10,7 @@ import { getStandard } from '../academy/standards'
 import { activityByDay, dayKey, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
 import { startOfDay, todayRows } from '../academy/today'
 import { Crest, KipMark } from '../components/Crest'
+import { InstallCard } from '../components/InstallCard'
 import { StreakCard } from '../components/StreakCard'
 import { TodayCard } from '../components/TodayCard'
 import { useVoice } from '../components/VoiceProvider'
@@ -364,6 +365,8 @@ export function Home() {
         goal={data.dailyGoal}
         today={todayCount}
       />
+
+      <InstallCard />
 
       <div>
         <div className="mb-3 flex items-end justify-between gap-3">

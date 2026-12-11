@@ -1173,3 +1173,49 @@ Checked twice, both passes green: typecheck 0; 282 tests, 0 fail, 44,295
 expects; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0 violations;
 audit:k2 OK; check:social ok; check:announce ok; check:print Letter 2 and 1
 pages; build 356,346 of 409,600 bytes, 75 assets.
+
+--------------------------------------------------------------------------
+THE GALLERY READS THE BANK, AND A PHONE CAN INSTALL IT (this pass)
+--------------------------------------------------------------------------
+Nine of the twenty-eight README screenshots print the published count. A
+screenshot cannot be corrected by a later build and a PNG has no text a reader
+could check, so each count shot is now stamped with the bank it was shot
+against and CI compares that stamp with the bank.
+
+- claims.COUNT_SHOTS names the nine pictures a family can read the count from:
+  home, mobile-home, curriculum-map, progress, parent, services, one-academy,
+  worksheet-studio and practice-print.
+- shoot-readme.py takes every screen through one helper that notes whether the
+  rendered page carries the number, refuses to finish if a count shot stops
+  printing it, and stamps each count shot (bank, labs, projects, source).
+- scripts/check-screens.py compares every stamp with the bank now and fails
+  with "re-run python scripts/shoot-readme.py". A missing stamp fails too, so
+  deleting one cannot pass. Proof: a home.png stamp was set back to 22,026; the
+  gate named the file and both numbers; the restored picture passed.
+- CI build job: "Check the gallery pictures against the bank".
+
+Install on a phone: the README promised Add to Home Screen but the app never
+said how, and an iPhone reads apple-touch-icon at 180x180, not the manifest.
+- public/icon-180.png (180x180, opaque RGB) is linked at that size; the 192
+  copy stays for older launches.
+- index.html adds apple-mobile-web-app-status-bar-style and
+  mobile-web-app-capable; the manifest declares the 180 icon beside 192, 512
+  and maskable 512.
+- src/app/academy/install.ts holds the one beforeinstallprompt offer, reads an
+  installed launch and names an Apple phone (including iPadOS's Mac agent).
+- src/app/components/InstallCard.tsx sits on Home after the streak card: an
+  iPhone reads "Tap Share, then Add to Home Screen", a browser with an offer
+  draws the install button, an installed launch says it is on the home screen.
+- scripts/check-install.py: manifest fields against the shipped PNGs (square,
+  opaque, declared size), the built launch tags, and the app in a phone browser
+  (iPhone steps, no button Safari cannot open, installed message, the prompt
+  opened, worker registered, manifest served). CI: "Check the home-screen
+  install"; the deploy job fetches the live manifest and the live 180 icon.
+- Not checked: a real iPhone. The card and tags are driven in a Chromium phone
+  profile, and the icon is the size and format Apple documents.
+
+Checked twice, both passes green: typecheck 0; 282 tests, 0 fail, 44,295
+expects; verify:bank BANK OK; audit:bank AUDIT OK; audit:bands 0 violations;
+audit:k2 OK; check:social ok; check:screens 9 of 9 current; check:install ok;
+check:announce ok; check:print Letter 2 and 1 pages; build 358,877 of 409,600
+bytes, 76 assets precached.

@@ -27,7 +27,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 from built_copy import serve_built_copy
-from claims import fields
+from claims import COUNT_SHOTS, fields, stamp
 
 SHOTS = {
     "home": "docs/screenshots/home.png",
@@ -145,6 +145,17 @@ SEED = """(() => {
 server = None
 BASE = os.environ.get("BASE_URL", "").rstrip("/")
 
+# Each count shot is checked for the current number as it is taken, then
+# stamped with the bank it was shot against.
+PRINTS_COUNT = set(COUNT_SHOTS)
+printed: dict[str, bool] = {}
+
+
+def shoot(page, key: str, **kwargs) -> None:
+    """Take one gallery shot, and note whether it prints the bank size."""
+    page.screenshot(path=SHOTS[key], **kwargs)
+    printed[key] = fields()["QUESTIONS"] in page.inner_text("body")
+
 
 def play_mission(page, lab: str) -> None:
     """Answer a ten-question mission, first option each time."""
@@ -205,7 +216,7 @@ with sync_playwright() as p:
         height = 939
     # full_page plus a clip crops past the viewport height, which a plain clip
     # does not: the card below the fold would otherwise be cut off.
-    page.screenshot(path=SHOTS["home"], full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
+    shoot(page, "home", full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
     print(f"home: board {('TODAY' in home.upper())}, cropped to {height} px")
 
     # Challenge: a real question from today's five, unanswered.
@@ -217,7 +228,7 @@ with sync_playwright() as p:
     # its hover style would look like a chosen answer in a still image.
     page.mouse.move(4, 4)
     page.wait_for_timeout(600)
-    page.screenshot(path=SHOTS["challenge"])
+    shoot(page, "challenge")
     print("challenge: question 1 on screen")
 
     # The review queue, a mission, a real answer and the 20-minute block: the
@@ -226,13 +237,13 @@ with sync_playwright() as p:
     page.goto(f"{BASE}/quest/math", wait_until="load")
     page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
     page.wait_for_timeout(700)
-    page.screenshot(path=SHOTS["quest"])
+    shoot(page, "quest")
     page.keyboard.press("1")
     page.wait_for_function("() => /correct|not quite/i.test(document.body.innerText)", timeout=15000)
     page.evaluate("document.activeElement && document.activeElement.blur()")
     page.mouse.move(4, 4)
     page.wait_for_timeout(500)
-    page.screenshot(path=SHOTS["question"])
+    shoot(page, "question")
 
     # Mastery: the list of skills, their score and the due day. Shot after the
     # one math answer above, so its answer count agrees with the certificate
@@ -259,7 +270,7 @@ with sync_playwright() as p:
             }"""
         )
     )
-    page.screenshot(path=SHOTS["mastery"], full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
+    shoot(page, "mastery", full_page=True, clip={"x": 0, "y": 0, "width": 1440, "height": height})
     print(f"mastery: {page.get_by_role('link', name='Practise').count()} skills listed, {height} px")
 
     # Every other screen in the gallery, from the same seeded build, so no
@@ -268,32 +279,32 @@ with sync_playwright() as p:
     page.wait_for_function("() => document.body.innerText.includes('Question 1 of 10')", timeout=25000)
     page.wait_for_timeout(700)
     page.mouse.move(4, 4)
-    page.screenshot(path=SHOTS["missions"])
+    shoot(page, "missions")
 
     page.goto(f"{BASE}/art", wait_until="load")
     page.wait_for_function("() => /Pick a tool/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1200)
-    page.screenshot(path=SHOTS["art"])
+    shoot(page, "art")
 
     page.goto(f"{BASE}/music", wait_until="load")
     page.wait_for_function("() => /Hear the beat/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1200)
-    page.screenshot(path=SHOTS["music"])
+    shoot(page, "music")
 
     page.goto(f"{BASE}/trace", wait_until="load")
     page.wait_for_function("() => /Trace it until/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1200)
-    page.screenshot(path=SHOTS["trace"])
+    shoot(page, "trace")
 
     page.goto(f"{BASE}/plan", wait_until="load")
     page.wait_for_function("() => /Twelve weeks/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1200)
-    page.screenshot(path=SHOTS["plan"])
+    shoot(page, "plan")
 
     page.goto(f"{BASE}/projects", wait_until="load")
     page.wait_for_function("() => /Build something/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(900)
-    page.screenshot(path=SHOTS["build-shelf"])
+    shoot(page, "build-shelf")
     # The shelf, starting on a whole project card instead of the hero again.
     page.evaluate(
         """() => {
@@ -304,18 +315,18 @@ with sync_playwright() as p:
         }"""
     )
     page.wait_for_timeout(600)
-    page.screenshot(path=SHOTS["spotlight"])
+    shoot(page, "spotlight")
 
     page.goto(f"{BASE}/games", wait_until="load")
     page.wait_for_function("() => /Sharpen up/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1200)
-    page.screenshot(path=SHOTS["games"])
+    shoot(page, "games")
 
     page.goto(f"{BASE}/builder", wait_until="load")
     page.wait_for_function("() => /Build the word/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(900)
     page.mouse.move(4, 4)
-    page.screenshot(path=SHOTS["word-builder"])
+    shoot(page, "word-builder")
 
     # The lab cards on Home, where the page names every lab and its grade span.
     page.goto(f"{BASE}/", wait_until="load")
@@ -329,31 +340,31 @@ with sync_playwright() as p:
         }"""
     )
     page.wait_for_timeout(900)
-    page.screenshot(path=SHOTS["core"])
+    shoot(page, "core")
 
     page.goto(f"{BASE}/session", wait_until="load")
     page.wait_for_timeout(1500)
-    page.screenshot(path=SHOTS["session"])
+    shoot(page, "session")
 
     # The map counts the bank, so it is re-shot whenever the bank grows.
     page.goto(f"{BASE}/curriculum", wait_until="load")
     page.wait_for_timeout(1300)
-    page.screenshot(path=SHOTS["map"])
+    shoot(page, "map")
 
     page.goto(f"{BASE}/progress", wait_until="load")
     page.wait_for_timeout(1300)
-    page.screenshot(path=SHOTS["progress"])
+    shoot(page, "progress")
 
     page.goto(f"{BASE}/parent", wait_until="load")
     page.wait_for_timeout(600)
     page.fill("#parent-pin", "2026")
     page.get_by_role("button", name=re.compile(r"^Unlock$")).first.click()
     page.wait_for_timeout(1300)
-    page.screenshot(path=SHOTS["parent"])
+    shoot(page, "parent")
 
     page.goto(f"{BASE}/certificate", wait_until="load")
     page.wait_for_timeout(1500)
-    page.screenshot(path=SHOTS["certificate"])
+    shoot(page, "certificate")
 
     # The two gallery screens the first pass shot by hand: the tutor and the
     # field kit. Both read the same seeded record, so their XP and tokens agree
@@ -362,34 +373,34 @@ with sync_playwright() as p:
     page.wait_for_function("() => /Kip Coach/.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1400)
     page.mouse.move(4, 4)
-    page.screenshot(path=SHOTS["coach"])
+    shoot(page, "coach")
 
     page.goto(f"{BASE}/rewards", wait_until="load")
     page.wait_for_function("() => /What XP is for/.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(1200)
     page.mouse.move(4, 4)
-    page.screenshot(path=SHOTS["rewards"])
+    shoot(page, "rewards")
 
     # Every page that prints the bank size, so no gallery image can keep an old
     # count after the bank grows.
     page.goto(f"{BASE}/services", wait_until="load")
     page.wait_for_timeout(1300)
-    page.screenshot(path=SHOTS["services"])
+    shoot(page, "services")
     page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.42)")
     page.wait_for_timeout(700)
-    page.screenshot(path=SHOTS["one-academy"])
+    shoot(page, "one-academy")
 
     page.goto(f"{BASE}/worksheet", wait_until="load")
     page.wait_for_timeout(1600)
-    page.screenshot(path=SHOTS["worksheet"])
+    shoot(page, "worksheet")
     page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.3)")
     page.wait_for_timeout(700)
-    page.screenshot(path=SHOTS["practice-print"])
+    shoot(page, "practice-print")
 
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{BASE}/", wait_until="load")
     page.wait_for_timeout(1400)
-    page.screenshot(path=SHOTS["mobile"])
+    shoot(page, "mobile")
     page.set_viewport_size({"width": 1440, "height": 900})
 
     # The queue only keeps ids this build can deal, so a seeded id would be
@@ -399,7 +410,7 @@ with sync_playwright() as p:
     page.goto(f"{BASE}/review", wait_until="load")
     page.wait_for_function("() => /review/i.test(document.body.innerText)", timeout=25000)
     page.wait_for_timeout(900)
-    page.screenshot(path=SHOTS["review"])
+    shoot(page, "review")
 
     context.close()
     browser.close()
@@ -413,6 +424,17 @@ for key, path in SHOTS.items():
         problems.append(f"{key} was not written")
     else:
         print(f"wrote {path} ({os.path.getsize(path)} bytes)")
+
+# A page that stops printing the published count makes this baseline a lie, so
+# the shoot fails instead of quietly stamping a picture that carries no number.
+quiet = sorted(key for key in PRINTS_COUNT if not printed.get(key))
+if quiet:
+    problems.append(f"these shots no longer print the bank size {fields()['QUESTIONS']}: {quiet}")
+else:
+    for key in sorted(PRINTS_COUNT):
+        if os.path.exists(SHOTS[key]):
+            stamp(SHOTS[key], "scripts/shoot-readme.py")
+    print(f"stamped {len(PRINTS_COUNT)} gallery pictures with the bank size {fields()['QUESTIONS']}")
 print(f"console and page errors: {errors[:6] if errors else 'none'}")
 if problems or errors:
     for problem in problems:

@@ -37,6 +37,23 @@ TOKENS = {
     "ACCOUNTS": "accounts",
 }
 
+# The gallery shots a family can read the published count from, by the key
+# `shoot-readme.py` writes them under. The shoot script checks each one still
+# shows the current number and stamps the PNG with the bank it was shot
+# against; `check-screens.py` fails when a bank change leaves an old stamp in
+# one, because a picture has no text layer a reader could correct.
+COUNT_SHOTS = {
+    "home": "docs/screenshots/home.png",
+    "mobile": "docs/screenshots/mobile-home.png",
+    "map": "docs/screenshots/curriculum-map.png",
+    "progress": "docs/screenshots/progress.png",
+    "parent": "docs/screenshots/parent.png",
+    "services": "docs/screenshots/services.png",
+    "one-academy": "docs/screenshots/one-academy.png",
+    "worksheet": "docs/screenshots/worksheet-studio.png",
+    "practice-print": "docs/screenshots/practice-print.png",
+}
+
 _cache: dict[str, int] | None = None
 
 

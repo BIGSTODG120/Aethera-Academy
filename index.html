@@ -44,10 +44,15 @@
       content="The school that never asks for your email: 22,455 questions, 14 labs, 36 things to build, 0 accounts."
     />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-    <link rel="apple-touch-icon" href="%BASE_URL%icon-192.png" />
+    <!-- Apple reads the touch icon, not the manifest, and it wants 180x180 and
+         no transparency. The 192 copy stays for older launches. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icon-180.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="%BASE_URL%icon-192.png" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Aethera" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
   <body>
     <div id="root"></div>
