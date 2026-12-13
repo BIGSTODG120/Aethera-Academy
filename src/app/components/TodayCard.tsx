@@ -66,6 +66,9 @@ export function TodayCard({ rows }: { rows: TodayRow[] }) {
       <p className="mt-3 text-[10.5px] font-semibold leading-relaxed text-ink-faint">
         Resets at midnight. The app sends no reminders — this board is here when you open it.
       </p>
+      <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-ink-faint">
+        Built from the record on this device, so a second device can show a different count.
+      </p>
     </Patch>
   )
 }
