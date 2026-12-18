@@ -10,5 +10,8 @@ const build=()=>execFileSync(process.execPath,[join(root,'scripts/postbuild.mjs'
 build();const before=stamp();
 try {writeFileSync(asset,Buffer.concat([original,Buffer.from('\n% controlled cache regression fixture\n')]));build();assert.notEqual(stamp(),before,'Changed PDF bytes must invalidate the offline cache.')} finally {writeFileSync(asset,original);build()}
 assert.equal(stamp(),before,'Restoring identical bytes must restore the same cache fingerprint.')
+const workerPath=join(client,'sw.js'),workerOriginal=readFileSync(workerPath)
+try {writeFileSync(workerPath,Buffer.concat([workerOriginal,Buffer.from('\n// controlled worker-source regression fixture\n')]));build();assert.notEqual(stamp(),before,'Worker-only changes must invalidate the offline cache.')} finally {writeFileSync(workerPath,workerOriginal);build()}
+assert.equal(stamp(),before,'Restoring identical worker source must restore its cache fingerprint.')
 assert.equal((readFileSync(join(client,'sw.js'),'utf8').match(/self\.__AETHERA__=/g)||[]).length,1,'Postbuild must not stack cache stamps.')
-console.log('PASS: static PDF byte changes invalidate offline cache; restored bytes and repeated postbuild are deterministic.')
+console.log('PASS: PDF and worker-only changes invalidate offline cache; restored bytes and repeated postbuild are deterministic.')

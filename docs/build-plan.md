@@ -61,13 +61,13 @@ opens is at or above the floor except social 6-8 (183) and health 9-12 (123).
 
 **Why:** the Pages workflow used to run `bun install --frozen-lockfile` then
 `bun run build` and deploy straight to `main`. Neither `bun run typecheck` nor
-`bun test tests` ran anywhere in CI, so a type error or a broken bank rule
+`bun test ./tests` ran anywhere in CI, so a type error or a broken bank rule
 shipped silently.
 
 **Scope:** steps in `.github/workflows/pages.yml` before the build, plus the
 count and map checks. No new dependency.
 
-**Done.** The build job runs `bun run typecheck` and `bun test tests`, then
+**Done.** The build job runs `bun run typecheck` and `bun test ./tests`, then
 `bun run verify:bank` and `bun run audit:bank`: a bank that is not 22,455,
 repeats a prompt or id, loses an answer option or falls below supply fails there.
 After the build it plays the curriculum map with
@@ -76,7 +76,7 @@ that differs from its cards, a totals line that does not reconcile with 22,530
 and 22,455, or a K-2 prompt outside the band rules fails before the artifact is
 uploaded.
 
-**Verify:** `bun run typecheck && bun test tests && bun run verify:bank &&
+**Verify:** `bun run typecheck && bun test ./tests && bun run verify:bank &&
 bun run audit:bank && python scripts/replay-curriculum.py`.
 
 ### 2. Fill the thin upper-band pools ✓ done
@@ -106,7 +106,7 @@ alongside the existing 40-question safety floor.
 `bun run audit:bands` still reports 0 violations, and `bun run verify:bank`
 still prints `BANK OK`.
 
-**Verify:** `bun run audit:bands`, `bun run verify:bank`, `bun test tests` (the
+**Verify:** `bun run audit:bands`, `bun run verify:bank`, `bun test ./tests` (the
 bank walk must stay green).
 
 **Guardrails:** no duplicate prompt text per lab, four options with one answer,
@@ -175,7 +175,7 @@ is read and written.
 
 **Done when:** the test fails if the exclusion or the reset is removed.
 
-**Verify:** `bun test tests/sheets.test.ts`.
+**Verify:** `bun test ./tests/sheets.test.ts`.
 
 ### 5. Route-level error boundary ✓ done
 
@@ -425,13 +425,13 @@ gets a hint that names that specific mistake. *Wave 5.*
 
 The repo is the source of truth; the next chat needs nothing from this one.
 
-**State at this file's last edit:** `bun run typecheck` and `bun test tests`
+**State at this file's last edit:** `bun run typecheck` and `bun test ./tests`
 pass, `bun run verify:bank` prints `BANK OK`, `bun run audit:bands` reports
 **0 violations and 0 thin pools**, and the tallest print sheet measures 9.28 in
 against the 10 in bound.
 
 **Shipped since:** item 1 (the Pages job now runs `bun run typecheck` and
-`bun test tests` before the build), job K (the hint ladder reads the chosen
+`bun test ./tests` before the build), job K (the hint ladder reads the chosen
 option from `learner.answers` and names that mistake; steps 2 and 3 blank the
 answer instead of printing it), job A (`diagnose()` in
 `src/app/academy/diagnose.ts`, trouble spots and a one-screen plan on
@@ -446,7 +446,7 @@ and device-level voice settings; offline ships as item 3).
 **Then:** visual math (E), then writing revision (H) and the rest of early
 literacy (C). Read-aloud (the other half of D) and offline (item 3) are shipped.
 
-**Running before every push:** `bun run typecheck`, `bun test tests`,
+**Running before every push:** `bun run typecheck`, `bun test ./tests`,
 `bun run audit:bands` and `bun run verify:bank`.
 
 ### Prompt for the new chat
@@ -455,7 +455,7 @@ literacy (C). Read-aloud (the other half of D) and offline (item 3) are shipped.
 Read README.md and docs/build-plan.md, then do three tasks in this order, one
 commit each, pushing to main.
 
-1. Item 1, the CI gate: add `bun run typecheck` and `bun test tests` steps to
+1. Item 1, the CI gate: add `bun run typecheck` and `bun test ./tests` steps to
    .github/workflows/pages.yml before the build, failing the job if either
    fails. Confirm both pass locally first, push, and check the workflow run on
    the new commit.
@@ -475,7 +475,7 @@ commit each, pushing to main.
 
 Constraints: no accounts, no server, no analytics, no tracking; no new lab; keep
 the bank count and every README claim true; never weaken a test, a band rule
-or a claim to make a check pass. Run `bun run typecheck`, `bun test tests`,
+or a claim to make a check pass. Run `bun run typecheck`, `bun test ./tests`,
 `bun run audit:bands` and `bun run verify:bank` before each push.
 ```
 ## Suggested waves

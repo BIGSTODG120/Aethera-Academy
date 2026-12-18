@@ -15,7 +15,7 @@
     "check:entry": "node scripts/check-entry-budget.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests",
+    "test": "bun test ./tests",
     "verify:bank": "bun run scripts/verify-bank.ts",
     "audit:bank": "bun run scripts/audit-bank.ts",
     "audit:bands": "bun run scripts/audit-bands.ts",

@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { QUESTION_BAND, QUESTION_BANK } from '../academy/bank'
-import { distractorHint, firstSentence, hintLadder, JOKES, openingStep, tipsFor } from '../academy/coach-lines'
+import { coachingTip, distractorHint, firstSentence, hintLadder, JOKES, rephraseQuestion } from '../academy/coach-lines'
 import { gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
 import { buildRotatingQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
@@ -212,7 +212,8 @@ export function Coach() {
     [],
   )
 
-  const firstStep = useCallback((question: Question) => openingStep(question.prompt), [])
+  const firstStep = useCallback((question: Omit<Question,'standardLabel'>) =>
+    hintLadder(question, { step: 1, gradeBand: QUESTION_BAND[question.id] ?? profile?.ageBand }).replace(/^Hint 1 — /,''), [profile?.ageBand])
 
   /** The option the child actually chose on this card, read back from the local log. */
   const lastWrongPick = useCallback(
@@ -228,18 +229,16 @@ export function Coach() {
   )
 
   /**
-   * The three-step ladder. Step 1 names the mistake behind the chosen option,
-   * step 2 shows the idea with the answer blanked, step 3 the whole chain with
-   * every answer blanked. No step hands the answer over; a child who wants it
-   * can still ask to give up.
+   * Task-aware scaffolds keep the learner doing the work. Worked explanations
+   * are reserved for an explicit request, rather than redacted into hints.
    */
   const hintFor = useCallback(
     (question: Question, chosen?: string) => {
       const step = hintStep.current + 1
       hintStep.current = step >= 3 ? 0 : step
-      return hintLadder(question, { step, picked: chosen ?? lastWrongPick(question) })
+      return hintLadder(question, { step, picked: chosen ?? lastWrongPick(question), gradeBand: QUESTION_BAND[question.id] ?? profile?.ageBand })
     },
-    [lastWrongPick],
+    [lastWrongPick, profile?.ageBand],
   )
 
   const loadQuestion = useCallback(
@@ -267,7 +266,7 @@ export function Coach() {
       }
       return deck[0]
     },
-    [reply, setParams, standard, subjectId],
+    [reply, setParams, standard, subjectId, profile?.ageBand, data.answers],
   )
 
   /** Move on inside the deck; at the end, deal a fresh set instead of repeating the last card. */
@@ -305,11 +304,13 @@ export function Coach() {
 
   const similar = useCallback(
     (question: Question) => {
-      const pool = QUESTION_BANK.filter((item) => item.subject === question.subject && item.id !== question.id)
-      const pick = pool[Math.floor(Math.random() * pool.length)] ?? question
-      return `Here's a cousin of that question: “${pick.prompt}” The answer is ${pick.answer}. ${pick.explanation}`
+      const sameBand = QUESTION_BANK.filter((item) => item.subject === question.subject && item.id !== question.id && QUESTION_BAND[item.id] === QUESTION_BAND[question.id])
+      const sameSkill = sameBand.filter(item=>item.family===question.family)
+      const pool = sameSkill.length ? sameSkill : sameBand
+      const pick = pool[Math.floor(Math.random() * pool.length)]
+      return pick ? `Try a related question from the same grade band: “${pick.prompt}” ${firstStep(pick)}` : `Let us stay with this card. ${firstStep(question)}`
     },
-    [],
+    [firstStep],
   )
 
   const searchBank = useCallback((text: string) => {
@@ -428,7 +429,7 @@ export function Coach() {
         return
       }
 
-      if (/give up|just tell me|tell me the answer|i can'?t do it|i cant do it/.test(lower)) {
+      if (/give up|just tell me|tell me the answer/.test(lower)) {
         reply(() => [{ role: 'coach', text: explain(current) }, { role: 'coach', text: 'Read that once, then try the next one without help. That is how it sticks.' }])
         return
       }
@@ -463,7 +464,7 @@ export function Coach() {
         reply(() => [
           {
             role: 'coach',
-            text: `Shorter version: the answer is ${current.answer}. The move that gets you there is this: ${ONE_LINE(current)}`,
+            text: rephraseQuestion(current, QUESTION_BAND[current.id] ?? profile?.ageBand),
           },
         ])
         return
@@ -555,7 +556,7 @@ export function Coach() {
           reply(() => [
             {
               role: 'coach',
-              text: `You're close — ${guess} is near, not exact. Check the last operation once more, then lock it in.`,
+              text: distractorHint(current, guess, QUESTION_BAND[current.id] ?? profile?.ageBand),
               tone: 'nudge',
             },
           ])
@@ -568,7 +569,7 @@ export function Coach() {
         reply(() => [
           {
             role: 'coach',
-            text: `That idea comes up in the ${subjectById(found.subject)?.name ?? found.subject} lab: “${found.prompt}” ${found.explanation}`,
+            text: `That idea comes up in the ${subjectById(found.subject)?.name ?? found.subject} lab: “${found.prompt}” ${firstStep(found)}`,
           },
         ])
         return
@@ -627,6 +628,7 @@ export function Coach() {
       subject.name,
       subjectId,
       weakest,
+      profile?.ageBand,
     ],
   )
 
@@ -647,7 +649,7 @@ export function Coach() {
               { role: 'coach', text: 'Say “next” for a fresh question, or “explain” if you want the whole chain.' },
             ]
           : [
-              { role: 'coach', text: distractorHint(current, option), tone: 'nudge' },
+              { role: 'coach', text: distractorHint(current, option, QUESTION_BAND[current.id] ?? profile?.ageBand), tone: 'nudge' },
               {
                 role: 'coach',
                 text: 'Run that step on paper, then say “hint” for the next one. I will not hand you the answer.',
@@ -655,14 +657,13 @@ export function Coach() {
             ],
       )
     },
-    [bump, current, flashMood, hintFor, picked, play, push, recordAnswer, reply],
+    [bump, current, flashMood, hintFor, picked, play, push, recordAnswer, reply, profile?.ageBand],
   )
 
   if (!profile) return null
 
   const options = current ? current.options.slice(0, 4) : []
-  const tips = tipsFor(subject.id)
-  const tip = tips[(index + session.answered) % tips.length]
+  const tip = current ? coachingTip(current, QUESTION_BAND[current.id] ?? profile?.ageBand) : 'Take your time and read the card.'
 
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4">

@@ -7,6 +7,7 @@ import {
   applyMove,
   bestMove,
   inCheck,
+  insufficientMaterial,
   initialChess,
   legalMoves,
   type ChessMove,
@@ -51,7 +52,8 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
   const [last, setLast] = useState<ChessMove | null>(null)
 
   const moves = useMemo(() => legalMoves(state), [state])
-  const over = moves.length === 0
+  const dead = insufficientMaterial(state)
+  const over = moves.length === 0 || dead
   const check = inCheck(state, state.turn)
   const yourTurn = state.turn === 'w'
 
@@ -60,7 +62,7 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
   }, [learner, state])
 
   useEffect(() => {
-    if (state.turn !== 'b' || moves.length === 0) return
+    if (state.turn !== 'b' || over) return
     // A short pause so the child sees their own move land before Kip answers.
     const timer = window.setTimeout(() => {
       const reply = bestMove(state, 2)
@@ -69,7 +71,7 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
       setLast(reply)
     }, 280)
     return () => window.clearTimeout(timer)
-  }, [state, moves.length])
+  }, [state, over])
 
   const targets = selected === null ? [] : moves.filter((move) => move.from === selected).map((move) => move.to)
   const checkedKing = check ? state.board.findIndex((piece) => piece?.color === state.turn && piece.type === 'k') : -1
@@ -98,7 +100,7 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
     setLast(null)
   }
 
-  const statusText = describe(over, check, yourTurn)
+  const statusText = dead?'Draw — neither side has mating material.':describe(over, check, yourTurn)
 
   return (
     <div className="flex w-full flex-col items-center gap-3">

@@ -14,6 +14,7 @@ import { Home } from './pages/Home'
 // on a second request, and a lab page carries the question bank it needs
 // instead of every visitor downloading all of it.
 const ColorLearn = lazy(() => import('./pages/ColorLearn').then((m) => ({ default: m.ColorLearn })))
+const Stickers = lazy(() => import('./pages/Stickers').then((m) => ({ default: m.Stickers })))
 const Art = lazy(() => import('./pages/Art').then((m) => ({ default: m.Art })))
 const Builder = lazy(() => import('./pages/Builder').then((m) => ({ default: m.Builder })))
 const Certificate = lazy(() => import('./pages/Certificate').then((m) => ({ default: m.Certificate })))
@@ -100,6 +101,7 @@ export function App() {
             <Route path="art" element={<KeyedCreative page="art" />} />
             <Route path="color-learn/*" element={<KeyedCreative page="color" />} />
             <Route path="music" element={<Music />} />
+            <Route path="stickers" element={<Stickers />} />
             <Route path="projects" element={<Projects />} />
             <Route path="session" element={<KeyedSession />} />
             <Route path="parent" element={<Parent />} />

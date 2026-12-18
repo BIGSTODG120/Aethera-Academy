@@ -198,11 +198,93 @@ export function mistakeKind(question: { prompt: string; answer: string }, picked
 }
 
 /** The line Kip says after a wrong option: names the slip, asks the next question. */
-export function distractorHint(question: { prompt: string; answer: string }, picked: string): string {
+export function distractorHint(question: TutorQuestion, picked: string, gradeBand?: string): string {
+  const steps = scaffold(question, gradeBand)
+  if (isSequence(question.prompt)) return `You picked “${picked}”. ${steps[0]}`
   const kind = mistakeKind(question, picked)
-  return kind === 'word-choice'
-    ? `You picked “${picked}”. ${DISTRACTOR_LINES[kind]}`
-    : `You picked ${picked} — that is ${DISTRACTOR_LINES[kind]}`
+  // A matching arithmetic value can suggest a check; proximity alone does not
+  // tell us that a child rounded, doubled, or misunderstood a decimal point.
+  const supported = ['sum-for-product', 'product-for-sum', 'reversed-subtraction',
+    'added-instead-of-subtracted', 'used-the-whole', 'used-the-percent', 'area-as-perimeter', 'perimeter-as-area']
+  if (supported.includes(kind)) return `You picked ${picked}. That matches ${DISTRACTOR_LINES[kind]}`
+  if (kind === 'off-by-one' && /\d\s*[+×x*−-]\s*\d/.test(question.prompt))
+    return `You picked ${picked}, one step off this result. ${steps[0]}`
+  return `You picked “${picked}”. ${steps[0]}`
+}
+
+export interface TutorQuestion {
+  prompt: string
+  answer: string
+  explanation?: string
+  subject?: string
+  family?: string
+}
+
+const isSequence = (prompt: string) => /what number comes (?:just )?(?:before|after)\b|(?:number|count)[^\n]*\b(?:before|after)\s+\d/i.test(prompt)
+
+/** Task directions, never a worked answer with a few characters removed. */
+function scaffold(q: TutorQuestion, gradeBand?: string): [string, string, string] {
+  const p=q.prompt, young=gradeBand==='K-2'
+  if(isSequence(p)) {
+    const back=/\bbefore\b|\bbackward/i.test(p),direction=back?'back':'forward'
+    return [`Start at the number in the question. Move just one step ${direction}. Where do you land?`,
+      `Use a number line or counting objects. Keep your finger on the starting number, then move one place ${direction}. What number is there?`,
+      `Say the counting numbers in order. Stop after one step ${direction}, and match where you stopped to an option. Which option fits?`]
+  }
+  if((!q.subject||q.subject==='math')&&/count by|skip.count|\bpattern\b|\bsequence\b|comes next/i.test(p)) return [
+    'Look at the numbers already shown. What change takes you from one number to the next?',
+    'Check whether the same change works between each neighboring pair. What rule could you repeat?',
+    'Repeat the rule once more and write ____ for the next number. Does the whole pattern still follow that rule?']
+  if(/\bround\b.*\bnearest\b|\bnearest\b.*\bten\b/i.test(p)) return [
+    'Find the place you are rounding to. Which digit is immediately to its right?',
+    'Locate the neighboring values at the requested place. Which one is closer to the given number?',
+    'Write ____ for your rounded choice and compare the distances. Did you use the requested place?']
+  if(/\d\s*\+\s*\d|\baltogether\b|\bin all\b/i.test(p)) return [
+    young?'Make a group for each amount. How can you put the groups together?':'Identify the amounts being combined. Which operation joins them?',
+    young?'Use counters or fingers and count each item once. How will you keep track?':'Line up matching place values, or split the amounts into parts. What is your first calculation?',
+    'Write ____ for the total. Check by separating it into the original amounts. Does your choice fit?']
+  if(/\d\s*[−-]\s*\d|\bhow many.*left\b|\btake away\b/i.test(p)) return [
+    'Find the starting amount and the amount taken away. What stays?',
+    young?'Make the starting group, then move away the items being taken. What could you count now?':'Subtract matching place values, regrouping when needed. What is your first step?',
+    'Write ____ for what remains. Add the removed amount back to check. Does your choice fit?']
+  if(/\d\s*[×x*]\s*\d|\bequal groups\b/i.test(p)) return [
+    'Find the number of equal groups and the amount in each group. What is being repeated?',
+    'Draw equal groups or an array. Add one group at a time. What total are you building?',
+    'Write ____ for the total. Check that every group has been counted once. Which option matches your work?']
+  if(/\bpercent|%|\bfraction|\bdecimal\b/i.test(p)) return [
+    'Identify the whole and the part being asked about. What does each number represent?',
+    'Draw equal parts or a place-value model before calculating. How does the requested part relate to the whole?',
+    'Write ____ for the requested value, then check the size and units against the whole. Does your choice make sense?']
+  if(/\barea|\bperimeter|\bshape|\bsides\b|\btriangle|\brectangle|\bcircle\b/i.test(p)&&(!q.subject||q.subject==='math')) return [
+    'Trace the shape or sketch it. Are you finding an edge, an inside space, or a property?',
+    'Mark the information you were given on your drawing. Which parts do you need to count or measure?',
+    'Write ____ for the requested property or measure. Check each part of your drawing. Which option agrees?']
+  const subject=q.subject??'math'
+  const bySubject:Record<string,[string,string,string]>={
+    math:['Name what you need to find. Which information in the question will help?', 'Draw a model or write one step, keeping the units beside the numbers. What can you work out first?', 'Write ____ for the value you need. Check it against the question and your working. Which option fits?'],
+    reading:[young?'Say the words slowly. What sound or clue do you notice?':'Read the sentence or passage again. What clue addresses the question?', 'Compare each choice with the exact words or sounds in the question. Which choice has a clue supporting it?', 'Put your choice back into the sentence or question. Can you point to a clue that supports it?'],
+    science:['Notice what the question asks you to observe or explain. What evidence is given?', 'Separate what is observed from what is guessed. Which choice agrees with the observations?', 'Test your choice against the evidence, one detail at a time. What supports it?'],
+    social:['Find who, where, or when the question is about. What detail matters?', 'Look for a clue about the place, event, rule, or source. Which choices can that clue support?', 'Check your choice against the stated facts. What reason can you give?'],
+    health:['Think about the situation and the person who needs help. What is a safe first step?', 'Compare the choices for safety and wellbeing. Which choice fits this situation?', 'Check whether your choice helps without adding a risk. Who could help if you are unsure?'],
+    money:['Find what is being earned, spent, saved, or compared. What do the amounts mean?', 'Use tokens or a simple record to show what changes. What calculation or decision is needed?', 'Write ____ for the amount or choice. Check the units and whether the result fits the situation. What do you notice?'],
+    cyber:['Pause and identify what information or action is being requested. Is anything private or unexpected?', 'Compare the choices for privacy and safety. How could the request be checked through a trusted route?', 'Imagine following each choice. Which protects the person and their information, and why?'],
+    ai:['Identify the examples, pattern, or prediction in the question. What information is available?', 'Ask whether the examples represent the situation being tested. What might be missing?', 'Check a proposed choice against the stated examples and limits. What evidence supports it?'],
+    debate:['Find the claim or question being discussed. What reason is offered?', 'Separate a reason from an opinion or an unsupported claim. Which choice addresses the actual issue?', 'Try explaining your choice fairly to someone who disagrees. What evidence supports it?'],
+    engineering:['Name the problem and the design limits. What must the solution do?', 'Compare the choices against the same constraints. What could you observe in a safe model test?', 'Check your choice for function, evidence, and limits. What would show whether it works?'],
+    music:['Listen to or read the pattern in the question. What repeats or changes?', 'Tap or mark the beats slowly before comparing the choices. What are you keeping track of?', 'Try your proposed pattern again and check it against the question. Which choice fits?'],
+    trades:['Read the task and its safety conditions first. What needs to be checked?', 'Identify the tool, material, or measurement needed before work begins. Which choice fits?', 'Check your choice against the stated task and safe practice. Who should help with a real task?'],
+    construction:['Read the plan or situation and identify the constraint. What needs to be checked first?', 'Compare the stated dimensions, materials, or safety conditions. Which choice respects them?', 'Check your choice against the plan rather than a guess. What evidence supports it?'],
+    logistics:['Identify what must move, where it must go, and any limits. What is the goal?', 'Compare routes, order, capacity, or time using the information given. What should you calculate or check first?', 'Trace your chosen plan from start to finish. Does it meet every stated limit?'],
+  }
+  return bySubject[subject]??bySubject.math
+}
+
+export function rephraseQuestion(question:TutorQuestion,gradeBand?:string):string {
+  return `In other words: ${scaffold(question,gradeBand)[0]}`
+}
+
+export function coachingTip(question:TutorQuestion,gradeBand?:string):string {
+  return scaffold(question,gradeBand)[0]
 }
 
 /** The first sentence of a worked explanation, on one line. */
@@ -231,24 +313,24 @@ export interface HintContext {
   step: number
   /** The option the child actually chose, when there is one in the log. */
   picked?: string | null
+  gradeBand?: string
 }
 
 /**
- * The three-step ladder as one pure function: 1 names the chosen mistake, 2
- * blanks the answer in the question's own idea, 3 blanks it in the whole chain.
- * Every step asks a question; none of them prints the answer.
+ * Three task-aware scaffolds. Explanations are deliberately not used: literal
+ * redaction cannot catch number words, synonyms or equivalent expressions.
  */
 export function hintLadder(
-  question: { prompt: string; answer: string; explanation: string },
+  question: TutorQuestion,
   context: HintContext,
 ): string {
-  const wrong = context.picked ?? null
+  const wrong = context.picked ?? null,steps=scaffold(question,context.gradeBand)
   if (context.step <= 1) {
-    return wrong ? `Hint 1 — ${distractorHint(question, wrong)}` : `Hint 1 — ${openingStep(question.prompt)}`
+    return wrong ? `Hint 1 — ${distractorHint(question, wrong, context.gradeBand)}` : `Hint 1 — Read it once more. ${steps[0]}`
   }
   if (context.step === 2) {
-    const lead = wrong ? `You picked ${wrong}, so start there. ` : ''
-    return `Hint 2 — ${lead}The idea, with the answer blanked: ${blankOut(firstSentence(question.explanation), question.answer)} What goes in the blank?`
+    const lead = wrong ? `Your earlier choice was ${wrong}. Recheck the starting information in the question. ` : ''
+    return `Hint 2 — ${lead}${steps[1]} Write ____ for what you need to find. What will you try?`
   }
-  return `Hint 3 — the whole chain, answer blanked: ${blankOut(question.explanation, question.answer)} Fill the blanks yourself, then choose the card.`
+  return `Hint 3 — ${steps[2]} Keep ____ in your working until you have checked your choice.`
 }

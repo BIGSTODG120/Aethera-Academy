@@ -289,7 +289,7 @@ pass:
    (engineering detail), and the working note `Aethera-Implemented-Features.txt`
    (what was run), which stays off the repository.
 
-Before each push: `bun run typecheck`, `bun test tests`, `bun run check:entry`,
+Before each push: `bun run typecheck`, `bun test ./tests`, `bun run check:entry`,
 `bun run build` with `VITE_BASE=/Aethera-Academy/`.
 
 ## What we will not claim

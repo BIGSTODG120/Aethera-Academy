@@ -17,17 +17,23 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE)
-      const urls = [SHELL].concat(STAMP.precache)
-      await Promise.all(
-        urls.map(async (url) => {
+      const urls = [...new Set([SHELL].concat(STAMP.precache).map((url) => new URL(url, SHELL).href))]
+      // Bound both downloads and cache writes. A complete illustrated library
+      // is large; starting every transfer together floods modest devices and
+      // local servers without making the academy ready for offline use sooner.
+      let next = 0
+      const workers = Array.from({ length: Math.min(6, urls.length) }, async () => {
+        while (next < urls.length) {
+          const url = urls[next++]
           try {
             const response = await fetch(new Request(url, { cache: 'reload', credentials: 'same-origin' }))
             if (response.ok) await cache.put(url, response)
           } catch {
             /* one asset that will not load now is fetched again on first use */
           }
-        }),
-      )
+        }
+      })
+      await Promise.all(workers)
       await self.skipWaiting()
     })(),
   )

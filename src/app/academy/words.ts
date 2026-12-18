@@ -33,7 +33,7 @@ export const BUILD_WORDS: BuildWord[] = [
   { word: 'NEGOTIATE', clue: 'To work out a deal both sides accept.' },
   { word: 'PATTERN', clue: 'Something that repeats in a predictable way.' },
   { word: 'MACHINE', clue: 'A built thing that does work for you.' },
-  { word: 'CIRCUIT', clue: 'A path with a switch and a load.' },
+  { word: 'SWITCH', clue: 'A part that opens or closes an electric circuit.' },
   { word: 'MEASURE', clue: 'To find out how long or how heavy something is.' },
   { word: 'CLAMP', clue: 'A tool that holds your work still.' },
   { word: 'SAFETY', clue: 'The habits that keep you out of harm.' },

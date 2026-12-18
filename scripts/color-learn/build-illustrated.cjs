@@ -16,7 +16,7 @@ function activityLayout(p,meta,paper,inkOnly=false){
  inner+='<g transform="translate('+artX+' 112) scale('+(artH/meta.height)+')"><!--AETHERA_ART--></g>';
  if(!inkOnly){inner+=text(x,625+extra*.4,'THINK / EXPLAIN / TRY',9,true);const lines=wrap(p.task,80);if(lines.length>3)throw Error('Question too long for layout: '+p.id);lines.forEach((line,i)=>inner+=text(x,643+extra*.4+i*13,line,12));}
  const top=676+extra,base=730+extra;
- inner+='<path d="M54.5 '+top+' H558.5 M54.5 '+base+' H558.5" fill="none" stroke="black" stroke-width=".75"/><path d="M54.5 '+(703+extra)+' H558.5" fill="none" stroke="black" stroke-width=".75" stroke-dasharray="4 4"/>';
+ inner+='<path d="M54.5 '+top+' H558.5 M54.5 '+base+' H558.5" fill="none" stroke="black" stroke-width=".75"/><path d="M54.5 '+(699.625+extra)+' H558.5" fill="none" stroke="black" stroke-width=".75" stroke-dasharray="4 4"/><path d="M54.5 '+(740.125+extra)+' H558.5" fill="none" stroke="black" stroke-width=".75" stroke-dasharray="2 4"/>';
  {const scale=.84375,advance=Math.min(62,450/p.traceText.length);Array.from(p.traceText).forEach((c,i)=>{if(c===' ')return;const glyph=plan.glyphs[c];if(!glyph)throw Error('Unknown trace glyph '+c);inner+='<g transform="translate('+(x-8+i*advance)+' '+(660.8125+extra)+') scale('+scale+')">'+glyph.paths.map(d=>'<path d="'+d+'" fill="none" stroke="black" stroke-width="1.422222" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>').join('')+'</g>'})}
  const result=native(inner,p.title,paper);return inkOnly?result.replace(/<rect width="[^"]*" height="[^"]*" fill="white"\/>/,''):result;
 }

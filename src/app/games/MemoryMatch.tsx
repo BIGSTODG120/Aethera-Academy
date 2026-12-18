@@ -1,0 +1,14 @@
+import { Flower2, Leaf, Moon, Star, Sun, Fish, HelpCircle, Check } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Button, Chip } from '../components/ui'
+import { flipMemory,newMemory,savedMemory } from './brain-games'
+import { readGame,writeGame } from './resume'
+const ICONS={leaf:Leaf,star:Star,moon:Moon,flower:Flower2,fish:Fish,sun:Sun}
+export function MemoryMatch({learner}:{learner:string|null}){
+ const [state,setState]=useState(()=>readGame(learner,'memory',savedMemory)??newMemory());const [message,setMessage]=useState('Choose two cards to discover a pair.')
+ useEffect(()=>writeGame(learner,'memory',state),[learner,state]);const won=state.matched.length===12
+ function flip(i:number){const next=flipMemory(state,i);if(next===state)return;setState(next);setMessage(next.matched.length>state.matched.length?'A pair! Those cards stay uncovered.':next.open.length===2?'Two different pictures. Notice their places, then turn them back.':'One picture revealed. Choose its partner.')}
+ return <div className="flex flex-col gap-4"><div className="flex flex-wrap items-center gap-2"><Chip tone="lime">{state.matched.length/2} of 6 pairs</Chip><Chip tone="paper">{state.turns} turns</Chip><Button size="sm" variant="paper" onClick={()=>{setState(newMemory());setMessage('A fresh board. Choose two cards.')}}>New memory board</Button></div>
+ <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Memory cards">{state.deck.map((symbol,i)=>{const matched=state.matched.includes(i),open=matched||state.open.includes(i),Icon=ICONS[symbol as keyof typeof ICONS];return <button key={i} aria-label={open?`Card ${i+1}: ${symbol}${matched?', matched':''}`:`Turn card ${i+1}`} disabled={matched||state.open.includes(i)||state.open.length===2} onClick={()=>flip(i)} className={`relative grid min-h-24 place-items-center rounded-[16px] border-[2.5px] border-ink p-4 sm:min-h-32 ${open?'bg-lime/40':'bg-blue text-white shadow-[3px_3px_0_var(--color-ink)]'} focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-blue`}><span className="absolute top-2 left-3 text-[10px] font-extrabold">{i+1}</span>{open?<Icon size={40} aria-hidden="true"/>:<HelpCircle size={32} aria-hidden="true"/>}{matched&&<Check size={14} className="absolute top-2 right-2" aria-hidden="true"/>}<span className="mt-1 text-[11px] font-bold">{open?symbol:'Discover'}</span></button>})}</div>
+ <p role="status" className="rounded-[12px] border-2 border-ink bg-paper p-4 text-[13px] font-bold">{won?`All six pairs found in ${state.turns} turns. You can make a fresh board whenever you like.`:message}</p>{state.open.length===2&&<Button variant="lime" onClick={()=>{setState({...state,open:[]});setMessage('Both cards are covered. Try another pair.')}}>Turn unmatched cards back</Button>}<p className="text-[11px] font-semibold text-ink-soft">No timer or score penalty. Your board resumes on this device, separately for each learner.</p></div>
+}

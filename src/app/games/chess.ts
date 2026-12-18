@@ -1,4 +1,4 @@
-// A complete chess rules engine, dependency-free and deterministic.
+// A dependency-free chess move engine; repetition/fifty-move claims are not tracked.
 //
 // Board layout matches FEN order: index 0 is a8, index 7 is h8, index 56 is a1
 // and index 63 is h1. White pawns therefore move toward lower indices.
@@ -37,7 +37,7 @@ export interface ChessMove {
   ep?: boolean
 }
 
-export type GameStatus = 'playing' | 'checkmate' | 'stalemate'
+export type GameStatus = 'playing' | 'checkmate' | 'stalemate' | 'draw'
 
 const rowOf = (square: number) => square >> 3
 const colOf = (square: number) => square & 7
@@ -323,8 +323,15 @@ export function inCheck(state: ChessState, color: Color): boolean {
 }
 
 export function status(state: ChessState): GameStatus {
+  if(insufficientMaterial(state))return 'draw'
   if (legalMoves(state).length > 0) return 'playing'
   return inCheck(state, state.turn) ? 'checkmate' : 'stalemate'
+}
+
+/** Unambiguous dead positions: bare kings, or a single bishop/knight plus kings. */
+export function insufficientMaterial(state:ChessState):boolean {
+ const nonKings=state.board.filter((piece):piece is Piece=>piece!==null&&piece.type!=='k')
+ return nonKings.length===0||(nonKings.length===1&&(nonKings[0].type==='b'||nonKings[0].type==='n'))
 }
 
 // ---------------------------------------------------------------- the engine

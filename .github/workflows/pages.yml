@@ -33,7 +33,7 @@ jobs:
         run: bun run typecheck
 
       - name: Test
-        run: bun test tests
+        run: bun test ./tests
 
       # The published size is a claim, not a constant to trust. verify:bank
       # rebuilds the bank and compares it with the 22,455 the site prints;
@@ -137,7 +137,7 @@ jobs:
         run: python scripts/check-english.py
 
       # A parent report showed the same questions twice in one band. This walks
-      # all 37 routes (no error, one heading, a name on every control, no
+      # all published routes (no error, one heading, a name on every control, no
       # sideways scroll at 1440 and 390 px) and then plays six full missions in
       # the browser: 60 prompts, no repeat. A regression fails the deploy.
       - name: Audit every page and six live turns
@@ -170,6 +170,14 @@ jobs:
           node scripts/test-color-learn.cjs
           node scripts/test-color-learn-base.cjs
           node scripts/test-whole-app.cjs
+          node scripts/test-games-expanded.cjs
+          node scripts/test-music-lab.cjs
+          node scripts/test-stickers.cjs
+          node scripts/test-coach-help.cjs
+          node scripts/test-play-regressions.cjs
+          node scripts/test-cache-stamp.mjs
+          node scripts/test-offline-install.cjs
+          node scripts/test-worksheet-quality.cjs
           node scripts/check-release-safety.mjs --built
 
       - uses: actions/configure-pages@v5

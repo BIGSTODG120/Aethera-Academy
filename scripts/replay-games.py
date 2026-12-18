@@ -1,6 +1,6 @@
 """Plays the game room in a real browser: the hub, one move in each game, a resume, and 360 px.
 
-The features doc claims the hub lists three cards, that chess played e2-e4 and
+The features doc claims the hub retains the three original game cards, that chess played e2-e4 and
 Kip replied, that checkers moved a red man and Kip replied, that pool counted a
 drag as a shot, that a game left mid-play comes back where it stopped, including after a full
 page reload, that the hub and all three boards measured 0 px of horizontal overflow at 360, that a
@@ -299,7 +299,7 @@ def check(page) -> None:
     """The whole run: the hub, one move in each game, the 360 px fit, then two learners."""
     narrow(page)
     if not hub(page):
-        problems.append("the deployed page never showed the game room's three cards")
+        problems.append("the deployed page never showed the game room's original cards")
         return
 
     cards = True
@@ -308,7 +308,7 @@ def check(page) -> None:
             problems.append(f"the hub has no single {game} card")
             cards = False
     if cards:
-        steps.append("hub: three cards")
+        steps.append("hub: three original cards retained; expanded games are checked by test-games-expanded.cjs")
     fit(page, f"{BASE}/games", 'a[href$="/games/chess"]', "hub")
 
     wide(page)

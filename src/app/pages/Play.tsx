@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 
 import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
 import { BUILD_WORDS } from '../academy/words'
-import { KipMascot, Sprout } from '../components/KipMascot'
+import { PlayTeammates } from '../components/PlayTeammates'
 import { ColorLearnFeature } from '../components/ColorLearnFeature'
 import { Reveal } from '../components/Reveal'
 import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 
 const TOOLS = [
+  { to: '/stickers', title: 'Sticker playground', icon: Sparkles, tone: 'bg-berry', light: false, blurb: 'Make a playful sticker wave in your own contained canvas. Pause, reset, and try a new mix.', meta: 'Creative play' },
   { to: '/color-learn', title: 'Color & Learn', icon: Brush, tone: 'bg-lime', light: false, blurb: '57 illustrated adventures across every academy subject and grade band. Save your colors, trace and make a printable book.', meta: '4 books / Letter + A4' },
   {
     to: '/games',
@@ -16,8 +17,8 @@ const TOOLS = [
     icon: Gamepad2,
     tone: 'bg-ink',
     light: true,
-    blurb: 'Chess and checkers against Kip, plus a pool table for solo practice. Real rules, no clock, no XP — just a game.',
-    meta: '3 classics',
+    blurb: 'Chess, checkers, pool, Memory Match and Pattern Detective. Play at your pace without mission scores.',
+    meta: '5 playable games',
   },
   {
     to: '/challenge',
@@ -43,7 +44,7 @@ const TOOLS = [
     icon: Brush,
     tone: 'bg-berry',
     light: false,
-    blurb: 'Brush, fill, stamps and coloring pages from the academy crest. Keep six pieces on this device.',
+    blurb: 'Ten illustrated worlds with protected outlines, drawing tools and Letter/A4 printing. Keep editable work in your gallery.',
     meta: 'Paint and print',
   },
   {
@@ -52,8 +53,8 @@ const TOOLS = [
     icon: Music2,
     tone: 'bg-blue',
     light: true,
-    blurb: 'Echo a four-beat rhythm, compare two tones, then build a bar that adds up to four beats.',
-    meta: 'Rhythm and pitch',
+    blurb: 'Echo a rhythm, compare tones and compose a melody with notes, rests and your own tempo.',
+    meta: 'Rhythm / pitch / compose',
   },
   {
     to: '/flashcards',
@@ -93,6 +94,12 @@ const TOOLS = [
   },
 ]
 
+const TOOL_GROUPS = [
+  { title: 'Make something', description: 'Draw, compose, and try something new.', paths: ['/art', '/music', '/stickers'] },
+  { title: 'Think and play', description: 'A puzzle, a game, or a fresh question.', paths: ['/games', '/flashcards', '/builder'] },
+  { title: 'Practice and keep', description: 'Trace, get a hand, and take learning to paper.', paths: ['/trace', '/worksheet', '/coach', '/challenge'] },
+]
+
 export function Play() {
   return (
     <div className="flex flex-col gap-5">
@@ -127,16 +134,16 @@ export function Play() {
               </Link>
             </div>
           </div>
-          <div className="relative flex items-end justify-center gap-1">
-            <KipMascot mood="happy" className="w-[132px] drop-shadow-[3px_3px_0_rgba(21,22,26,0.12)]" />
-            <Sprout className="w-[112px]" />
-          </div>
+          <PlayTeammates />
         </div>
       </Patch>
 
-      <ColorLearnFeature />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {TOOLS.map((tool, position) => {
+      <ColorLearnFeature compact />
+      {TOOL_GROUPS.map(group => <section key={group.title} aria-label={group.title} className="mt-3">
+        <SectionTitle>{group.title}</SectionTitle>
+        <p className="mb-4 mt-2 text-[13px] font-semibold text-ink-soft">{group.description}</p>
+        <div className={`grid gap-4 sm:grid-cols-2 ${group.paths.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        {group.paths.map((route, position) => {const tool=TOOLS.find(t=>t.to===route)!
           const Icon = tool.icon
           return (
             <Reveal key={tool.to} delay={position * 55}>
@@ -161,7 +168,8 @@ export function Play() {
             </Reveal>
           )
         })}
-      </div>
+        </div>
+      </section>)}
 
       <Patch flat className="p-5">
         <SectionTitle>How a session fits together</SectionTitle>

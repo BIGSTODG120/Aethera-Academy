@@ -1,24 +1,24 @@
 {
   "contentVersion": "2026-12-17.1",
-  "catalogSha256": "46a252322c5cf28ddc9700326d687fa15ed5750970a23f8c15f20e5e06e60144",
+  "catalogSha256": "6a097618b0dd607e37ab83135ce5ffe977f55877fb28467aae8d17db6cc20a21",
   "studioCatalogSha256": "df4a2226bae3a64bbccc85a8ff110be687547b2be2869df0687ba17eb05e76cb",
   "papers": {
     "letter": {
-      "sha256": "92d6e485f18c66a0abcd55a24e59c83b1536a2e967f031987a37640689419f0e",
+      "sha256": "c749a977c10db8a04c37945e23f00527e826333223bdac747729f613e37b9be6",
       "pages": 69
     },
     "a4": {
-      "sha256": "99b8ae52e48af4475b290c508bfb6e17cb71d231818a4f62b1d920c831699f92",
+      "sha256": "82069eae98a2646d92f15fa797c920184fabb23260105a3125ae38b51d4e716e",
       "pages": 69
     }
   },
   "studioPapers": {
     "letter": {
-      "sha256": "9bab45dc510a9d017cb2f4824e6096639c740d7d8d30dc72d18a25fb296098a4",
+      "sha256": "5f3fc793b9919f77176fb2604effcc6f1c3674e161544427cc2aff11eb640169",
       "pages": 10
     },
     "a4": {
-      "sha256": "82d093bc43ee6159d4d1aea80b4f34bf7d87c19bd9e97a9dd00fba51e4736692",
+      "sha256": "506924ddd6997e1caa82790d2fffe01d7ef4ac21db0226f3d8d59b77d417bdff",
       "pages": 10
     }
   },
@@ -109,8 +109,8 @@
     "color-learn/covers/aethera-9-12-key-2-letter.svg": "cf18f3863a5f894f9bec31f88c69801d48b20bf24fd96d976af59b4e429aaf7f",
     "color-learn/covers/aethera-9-12-letter.svg": "8a8776adfb1df16d9c01c75bdcc991168fdaaa1311de5e0df1bac5f88e3a4443",
     "color-learn/covers/aethera-k-2-a4.svg": "2fb4eb1042e0fbda0e0f1f46fd6802df1e12dcf20befb716c630f3f1ae308e92",
-    "color-learn/covers/aethera-k-2-key-1-a4.svg": "2e9c6a678b94e8ab52e58599daba07518a6742d1fc8f5c083d99cf53769a2069",
-    "color-learn/covers/aethera-k-2-key-1-letter.svg": "e43f079f409243aa0b167ea717dda212297cf4070ab6b10728999b6bc15682da",
+    "color-learn/covers/aethera-k-2-key-1-a4.svg": "6a21a7cbd2486d1ef8f433fb2c431ddf5eeabc6a1cf10ebcb57d293e377c4d79",
+    "color-learn/covers/aethera-k-2-key-1-letter.svg": "c5fba083d9c5b1438773672e07f390a755de9eb0571b74704e72ba7e4dea1aae",
     "color-learn/covers/aethera-k-2-key-2-a4.svg": "c1f0dec6ffb8795db6218dcc6c7452804d24edae2c07868a34587cc2a9899c86",
     "color-learn/covers/aethera-k-2-key-2-letter.svg": "ee0993e4af4df062c30bda86b8c37fc5549444f6e7f2f6f072fee6326e561a66",
     "color-learn/covers/aethera-k-2-letter.svg": "9b5eaa6d4ccd6dceebdc7925d8f7fea07adbb65e47ed55d5fbca1cceef1006cc",
@@ -188,8 +188,8 @@
     "color-learn/previews/aethera-k-2-ai-story.webp": "22a5bb41f4facd3c748e3d2596669332c84482eb75dd18ff97a23336f5e757a2",
     "color-learn/previews/aethera-k-2-construction-story.webp": "5fe3fec73e52e8ab479b60741e2e889b0e3f085d1931f4eda8e1ad1dd4965fda",
     "color-learn/previews/aethera-k-2-cyber-story.webp": "9f67bed104bf549b7a40dfa0c97d30ade3fe55c097dfdd20d9866e8d690a4de4",
-    "color-learn/previews/aethera-k-2-key-1-a4.webp": "3c6f0cb4dc7ae78787ed18609a950ffee5ca0aa17d30bcfd856ecde4887b322b",
-    "color-learn/previews/aethera-k-2-key-1-letter.webp": "35edc89bc48e0d5271af996b549bc4860ecaae48ade5861fc5e6296fa40c9eb1",
+    "color-learn/previews/aethera-k-2-key-1-a4.webp": "236202346c18789d9d16b57d10de8f2603bfe0c6a5d01572298dba735f3327b6",
+    "color-learn/previews/aethera-k-2-key-1-letter.webp": "18c7ae709db5bb8318ad4d466ce5adf8ab2bb76e3f11e8c738ed3a46384c9254",
     "color-learn/previews/aethera-k-2-key-2-a4.webp": "042caae3489ed651ce3a1291a5fa0ae686734e31182fc55fd3dcedd2b9c1c3a0",
     "color-learn/previews/aethera-k-2-key-2-letter.webp": "5a4622bec8cbfde38d5401c8a1d544cb945e6d95beb1d63c070b4db6cb377551",
     "color-learn/previews/aethera-k-2-letter.webp": "d147c313b7936060c83d3975ed3aaaa80e8a1d52487e8367d348f7958e6140c2",

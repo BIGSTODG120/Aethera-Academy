@@ -148,8 +148,8 @@
         "Color the scene and follow the learning question below.",
         "Trace the word or numbers, then explain your idea."
       ],
-      "task": "Say the first sound in Kip. Think of another word starting with /k/.",
-      "answerKey": "Kip and kite begin with /k/. The letter K can represent that sound.",
+      "task": "Say Kip and kite. They start with the same sound. Name another word that starts that way.",
+      "answerKey": "Kip and kite start with the same sound. Key, kitten and king are other examples.",
       "traceText": "K k",
       "altText": "Kip reaches for a storybook from a rolling ladder in a whimsical round woodland library, tall curved shelves, book carts, reading nooks, a window garden and a tiny owl librarian, beautiful intimate upward composition",
       "pdfPage": 3,

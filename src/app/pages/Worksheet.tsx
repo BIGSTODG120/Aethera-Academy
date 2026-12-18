@@ -150,10 +150,10 @@ export function Worksheet() {
               <Crest className="w-[54px] shrink-0" wordmark={false} />
               <div>
                 <p className="text-[13pt] font-black uppercase leading-none tracking-[0.16em]">Aethera Academy</p>
-                <p className="text-[7.5pt] font-extrabold uppercase tracking-[0.22em] text-ink-soft">{sheetTitle}</p>
+                <p className="text-[8pt] font-extrabold uppercase tracking-[0.22em] text-ink-soft">{sheetTitle}</p>
               </div>
             </div>
-            <div className="max-w-[252px] text-right text-[7pt] font-bold uppercase leading-relaxed tracking-[0.05em]">
+            <div className="max-w-[252px] text-right text-[8pt] font-bold uppercase leading-relaxed tracking-[0.05em]">
               <p>{standard.framework}</p>
               <p className="text-ink-soft">
                 {standard.name}
@@ -182,7 +182,7 @@ export function Worksheet() {
             <ol className="mt-2.5 flex flex-col">
               {questions.map((question, index) => (
                 <li key={question.id} className="question flex gap-2 border-b border-dotted border-ink/40 py-[4px]">
-                  <span className="mt-[1px] grid size-[19px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-ink text-[10px] font-black">
+                  <span className="mt-[1px] grid size-[19px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-ink text-[8pt] font-black">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -195,7 +195,7 @@ export function Worksheet() {
                     >
                       {question.options.map((option, optionIndex) => (
                         <span key={option} className="flex items-start gap-1 text-[8.5pt] font-semibold leading-[1.15]">
-                          <span className="mt-[1px] grid size-[14px] shrink-0 place-items-center rounded-full border-[1.4px] border-ink text-[7.5px] font-black">
+                          <span className="mt-[1px] grid size-[16px] shrink-0 place-items-center rounded-full border-[1.4px] border-ink text-[8pt] font-black">
                             {LETTERS[optionIndex]}
                           </span>
                           <span className="min-w-0">{option}</span>
@@ -212,10 +212,10 @@ export function Worksheet() {
           {mode === 'tracing' && (
             <div className="mt-2.5">
               <div className="flex items-stretch">
-                <span className="grid w-[26mm] shrink-0 place-items-center border-b border-dotted border-ink/40 text-[7pt] font-black uppercase tracking-[0.1em] text-ink-soft">
+                <span className="grid w-[26mm] shrink-0 place-items-center border-b border-dotted border-ink/40 text-[8pt] font-black uppercase tracking-[0.1em] text-ink-soft">
                   Model
                 </span>
-                <span className="flex-1 border-b border-dotted border-ink/40 px-1 py-0.5 text-[7pt] font-black uppercase tracking-[0.1em] text-ink-soft">
+                <span className="flex-1 border-b border-dotted border-ink/40 px-1 py-0.5 text-[8pt] font-black uppercase tracking-[0.1em] text-ink-soft">
                   Trace · trace · trace · then write your own
                 </span>
               </div>
@@ -240,7 +240,7 @@ export function Worksheet() {
                 </div>
               ))}
               <div className="mt-1.5 flex items-stretch border-t-2 border-ink">
-                <span className="grid w-[26mm] shrink-0 place-items-center text-[7pt] font-black uppercase tracking-[0.1em] text-ink-soft">
+                <span className="grid w-[26mm] shrink-0 place-items-center text-[8pt] font-black uppercase tracking-[0.1em] text-ink-soft">
                   Digits
                 </span>
                 <div className="grid flex-1 grid-cols-10">
@@ -258,7 +258,7 @@ export function Worksheet() {
             <ol className="mt-2 flex flex-col">
               {builderWords.map((entry, index) => (
                 <li key={entry.word} className="question flex gap-2 border-b border-dotted border-ink/40 py-[5px]">
-                  <span className="mt-[1px] grid size-[19px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-ink text-[10px] font-black">
+                  <span className="mt-[1px] grid size-[19px] shrink-0 place-items-center rounded-[5px] border-[1.5px] border-ink text-[8pt] font-black">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -269,7 +269,7 @@ export function Worksheet() {
                           <span key={slot} className="grid h-[7mm] w-[6mm] place-items-center border-b-[1.4px] border-ink/70" />
                         ))}
                       </span>
-                      <span className="flex items-center gap-1 text-[6.5pt] font-black uppercase tracking-[0.12em] text-ink-faint">
+                      <span className="flex items-center gap-1 text-[8pt] font-black uppercase tracking-[0.12em] text-ink-faint">
                         Bank
                         <span className="flex gap-[2px]">
                           {entry.letters.map((letter, tile) => (
@@ -297,13 +297,13 @@ export function Worksheet() {
                   className="question flex min-h-[2.15in] flex-col justify-between rounded-[2mm] border-[1.5px] border-dashed border-ink/60 p-2.5"
                 >
                   <div>
-                    <p className="text-[6.5pt] font-black uppercase tracking-[0.14em] text-ink-faint">
+                    <p className="text-[8pt] font-black uppercase tracking-[0.14em] text-ink-faint">
                       Card {index + 1} · {subject.label}
                     </p>
                     <p className="mt-1 text-[10pt] font-bold leading-snug">{question.prompt}</p>
                   </div>
                   <div className="mt-1 border-t border-dashed border-ink/50 pt-1">
-                    <p className="text-[6pt] font-black uppercase tracking-[0.12em] text-ink-faint">Fold under · answer</p>
+                    <p className="text-[8pt] font-black uppercase tracking-[0.12em] text-ink-faint">Fold under · answer</p>
                     <p className="text-[9pt] font-black leading-tight">{question.answer}</p>
                   </div>
                 </div>
@@ -312,10 +312,10 @@ export function Worksheet() {
           )}
 
           <footer className="mt-2 flex items-end justify-between gap-3 border-t-[2px] border-ink pt-1.5">
-            <p className="text-[6.5pt] font-bold uppercase leading-tight tracking-[0.12em] text-ink-soft">
+            <p className="text-[8pt] font-bold uppercase leading-tight tracking-[0.12em] text-ink-soft">
               Print at actual size (100%) · US Letter · 0.5 in safe margin · 0.75 in binding edge · no bleed
             </p>
-            <p className="shrink-0 text-[6.5pt] font-black uppercase tracking-[0.14em]">
+            <p className="shrink-0 text-[8pt] font-black uppercase tracking-[0.14em]">
               {mode === 'practice' || mode === 'builder' ? 'Page 1 of 2 · key overleaf' : 'Single page · no key needed'}
             </p>
           </footer>
@@ -325,7 +325,7 @@ export function Worksheet() {
           <section className="page-2 mt-6">
             <header className="flex items-end justify-between gap-3 border-b-[3px] border-ink pb-2">
               <div>
-                <p className="text-[7.5pt] font-extrabold uppercase tracking-[0.2em] text-ink-soft">
+                <p className="text-[8pt] font-extrabold uppercase tracking-[0.2em] text-ink-soft">
                   {mode === 'builder' ? 'Word key · keep for the portfolio' : 'Answer key · keep for the portfolio'}
                 </p>
                 <p className="text-[13pt] font-black tracking-[-0.01em]">
@@ -343,25 +343,25 @@ export function Worksheet() {
                       <span className="font-black">{index + 1}.</span> {question.prompt}{' '}
                       <span className="whitespace-nowrap font-black uppercase">→ {question.answer}</span>
                     </p>
-                    <p className="text-[7.5pt] font-semibold leading-snug text-ink-soft">{question.explanation}</p>
+                    <p className="text-[8pt] font-semibold leading-snug text-ink-soft">{question.explanation}</p>
                   </li>
                 ))}
               </ol>
             ) : (
               <ol className="mt-2.5 flex flex-col">
                 {builderWords.map((entry, index) => (
-                  <li key={`key-${entry.word}`} className="flex items-end gap-2 border-b border-dotted border-ink/35 py-[6px]">
+                  <li key={`key-${entry.word}`} className="flex flex-wrap items-end gap-2 border-b border-dotted border-ink/35 py-[6px] sm:flex-nowrap print:flex-nowrap">
                     <span className="text-[8.5pt] font-black">{index + 1}.</span>
                     <span className="w-[34mm] text-[11pt] font-black uppercase tracking-[0.08em]">{entry.word}</span>
-                    <span className="min-w-0 flex-1 text-[7.5pt] font-semibold leading-snug text-ink-soft">{entry.clue}</span>
-                    <span className="shrink-0 text-[7pt] font-bold uppercase tracking-[0.1em] text-ink-faint">write twice</span>
+                    <span className="min-w-0 flex-1 text-[8pt] font-semibold leading-snug text-ink-soft">{entry.clue}</span>
+                    <span className="shrink-0 text-[8pt] font-bold uppercase tracking-[0.1em] text-ink-faint">write twice</span>
                     <span className="w-[42mm] shrink-0 border-b border-ink/50" />
                   </li>
                 ))}
               </ol>
             )}
 
-            <div className="mt-2 grid grid-cols-2 gap-3 border-t-2 border-ink pt-2 text-[7pt] font-bold uppercase tracking-[0.08em]">
+            <div className="mt-2 grid grid-cols-2 gap-3 border-t-2 border-ink pt-2 text-[8pt] font-bold uppercase tracking-[0.08em]">
               <p>
                 Parent signature <span className="ml-1 inline-block w-[130px] border-b border-ink" />
               </p>

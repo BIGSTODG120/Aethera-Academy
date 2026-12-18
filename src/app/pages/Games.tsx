@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, CircleDot, Crown, Gamepad2, Sparkles, Target } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, CircleDot, Crown, Gamepad2, Sparkles, Target, Brain, Search } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router'
 
 import { useAcademy } from '../academy/store'
@@ -7,9 +7,11 @@ import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 import { CheckersGame } from '../games/CheckersGame'
 import { ChessGame } from '../games/ChessGame'
 import { PoolTable } from '../games/PoolTable'
+import { MemoryMatch } from '../games/MemoryMatch'
+import { PatternDetective } from '../games/PatternDetective'
 
 interface Game {
-  id: 'chess' | 'checkers' | 'pool'
+  id: 'chess' | 'checkers' | 'pool' | 'memory' | 'patterns'
   title: string
   icon: typeof Crown
   tone: string
@@ -27,8 +29,8 @@ const GAMES: Game[] = [
     tone: 'bg-ink',
     light: true,
     meta: 'You play white',
-    blurb: 'The whole game: castling, en passant, promotion, check and checkmate. Kip searches two half-moves ahead.',
-    detail: 'Click a piece, then a lit square. Promotion queens automatically. No clock, so take your time.',
+    blurb: 'Castling, en passant, automatic queen promotion, check and checkmate. Kip searches two half-moves ahead.',
+    detail: 'Click a piece, then a lit square. Promotion queens automatically. No clock. Stalemate and bare/single-minor-piece draws end automatically; repetition and fifty-move claims are not tracked.',
   },
   {
     id: 'checkers',
@@ -46,9 +48,11 @@ const GAMES: Game[] = [
     tone: 'bg-blue',
     light: true,
     meta: 'Solo practice',
-    blurb: 'A real table: cushions, six pockets, friction and ball-on-ball collisions. Clear the rack in as few shots as you can.',
-    detail: 'Drag from the cue ball to aim, the length of the drag sets the power, and release to shoot. A scratch leaves the cue ball in hand until you press Re-spot cue.',
+    blurb: 'Cushions, six pockets and ball collisions. Practice aim with a drag or keyboard controls, and choose instant settling for less motion.',
+    detail: 'Drag toward your target and release to shoot, or set direction and power below. After a scratch, wait for the balls to stop and re-spot the cue on clear cloth.',
   },
+  {id:'memory',title:'Memory Match',icon:Brain,tone:'bg-lime',meta:'Discover six pairs',blurb:'Turn over illustrated symbols, remember their places and find the matching pairs. Take as many turns as you like.',detail:'Choose two cards. A match stays uncovered; for a mismatch, study the pictures then turn them back when you are ready. No countdown.'},
+  {id:'patterns',title:'Pattern Detective',icon:Search,tone:'bg-berry',meta:'Find the next step',blurb:'Investigate repeating shapes and changing numbers. Eight discoveries, clear explanations and unlimited tries.',detail:'Study the sequence, choose what comes next and discover its rule. A wrong guess is another clue. Your collection keeps its place when you leave.'},
 ]
 
 export function Games() {
@@ -84,7 +88,7 @@ export function Games() {
               <ChessGame learner={activeId} />
             ) : chosen.id === 'checkers' ? (
               <CheckersGame learner={activeId} />
-            ) : (
+            ) : chosen.id === 'memory' ? <MemoryMatch learner={activeId} /> : chosen.id === 'patterns' ? <PatternDetective learner={activeId} /> : (
               <PoolTable learner={activeId} />
             )}
           </div>
@@ -102,7 +106,7 @@ export function Games() {
           <div>
             <div className="flex flex-wrap gap-2">
               <Chip tone="lime">Game room</Chip>
-              <Chip tone="paper">3 classics</Chip>
+              <Chip tone="paper">5 playable games</Chip>
               <Chip tone="blue">Offline</Chip>
             </div>
             <h1 className="mt-4 text-[34px] font-black leading-[0.95] tracking-[-0.035em] sm:text-[42px]">
@@ -111,7 +115,7 @@ export function Games() {
               between missions.
             </h1>
             <p className="mt-3 max-w-[450px] text-[14px] font-semibold leading-relaxed text-ink-soft">
-              Chess and checkers against Kip, plus a pool table to clear on your own — full rules, no clock, no
+              Chess and checkers against Kip, pool practice, picture pairs and pattern puzzles — no clock, no
               account, nothing sent anywhere. A game you leave keeps its place on this device until you restart it.
               The games are for the fun of it: they add no XP and never touch your mission record.
             </p>
@@ -123,7 +127,7 @@ export function Games() {
         </div>
       </Patch>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {GAMES.map((item) => {
           const Icon = item.icon
           return (
@@ -159,7 +163,7 @@ export function Games() {
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {[
             ['01 · Think ahead', 'Chess and checkers are planning practice: turn a move over before you make it.'],
-            ['02 · Same rules', 'Real chess and checkers rules, not a simplified knock-off, so the habits carry over.'],
+            ['02 · Notice the rule', 'Read the offered moves and feedback. Find matching pairs, continue a pattern, or compare angles on the table.'],
             ['03 · No pressure', 'No timer, no streak to protect, no XP at stake. Leave mid-game and nothing is lost.'],
           ].map(([title, body]) => (
             <div key={title} className="rounded-[14px] border-[2.5px] border-ink bg-paper p-3.5">

@@ -110,6 +110,7 @@ export function createRack(table: Table = DEFAULT_TABLE): Ball[] {
 
 /** Hits the cue ball; power is 0..1. */
 export function strike(balls: Ball[], angle: number, power: number): void {
+  if(!Number.isFinite(angle)||!Number.isFinite(power)||power<=0||isMoving(balls))return
   const cue = balls.find((ball) => ball.cue && !ball.pocketed)
   if (!cue) return
   const speed = 260 + 1500 * Math.max(0, Math.min(1, power))
@@ -123,7 +124,7 @@ export function isMoving(balls: Ball[]): boolean {
 
 /** Advances the table by dt seconds. Deterministic for the same input. */
 export function step(balls: Ball[], table: Table, dt: number): void {
-  if (!(dt > 0)) return
+  if (!(dt > 0)||!Number.isFinite(dt)) return
   // The six pockets depend only on the table, so they are found once per step
   // rather than once per ball per substep.
   const pockets = pocketsFor(table)
@@ -136,6 +137,14 @@ export function step(balls: Ball[], table: Table, dt: number): void {
     remaining -= h
     guard -= 1
   }
+}
+
+/** Place a scratched cue on clear cloth without teleporting through another ball. */
+export function respotCue(balls:Ball[],table:Table=DEFAULT_TABLE):boolean {
+ const cue=balls.find(b=>b.cue);if(!cue||!cue.pocketed||isMoving(balls))return false
+ const spots=[{x:table.w*.25,y:table.h/2}];for(let y=BALL_R+POCKET_R;y<table.h-BALL_R;y+=BALL_R*2+2)for(let x=BALL_R+POCKET_R;x<table.w-BALL_R;x+=BALL_R*2+2)spots.push({x,y})
+ const spot=spots.find(p=>pocketsFor(table).every(h=>Math.hypot(p.x-h.x,p.y-h.y)>POCKET_R+cue.r)&&balls.every(b=>b===cue||b.pocketed||Math.hypot(p.x-b.x,p.y-b.y)>=cue.r+b.r+1));if(!spot)return false
+ Object.assign(cue,spot,{vx:0,vy:0,pocketed:false});return true
 }
 
 function substep(balls: Ball[], table: Table, pockets: Pocket[], dt: number): void {

@@ -15,6 +15,7 @@ import { clearSession } from './session'
 import { clearSheetLedger } from './sheet-ledger'
 import { clearGames, clearLearnerGames } from '../games/resume'
 import { clearAllChallenges, clearChallengeFor } from './challenge-store'
+import {validMelody,type MelodyDraft} from '../lib/melody'
 
 const STORAGE_KEY = 'aethera-academy/v5'
 /** v4 kept the same learner list as v5, under its own key. */
@@ -112,6 +113,8 @@ export interface Learner {
   traces: TraceLog[]
   /** Art kept in the local gallery, newest last. */
   artworks: Artwork[]
+  /** Optional composed phrase; included in normal v5 backups and resets. */
+  melody?: MelodyDraft
   /** Learn & Build projects finished on this device. */
   built: string[]
   /** One line per built project: what the child would change next time. */
@@ -180,6 +183,7 @@ const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
   nameStyle: null,
   traces: [],
   artworks: [],
+  melody: undefined,
   built: [],
   buildNotes: {},
   quest: { ...EMPTY_TODAY },
@@ -400,6 +404,7 @@ function coerceLearner(raw: unknown): Learner | null {
     artworks: Array.isArray(value.artworks)
       ? value.artworks.filter((entry): entry is Artwork => !!entry && typeof entry === 'object' && typeof entry.dataUrl === 'string').slice(-6)
       : [],
+    melody: validMelody(value.melody)??undefined,
     built: Array.isArray(value.built) ? value.built.filter((id): id is string => typeof id === 'string') : [],
     buildNotes:
       value.buildNotes && typeof value.buildNotes === 'object'
@@ -510,6 +515,10 @@ function learnersFrom(value: unknown): Learner[] {
   return Array.isArray(value) ? (value.map(coerceLearner).filter(Boolean) as Learner[]) : []
 }
 
+function migrateMelodies(learners:Learner[],read:(key:string)=>string|null):Learner[] {
+ return learners.map(learner=>{if(learner.melody)return learner;try{const melody=validMelody(JSON.parse(read('aethera-melody-v1:'+learner.id)??'null'));return melody?{...learner,melody}:learner}catch{return learner}})
+}
+
 /**
  * Read the vault through a reader, so a migration can be tested without a
  * browser. A v5 key wins even when it is empty (that is a learner who deleted
@@ -523,7 +532,7 @@ export function readVault(read: (key: string) => string | null): Vault {
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as Partial<Vault>
-      if (Array.isArray(parsed.learners)) return vaultFrom(learnersFrom(parsed.learners), parsed)
+      if (Array.isArray(parsed.learners)) return vaultFrom(migrateMelodies(learnersFrom(parsed.learners),read), parsed)
     } catch {
       // A corrupt vault falls through to the older keys, then boots empty.
     }
@@ -533,7 +542,7 @@ export function readVault(read: (key: string) => string | null): Vault {
   if (v4) {
     try {
       const parsed = JSON.parse(v4) as Partial<Vault>
-      const learners = learnersFrom(parsed.learners)
+      const learners = migrateMelodies(learnersFrom(parsed.learners),read)
       if (learners.length) return vaultFrom(learners, parsed)
     } catch {
       // Try the single-learner keys next.
@@ -590,6 +599,9 @@ function clearLegacyKeys() {
       // A blocked store has nothing to remove.
     }
   }
+  // Local-only melody drafts are removed only after the complete v5 vault
+  // persisted successfully, so migration cannot discard its only saved copy.
+  try{for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('aethera-melody-v1:'))localStorage.removeItem(key)}}catch{}
 }
 
 function activeLearner(vault: Vault): Learner | null {
@@ -638,6 +650,7 @@ interface AcademyContextValue {
   saveTrace: (entry: Omit<TraceLog, 'at'>) => void
   keepArtwork: (art: Omit<Artwork, 'at'>) => void
   removeArtwork: (id: string) => void
+  saveMelody: (draft:MelodyDraft) => void
   markBuilt: (id: string, note?: string) => void
   /** Drop the queue, for a miss this build can no longer deal. */
   clearReview: () => void
@@ -912,6 +925,8 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     setVault((prev) => updateActive(prev, (learner) => ({ ...learner, artworks: learner.artworks.filter((item) => item.id !== id) })))
   }, [])
 
+  const saveMelody=useCallback((draft:MelodyDraft)=>{const valid=validMelody(draft);if(!valid)return;setVault(prev=>updateActive(prev,learner=>JSON.stringify(learner.melody)===JSON.stringify(valid)?learner:{...learner,melody:valid}))},[])
+
   const markBuilt = useCallback((id: string, note?: string) => {
     setVault((prev) =>
       updateActive(prev, (learner) => ({
@@ -983,6 +998,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       nameStyle: active.nameStyle,
       traces: active.traces,
       artworks: active.artworks,
+      melody: active.melody,
       built: active.built,
       buildNotes: active.buildNotes,
       quest: active.quest,
@@ -1023,6 +1039,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       saveTrace,
       keepArtwork,
       removeArtwork,
+      saveMelody,
       markBuilt,
       clearReview,
       resetProgress,
@@ -1053,6 +1070,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       saveTrace,
       keepArtwork,
       removeArtwork,
+      saveMelody,
       markBuilt,
       clearReview,
       resetProgress,

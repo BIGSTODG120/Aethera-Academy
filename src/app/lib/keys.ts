@@ -5,7 +5,7 @@
 /** True when the key came from a field or a menu, which owns its own keys. */
 export function fromField(event: KeyboardEvent): boolean {
   const target = event.target as HTMLElement | null
-  return !!target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
+  return !!target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)
 }
 
 /**

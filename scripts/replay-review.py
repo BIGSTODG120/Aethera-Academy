@@ -179,7 +179,7 @@ def check(page) -> dict[str, object]:
 
     page.wait_for_function("() => document.body.innerText.toLowerCase().includes('review complete')", timeout=20000)
     done = page.inner_text("body").lower()
-    left = re.search(r"(\d+) misses? still queued", done)
+    left = re.search(r"(\d+) miss(?:es)? still queued", done)
     left_count = int(left.group(1)) if left else -1
     score_text = page.evaluate(
         "() => { const h = document.querySelector('h1'); return h ? h.innerText.replace(/\\s+/g, '') : '' }"

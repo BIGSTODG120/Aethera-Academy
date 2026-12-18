@@ -27,7 +27,7 @@ export function Builder() {
   const [solved, setSolved] = useState(0)
   const [streak, setStreak] = useState(0)
 
-  const entry = BUILD_WORDS[order[pos]]
+  const entry = BUILD_WORDS[order[pos % order.length]]
   const word = entry.word
   const used = useMemo(() => new Set(chosen), [chosen])
   const attempt = chosen.map((index) => tiles[index]).join('')
@@ -93,7 +93,7 @@ export function Builder() {
   }, [check, pos, startWord, status])
 
   const mood = status === 'right' ? 'happy' : status === 'wrong' ? 'oops' : hinted ? 'hint' : 'idle'
-  const progress = (pos / Math.min(order.length, 10)) * 100
+  const progress = ((pos % 10) / 10) * 100
 
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4">

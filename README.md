@@ -24,13 +24,27 @@ No account. No cloud profile. No "upgrade to keep learning".
 
 ## A whole world. Your colors.
 
-The local Color & Learn expansion adds four books across K–2, 3–5, 6–8 and 9–12. Fifty-seven distinct illustrated activities cover all 14 academy subjects in every grade band. Color a greenhouse, explore a bridge, reason about a model, and keep a field note. The printable originals use vector linework. Print a blank page, saved colored work, or an ordered custom book with a cover and teaching key.
+Color & Learn adds four books across K–2, 3–5, 6–8 and 9–12. Fifty-seven distinct illustrated activities cover all 14 academy subjects in every grade band. Color a greenhouse, explore a bridge, reason about a model, and keep a field note. The printable originals use vector linework. Print a blank page, saved colored work, or an ordered custom book with a cover and teaching key.
 
-![Color & Learn library](docs/screenshots/color-learn-library.png)
+![Color & Learn library](docs/screenshots/expanded-color-learn.png)
 
 Drawings, completion evidence and books belong to each learner and are included in record export/restore. Creative completion does not award mission XP. Art Studio now has ten richly illustrated scenes, separate native Letter/A4 downloads and saved-source compatibility. Trace Lab remains available; tracing checks a whole model after an explicit Check.
 
 Run the build, then studio:preview; open /color-learn. Both 69-page Letter and native A4 books can be downloaded from the library. [Implementation and verification instructions](docs/color-learn/README.md). The same implementation supports local previews and GitHub Pages deployment.
+
+## More ways to make it yours
+
+Play groups the tools into making, thinking and practice. The Game Room adds Memory Match and Pattern Detective; pool supports pointer, touch and keyboard shots. Music Lab now has an 8/16-step melody composer with timed rests and tempo control, included in record backup/restore. Sticker Pond is an optional, bounded interactive break with explicit Start/Pause and static reduced-motion and no-WebGL arrangements.
+
+| Make a melody | Mix the stickers |
+| --- | --- |
+| ![The melody studio](docs/screenshots/expanded-music.png) | ![Optional Sticker Pond](docs/screenshots/expanded-stickers.png) |
+
+| Color and create | Preview the page |
+| --- | --- |
+| ![A greenhouse activity in the workspace](docs/screenshots/expanded-greenhouse.png) | ![Enlarged native Letter print preview](docs/screenshots/expanded-print-preview.png) |
+
+[Facebook and LinkedIn creative and copy](docs/release-media/SOCIAL_POSTS.md) are prepared for the owner to review and post.
 
 ## Your child's name is the whole sign-up.
 
@@ -142,7 +156,7 @@ Real screens, real print, no mockups.
 
 | Home | A real question, answered |
 | --- | --- |
-| ![Home: the daily board, the review queue and 22,455 questions](docs/screenshots/home.png) | ![A real question from the bank, marked and explained](docs/screenshots/question.png) |
+| ![Home: the daily board, the review queue and 22,455 questions](docs/screenshots/expanded-home.png) | ![A real question from the bank, marked and explained](docs/screenshots/question.png) |
 
 | A ten-question mission | Progress ledger |
 | --- | --- |
@@ -150,7 +164,7 @@ Real screens, real print, no mockups.
 
 | Parent corner | On a phone |
 | --- | --- |
-| ![Parent corner: the week, the streak, the four-week trend and the misses](docs/screenshots/parent.png) | ![Phone](docs/screenshots/mobile-home.png) |
+| ![Parent corner: the week, the streak, the four-week trend and the misses](docs/screenshots/parent.png) | ![Phone](docs/screenshots/expanded-mobile-home.png) |
 
 | Skill mastery | The household challenge |
 | --- | --- |
@@ -158,17 +172,17 @@ Real screens, real print, no mockups.
 
 ### Watch the walkthrough
 
-A quick pass across the whole academy: home and today's three, a real mission and its reason, the review queue, mastery, the 20-minute block, a printable sheet, the game room, the parent corner and a one-page certificate. Recorded at 1080p from the running build, with nothing mocked up.
+An 84-second, silent captioned tour of the running academy: Home, Play, Kip Coach, Color & Learn, on-screen coloring, print preview, Art Studio, all five games, melody composition and Sticker Pond. Recorded at 1080p with an isolated synthetic learner; captions are a recording overlay. [Watch the full MP4](docs/expanded-walkthrough.mp4).
 
-![Aethera Academy walkthrough](docs/walkthrough.gif)
+[![Aethera Academy expanded walkthrough](docs/expanded-walkthrough.gif)](docs/expanded-walkthrough.mp4)
 
 ### See every screen
 
-Twenty-eight screens, full size, straight out of the running build. No mockups, no stock art, no composited UI. The three close-ups higher up are crops of these same screens.
+Screens from the running academy. The expanded views below show the current studio, game room, coach, music and mobile layouts; older unchanged feature views remain alongside them. [Release verification and reproduction commands](docs/EXPANSION.md).
 
 | The game room | The review queue |
 | --- | --- |
-| ![The game room: chess, checkers and a solo pool table](docs/screenshots/games-hub.png) | ![A cross-lab review round drawn from the queue](docs/screenshots/review-queue.png) |
+| ![The game room: chess, checkers, solo pool, memory and patterns](docs/screenshots/expanded-games.png) | ![A cross-lab review round drawn from the queue](docs/screenshots/review-queue.png) |
 
 | Worksheet studio | Word builder |
 | --- | --- |
@@ -180,11 +194,11 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | Trace Lab | Art Studio |
 | --- | --- |
-| ![Trace Lab: 62 letters, digits and numbers, a dotted model to follow and no timer](docs/screenshots/trace-lab.png) | ![Art Studio: protected vector outlines, ten named colors, drawing tools and six stamps, saved on this device](docs/screenshots/art-studio.png) |
+| ![Trace Lab: 62 letters, digits and numbers, a dotted model to follow and no timer](docs/screenshots/trace-lab.png) | ![Art Studio: protected vector outlines, ten named colors, drawing tools and six stamps, saved on this device](docs/screenshots/expanded-art.png) |
 
 | Music Lab | Learn & Build |
 | --- | --- |
-| ![Music Lab: six instruments and five drums, a rhythm to echo and a bar you build yourself](docs/screenshots/music-lab.png) | ![Learn & Build: 36 household projects, nine per grade band, with filters for time and materials](docs/screenshots/learn-build.png) |
+| ![Music Lab: instruments, rhythm, pitch and an eight or sixteen step melody studio](docs/screenshots/expanded-music.png) | ![Learn & Build: 36 household projects, nine per grade band, with filters for time and materials](docs/screenshots/learn-build.png) |
 
 | Project Spotlight | Learning missions |
 | --- | --- |
@@ -200,7 +214,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | Kip Coach | The Field Kit |
 | --- | --- |
-| ![Kip Coach: one Math question with a hint ladder and the tutor's chat beneath it](docs/screenshots/coach-personal.png) | ![The Field Kit: 27 tokens to spend on frames, pins, pennants, gear, avatars and name styles](docs/screenshots/rewards.png) |
+| ![Kip Coach: one Math question with a hint ladder and the tutor's chat beneath it](docs/screenshots/expanded-coach.png) | ![The Field Kit: 27 tokens to spend on frames, pins, pennants, gear, avatars and name styles](docs/screenshots/rewards.png) |
 
 | The curriculum map | The certificate |
 | --- | --- |
@@ -210,7 +224,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 **Math · Reading & Language · Science · Social Studies · Health & Body · Money & Ownership · Cyber Defense · AI Logic · Communication & Debate · Music · Engineering & Making · Trades & Repair · Construction & Site · Logistics & Trade**
 
-22,455 questions banded K–2 through 9–12. Twelve-week grade plans. Flash cards. A word builder. A worksheet studio with four print formats. A solo pool table, chess and checkers. A game room, four narrators, 60 ranks, and a field kit earned with XP, never with money — never timed, never randomised.
+22,455 questions banded K–2 through 9–12. Twelve-week grade plans. Flash cards. A word builder. A worksheet studio with four print formats. Chess, checkers, solo pool, memory and patterns. A melody composer and an optional interactive sticker pond. Four narrators, 60 ranks, and a field kit earned with XP, never with money — never timed, never randomised.
 
 ---
 

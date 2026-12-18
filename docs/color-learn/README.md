@@ -64,7 +64,7 @@ Use existing Bun/Node, Python with Pillow/pypdf/pypdfium2, and installed Playwri
 ~~~sh
 bun run color-learn:source
 bun run typecheck
-bun test tests
+bun test ./tests
 bun run build
 bun run test:studio
 bun run color-learn:preflight
@@ -79,7 +79,7 @@ Edit scripts/color-learn/storyboards.json for authored content, then run color-l
 
 Test the /Aethera-Academy/ build separately with VITE_BASE=/Aethera-Academy/ and test:studio:base, then restore the root build. check:release --built checks source/public/build patterns and private filenames; it is not a security certification. Offline installation caches the complete artwork and masters and therefore uses substantial device storage (about 190 MB (181 MiB) for both illustrated collections and native downloads).
 
-The user authorized committing and pushing this expansion; file 05 records the final remote outcome. Physical printing, real Safari/iOS/Android hardware and assistive-technology testing remain outside the verified scope. The original Worksheet has existing small-text warnings. Vite reports an advisory size warning for the lazy ColorLearn chunk; the main entry stays within its existing 400 KiB budget.
+The user authorized committing and pushing this expansion; file 05 records the final remote outcome. Physical printing, real Safari/iOS/Android hardware and assistive-technology testing remain outside the verified scope. Worksheet Studio now uses printed labels of at least 8 pt; all 16 mode/band cases passed without small-text warnings. Vite reports an advisory size warning for the lazy ColorLearn chunk; the main entry stays within its existing 400 KiB budget.
 
 ## Art Studio and app polish
 
@@ -94,3 +94,21 @@ The library and book builder use lazy/async 420px WebP previews. In the same iso
 Unsupported edits are validated before document/history replacement: 501st strokes or more than 50,000 points are refused while the last supported drawing remains recoverable. Export, clear and undo remain usable.
 
 Additional checks: node scripts/test-art-studio-expansion.cjs; node scripts/test-studio-capacity.cjs; node scripts/test-app-polish.cjs; node scripts/test-whole-app.cjs. The whole-app Node audit needs Python only for the standard-library built_copy server (PYTHON_PATH may name its executable), while the original Python browser scripts need Python Playwright. GitHub Pages CI installs isolated Node Playwright 1.62.1 and runs the illustrated/native-layout, offline, subpath and whole-app checks.
+
+## Expanded academy revision
+
+- Art Studio's ten existing choices now open ten distinct full scenes. Source outlines survive brush/eraser; saved Kip reopens and prints Kip after Rocket. Old saved illustrations retain their own geometry.
+- Trace checks one complete model after an explicit Check. Number corrections keep earlier valid digits. Learner tracing can be erased without damaging source ink.
+- Unsupported drawing edits preserve the previous valid work and recovery. Printing freezes the selected source and saved colors; Letter/A4 use native page geometry.
+- The library's corner label stays inside the hero. “Kip and kite” makes the K–2 sound task concrete. Writing guides now align to actual x-height and include a descender guide.
+- Coach hints follow subject, grade band and task. Counting help no longer talks about rounding; rephrasing and ordinary hints do not disclose the numerical answer. Explicit Explain remains available.
+- Worksheet Studio raises tiny printed labels to at least 8 pt, keeps all four modes at their intended page counts, and wraps the word-key row on phones.
+- Word Builder cycles after its 126-word deck; the duplicate CIRCUIT is now the distinct word SWITCH. Flashcards ignores held-key repeats and names its lab selector; global shortcuts ignore editable content.
+- Game Room adds Memory Match and Pattern Detective. Pool rejects canceled/secondary-pointer shots, supports keyboard aiming/power, safely re-spots scratches, and stops idle animation. Chess recognizes proven dead-material positions; casual-rule limits remain stated.
+- Music stops queued audio on mode changes, replay, edits, mute, hiding and unmount. Beat timing, timed rests and key-repeat recording are corrected. The 8/16-step composer is included in validated learner backup/restore/reset/delete.
+- Play groups tools by activity. Kip/Sprout reactions are replayable and finite. Reduced-motion removes mascot animation. Band-safe Home recommendations and mobile Coach controls retain their earlier fixes.
+- Sticker Pond is optional: explicit Start/Pause/Reset/Stir, child-friendly original stickers, a 160-piece cap, bounded pixel density, offscreen/hidden pause, and static reduced-motion/no-WebGL arrangements. It does not add global autoplay or external fonts.
+- Offline installation now uses six download/cache workers, retains the full library before activation, and includes worker-source changes in the deterministic cache version.
+- The post-deployment review test now recognizes singular “1 miss still queued”; this was a parser failure, not lost review data.
+
+The tracing model retains54pt cap height; its x-height is derived from GLYPH_METRICS and a separate descender guide shows the bottom of g/j/q/y. See [current verification](../EXPANSION.md), media and reproducible checks.

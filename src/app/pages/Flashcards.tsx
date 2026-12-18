@@ -83,7 +83,7 @@ export function Flashcards() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (finished) return
+      if (finished || event.repeat) return
       // With the Lab menu focused, 1/2 belong to the menu, not to the card.
       if (fromField(event)) return
       if (event.code === 'Space') {
@@ -111,6 +111,7 @@ export function Flashcards() {
         <div className="flex flex-wrap items-end gap-2">
           <Field label="Lab">
             <Select
+              aria-label="Flashcard lab"
               value={subjectId}
               onChange={(event) => {
                 setSubjectId(event.target.value)

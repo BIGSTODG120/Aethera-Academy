@@ -1,11 +1,30 @@
-# Verification for the illustrated expansion
+# Illustrated publication verification
 
-The updated local destination passed TypeScript and all **326 unit tests** across 36 files. Production browser verification passed 23 learning-studio scenarios, four Art Studio scenarios, two capacity-boundary cases, and five Home/Play/Coach scenarios. The whole-app audit passed **302 checks across 37 routes**, including 60 distinct math prompts across six missions.
+Current expanded-app checks are in [the release report](../EXPANSION.md).
 
-Geometry checks cover 158 native layouts. Technical preflight passed 29 PDFs containing 268 pages, plus the combined 79-page handoff proof: **30 PDFs and 347 pages** in total. The existing Worksheet retains 40 small-text warnings; the new illustrated proofs have none. Physical printers, real mobile hardware and screen readers were not tested.
+| Check | Observed result |
+| --- | --- |
+| TypeScript / units | PASS; staging 343 tests, 0 failures, 43 files |
+| Bank, supply, grade-band and K–2 audits | PASS; 22,455 questions retained |
+| Full route sweep | PASS; 379 checks, 48 routes, 60 distinct Math prompts over six missions, zero runtime errors |
+| Learning studio | 23 browser groups; all 57 activities opened, 140 questions played across 14 labs |
+| Art Studio / capacity | Four scene/save/print groups; 500/501-stroke and 50,000-point recovery boundaries |
+| Expanded games | PASS; 13 browser groups, five games, phone/touch/keyboard and learner isolation |
+| Music Lab | PASS; 9 browser groups, playback cancellation, timing, mute, export/restore/reset/delete |
+| Sticker Pond | PASS; 7 browser groups, explicit start, capped particles, hidden/offscreen pause, reduced/no-WebGL fallback |
+| Coach counting regression | PASS; 3 groups; wrong 20 on after 17 gets relevant help, ordinary hints withhold 18, Explain reveals it |
+| Other controls | PASS; 5 groups;126 distinct words completed and word 127 opens, held-key behavior, 360px mascot controls, hero bounds |
+| Native print geometry |138 learning +20 studio layouts, no checked margin violations |
+| PDF technical preflight |29 PDFs/268 pages, plus 79-page handoff =30 PDFs/347 pages; no technical failures |
+| Worksheet print quality |PASS; all 4 modes × 4 bands, 16 PDFs/24 pages; minimum 8 pt printed labels, no small-text warnings; word-key phone overflow repaired |
+| PNG export |Actual 5100×6600 vector rerender at selected 600 PPI |
+| Source rebuild / release guard |Exact catalog from shipped SVGs without originals/Potrace/API; stale PDF deliberately rejected; source/public/built private-file scan passes |
+| Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1339 ms within unchanged 20 s check |
+| Original Python browser gates |16/16 PASS after correcting the observed install bottleneck |
+| Walkthrough |83.56s silent 1080p MP4; 2089 decoded frames; 21 fresh screenshots; zero capture errors |
 
-The collection has 67 distinct original scenes: 57 learning activities and ten Art Studio scenes, with 30,827 coloring regions. Built-in image_gen produced native 1122 × 1402 pixel originals, which were traced into smooth printable Bézier curves. All original illustrations and Letter sheets were visually reviewed, along with 13 A4 samples. Every native layout received geometry checks. Vector tracing does not restore detail missing from the original images.
+The collection has57 learning activities across four books and ten Art Studio scenes:67 distinct original illustrations,30,827 selectable coloring regions,69 learning sheets and10 studio sheets in each native paper format. The final combined Letter handoff has 79 pages. ContentVersion2026-12-17.1 retains existing geometry compatibility; this revision updates educational wording and tracing guides.
 
-In the same isolated initial library viewport, image requests fell from 82,949,725 bytes of full SVGs to 787,966 bytes of previews. This excludes offline caching and does not measure overall loading time. The complete offline artwork and native downloads total about 190 MB.
+Worksheet Studio’s small-text warnings are repaired. The regenerated worksheet, illustrated and combined 79-page proofs have no such warnings. Physical printers, actual Safari/iOS/Android hardware, screen readers, hardware audio latency and subjective listening quality were not tested. Music checks inspect real WebAudio scheduling, not a listening evaluation. Sticker tests use software WebGL and emulated fallbacks. Chess is casual play without repetition/50-move history tracking. A secret-pattern scan is not a security certification. The lazy ColorLearn chunk has an advisory size warning; the main entry remains below its 400 KiB budget. Full offline artwork and native downloads total about 190 MB and require the first cache installation to finish.
 
-See [the implementation guide](README.md) and shipped scripts to reproduce the checks. User learner records, environment files, keys, local handoff bundles, original PNG scratch assets and backups are excluded from Git.
+All 67 native illustrations and Letter sheets were visually reviewed in the prior illustrated release, plus 13 A4 samples. This revision also visually checks the updated K–2 task, descender guides, hero layouts, new controls, social artwork and representative walkthrough frames. Technical counts do not establish artistic quality. Native image_gen originals were 1122×1402; smooth traced vectors and 600 PPI exports do not recreate missing source detail. No VSK characters or copied artwork are used.

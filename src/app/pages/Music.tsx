@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { useAcademy } from '../academy/store'
 import { KipMascot } from '../components/KipMascot'
+import { MelodyStudio } from '../components/MelodyStudio'
 import { useSound } from '../components/SoundProvider'
 import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
 import { cx } from '../lib/cx'
@@ -15,29 +16,30 @@ import {
   playDrum,
   playNote,
   playNotes,
+  stopAll,
   type DrumKind,
   type Instrument,
   type NoteEvent,
 } from '../lib/sound'
 
-// The Music lab: five ways to work on beat, pitch and timbre, plus the music
+// The Music lab: six ways to work on beat, pitch and timbre, plus the music
 // missions in the bank. Every voice is synthesised on the device from real
 // partials and filtered noise, so the lab works offline and carries no audio
 // files. Every game still reads with the sound off: pads light up, patterns
 // show, and scores count.
 
-type Mode = 'echo' | 'pitch' | 'build' | 'instruments' | 'play'
+type Mode = 'echo' | 'pitch' | 'build' | 'compose' | 'instruments' | 'play'
 
 const MODES: { id: Mode; label: string }[] = [
   { id: 'echo', label: 'Rhythm echo' },
   { id: 'pitch', label: 'Pitch' },
   { id: 'build', label: 'Build a bar' },
+  { id: 'compose', label: 'Compose' },
   { id: 'instruments', label: 'Instruments' },
   { id: 'play', label: 'Free play' },
 ]
 
 const BEATS = 4
-const EIGHTH = 0.32
 const TEMPOS = [
   { id: 'slow', label: 'Slow', ms: 760 },
   { id: 'normal', label: 'Normal', ms: 520 },
@@ -63,7 +65,7 @@ const SCALE = [
 const ECHO_MELODY = [12, 16, 19, 24]
 
 const NOTE_VALUES = [
-  { id: 'rest', label: 'Rest', beats: 0 },
+  { id: 'empty', label: 'Empty', beats: 0 },
   { id: 'eighth', label: 'Eighth', beats: 0.5 },
   { id: 'quarter', label: 'Quarter', beats: 1 },
   { id: 'half', label: 'Half', beats: 2 },
@@ -99,10 +101,11 @@ function makePattern(seed: number): boolean[] {
 }
 
 export function Music() {
-  const { data } = useAcademy()
+  const { data, activeId } = useAcademy()
   const { on: soundOn, toggle: toggleSound, play } = useSound()
   const reduced = usePrefersReducedMotion()
   const [mode, setMode] = useState<Mode>('echo')
+  const [stopToken,setStopToken]=useState(0)
   const [instrument, setInstrument] = useState<Instrument>('marimba')
   const [tempo, setTempo] = useState<TempoId>('normal')
   const beatMs = TEMPOS.find((entry) => entry.id === tempo)?.ms ?? 520
@@ -116,8 +119,13 @@ export function Music() {
   const pulseTimers = useRef<number[]>([])
 
   const clearTimers = useCallback(() => {
+    stopAll()
+    setPlayhead(-1)
+    setCountdown(null)
     for (const id of timers.current) window.clearTimeout(id)
     timers.current = []
+    for (const id of pulseTimers.current) window.clearTimeout(id)
+    pulseTimers.current = []
   }, [])
 
   const flashPad = useCallback((id: string) => {
@@ -208,6 +216,7 @@ export function Music() {
   }
 
   const playMyAnswer = () => {
+    clearTimers()
     const notes = copy.flatMap((hit, index) =>
       hit
         ? [{ f: tone(ECHO_MELODY[index % ECHO_MELODY.length] - 12), at: (index * beatMs) / 1000, d: 0.42, instrument, velocity: 0.8 }]
@@ -247,6 +256,7 @@ export function Music() {
   }, [closePitch, pitchRound])
 
   const playPair = useCallback(() => {
+    clearTimers()
     for (const id of pulseTimers.current) window.clearTimeout(id)
     pulseTimers.current = []
     playNotes([
@@ -257,17 +267,7 @@ export function Music() {
     setActiveTone('first')
     pulseTimers.current.push(window.setTimeout(() => setActiveTone('second'), 660))
     pulseTimers.current.push(window.setTimeout(() => setActiveTone(null), 1220))
-  }, [instrument, pitchPair, play])
-
-  // A new round starts with the pair already sounding, so the child does not
-  // have to find a button before they can listen.
-  const playPairRef = useRef(playPair)
-  useEffect(() => {
-    playPairRef.current = playPair
-  }, [playPair])
-  useEffect(() => {
-    playPairRef.current()
-  }, [pitchRound])
+  }, [clearTimers, instrument, pitchPair, play])
 
   const answerPitch = (answer: 'higher' | 'lower') => {
     if (pitchAnswer) return
@@ -287,6 +287,8 @@ export function Music() {
   }
 
   const nextPitch = () => {
+    clearTimers()
+    setActiveTone(null)
     setPitchRound((round) => round + 1)
     setPitchAnswer(null)
   }
@@ -298,6 +300,8 @@ export function Music() {
   const barComplete = Math.abs(totalBeats - meter) < 0.001
 
   const cycleStep = (index: number) => {
+    clearTimers()
+    setPlayhead(-1)
     const nextValue = (steps[index] + 1) % NOTE_VALUES.length
     const selected = NOTE_VALUES[nextValue]
     flashPad(`step-${index}`)
@@ -321,24 +325,24 @@ export function Music() {
         notes.push({
           f: tone(SCALE[index].semi),
           at,
-          d: Math.max(0.16, selected.beats * EIGHTH),
+          d: Math.max(0.16, selected.beats * beatMs / 1000 * .85),
           instrument,
           velocity: 0.82,
         })
       }
-      at += selected.beats * EIGHTH
+      at += selected.beats * beatMs / 1000
     })
     playNotes(notes)
     // A real pulse under the bar: kick on beat one, hat on every beat.
     for (let beat = 0; beat < meter; beat += 1) {
-      playDrum(beat === 0 ? 'kick' : 'hat', { at: beat * 2 * EIGHTH, velocity: beat === 0 ? 0.5 : 0.18 })
+      playDrum(beat === 0 ? 'kick' : 'hat', { at: beat * beatMs / 1000, velocity: beat === 0 ? 0.5 : 0.18 })
     }
     play('tap')
     stepStarts.forEach((start, index) => {
       timers.current.push(window.setTimeout(() => setPlayhead(index), start * 1000))
     })
     timers.current.push(window.setTimeout(() => setPlayhead(-1), Math.max(at, 0.6) * 1000))
-  }, [clearTimers, instrument, meter, play, steps])
+  }, [beatMs, clearTimers, instrument, meter, play, steps])
 
   const hearBeat = () => {
     // Quarter notes, not eighths: each of the meter's beats gets one.
@@ -346,13 +350,15 @@ export function Music() {
     setSteps(next)
     clearTimers()
     for (let beat = 0; beat < meter; beat += 1) {
-      playDrum(beat === 0 ? 'kick' : 'hat', { at: beat * 2 * EIGHTH, velocity: beat === 0 ? 0.6 : 0.25 })
+      playDrum(beat === 0 ? 'kick' : 'hat', { at: beat * beatMs / 1000, velocity: beat === 0 ? 0.6 : 0.25 })
     }
     play('tap')
   }
 
   // --- instruments ---------------------------------------------------------
   const hearInstrument = (id: Instrument) => {
+    clearTimers()
+    setActiveTone(null)
     setInstrument(id)
     // A major arpeggio shows off the attack, body and decay of the voice.
     playNotes([0, 4, 7, 12].map((semi, index) => ({ f: tone(semi), at: index * 0.16, d: 0.55, instrument: id, velocity: 0.82 })))
@@ -373,7 +379,7 @@ export function Music() {
       setRecording((current) =>
         current.length >= MAX_RECORDING
           ? current
-          : [...current, { kind, index, at: Date.now() - recordBase.current, instrument, octave }],
+          : [...current, { kind, index, at: performance.now() - recordBase.current, instrument, octave }],
       )
     },
     [instrument, octave, recordingOn],
@@ -411,9 +417,9 @@ export function Music() {
     const keys = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k']
     const drums = ['z', 'x', 'c', 'v', 'b']
     function onKey(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable)) return
       const noteIndex = keys.indexOf(event.key.toLowerCase())
       if (noteIndex >= 0) {
         event.preventDefault()
@@ -436,14 +442,16 @@ export function Music() {
       play('tap')
       return
     }
+    clearTimers()
     setRecording([])
-    recordBase.current = Date.now()
+    recordBase.current = performance.now()
     setRecordingOn(true)
     play('streak')
   }
 
   const replayRecording = () => {
     if (!recording.length) return
+    clearTimers()
     const notes: NoteEvent[] = []
     const hits: { kind: DrumKind; at: number; velocity?: number }[] = []
     for (const hit of recording) {
@@ -459,6 +467,8 @@ export function Music() {
   }
 
   const current = INSTRUMENTS[instrument]
+
+  useEffect(()=>{const stop=()=>{clearTimers();setPlayhead(-1);setCountdown(null);setActiveTone(null);setRecordingOn(false)};stop();const hide=()=>{if(document.hidden)stop()};document.addEventListener('visibilitychange',hide);return()=>document.removeEventListener('visibilitychange',hide)},[clearTimers,mode])
 
   return (
     <div className="flex flex-col gap-5">
@@ -477,7 +487,7 @@ export function Music() {
             </h1>
             <p className="mt-3 max-w-[470px] text-[13.5px] font-semibold leading-relaxed text-ink-soft">
               Beat, rhythm, pitch and timbre, played from this device. Copy Kip's groove, build a bar, or play the pads.
-              Nothing is streamed and nothing leaves this page.
+              Nothing is streamed and nothing leaves this device.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button variant={soundOn ? 'lime' : 'ink'} onClick={toggleSound}>
@@ -499,7 +509,7 @@ export function Music() {
         </div>
       </Patch>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {MODES.map((item) => (
           <button
             key={item.id}
@@ -517,6 +527,7 @@ export function Music() {
       </div>
 
       <Patch flat className="p-4">
+        <div className="mb-3 flex justify-end"><Button size="sm" variant="paper" onClick={()=>{clearTimers();setStopToken(t=>t+1);setPlayhead(-1);setCountdown(null);setActiveTone(null);setRecordingOn(false)}}>Stop lab playback</Button></div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <SectionTitle>Your instrument</SectionTitle>
@@ -557,7 +568,7 @@ export function Music() {
                   <button
                     key={entry.id}
                     type="button"
-                    onClick={() => setTempo(entry.id)}
+                    onClick={() => {clearTimers();setPlayhead(-1);setCountdown(null);setTempo(entry.id)}}
                     aria-pressed={tempo === entry.id}
                     className={cx(
                       'rounded-[8px] border-2 border-ink px-2 py-0.5 text-[10.5px] font-extrabold',
@@ -694,6 +705,8 @@ export function Music() {
                 <button
                   type="button"
                   onClick={() => {
+                    clearTimers()
+                    setActiveTone(null)
                     setClosePitch((value) => !value)
                     setPitchRound((round) => round + 1)
                     setPitchAnswer(null)
@@ -716,8 +729,7 @@ export function Music() {
             Higher or lower
           </SectionTitle>
           <p className="mt-1 text-[12.5px] font-semibold text-ink-soft">
-            Two {current.label.toLowerCase()} notes play in order. Answer which one is higher. The next round starts on its
-            own.
+            Play two {current.label.toLowerCase()} notes in order. Decide whether the second is higher or lower. Play again whenever you need.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="flex gap-2">
@@ -799,7 +811,7 @@ export function Music() {
                   <button
                     key={value}
                     type="button"
-                    onClick={() => setMeter(value)}
+                    onClick={() => {clearTimers();setPlayhead(-1);setMeter(value)}}
                     aria-pressed={meter === value}
                     className={cx(
                       'rounded-[8px] border-2 border-ink px-2 py-0.5 text-[10.5px] font-extrabold',
@@ -818,6 +830,7 @@ export function Music() {
             Tap a step to change its value; each step plays its own pitch on the {current.label.toLowerCase()} so you can
             hear the bar as you edit. The bar is complete when the values add up to exactly {meter} beats, like a {meter}/4
             measure.
+            Empty removes a slot; use Compose for timed rests.
           </p>
           <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
             {steps.map((value, index) => (
@@ -843,6 +856,7 @@ export function Music() {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label className="text-[12px] font-extrabold">Tempo <select aria-label="Bar tempo" value={tempo} onChange={e=>{clearTimers();setPlayhead(-1);setTempo(e.target.value as TempoId)}} className="rounded-lg border-2 border-ink bg-card p-2">{TEMPOS.map(t=><option key={t.id} value={t.id}>{t.label} / {t.ms/1000}s per beat</option>)}</select></label>
             <span className="text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-ink-faint">
               {totalBeats} of {meter} beats
             </span>
@@ -852,7 +866,7 @@ export function Music() {
             <Button variant="paper" onClick={hearBeat}>
               <Music2 className="size-4" strokeWidth={3} /> Hear the beat
             </Button>
-            <Button variant="paper" onClick={() => setSteps(DEFAULT_STEPS)}>
+            <Button variant="paper" onClick={() => {clearTimers();setPlayhead(-1);setSteps(DEFAULT_STEPS)}}>
               <RotateCcw className="size-4" strokeWidth={3} /> Reset
             </Button>
             <span className={cx('text-[12.5px] font-extrabold', barComplete ? 'text-lime-deep' : 'text-ink-soft')}>
@@ -889,6 +903,8 @@ export function Music() {
         </div>
       )}
 
+      <div hidden={mode!=='compose'}><MelodyStudio key={activeId} active={mode==='compose'} stopToken={stopToken} instrument={instrument} soundOn={soundOn}/></div>
+
       {mode === 'play' && (
         <div className="flex flex-col gap-4">
           <Patch flat className="p-5">
@@ -903,7 +919,7 @@ export function Music() {
             </SectionTitle>
             <p className="mt-1 text-[12.5px] font-semibold text-ink-soft">
               A C-major scale on the {current.label.toLowerCase()}. Tap a pad or use the keys A–K; press Record first and
-              the tune keeps the last sixteen hits.
+              the tune records up to sixteen hits.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink-faint">Octave</span>

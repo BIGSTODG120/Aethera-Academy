@@ -8,7 +8,7 @@ import type { Castling, ChessState, Color, Piece, PieceType } from './chess'
 import type { CheckersPiece, CheckersState } from './checkers'
 import { BALL_COUNT, TABLE_H, TABLE_W } from './pool'
 
-export type GameId = 'chess' | 'checkers' | 'pool'
+export type GameId = 'chess' | 'checkers' | 'pool' | 'memory' | 'patterns'
 
 /** The room's own key, apart from the vault, so a reset of work is a reset of work. */
 export const GAMES_STORAGE_KEY = 'aethera-academy/games/v1'
