@@ -1,11 +1,11 @@
 # Verification for the illustrated expansion
 
-The local destination passed TypeScript and 326 unit tests (36 files,0failures). Production-browser verification passed23 learning-studio groups,4Art Studio groups,capacity boundary tests and 5Home/Play/Coach groups. A separate whole-app Node audit passed302 checks across 37 routes and 60distinctMathprompts across 6 missions.
+The updated local destination passed TypeScript and all **326 unit tests** across 36 files. Production browser verification passed 23 learning-studio scenarios, four Art Studio scenarios, two capacity-boundary cases, and five Home/Play/Coach scenarios. The whole-app audit passed **302 checks across 37 routes**, including 60 distinct math prompts across six missions.
 
-Native geometry checks cover158 layouts. Technical preflight passed29 PDFs/268 pages plus the combined79-page handoff proof:30 PDFs/347 pages total. The old Worksheet retains40small-text warnings; the new illustrated proofs have none. Physical printers, real mobile hardware and screen readers were not tested.
+Geometry checks cover 158 native layouts. Technical preflight passed 29 PDFs containing 268 pages, plus the combined 79-page handoff proof: **30 PDFs and 347 pages** in total. The existing Worksheet retains 40 small-text warnings; the new illustrated proofs have none. Physical printers, real mobile hardware and screen readers were not tested.
 
-Artwork:67 distinct original scenes (57 learning+10Art Studio),30,827 color regions, built-in image_gen originals1122x1402 pixels traced into smooth printable Bezier curves. All original scene and Letter sheet contact proofs were visually reviewed;13A4samples were reviewed and all native geometries checked. A high-PPI vector rerender does not restore missing native source detail.
+The collection has 67 distinct original scenes: 57 learning activities and ten Art Studio scenes, with 30,827 coloring regions. Built-in image_gen produced native 1122 × 1402 pixel originals, which were traced into smooth printable Bézier curves. All original illustrations and Letter sheets were visually reviewed, along with 13 A4 samples. Every native layout received geometry checks. Vector tracing does not restore detail missing from the original images.
 
-Initial library image requests fell from82,949,725 bytes of fullSVGs to787,966 bytes of previews in the same isolated desktop viewport. This excludes offline caching and does not measure overall loading time. Full offline illustration/download assets total about 190 MB.
+In the same isolated initial library viewport, image requests fell from 82,949,725 bytes of full SVGs to 787,966 bytes of previews. This excludes offline caching and does not measure overall loading time. The complete offline artwork and native downloads total about 190 MB.
 
-Use docs/color-learn/README.md and the shipped scripts to reproduce the checks. No user learner records, environment files, keys, local handoff bundles, native PNG scratch assets or backups are committed.
+See [the implementation guide](README.md) and shipped scripts to reproduce the checks. User learner records, environment files, keys, local handoff bundles, original PNG scratch assets and backups are excluded from Git.
