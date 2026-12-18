@@ -52,7 +52,8 @@ const printed = report.target.toLocaleString('en-US')
 for (const { file, expected } of [
   { file: 'index.html', expected: 2 },
   { file: 'public/manifest.webmanifest', expected: 1 },
-  { file: 'README.md', expected: 4 },
+  // The product README presents the total once, in its opening facts.
+  { file: 'README.md', expected: 1 },
 ]) {
   const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
   const seen = text.split(printed).length - 1
