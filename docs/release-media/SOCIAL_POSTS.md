@@ -1,33 +1,31 @@
-# Ready-to-post Aethera Academy launch copy
-
-Prepared for owner review; nothing has been posted. Artwork uses original Aethera illustration, self-hosted brand typography and source-derived counts. Editable HTML and assets are beside each PNG.
+# Aethera Academy
 
 ## Facebook
 
-Curiosity. In full color.
+A greenhouse to color. A melody to make. A question worth another try.
 
-Turn the next “what can I do?” into a greenhouse to color, a melody to make, a pattern to solve, or a bridge to build.
+Aethera Academy gives curious kids room to explore — from their first letters to the big ideas of high school.
 
-Aethera Academy brings 22,455 K–12 questions, 14 subject labs, 67 illustrated activities and five games together. Color on screen, save on your device, and print Letter or A4 pages for the kitchen table. No accounts. No subscription.
+22,455 questions. 14 subjects. 67 illustrated pages. Five games. And 36 things to make with everyday materials.
 
-Explore: https://bigstodg120.github.io/Aethera-Academy/
+Color on screen or take a favorite page to the kitchen table. Ask Kip for a hint. Try a rhythm. See where one small discovery leads.
 
-Image: facebook.png (1080 × 1350). Alt: Aethera Academy's original illustrated discovery scene beside the words “Curiosity. In full color.” and the 14-lab, 67-activity, five-game collection.
+Free. No accounts. No ads. No subscriptions.
+
+Start exploring: https://bigstodg120.github.io/Aethera-Academy/
 
 ## LinkedIn
 
-Built for curiosity. Made for real practice.
+Make room for curiosity.
 
-Aethera Academy's expansion connects 14 subject labs with 67 original illustrated activities, on-screen coloring and native Letter/A4 print pages. The Game Room now includes chess, checkers, solo pool, memory and pattern practice. Music Lab adds an 8/16-step melody studio, and Kip's hints focus on the current task.
+Aethera Academy brings K–12 practice, creative adventures and hands-on projects into one free place to explore.
 
-22,455 K–12 questions. No accounts. Learner work stays on the device, with export and restore controls.
+Learners can work through a question with a hint from Kip, color an illustrated story, compose a melody, or try a game that gives them time to think. Favorite pages can leave the screen and become a book to keep.
 
-See the running academy and updated walkthrough: https://bigstodg120.github.io/Aethera-Academy/
+For parents, the work comes together in a clear view of practice, progress and what to try next.
 
-Source: https://github.com/BIGSTODG120/Aethera-Academy
+22,455 questions across 14 subjects. 67 illustrated pages. Five games. 36 projects.
 
-Image: linkedin.png (1200 × 630). Same descriptive alt text as the Facebook creative.
+No accounts, ads or subscriptions. Progress stays on the learner's device.
 
-## Publication notes
-
-Use the prepared image and its corresponding copy. No learning-outcome, accessibility-certification or zero-defect claims are made. Verify the live release before posting. Rebuild with node scripts/build-release-marketing.cjs whenever the collection changes. Plus Jakarta Sans remains under its package font license.
+Explore Aethera Academy: https://bigstodg120.github.io/Aethera-Academy/

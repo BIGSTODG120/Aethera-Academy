@@ -39,7 +39,7 @@ December 18, 2026. Implemented in the existing app and tested with isolated synt
 | Source rebuild / release guard |Exact catalog from shipped SVGs without originals/Potrace/API; stale PDF deliberately rejected; source/public/built private-file scan passes |
 | Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1339 ms within unchanged 20 s check |
 | Original Python browser gates |16/16 PASS after correcting the observed install bottleneck |
-| Walkthrough |83.56s silent 1080p MP4; 2089 decoded frames; 21 fresh screenshots; zero capture errors |
+| Walkthrough |64.33s silent 1080p MP4; 1930 decoded frames; 9 fresh screenshots; zero capture errors |
 
 ## Reproduce the checks
 
@@ -74,7 +74,7 @@ Original Python gates: replay-review, replay-games, replay-today, replay-session
 
 ## Media and handoff
 
-[84-second actual-app walkthrough](expanded-walkthrough.mp4), [short GIF](expanded-walkthrough.gif), and 21 fresh expanded screenshots in docs/screenshots. Captured build546c0b280d3b; the later WordBuilder/Flashcard fixes do not change the recorded routes. [Facebook/LinkedIn images, editable HTML and post copy](release-media/SOCIAL_POSTS.md) are prepared; nothing was posted. [Illustration and print implementation](color-learn/README.md).
+[Current product walkthrough](expanded-walkthrough.mp4), [sharp preview](walkthrough-poster.png), and 9 bounded screenshots in docs/readme. Captured from the tested application build 5e44e0ec5e87; public product copy is separated from engineering and publishing notes. [Facebook/LinkedIn images, editable HTML and post copy](release-media/SOCIAL_POSTS.md) are prepared; nothing was posted. [Illustration and print implementation](color-learn/README.md).
 
 The owner's ignored handoff folder receives exactly five files: the continuation prompt, implemented specification, lossless source/art JSON,79-page printable proof, and verified report. Git excludes learner records, environment files, keys, backups, dependencies and local originals.
 

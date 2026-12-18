@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "claims": {
+    "questions": 22455,
+    "labs": 14,
+    "projects": 36,
+    "accounts": 0,
+    "learningActivities": 57,
+    "studioScenes": 10,
+    "books": 4,
+    "games": 5
+  },
+  "video": {
+    "mp4": "docs/expanded-walkthrough.mp4",
+    "poster": "docs/walkthrough-poster.png",
+    "width": 1920,
+    "height": 1080,
+    "sourceFrames": 579,
+    "sourceFormat": "lossless PNG",
+    "encoding": "one H.264 encode, CRF16, no resizing",
+    "duration": 64.33,
+    "decodedFrames": 1930,
+    "bytes": 6597893,
+    "silent": true,
+    "staticSceneSSIM": 0.994335,
+    "contactSheet": "artifacts/color-learn/product-media/contact.jpg"
+  },
+  "files": [
+    {
+      "path": "docs/readme/hero.png",
+      "bytes": 797228,
+      "sha256": "d9bc04aee4bfac4ad7cf33423249e3da6c29b44dea13be440d5303675d138c6e"
+    },
+    {
+      "path": "docs/readme/tour.png",
+      "bytes": 1460320,
+      "sha256": "b6e9c50c6f56b0556cf34aaef0181a172e1ab327bb6dde8bd4c068b64a95ec8d"
+    },
+    {
+      "path": "docs/readme/color.png",
+      "bytes": 217343,
+      "sha256": "ed16f70555e40678459b62f23fdd6f7ed29bcd025eaaee51ba9a90f2098a678e"
+    },
+    {
+      "path": "docs/readme/print.png",
+      "bytes": 229375,
+      "sha256": "8d8422bc36b3efbaff08fc5c6657997729efbbac93d9ab2776c6d977086a35b4"
+    },
+    {
+      "path": "docs/readme/music.png",
+      "bytes": 1027921,
+      "sha256": "a2c4a1a8c006b2af5256ad5d28f3ee612a57d04c7ecb43461c43bc787fc13b5b"
+    },
+    {
+      "path": "docs/readme/games.png",
+      "bytes": 1323285,
+      "sha256": "a880fbf9708d147c89686673d3888f79f8d00e378bea5e59f7ca0cb8a0618ea0"
+    },
+    {
+      "path": "docs/readme/parent.png",
+      "bytes": 1218577,
+      "sha256": "4d756d1ba65cc4157478533764bc6663b53f879af9c2d4bd2859496ec21817a5"
+    },
+    {
+      "path": "docs/readme/mobile-home.png",
+      "bytes": 467013,
+      "sha256": "86cdada9763e101dfa92f464bbe6cb94c45756a2ba5d86149dd6ee6bad8d0f1a"
+    },
+    {
+      "path": "docs/readme/mobile-art.png",
+      "bytes": 958372,
+      "sha256": "7b68f440be5765244b06976a7576a52a048b1c7514755d565dbe9918ce8d0f6c"
+    },
+    {
+      "path": "docs/walkthrough-poster.png",
+      "bytes": 1460320,
+      "sha256": "b6e9c50c6f56b0556cf34aaef0181a172e1ab327bb6dde8bd4c068b64a95ec8d"
+    },
+    {
+      "path": "docs/expanded-walkthrough.mp4",
+      "bytes": 6597893,
+      "sha256": "cb382abeb56ccbc9a5aa7b1090ee0b10ac2f1084d7e359a38c4c05114da55f7f"
+    }
+  ]
+}

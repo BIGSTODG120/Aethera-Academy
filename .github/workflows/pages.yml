@@ -178,6 +178,7 @@ jobs:
           node scripts/test-cache-stamp.mjs
           node scripts/test-offline-install.cjs
           node scripts/test-worksheet-quality.cjs
+          node scripts/check-product-presentation.cjs
           node scripts/check-release-safety.mjs --built
 
       - uses: actions/configure-pages@v5

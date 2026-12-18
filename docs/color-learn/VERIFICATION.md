@@ -21,7 +21,7 @@ Current expanded-app checks are in [the release report](../EXPANSION.md).
 | Source rebuild / release guard |Exact catalog from shipped SVGs without originals/Potrace/API; stale PDF deliberately rejected; source/public/built private-file scan passes |
 | Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1339 ms within unchanged 20 s check |
 | Original Python browser gates |16/16 PASS after correcting the observed install bottleneck |
-| Walkthrough |83.56s silent 1080p MP4; 2089 decoded frames; 21 fresh screenshots; zero capture errors |
+| Walkthrough |64.33s silent 1080p MP4; 1930 decoded frames; 9 fresh screenshots; zero capture errors |
 
 The collection has57 learning activities across four books and ten Art Studio scenes:67 distinct original illustrations,30,827 selectable coloring regions,69 learning sheets and10 studio sheets in each native paper format. The final combined Letter handoff has 79 pages. ContentVersion2026-12-17.1 retains existing geometry compatibility; this revision updates educational wording and tracing guides.
 

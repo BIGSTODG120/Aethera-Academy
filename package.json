@@ -45,7 +45,7 @@
     "check:english": "python scripts/check-english.py",
     "check:screens": "python scripts/check-screens.py",
     "check:announce": "python scripts/check-announce.py",
-    "shots:walkthrough": "python scripts/shoot-walkthrough.py",
+    "shots:walkthrough": "node scripts/capture-product-media.cjs",
     "check:release": "node scripts/check-release-safety.mjs",
     "studio:preview": "node scripts/studio-server.cjs",
     "test:studio": "node scripts/test-color-learn.cjs",
@@ -53,7 +53,8 @@
     "test:cache": "node scripts/test-cache-stamp.mjs",
     "test:studio:base": "node scripts/test-color-learn-base.cjs",
     "color-learn:preflight": "python scripts/color-learn/preflight.py",
-    "color-learn:print": "node scripts/color-learn/rebuild-print.cjs && node scripts/color-learn/build-art-studio.cjs && node scripts/color-learn/render-books.cjs"
+    "color-learn:print": "node scripts/color-learn/rebuild-print.cjs && node scripts/color-learn/build-art-studio.cjs && node scripts/color-learn/render-books.cjs",
+    "check:product": "node scripts/check-product-presentation.cjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
