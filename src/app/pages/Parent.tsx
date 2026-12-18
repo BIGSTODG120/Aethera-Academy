@@ -34,6 +34,7 @@ import { MUSIC_TRACKS, musicTrack } from '../academy/music'
 import { NARRATORS, narratorName, voiceOptions } from '../academy/voice'
 import {
   activityByDay,
+  recordFileFor,
   dayKey,
   formatDuration,
   scoreBySubject,
@@ -44,6 +45,7 @@ import { BUILD_PROJECTS } from '../academy/projects'
 import { weeklyTrend } from '../academy/trend'
 import { Button, buttonClass, Chip, Field, Input, Patch, SectionTitle, Select, Stat } from '../components/ui'
 import { ExportAll } from '../components/ExportAll'
+import { CreativeProgress } from '../components/CreativeProgress'
 import { RestoreRecord } from '../components/RestoreRecord'
 import { useMusic } from '../components/MusicProvider'
 import { useVoice } from '../components/VoiceProvider'
@@ -284,6 +286,7 @@ export function Parent() {
         })}
       </div>
 
+      {tab === 'overview' && <CreativeProgress />}
       {tab === 'overview' && (
         <div className="flex flex-col gap-4">
           <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
@@ -573,9 +576,17 @@ export function Parent() {
               <Button
                 size="sm"
                 variant="paper"
-                onClick={() =>
-                  download(`aethera-record-${dayKey()}.json`, JSON.stringify(data, null, 2), 'application/json')
-                }
+                onClick={async () => {
+                  try {
+                    const learner = learners.find(item => item.id === activeId)
+                    if (!learner) return
+                    const { exportCreative } = await import('../creative/storage')
+                    const creative = await exportCreative([learner.id])
+                    download(`aethera-record-${dayKey()}.json`, JSON.stringify({ ...recordFileFor(learner), creative }, null, 2), 'application/json')
+                  } catch {
+                    window.alert('The studio records could not be read. Retry from Settings before downloading a complete backup.')
+                  }
+                }}
               >
                 <Download className="size-4" strokeWidth={2.8} />
                 JSON

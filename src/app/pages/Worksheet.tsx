@@ -1,5 +1,6 @@
 import { Blocks, Pencil, PenLine, Printer, RefreshCw, Scissors } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 
 import { BANK_COUNTS } from '../academy/bank'
 import { BANK_SIZE, labsForGrade, subjectById, type SubjectId } from '../academy/curriculum'
@@ -78,6 +79,7 @@ export function Worksheet() {
 
   return (
     <div className="flex flex-col gap-4">
+      <Link to="/color-learn" className="no-print rounded-[14px] border-2 border-ink bg-lime p-4 text-[14px] font-bold">New: Color & Learn — 57 illustrated activities, on screen and in print →</Link>
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink-soft">Portfolio artifact · print-ready</p>

@@ -24,3 +24,12 @@ Aethera-Product-Brief.txt
 
 # Local backup bundle and note copies
 backups/
+
+# Environment and task-local data never belong in source control or a public build.
+.env
+.env.*
+!.env.example
+.local-config/
+.studio-runtime/
+artifacts/
+/handoff/

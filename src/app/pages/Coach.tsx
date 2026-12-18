@@ -666,14 +666,15 @@ export function Coach() {
 
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="coach-intro flex flex-wrap items-end justify-between gap-3">
+        <div className="coach-intro-copy">
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-ink-faint">Tutor session · on this device</p>
           <h1 className="mt-1 text-[30px] font-black leading-none tracking-[-0.03em]">Kip Coach.</h1>
           <p className="mt-1.5 max-w-[560px] text-[12.5px] font-semibold text-ink-soft">
             A tutor who knows the child by name, checks answers, gives the smallest hint first, and stops at the edge of
             the academy. Offline, private, no account.
           </p>
+          <div className="coach-intro-steps" aria-label="How a tutor session works"><span>1 · Try an idea</span><span>2 · Ask for a hint</span><span>3 · Explain why</span></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Chip tone="paper">Grades {band.label}</Chip>
@@ -875,7 +876,7 @@ export function Coach() {
                   onClick={() => handleSend(action.label)}
                   className={cx(
                     'inline-flex items-center gap-1.5 rounded-[9px] border-2 border-ink bg-card px-2.5 py-1 text-[11px] font-extrabold hover:bg-lime',
-                    actionIndex >= 3 && !showAllActions && 'hidden sm:inline-flex',
+                    actionIndex >= 3 && !showAllActions && 'coach-secondary-action',
                   )}
                 >
                   <Icon className="size-3" strokeWidth={3} />

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { GLYPH_LIST, GLYPH_METRICS, GLYPH_SETS, NUMBER_LIST, glyphFor, type GlyphSetId } from '../academy/glyphs'
 import { useAcademy } from '../academy/store'
+import { traceCoverage } from '../creative/model'
 import { KipMascot } from '../components/KipMascot'
 import { useSound } from '../components/SoundProvider'
 import { Button, buttonClass, Chip, Meter, Patch, SectionTitle } from '../components/ui'
@@ -37,10 +38,7 @@ function nearestDistance(point: { x: number; y: number }, samples: { x: number; 
 
 /** Share of the model path covered by the drawn line, within tolerance. */
 function scoreCoverage(drawn: { x: number; y: number }[], samples: { x: number; y: number }[]): number {
-  if (!drawn.length || !samples.length) return 0
-  let covered = 0
-  for (const sample of samples) if (nearestDistance(sample, drawn) <= TOLERANCE) covered += 1
-  return Math.round((covered / samples.length) * 100)
+  return traceCoverage(drawn.map(p=>[p.x,p.y]),samples.map(p=>[p.x,p.y]),TOLERANCE)
 }
 
 function starCount(accuracy: number): number {
@@ -113,11 +111,6 @@ export function Trace() {
 
   function chooseGlyph(next: string) {
     if (next === char) return
-    // A letter left mid-way still counts: the child did the reps.
-    if (reps > 0 && !saved.current.has(`${setId}:${char}`)) {
-      saveTrace({ letter: char, accuracy: best, reps })
-      saved.current.add(`${setId}:${char}`)
-    }
     setChar(next)
     if (setId === 'numbers') {
       const numeric = Number(next)
@@ -170,9 +163,9 @@ export function Trace() {
     if (!point) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drawing.current = true
-    // A letter starts over after a result; a checked number keeps its strokes
-    // so a missed digit can be added without losing the rest.
-    const base = result !== null && !isNumber ? emptyStrokes() : strokesRef.current
+    // A check keeps the work visible so a missed stroke can be added. Try again
+    // starts a fresh model; an ordinary pencil lift never discards earlier parts.
+    const base = strokesRef.current
     if (result !== null) setResult(null)
     const onPath = scoringOff ? true : nearestDistance(point, samples) <= TOLERANCE
     pushStroke([...base, [{ ...point, onPath }]])
@@ -198,18 +191,10 @@ export function Trace() {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
-    if (scoringOff) {
-      play('tap')
-      return
-    }
-    if (isNumber) {
-      play('tap')
-      return
-    }
-    commitScore(strokesRef.current.flat().map(({ x, y }) => ({ x, y })))
+    // Ending a stroke never consumes an attempt.
   }
 
-  /** Numbers are checked as one attempt after every digit is traced. */
+  /** One explicit check scores all strokes of the current letter or number. */
   function commitScore(drawn: { x: number; y: number }[]) {
     if (drawn.length < 4) return
     const accuracy = scoreCoverage(drawn, samples)
@@ -218,17 +203,15 @@ export function Trace() {
     setReps(nextReps)
     const nextBest = Math.max(best, accuracy)
     setBest(nextBest)
-    play(accuracy >= 70 ? 'correct' : 'wrong')
+    play('tap')
+    saveTrace({ letter: char, accuracy, reps: 1 })
     if (nextReps >= REPS) {
       play('level')
-      if (!saved.current.has(`${setId}:${char}`)) {
-        saveTrace({ letter: char, accuracy: nextBest, reps: REPS })
-        saved.current.add(`${setId}:${char}`)
-      }
+      saved.current.add(`${setId}:${char}`)
     }
   }
 
-  function checkNumber() {
+  function checkModel() {
     if (scoringOff || result !== null) return
     commitScore(strokesRef.current.flat().map(({ x, y }) => ({ x, y })))
   }
@@ -254,8 +237,8 @@ export function Trace() {
               it is yours.
             </h1>
             <p className="mt-3 max-w-[460px] text-[13.5px] font-semibold leading-relaxed text-ink-soft">
-              Follow the dots, lift the pencil where the stroke lifts, and watch the line turn green where it stays on
-              the model. Three tries, then write it on your own. Nothing is timed and nothing is sent anywhere.
+              Follow every stroke, lifting when needed. Check the whole model when you are ready. Three checked tries,
+              then keep practicing. Coverage is feedback, not a handwriting grade.
             </p>
           </div>
           <div className="flex items-end justify-center">
@@ -380,15 +363,15 @@ export function Trace() {
               <Eraser className="size-4" strokeWidth={2.8} />
               Clear
             </Button>
-            {isNumber && (
-              <Button size="sm" variant="ink" onClick={checkNumber} disabled={!strokes.length || scoringOff || result !== null}>
+            {(
+              <Button size="sm" variant="ink" onClick={checkModel} disabled={!strokes.length || scoringOff || result !== null}>
                 <Check className="size-4" strokeWidth={3} />
-                Check my number
+                Check my {noun}
               </Button>
             )}
             <Button
               size="sm"
-              variant={isNumber ? 'paper' : 'ink'}
+              variant="paper"
               onClick={() => {
                 resetSurface()
                 if (finished) {
@@ -408,9 +391,9 @@ export function Trace() {
               Print a sheet
             </Link>
           </div>
-          {isNumber && !finished && (
+          {!finished && (
             <p className="mt-2 text-[11.5px] font-semibold text-ink-faint">
-              Trace every digit, then tap Check my number. Missed one? Add it and check again; each check counts as a try.
+              Trace the whole {noun}, lifting between strokes. Then tap Check my {noun}. Each check counts as one try.
             </p>
           )}
           {finished && (

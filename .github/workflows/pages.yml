@@ -153,6 +153,25 @@ jobs:
       - name: Check the print sheets
         run: python scripts/check-print.py
 
+      - name: Install isolated Node browser QA
+        run: |
+          npm install --prefix "$RUNNER_TEMP/aethera-qa" --ignore-scripts --no-audit --no-fund --no-package-lock playwright@1.62.1
+          node "$RUNNER_TEMP/aethera-qa/node_modules/playwright/cli.js" install --with-deps chromium
+
+      - name: Verify illustrated studio and offline printing
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/aethera-qa/node_modules/playwright
+          TEST_BASE: /Aethera-Academy
+        run: |
+          node scripts/color-learn/rebuild-print.cjs
+          node scripts/color-learn/build-art-studio.cjs
+          node scripts/color-learn/audit-illustrations.cjs
+          node scripts/color-learn/audit-studio.cjs
+          node scripts/test-color-learn.cjs
+          node scripts/test-color-learn-base.cjs
+          node scripts/test-whole-app.cjs
+          node scripts/check-release-safety.mjs --built
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

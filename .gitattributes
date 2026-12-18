@@ -1,3 +1,5 @@
+# Keep generated source and hash manifests consistent across Windows and Linux.
+* text=auto eol=lf
 # Keep generated binary assets byte-exact on Windows checkouts.
 *.pdf -text
 *.png -text

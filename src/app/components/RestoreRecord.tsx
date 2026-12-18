@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 
 import { matchExisting, recordsFromFile, useAcademy, type Learner, type ParsedRecord } from '../academy/store'
 import { Button } from './ui'
+import type { CreativeBackup } from '../creative/storage'
 
 interface Target {
   record: ParsedRecord
@@ -32,6 +33,7 @@ export function RestoreRecord() {
   const file = useRef<HTMLInputElement>(null)
   const [targets, setTargets] = useState<Target[] | null>(null)
   const [note, setNote] = useState('')
+  const [creative, setCreative] = useState<CreativeBackup | null>(null)
 
   async function read(input: HTMLInputElement) {
     const chosen = input.files?.[0]
@@ -40,17 +42,33 @@ export function RestoreRecord() {
     if (!chosen) return
     setNote('')
     try {
-      const parsed = recordsFromFile(JSON.parse(await chosen.text()))
+      if (chosen.size > 20_000_000) throw new Error('The record file exceeds 20 MB. Split it into smaller learner backups.')
+      const value = JSON.parse(await chosen.text())
+      const { parseCreative } = await import('../creative/storage')
+      const creativeData = parseCreative(value.creative)
+      if (!creativeData) throw new Error('This file contains an unsupported or damaged studio record.')
+      const parsed = recordsFromFile(value)
+      setCreative(creativeData)
       setTargets(parsed.length ? parsed.map((record) => targetFor(record, learners)) : null)
       if (!parsed.length) setNote('That file is not an Aethera record. Use the JSON file the parent corner saved.')
-    } catch {
+    } catch (error) {
       setTargets(null)
-      setNote('That file could not be read as JSON.')
+      setCreative(null)
+      setNote(error instanceof SyntaxError ? 'That file could not be read as JSON.' : (error as Error).message)
     }
   }
 
-  function restoreAll() {
+  async function restoreAll() {
     if (!targets?.length) return
+    if (creative && (creative.documents.length || creative.books.length)) {
+      try {
+        const { importCreative } = await import('../creative/storage')
+        await importCreative(creative, Object.fromEntries(targets.map(target => [target.record.learner.id, target.replace?.id ?? target.record.learner.id])))
+      } catch {
+        setNote('Studio restore failed. The existing learner records have not been replaced. Free storage and retry.')
+        return
+      }
+    }
     for (const target of targets) restoreLearner(target.record.learner, target.replace?.id ?? null)
     const names = targets.map((target) => target.record.learner.profile.explorer)
     const answers = targets.reduce((sum, target) => sum + target.record.learner.answers.length, 0)

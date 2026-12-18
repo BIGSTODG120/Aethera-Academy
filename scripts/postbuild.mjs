@@ -54,9 +54,13 @@ if (existsSync(htmlPath) && existsSync(swPath)) {
   walk(client)
 
   const precache = files.sort()
-  const build = createHash('sha256').update(html).update(precache.join('\n')).digest('hex').slice(0, 12)
+  // Public PDFs/icons keep readable filenames. Include their bytes so an art-only
+  // rebuild also retires the previous offline cache, even when its URL is unchanged.
+  const fingerprint = createHash('sha256').update(html).update(precache.join('\n'))
+  for (const url of precache) fingerprint.update(readFileSync(join(client, url.slice(prefix.length))))
+  const build = fingerprint.digest('hex').slice(0, 12)
   const stamp = `self.__AETHERA__=${JSON.stringify({ build, precache })};\n`
-  const source = readFileSync(swPath, 'utf8')
+  const source = readFileSync(swPath, 'utf8').replace(/^self\.__AETHERA__=.*?;\r?\n/, '')
   writeFileSync(swPath, stamp + source, 'utf8')
   console.log(`service worker: build ${build}, ${precache.length} assets precached`)
 }

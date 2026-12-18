@@ -10,6 +10,7 @@ import { getStandard } from '../academy/standards'
 import { activityByDay, dayKey, scoreBySubject, useAcademy, weeklySummary } from '../academy/store'
 import { startOfDay, todayRows } from '../academy/today'
 import { Crest, KipMark } from '../components/Crest'
+import { ColorLearnFeature } from '../components/ColorLearnFeature'
 import { InstallCard } from '../components/InstallCard'
 import { StreakCard } from '../components/StreakCard'
 import { TodayCard } from '../components/TodayCard'
@@ -101,7 +102,9 @@ export function Home() {
   const avatar = rewardById(data.avatar)
   const week = weeklySummary(data.answers, data.sessionLog)
   const todayCount = activityByDay(data.answers, 1)[0]?.count ?? 0
-  const attempted = SUBJECTS.filter((subject) => scores[subject.id].answered > 0)
+  // Earlier answers can belong to a different band after a profile change.
+  // Recommend a subject the learner can actually open in the current band.
+  const attempted = SUBJECTS.filter((subject) => subjectOpensFor(subject, profile.ageBand) && scores[subject.id].answered > 0)
   const suggested = attempted.length
     ? [...attempted].sort((a, b) => scores[a.id].accuracy - scores[b.id].accuracy)[0]
     : SUBJECTS[0]
@@ -117,6 +120,7 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-5">
+      <ColorLearnFeature compact />
       <Patch className="relative overflow-hidden p-0">
         <div className="grid items-center gap-5 p-6 sm:p-8 lg:grid-cols-[1.35fr_0.65fr]">
           <div>

@@ -1,0 +1,96 @@
+# Aethera Academy: illustrated Color & Learn
+
+Implemented December 17, 2026, contentVersion 2026-12-17.1. This extends the existing academy; it preserves the 22,455-question bank, 14 labs, v5 learner records, Art, Trace, Worksheet and Certificate.
+
+## Complete collection
+
+57 distinct illustrated activities cover all 14 academy subjects in EACH grade band. K–2 has 15 activities; the other bands have 14 each. Each book has a different setting, story arc and sequence of focal actions. Covers reuse a representative illustration from their own book; activity illustrations are distinct.
+
+| Book | Band | Activities | Master PDF pages |
+| --- | --- | --- | --- |
+| Kip's Discovery Picnic | K-2 | 15 | 1–18 |
+| The Community Fair | 3-5 | 14 | 19–35 |
+| The River District | 6-8 | 14 | 36–52 |
+| Tomorrow's Campus | 9-12 | 14 | 53–69 |
+
+Both native masters contain 69 pages: 4 covers, 57 activities and 8 helper-key pages. Subjects: Math, Reading & Language, Science, Social Studies, Health & Body, Money & Ownership, Cyber Defense, AI Logic, Communication & Debate, Music, Engineering & Making, Trades & Repair, Construction & Site, Logistics & Trade. The 3–5 cyber activity remains grade 4+; its AI activity remains grade 5. K–2 foundation activities do not unlock older mission labs or invent standards alignments.
+
+Young books feature original Aethera fox/Sprout concepts; secondary books feature original diverse students in mature editorial scenes. No Venus Star Kids characters or illustrations were copied. Each activity has a real setting, focal action, closed coloring areas, separately typeset learning task, trace model and explanatory teaching key. Numerical tasks specify exact data rather than relying on generated object counts. Creative completion records participation, without mission XP or mastery claims.
+
+## Artwork and print contract
+
+Illustrations were made with built-in image_gen; exact prompts are in scripts/color-learn/illustration-prompts.json. Recorded native originals are 1122 × 1402 pixels, retained locally in ignored artifacts. Build-time Potrace 2.1.8 traces them into smooth Bézier ink and closed color regions. Tracing preserves composition and does not restore absent source detail. There are 25,894 selectable regions. Public art is self-contained SVG without scripts, images or remote references. The protected ink overlays learner marks; erasing removes learner brush/trace marks while preserving the illustration. Small white islands stay white.
+
+| Setting | Value |
+| --- | --- |
+| Letter | 612 × 792 pt / 8.5 × 11 in |
+| Native A4 | 595.275591 × 841.889764 pt / 210 × 297 mm |
+| Safety | ≥0.5 in outer margins; ≥0.75 in binding margin |
+| Tracing | 54 pt cap-to-baseline; 0.75 pt guides; 1.2 pt model stroke |
+| Activity questions | 12 pt, separately typeset and wrapped |
+| Artwork | Variable-weight vector contours derived from native originals |
+| PNG | Vector rerender at 600 PPI (5100 × 6600) or 300 PPI (2550 × 3300) |
+| Legacy raster | Original pixels, footprint capped to honest native 300 PPI |
+| Driver | Matching paper, Actual Size/100%, single-sided, headers/footers off |
+
+A4 has its own sheet dimensions and extended writing area. Decorative illustrated rulers are not calibrated measuring tools. PDF fonts are embedded in the tested Chrome output. Physical printer behavior still requires a paper proof. A 600-PPI export is a vector rerender, not a claim that the generated originals were native 600 PPI.
+
+## Routes and behavior
+
+| Route | Behavior |
+| --- | --- |
+| /color-learn | Four books, 57 cards, both master downloads, search and subject/band/type/suitability filters |
+| /color-learn/activity/:id | Pointer/keyboard region coloring, selected-area contour, brush/eraser/trace, shapes/stamps, undo/redo, field note, save/gallery/completion, SVG/PNG, blank/colored printing |
+| /color-learn/book/:id | Ordered activities, native paper, optional cover and paginated teaching keys |
+| /color-learn/build | Learner-owned selection/order, band override, title, cover/key, actual page count |
+| /color-learn/print | Frozen saved-source preview and print sheets without app chrome |
+| /art | Ten newly illustrated scenes, thumbnail chooser, native 10-page PDF downloads, free drawing and saved-gallery identity |
+| /trace | Cumulative pencil lifts; explicit whole-model Check; number correction preserves prior digits |
+
+Original bug repairs remain: eraser/brush cannot destroy source outlines; the three strokes of A count as one Check; saved Kip opens and prints Kip after Rocket was selected. Existing Home/Play/Services/Worksheet navigation reaches the new library. No visible release/edition badges or placeholder activities are used.
+
+## Data and source architecture
+
+src/app/creative contains catalog.ts/content.json, model.ts, storage.ts, assets.ts, svg.tsx, workspace.tsx, legacy.ts and print.tsx. External SVGs load lazily through the existing base URL; pending loads are cached. SvgArt is memoized during pointer movement. Selection contours are UI-only and excluded from export/print.
+
+CreativeDocument schemaVersion 1 stores contentVersion, learner identity, source page, title, vector strokes, region colors, field note, timestamp and optional completion/raster data. New draft ids include the source version. Existing 2026-12-16.3 drawings resolve against archived-content.json so old marks retain their geometry. A saved-drawing/current-activity switch preserves both documents. Unknown source versions are rejected rather than applying marks to unrelated art. Print snapshots retain their selected source.
+
+Learner-scoped IndexedDB integrates with the v5 record export/restore/delete flow. Validation bounds tools, colors, coordinates, stroke/point counts, titles and imports; SVG uses a restrictive element/attribute allowlist. Save/quota errors keep work in the tab and offer retry/recovery. Imported recovery opens as a copy. Browser origins store separate data; use record export/restore to transfer between localhost and a deployed site.
+
+## Rebuild and verify
+
+Use existing Bun/Node, Python with Pillow/pypdf/pypdfium2, and installed Playwright/Chrome. PLAYWRIGHT_MODULE and CHROME_PATH may point to installed runtimes. No new app/runtime dependency was added. Rebuilding the shipped SVGs needs no image API, credentials or Potrace installation:
+
+~~~sh
+bun run color-learn:source
+bun run typecheck
+bun test tests
+bun run build
+bun run test:studio
+bun run color-learn:preflight
+bun run test:cache
+bun run verify:bank
+bun run audit:bank
+bun run audit:bands
+bun run audit:k2
+~~~
+
+Edit scripts/color-learn/storyboards.json for authored content, then run color-learn:source. build-illustrated.cjs reuses shipped SVGs; native PNG conversion is only needed for changed illustrations, with POTRACE_MODULE pointing to pinned 2.1.8. render-books.cjs writes both masters and publication.json hashes; audit-illustrations.cjs checks all 138 native layouts. color-learn:print rebuilds PDFs from the canonical catalog/SVGs. Old sparse-art generators are guarded against overwriting the new catalog. Release checks reject incomplete subject coverage or stale catalog/art/PDF bytes. postbuild.mjs fingerprints stable-name PDFs and illustrations for cache updates. Test evidence stays in ignored artifacts/color-learn.
+
+Test the /Aethera-Academy/ build separately with VITE_BASE=/Aethera-Academy/ and test:studio:base, then restore the root build. check:release --built checks source/public/build patterns and private filenames; it is not a security certification. Offline installation caches the complete artwork and masters and therefore uses substantial device storage (about 163 MB for the coloring publication alone).
+
+The user authorized committing and pushing this expansion; file 05 records the final remote outcome. Physical printing, real Safari/iOS/Android hardware and assistive-technology testing remain outside the verified scope. The original Worksheet has existing small-text warnings. Vite reports an advisory size warning for the lazy ColorLearn chunk; the main entry stays within its existing 400 KiB budget.
+
+## Art Studio and app polish
+
+All ten Art Studio identities now have distinct detailed scenes: The crest, Kip the Cyber-Fox, Sprout lifting, Delivery truck, Bridge, House frame, Simple circuit, Rocket, Star badge and Ringed planet. These add 4,933 regions to the 25,894 learning regions (30,827 total). studio-content.json owns their layouts; studio-storyboards.json, studio-sources.json and build-art-studio.cjs retain source provenance and reproduce them from shipped SVGs. Old legacyActivity geometry remains available as classicLegacyActivity for saved 2026-12-16.3 work. Gallery source switching uses a separate current draft id, preserving the saved copy.
+
+The app offers 69-page learning masters and separate 10-page Art Studio masters in Letter/A4. File 04 combines the 69 learning sheets and 10 Art Studio sheets into one 79-page Letter proof. Rebuild native PDFs from source rather than copying this combined proof over an individual app download.
+
+Home/Play now feature real artwork and direct library/build/studio links. Home recommendations respect the currently selected grade band even when older history contains now-locked labs. Coach has a visible three-step introduction and corrected mobile More/Fewer controls. Kip and Sprout reactions are finite (finished within 2.4 seconds in the source-component proof), with connected Sprout lifting geometry and reduced-motion rules.
+
+The library and book builder use lazy/async 420px WebP previews. In the same isolated 1440×1100 initial-viewport measurement, image requests changed from 61 SVGs/82,949,725 decoded asset bytes to 10 WebPs/787,966 bytes. This excludes offline precaching and does not measure overall page-load speed. Full vectors remain the drawing/print originals.
+
+Unsupported edits are validated before document/history replacement: 501st strokes or more than 50,000 points are refused while the last supported drawing remains recoverable. Export, clear and undo remain usable.
+
+Additional checks: node scripts/test-art-studio-expansion.cjs; node scripts/test-studio-capacity.cjs; node scripts/test-app-polish.cjs; node scripts/test-whole-app.cjs. The whole-app Node audit needs Python only for the standard-library built_copy server (PYTHON_PATH may name its executable), while the original Python browser scripts need Python Playwright. GitHub Pages CI installs isolated Node Playwright 1.62.1 and runs the illustrated/native-layout, offline, subpath and whole-app checks.

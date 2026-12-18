@@ -136,6 +136,7 @@ const SERVICES: Record<TabId, Service[]> = {
     },
   ],
   practice: [
+    { icon: Brush, tone: 'bg-lime', title: 'Color & Learn explorer library', body: '57 illustrated activities cover all fourteen subjects in every grade band. Color and trace on screen, save an editable draft, or build a printed book.', meta: '4 books / Letter + A4', to: '/color-learn', cta: 'Open the explorer library' },
     {
       icon: Blocks,
       tone: 'bg-lime',

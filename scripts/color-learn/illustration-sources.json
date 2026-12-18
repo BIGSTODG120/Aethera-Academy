@@ -1,0 +1,458 @@
+{
+  "aethera-k-2-01-shapes": {
+    "sourceSha256": "a92b963e8e0671e7d07e5b2ea23963292d4c603053a63e7db438c93d925e13b5",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-02-kip": {
+    "sourceSha256": "df6baab654ea28bc3bc12b075c964aaa9f9e438b9569fc21fe2d172731a8bdfe",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-03-seed": {
+    "sourceSha256": "e5107e9b8eb65b8c29ca6361fbb9425b3db3b91f06f145a6c70ac0010c4a2a01",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-04-town": {
+    "sourceSha256": "91b6cc064af8d48b4581c431d97b34e0164e9173dec6eb7fb9288da1e8885291",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-05-habits": {
+    "sourceSha256": "dfa674f71b9c5ce19c9de14ee5f0c52fab5ee64a3b06f126c01a34d8026ef644",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-06-coins": {
+    "sourceSha256": "a095cf00a096c1e3a16985da78831261b433fb1be2a0d917d80f2a0c477ba51f",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-07-listen": {
+    "sourceSha256": "c53bd89b9fad9055a94300115acd9b6693132cc25733eee0d5733bca4a560889",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-08-beat": {
+    "sourceSha256": "7c79e868d34e96dd6dbf80c22d752ea18beb825a08361c9d0d919e3d114063cf",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-09-bridge": {
+    "sourceSha256": "24aae91d9c1f64ae0057586a20db922908340660fd7ffad75584cb9fe19428f8",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-10-numbers": {
+    "sourceSha256": "c638ae13f4118b040315545b1f0c5220ec7eff74d929e059a441aec589dd5329",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-01-fraction": {
+    "sourceSha256": "78507d8b1a92d0e73a45bab243dcbd19e0ad977cdd4d7238959e671fc6c4d38e",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-02-story": {
+    "sourceSha256": "6e493ac84cc6dc62e90e943af9f2d891f820ffd5ba19efc5d540851af3dd5d77",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-03-water": {
+    "sourceSha256": "dbb53e57cad88c6e9fe44e4caf9c3b2fd3364c4901e344c951f6545a1a3c6b76",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-04-map": {
+    "sourceSha256": "c57c2e31fab0858dbf5cbd064d10346a992b6c0053cd963a47f71d223224bd18",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-05-wash": {
+    "sourceSha256": "a8ba4ff3433071e7965a8299cda465a00a89c6d7bb85b68e6e02bbd87119acf3",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-06-budget": {
+    "sourceSha256": "2022b7716be362bec025cf366e04ca0f1819aaac49338d78c408e614f5a7109d",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-07-evidence": {
+    "sourceSha256": "41fa56637cec7c111418fe1b017a834845676e752e5a43e7426c6baa9f49d4ff",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-08-measures": {
+    "sourceSha256": "4d711dea3426618c41a5b160a6b8cb28f1f4122a4a5824fd8631c3a0469a402c",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-09-cyber4": {
+    "sourceSha256": "553599af6466b283a5cdb3b595f8c5881fc13125198e3b506f7dae4efa7366fd",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-10-ai5": {
+    "sourceSha256": "7b5077f8ab0f3aeccc4753a5d8c8ff94a34aa9c762d1a339fc90f12bbe9fe879",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-01-scale": {
+    "sourceSha256": "e1ddbb118c9ffb807f2c22ca13cf16d83448912be901258755692d2b472b9794",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-02-circuit": {
+    "sourceSha256": "bad248ff4684ad51b60e5d2700c0ca5a7f6cee0ea69a51bba7c3f8d59e72fd99",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-03-truss": {
+    "sourceSha256": "c691a012a3c3ed5dbd37560e65bfb3dd32d520db29f500060ef76da2c99e888b",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-04-measure": {
+    "sourceSha256": "9ea8a73f51c48db6df6732970580faa470bdf34ba522f5d64f961bc6c4f293bb",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-05-frame": {
+    "sourceSha256": "f776f31f86b666e21290fa3a114445c3edffe4f7320b96bdbc3575f74fcd9a8d",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-06-route": {
+    "sourceSha256": "1aa040fa779e832d6764523daa4fc99a1f888e7fbd45e27ea98f50165f1cdc41",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-07-phishing": {
+    "sourceSha256": "f6145a4eae128a7949fd37f707f653f72a6eb49654a0cc957b1d5332a747d528",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-08-dataset": {
+    "sourceSha256": "802259aea00ceb4532106dd86fe5282037f3ac271049286e1241722202d50fcd",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-09-claim": {
+    "sourceSha256": "565791178955f0992a1b7689a1519f7b35a5a49c32e0959770df3ba85c1102de",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-10-rhythm": {
+    "sourceSha256": "d42827daf3b45daf7978d7abc5c8138cdd0125e851d8fa1b61f77c40bba67eaf",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-01-data": {
+    "sourceSha256": "9b69cc4361ee36fcc68d1e8ece39bcea86ff2b12eec9427d638cc0d7e0815d15",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-02-source": {
+    "sourceSha256": "983820f23fef6705742bce84b14349a053c820807eeb4cb861a6037292dfbef3",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-03-energy": {
+    "sourceSha256": "f528bfbb7814bf7cb0a1bb14fa0dbebb0df89d0dafa8ba8de15da20f62abd5da",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-04-civic": {
+    "sourceSha256": "d994e6992118e803cd7d9eba13440cda797dae78076a2e196f402c84cf6bcdc1",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-05-access": {
+    "sourceSha256": "eef8403ac336e901c49bdc3a82724c2aa6aac206df2277a30d517b92f4707efb",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-06-profit": {
+    "sourceSha256": "f572a4b0de9b3ad7b6292f4b4168e4a8c59c8546c2b693728a0662689f40200f",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-07-threat": {
+    "sourceSha256": "6f38af13f58740610353c9c948c05f76edcc9e9e11b4c202047bdc057f696385",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-08-matrix": {
+    "sourceSha256": "fcab4c9398de9757f0731481fe191fddf66694fdb4c4e1aa61b728aea1d5133e",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-09-design": {
+    "sourceSha256": "d564a6a8cd26d5a10ae4336abad76b5e58cdfcbf8b16c6b81956fad187c3cad6",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-10-packing": {
+    "sourceSha256": "8d92c9598151d4df26cf2f6d1a80a2110e5939817e1f37b8246a1e4e46816941",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-cyber-story": {
+    "sourceSha256": "71f4ba0a3f04de78e782c71ff9ec8471baa4da595b66d3cb37fe4fb7d8c1aa91",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-ai-story": {
+    "sourceSha256": "c08637a3f0a6b15e2548872fd4425d8afa1ccd612b4f2b60d34248b898faf708",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-trades-story": {
+    "sourceSha256": "abc1cbcc1a8da017b0b0f9ef216fc7b621d4bc219ea84070c689b7871eb854f7",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-construction-story": {
+    "sourceSha256": "6fa5be889e9b475b267b40286efe8df6735d1efb0c2e6e32e5cc1fd769b32045",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-k-2-logistics-story": {
+    "sourceSha256": "bdee94b6d48f624c6f3586c8a954106580e3ad46304f949e9eea0251062963c9",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-engineering-story": {
+    "sourceSha256": "1f5b37ba248671aa4602bfdc5bcfe2d40d2d18b235ae3d010b8577155f16cffd",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-trades-story": {
+    "sourceSha256": "5cc5e6117f7f57ca1b72d7466bd6637289f008572f9ace70080965e3c86bc2ea",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-construction-story": {
+    "sourceSha256": "7bcbe3291ebaeca5a9a254c90476064e0b81346b6b39ac8e510ed151f3bc83e0",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-3-5-logistics-story": {
+    "sourceSha256": "12bf53d317e5e0591c9f0854bd2c829a59e74e87940dfed00cf9b0c3adc177bc",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-reading-story": {
+    "sourceSha256": "5c96d84e6371b9acbc3c10eca469739ee6ff6bacaa7527ae7b1df5b433e5b03e",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-social-story": {
+    "sourceSha256": "9c9f02541f63b0bda88c50907a339ad21de18a9e23ac863e80e68d82bf0c515d",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-health-story": {
+    "sourceSha256": "f3b1740dbf71c5eb84f529bf2bc30789702055fcecc01c1ae68dda58a6ac42c4",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-6-8-money-story": {
+    "sourceSha256": "b429a7d6d5be6f6ee3c5efd63b46fa8e28ee8ff22893580eece7419ba4a956e7",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-debate-story": {
+    "sourceSha256": "8bfabc7e282274513b58d0f25dd19527f4739856b7d105ed3420a2c25fc44169",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-music-story": {
+    "sourceSha256": "76c42f775d02c84ca7b0c0a8399a02b76c77bf1529acef62f1a88502b2758f97",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-trades-story": {
+    "sourceSha256": "dc69a995cae9d0412dbd49e5ebd44b1f5a6203fb3fb21fae0ddeeb3719e60e7a",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  },
+  "aethera-9-12-construction-story": {
+    "sourceSha256": "cb2bd2d85fdbfc1348c90e3583a285f6d927a3130073d40806d2affa96b4f363",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "method": "Potrace 2.1.8 smooth Bezier tracing; native source composition preserved; no detail restoration claim"
+  }
+}

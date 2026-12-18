@@ -1,0 +1,22 @@
+/* Reactions finish quickly so the learner can return to the question. */
+.kip.kip-oops .kip-body { animation: tutor-consider 600ms ease-out 1; }
+.kip.kip-hint .kip-bulb { animation: tutor-idea 850ms ease-in-out 2; }
+.kip.kip-happy .kip-sparkles { animation: tutor-spark 600ms ease-out 3 both; }
+.sprout .sprout-bar { animation: none; }
+.sprout .sprout-body { transform-origin: 50% 100%; animation: tutor-lift 1050ms ease-in-out 2; }
+@keyframes tutor-consider { 0%,100%{transform:rotate(0)} 45%{transform:rotate(-4deg)} }
+@keyframes tutor-idea { 0%,100%{transform:scale(1)} 45%{transform:scale(1.12)} }
+@keyframes tutor-spark { 0%{opacity:0;transform:scale(.65)} 35%{opacity:1;transform:scale(1.05)} 100%{opacity:0;transform:scale(1.15)} }
+@keyframes tutor-lift { 0%,100%{transform:translateY(0) scaleY(1)} 25%{transform:translateY(3px) scaleY(.97)} 60%{transform:translateY(-3px) scaleY(1.02)} }
+.coach-intro { position:relative;overflow:hidden;border:2.5px solid var(--color-ink);border-radius:22px;background:var(--color-card);padding:22px;box-shadow:5px 5px 0 var(--color-ink); }
+.coach-intro::before { content:'';position:absolute;width:230px;height:230px;border:32px solid var(--color-lime);border-radius:50%;right:-95px;top:-130px;opacity:.7;pointer-events:none; }
+.coach-intro-copy { position:relative;max-width:580px; }
+.coach-intro-steps { display:flex;flex-wrap:wrap;gap:8px;margin-top:16px; }
+.coach-intro-steps span { border:1.5px solid var(--color-ink);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;background:var(--color-paper); }
+@media(max-width:639px){.coach-intro{padding:18px;box-shadow:3px 3px 0 var(--color-ink)}}
+@media(max-width:639px){.coach-secondary-action{display:none!important}}
+@media(prefers-reduced-motion:reduce){
+ .kip .kip-body,.kip .kip-bulb,.kip .kip-sparkles,.sprout .sprout-body,.sprout .sprout-bar { animation:none!important;transform:none!important; }
+ .kip .kip-sparkles{opacity:1!important;}
+}
+@media print{.kip *,.sprout *{animation:none!important;transform:none!important}}

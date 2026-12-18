@@ -79,6 +79,9 @@ export interface Artwork {
   id: string
   title: string
   dataUrl: string
+  /** Editable creative snapshot. Older gallery entries have only a raster preview. */
+  documentId?: string
+  pageId?: string | null
   at: number
 }
 
@@ -712,7 +715,8 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     setVault((prev) => (prev.learners.some((learner) => learner.id === id) ? { ...prev, activeId: id } : prev))
   }, [])
 
-  const removeLearner = useCallback((id: string) => {
+  const removeLearner = useCallback(async (id: string) => {
+    try { const { clearCreative } = await import('../creative/storage'); await clearCreative(id) } catch { setSaveFailed(true); window.alert('Studio storage could not be cleared. The learner has not been removed. Retry after closing other academy tabs.'); return }
     // A removed learner's board and paused block are dead weight, so they go
     // with the learner.
     clearLearnerGames(id)
@@ -922,7 +926,8 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     setVault((prev) => updateActive(prev, (learner) => (learner.review.length ? { ...learner, review: [] } : learner)))
   }, [])
 
-  const resetProgress = useCallback(() => {
+  const resetProgress = useCallback(async () => {
+    try { const { clearCreative } = await import('../creative/storage'); if (vault.activeId) await clearCreative(vault.activeId) } catch { setSaveFailed(true); window.alert('Studio work could not be cleared. Progress has not been reset. Retry after closing other academy tabs.'); return }
     // A reset clears work, not what the child already earned in the Field Kit.
     setVault((prev) =>
       updateActive(prev, (learner) => ({
@@ -934,9 +939,10 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
         nameStyle: learner.nameStyle,
       })),
     )
-  }, [])
+  }, [vault.activeId])
 
-  const resetEverything = useCallback(() => {
+  const resetEverything = useCallback(async () => {
+    try { const { clearCreative } = await import('../creative/storage'); await clearCreative() } catch { setSaveFailed(true); window.alert('Studio storage could not be cleared. The device records have not been deleted. Close other academy tabs and retry.'); return }
     // Deleting every learner should not leave a half-played game, a paused
     // block, a printed-sheet ledger or an old vault behind.
     clearGames()

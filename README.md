@@ -22,6 +22,16 @@ A free K–12 academy that runs in the browser and keeps every answer, streak, d
 
 No account. No cloud profile. No "upgrade to keep learning".
 
+## A whole world. Your colors.
+
+The local Color & Learn expansion adds four books across K–2, 3–5, 6–8 and 9–12. Fifty-seven distinct illustrated activities cover all 14 academy subjects in every grade band. Color a greenhouse, explore a bridge, reason about a model, and keep a field note. The printable originals use vector linework. Print a blank page, saved colored work, or an ordered custom book with a cover and teaching key.
+
+![Color & Learn library](docs/screenshots/color-learn-library.png)
+
+Drawings, completion evidence and books belong to each learner and are included in record export/restore. Creative completion does not award mission XP. Art Studio now has ten richly illustrated scenes, separate native Letter/A4 downloads and saved-source compatibility. Trace Lab remains available; tracing checks a whole model after an explicit Check.
+
+Run the build, then studio:preview; open /color-learn. Both 69-page Letter and native A4 books can be downloaded from the library. [Implementation and verification instructions](docs/color-learn/README.md). The same implementation supports local previews and GitHub Pages deployment.
+
 ## Your child's name is the whole sign-up.
 
 Pick a name. Pick a grade band. The first question is already on screen.
@@ -76,7 +86,7 @@ Close the tab and the block comes back where it stopped. Two children on one dev
 
 Screens are where practice happens. The rest is where it sticks.
 
-**Trace** letters and digits with a finger or a mouse. **Paint** on a full canvas. **Play** a rhythm in the music room. **Build** one of 36 things from what is already in the house. **Print** a worksheet, a grade plan, a portfolio report or a certificate — Letter size, sharp at any size, answer key on its own page.
+**Trace** letters and digits with a finger or a mouse. **Color & Learn** with 40 original illustrated activities: color regions, draw, trace, save, assemble a book, and print blank or colored pages in Letter or A4. **Play** a rhythm in the music room. **Build** one of 36 things from what is already in the house. **Print** a worksheet, a grade plan, a portfolio report or a certificate — Letter size, sharp at any size, answer key on its own page.
 
 <div align="center">
 
@@ -170,7 +180,7 @@ Twenty-eight screens, full size, straight out of the running build. No mockups, 
 
 | Trace Lab | Art Studio |
 | --- | --- |
-| ![Trace Lab: 62 letters, digits and numbers, a dotted model to follow and no timer](docs/screenshots/trace-lab.png) | ![Art Studio: a real canvas, six colours and six stamps, with the work kept on the device](docs/screenshots/art-studio.png) |
+| ![Trace Lab: 62 letters, digits and numbers, a dotted model to follow and no timer](docs/screenshots/trace-lab.png) | ![Art Studio: protected vector outlines, ten named colors, drawing tools and six stamps, saved on this device](docs/screenshots/art-studio.png) |
 
 | Music Lab | Learn & Build |
 | --- | --- |

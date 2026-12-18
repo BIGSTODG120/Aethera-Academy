@@ -1,0 +1,82 @@
+{
+  "crest": {
+    "sourceSha256": "189df9e3562e185070f4bcd62d104fe4536a60edac8870c08ea7fd10a16e0f31",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "9592106a9b6b285a583f54bc7e3af7b26972acdd4ec123a9fafe75d957a4c3f1"
+  },
+  "kip": {
+    "sourceSha256": "0ce5d0ce9389367c5b4dbc221df2123c44755b43c773bef7ff82da0a5b422a03",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "770ce83170418ae2222a9db18903efbabef2debc3a116efd06f67548bffd729f"
+  },
+  "sprout": {
+    "sourceSha256": "1deb5845dfab525a8571b9b7762f8cdc19f710213b05f68a50b4b92893ee58f1",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "398f8da635e63d74688aa7a2d449daaf8b85911d40be4f6329f0a8ca09b910a7"
+  },
+  "truck": {
+    "sourceSha256": "cbf30889e73537ce3aaaab3f03168f699e8f52efdf764b0769e719bf0cf389e9",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "468698ff180c25c982db5e41f25d14dc891a76dc230334677b1458fbf0857147"
+  },
+  "bridge": {
+    "sourceSha256": "f6c3b859ef6c5b4013b704cd757ebdaf09e99d53a9c077151db7df97a07ea891",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "d6c79b90894c2079edb4e163a5b02b760d67c56d82a4ff18e483dd081c5ecbf9"
+  },
+  "house-frame": {
+    "sourceSha256": "cfa6fb823b6acfc6d759c33f0d034dd8da25d858ffdc5d7233793cf237921481",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "1c335c9dc049efd97fe15a8b3565d54969eceb2fe4ed7941be91c545b90a9c45"
+  },
+  "circuit": {
+    "sourceSha256": "0fceea600ed8eb2afbcf4f2b2d7d75380317aadfe1b905443e1b59c15f33f2e4",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "43c9cc1703340fc5f619c62799382681bc0747af07624eddadeee129e7e7eedc"
+  },
+  "rocket": {
+    "sourceSha256": "df070a1139d02a32a0f2bd89f8c131960f7588f3a7b7f2f49b1f4823f5ff4c8c",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "6534a4068452bf826b072d5dcc03e7aed0f44f21a04d7e4b1f3054af6b1fca9c"
+  },
+  "badge": {
+    "sourceSha256": "cc1a28131be5a70bef611be2d575fb048625aa3e5cdd9e830a5e007c23c66931",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "65e373cddf52b88aa60714c10138775b83436e1629c827f7b0fe4ddf74ff6ffd"
+  },
+  "planet": {
+    "sourceSha256": "1ae74cfb1bad3b28925b85935f81b19c1e6b9f3a7216d01443311e523f9edee6",
+    "nativePixels": [
+      1122,
+      1402
+    ],
+    "svgSha256": "ca656668ee8b194a3bd7735e3e9bd802ad0816197597d758bd052867740523aa"
+  }
+}

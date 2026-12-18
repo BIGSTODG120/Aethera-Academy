@@ -1,0 +1,73 @@
+{
+  "version": "2026-11-30",
+  "default_paper": "letter",
+  "papers": {
+    "letter": {"width_in": 8.5, "height_in": 11},
+    "a4": {"width_in": 8.26771653543307, "height_in": 11.6929133858268}
+  },
+  "shared": {
+    "delivery_format": "PDF",
+    "keep_text_and_shapes_vector": true,
+    "embed_fonts": true,
+    "lossless_raster_compression": true,
+    "upscaling_is_not_a_resolution_fix": true,
+    "image_minimum_effective_ppi": 300,
+    "safe_margin_in": 0.5,
+    "binding_side_margin_in": 0.75,
+    "bleed_in": 0,
+    "print_scale_percent": 100,
+    "single_sided_default": true,
+    "printer_mode": "High / Best; economy and toner-save off",
+    "printer_hardware_dpi": "600 or higher if supported; this does not replace source-image PPI",
+    "small_text_warning_below_pt": 8,
+    "automatic_checks_do_not_certify": ["original source resolution", "upscaling history", "visual quality", "lesson correctness", "child usability", "paper or printer performance", "publishing approval"]
+  },
+  "profiles": {
+    "coloring": {
+      "label": "Coloring pages",
+      "raster_target_ppi": 600,
+      "minimum_effective_ppi": 300,
+      "color_mode": "Black line art on white; grayscale if needed",
+      "main_outline_pt": 1.5,
+      "secondary_outline_pt": 0.75,
+      "instruction_font_pt": 14,
+      "minimum_small_detail_recommendation_mm": 5,
+      "note": "The 600-PPI target is a project choice for crisp raster linework. Native source detail must support it; prefer real vector art where available."
+    },
+    "worksheet": {
+      "label": "Worksheets and activity sheets",
+      "raster_target_ppi": 300,
+      "minimum_effective_ppi": 300,
+      "color_mode": "Black and white; use color only when the learning task requires it",
+      "rule_line_pt": 0.75,
+      "instruction_font_pt": 14,
+      "answer_row_height_in": 0.5,
+      "note": "Use live embedded text and vector lines. Raster illustrations need at least 300 effective PPI at their placed size."
+    },
+    "practice": {
+      "label": "Tracing and handwriting practice",
+      "raster_target_ppi": 600,
+      "minimum_effective_ppi": 300,
+      "color_mode": "Black on white; visible black dashed guides",
+      "guide_line_pt": 0.75,
+      "tracing_line_pt": 1,
+      "instruction_font_pt": 14,
+      "writing_band_height_in": 0.75,
+      "note": "Prefer vector guide lines and paths. Keep tracing large and easy to follow; avoid very pale guides. The 600-PPI raster target is a project choice."
+    },
+    "general": {
+      "label": "General handouts, charts and cards",
+      "raster_target_ppi": 300,
+      "minimum_effective_ppi": 300,
+      "color_mode": "Grayscale for monochrome; follow the print shop's requested color profile for color",
+      "rule_line_pt": 0.75,
+      "instruction_font_pt": 12,
+      "note": "Set the actual finished size first. Covers, folded work, bleed and binding need the printer's own template; this no-bleed preset is not a universal production template."
+    }
+  },
+  "sources": [
+    {"title": "Adobe: Print resolution", "url": "https://helpx.adobe.com/photoshop/desktop/crop-resize-transform/resize-adjust-resolution/resolution-specs-for-printing-images.html", "supports": "300 PPI as a common high-quality print baseline; source pixels and placed size matter"},
+    {"title": "Adobe: Bitmap images in Illustrator", "url": "https://helpx.adobe.com/ph_fil/illustrator/desktop/add-and-import-files/import-other-file-types/bitmap-images-in-illustrator.html", "supports": "300 PPI for most commercial printing; 1-bit line art may require printer-matched resolution"},
+    {"title": "Adobe: Printer resolution", "url": "https://helpx.adobe.com/photoshop/desktop/crop-resize-transform/resize-adjust-resolution/printer-resolution.html", "supports": "Distinction between source-image pixels and printer dots"}
+  ]
+}

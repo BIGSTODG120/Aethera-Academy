@@ -13,6 +13,7 @@ import { Home } from './pages/Home'
 // first screen, so it stays in the entry bundle: the landing page never waits
 // on a second request, and a lab page carries the question bank it needs
 // instead of every visitor downloading all of it.
+const ColorLearn = lazy(() => import('./pages/ColorLearn').then((m) => ({ default: m.ColorLearn })))
 const Art = lazy(() => import('./pages/Art').then((m) => ({ default: m.Art })))
 const Builder = lazy(() => import('./pages/Builder').then((m) => ({ default: m.Builder })))
 const Certificate = lazy(() => import('./pages/Certificate').then((m) => ({ default: m.Certificate })))
@@ -42,6 +43,11 @@ const Worksheet = lazy(() => import('./pages/Worksheet').then((m) => ({ default:
 function KeyedSession() {
   const { activeId } = useAcademy()
   return <Session key={activeId ?? 'no-learner'} />
+}
+
+function KeyedCreative({ page }: { page: 'art' | 'trace' | 'color' }) {
+  const { activeId } = useAcademy()
+  return <div key={activeId ?? 'no-learner'}>{page === 'art' ? <Art /> : page === 'trace' ? <Trace /> : <ColorLearn />}</div>
 }
 
 function Guard({ children }: { children: ReactNode }) {
@@ -90,8 +96,9 @@ export function App() {
             <Route path="plan" element={<Plan />} />
             <Route path="certificate" element={<Certificate />} />
             <Route path="worksheet" element={<Worksheet />} />
-            <Route path="trace" element={<Trace />} />
-            <Route path="art" element={<Art />} />
+            <Route path="trace" element={<KeyedCreative page="trace" />} />
+            <Route path="art" element={<KeyedCreative page="art" />} />
+            <Route path="color-learn/*" element={<KeyedCreative page="color" />} />
             <Route path="music" element={<Music />} />
             <Route path="projects" element={<Projects />} />
             <Route path="session" element={<KeyedSession />} />

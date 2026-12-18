@@ -1,6 +1,6 @@
 # Grade-band audit
 
-Generated: 2026-12-10T13:17:14.459Z
+Generated: 2026-12-18T00:11:20.075Z
 
 - Questions scanned: 22,455
 - Labs: 14

@@ -1,0 +1,4924 @@
+{
+  "contentVersion": "2026-12-17.1",
+  "books": [
+    {
+      "id": "aethera-k-2",
+      "title": "Kip's Discovery Picnic",
+      "gradeBand": "K-2",
+      "pageIds": [
+        "aethera-k-2-01-shapes",
+        "aethera-k-2-02-kip",
+        "aethera-k-2-03-seed",
+        "aethera-k-2-04-town",
+        "aethera-k-2-05-habits",
+        "aethera-k-2-06-coins",
+        "aethera-k-2-07-listen",
+        "aethera-k-2-08-beat",
+        "aethera-k-2-09-bridge",
+        "aethera-k-2-10-numbers",
+        "aethera-k-2-cyber-story",
+        "aethera-k-2-ai-story",
+        "aethera-k-2-trades-story",
+        "aethera-k-2-construction-story",
+        "aethera-k-2-logistics-story"
+      ],
+      "story": "Kip gathers discoveries from the garden, library and village to prepare a shared discovery picnic."
+    },
+    {
+      "id": "aethera-3-5",
+      "title": "The Community Fair",
+      "gradeBand": "3-5",
+      "pageIds": [
+        "aethera-3-5-01-fraction",
+        "aethera-3-5-02-story",
+        "aethera-3-5-03-water",
+        "aethera-3-5-04-map",
+        "aethera-3-5-05-wash",
+        "aethera-3-5-06-budget",
+        "aethera-3-5-07-evidence",
+        "aethera-3-5-08-measures",
+        "aethera-3-5-09-cyber4",
+        "aethera-3-5-10-ai5",
+        "aethera-3-5-engineering-story",
+        "aethera-3-5-trades-story",
+        "aethera-3-5-construction-story",
+        "aethera-3-5-logistics-story"
+      ],
+      "story": "The academy team follows water, stories and evidence while preparing a thoughtful community fair."
+    },
+    {
+      "id": "aethera-6-8",
+      "title": "The River District",
+      "gradeBand": "6-8",
+      "pageIds": [
+        "aethera-6-8-01-scale",
+        "aethera-6-8-02-circuit",
+        "aethera-6-8-03-truss",
+        "aethera-6-8-04-measure",
+        "aethera-6-8-05-frame",
+        "aethera-6-8-06-route",
+        "aethera-6-8-07-phishing",
+        "aethera-6-8-08-dataset",
+        "aethera-6-8-09-claim",
+        "aethera-6-8-10-rhythm",
+        "aethera-6-8-reading-story",
+        "aethera-6-8-social-story",
+        "aethera-6-8-health-story",
+        "aethera-6-8-money-story"
+      ],
+      "story": "Learners investigate a river district and use evidence, design and collaboration to plan its renewal."
+    },
+    {
+      "id": "aethera-9-12",
+      "title": "Tomorrow's Campus",
+      "gradeBand": "9-12",
+      "pageIds": [
+        "aethera-9-12-01-data",
+        "aethera-9-12-02-source",
+        "aethera-9-12-03-energy",
+        "aethera-9-12-04-civic",
+        "aethera-9-12-05-access",
+        "aethera-9-12-06-profit",
+        "aethera-9-12-07-threat",
+        "aethera-9-12-08-matrix",
+        "aethera-9-12-09-design",
+        "aethera-9-12-10-packing",
+        "aethera-9-12-debate-story",
+        "aethera-9-12-music-story",
+        "aethera-9-12-trades-story",
+        "aethera-9-12-construction-story"
+      ],
+      "story": "A youth design team considers research, access, resources and responsibility while planning a resilient shared campus."
+    }
+  ],
+  "pages": [
+    {
+      "id": "aethera-k-2-01-shapes",
+      "bookId": "aethera-k-2",
+      "order": 1,
+      "title": "The festival flag trail",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "math"
+      ],
+      "skill": "shape-recognition",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Find a triangular shape. Tell someone how its sides differ from a circle.",
+      "answerKey": "A triangle has three straight sides; a circle has a curved edge.",
+      "traceText": "3 5",
+      "altText": "Kip the friendly fox explorer balances a bundle of triangular pennants on a winding village festival lane, original woodland animal neighbors prepare bunting between charming shops, curved cobblestones and flower planters, low-angle sweeping outdoor view",
+      "pdfPage": 2,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/early.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip the friendly fox explorer balances a bundle of triangular pennants on a winding village festival lane, original woodland animal neighbors prepare bunting between charming shops, curved cobblestones and flower planters, low-angle sweeping outdoor view",
+      "storyBeat": "Chapter 1 of 15"
+    },
+    {
+      "id": "aethera-k-2-02-kip",
+      "bookId": "aethera-k-2",
+      "order": 2,
+      "title": "The library key",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "reading"
+      ],
+      "skill": "letter-sound",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Say the first sound in Kip. Think of another word starting with /k/.",
+      "answerKey": "Kip and kite begin with /k/. The letter K can represent that sound.",
+      "traceText": "K k",
+      "altText": "Kip reaches for a storybook from a rolling ladder in a whimsical round woodland library, tall curved shelves, book carts, reading nooks, a window garden and a tiny owl librarian, beautiful intimate upward composition",
+      "pdfPage": 3,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/reading.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip reaches for a storybook from a rolling ladder in a whimsical round woodland library, tall curved shelves, book carts, reading nooks, a window garden and a tiny owl librarian, beautiful intimate upward composition",
+      "storyBeat": "Chapter 2 of 15"
+    },
+    {
+      "id": "aethera-k-2-03-seed",
+      "bookId": "aethera-k-2",
+      "order": 3,
+      "title": "A seed begins",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "science"
+      ],
+      "skill": "plant-needs",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Explain two things a growing plant needs.",
+      "answerKey": "Plants need water and light; also air, nutrients and room to grow.",
+      "traceText": "seed",
+      "altText": "Kip kneels at a raised greenhouse planting bench observing a seedling with a magnifying glass, complete pots, trowel, watering can, glass architecture, hanging vines and distant garden path",
+      "pdfPage": 4,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/science.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip kneels at a raised greenhouse planting bench observing a seedling with a magnifying glass, complete pots, trowel, watering can, glass architecture, hanging vines and distant garden path",
+      "storyBeat": "Chapter 3 of 15"
+    },
+    {
+      "id": "aethera-k-2-04-town",
+      "bookId": "aethera-k-2",
+      "order": 4,
+      "title": "A neighborhood helps",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "social"
+      ],
+      "skill": "community-places",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Choose two places in a neighborhood and explain how each helps people.",
+      "answerKey": "A library lends books; a garden grows food; answers vary with a useful explanation.",
+      "traceText": "map",
+      "altText": "An elevated bird-eye view of a bustling woodland neighborhood centered on a small library plaza, Kip crosses a footpath with books, bakery, community garden, bus shelter, diverse animal neighbors and landscaped paths, no readable signs",
+      "pdfPage": 5,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/social.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "An elevated bird-eye view of a bustling woodland neighborhood centered on a small library plaza, Kip crosses a footpath with books, bakery, community garden, bus shelter, diverse animal neighbors and landscaped paths, no readable signs",
+      "storyBeat": "Chapter 4 of 15"
+    },
+    {
+      "id": "aethera-k-2-05-habits",
+      "bookId": "aethera-k-2",
+      "order": 5,
+      "title": "Sprout rests and resets",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "health"
+      ],
+      "skill": "healthy-routines",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Name one way to move and one way to rest.",
+      "answerKey": "Examples: walking or dancing; reading quietly or sleeping.",
+      "traceText": "rest",
+      "altText": "Sprout an original small friendly rounded rectangular robot with simple smiling eyes sits on a picnic blanket beside a tree after gentle play, Kip brings water, a ball, shaded reading hammock, garden swing and complete picnic basket, cozy outdoor overhead diagonal composition",
+      "pdfPage": 6,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/health.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Sprout an original small friendly rounded rectangular robot with simple smiling eyes sits on a picnic blanket beside a tree after gentle play, Kip brings water, a ball, shaded reading hammock, garden swing and complete picnic basket, cozy outdoor overhead diagonal composition",
+      "storyBeat": "Chapter 5 of 15"
+    },
+    {
+      "id": "aethera-k-2-06-coins",
+      "bookId": "aethera-k-2",
+      "order": 6,
+      "title": "The woodland market",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "money"
+      ],
+      "skill": "coin-values",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A nickel is 5 cents and a dime is 10 cents. Which is worth more?",
+      "answerKey": "The dime is worth more: 10 cents compared with 5 cents. Plain discs in the scene are learning tokens.",
+      "traceText": "5 10",
+      "altText": "Kip and a friendly otter shopkeeper at a beautifully detailed open-air fruit stall, baskets of pears, coin tray with plain token discs, reusable shopping bag, awning, crates and flowers, close three-quarter market composition, no numbers on coins",
+      "pdfPage": 7,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip and a friendly otter shopkeeper at a beautifully detailed open-air fruit stall, baskets of pears, coin tray with plain token discs, reusable shopping bag, awning, crates and flowers, close three-quarter market composition, no numbers on coins",
+      "storyBeat": "Chapter 6 of 15"
+    },
+    {
+      "id": "aethera-k-2-07-listen",
+      "bookId": "aethera-k-2",
+      "order": 7,
+      "title": "The listening circle",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "debate"
+      ],
+      "skill": "turn-taking",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "What could you do while someone else is speaking?",
+      "answerKey": "Pause, listen, notice their idea and ask before taking a turn.",
+      "traceText": "listen",
+      "altText": "Kip and three original woodland animal friends sit around a tiny puppet theater in a forest clearing, one friend holds a speaking shell and the others listen, stools, patterned cushions, story props, ferns and a bridge in the distance",
+      "pdfPage": 8,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/debate.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip and three original woodland animal friends sit around a tiny puppet theater in a forest clearing, one friend holds a speaking shell and the others listen, stools, patterned cushions, story props, ferns and a bridge in the distance",
+      "storyBeat": "Chapter 7 of 15"
+    },
+    {
+      "id": "aethera-k-2-08-beat",
+      "bookId": "aethera-k-2",
+      "order": 8,
+      "title": "Music beside the pond",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "music"
+      ],
+      "skill": "steady-beat",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Tap four steady beats. Color any instrument you would like to try.",
+      "answerKey": "Four evenly spaced taps; comfortable tempo is the learner choice.",
+      "traceText": "1 2 3 4",
+      "altText": "Kip plays a small hand drum beside a lily pond while a rabbit taps wooden rhythm sticks, small percussion instruments on a rug, reeds, duck family, curved timber gazebo and hanging lanterns, eye-level energetic diagonal scene",
+      "pdfPage": 9,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/music.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip plays a small hand drum beside a lily pond while a rabbit taps wooden rhythm sticks, small percussion instruments on a rug, reeds, duck family, curved timber gazebo and hanging lanterns, eye-level energetic diagonal scene",
+      "storyBeat": "Chapter 8 of 15"
+    },
+    {
+      "id": "aethera-k-2-09-bridge",
+      "bookId": "aethera-k-2",
+      "order": 9,
+      "title": "Across the little stream",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "engineering"
+      ],
+      "skill": "supports",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Point to the deck people cross and a support holding it up.",
+      "answerKey": "The deck carries people; supports transfer its load to the ground.",
+      "traceText": "build",
+      "altText": "Kip carries a basket across a charming timber footbridge while Sprout watches a leaf boat below, full bridge deck and supports, flowing stream, reeds, wildflowers, banks and distant watermill, sweeping side-on landscape composition",
+      "pdfPage": 10,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/engineering.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "Paper and model activity only; no real tools, electrical wiring or structural work.",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip carries a basket across a charming timber footbridge while Sprout watches a leaf boat below, full bridge deck and supports, flowing stream, reeds, wildflowers, banks and distant watermill, sweeping side-on landscape composition",
+      "storyBeat": "Chapter 9 of 15"
+    },
+    {
+      "id": "aethera-k-2-10-numbers",
+      "bookId": "aethera-k-2",
+      "order": 10,
+      "title": "The packing basket",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "math"
+      ],
+      "skill": "place-value",
+      "minutes": 10,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Trace 10, then make ten finger taps. Explain how ten ones make one ten.",
+      "answerKey": "Ten single units can be grouped as one ten. The artwork is not an exact counting array.",
+      "traceText": "10 100",
+      "altText": "Kip sorts harvested apples into two sturdy woven picnic baskets in an orchard, an open wooden crate, folded blanket, ladder safely resting against a tree, fallen leaves and an inviting garden gate, close foreground arrangement",
+      "pdfPage": 11,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/early.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip sorts harvested apples into two sturdy woven picnic baskets in an orchard, an open wooden crate, folded blanket, ladder safely resting against a tree, fallen leaves and an inviting garden gate, close foreground arrangement",
+      "storyBeat": "Chapter 10 of 15"
+    },
+    {
+      "id": "aethera-3-5-01-fraction",
+      "bookId": "aethera-3-5",
+      "order": 1,
+      "title": "The festival garden beds",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "math"
+      ],
+      "skill": "fractions",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Imagine eight equal beds. You color three. What fraction is colored?",
+      "answerKey": "Three of eight equal parts is 3/8. The scene illustrates a garden; the question specifies the equal parts.",
+      "traceText": "3 8",
+      "altText": "A young fox gardener kneels beside a richly illustrated community allotment with distinct rectangular raised beds, wheelbarrow, trellis of beans, watering hose, scarecrow and neighboring gardeners, bird-eye diagonal garden composition",
+      "pdfPage": 14,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/math.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A young fox gardener kneels beside a richly illustrated community allotment with distinct rectangular raised beds, wheelbarrow, trellis of beans, watering hose, scarecrow and neighboring gardeners, bird-eye diagonal garden composition",
+      "storyBeat": "Chapter 1 of 14"
+    },
+    {
+      "id": "aethera-3-5-02-story",
+      "bookId": "aethera-3-5",
+      "order": 2,
+      "title": "A story takes root",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "reading"
+      ],
+      "skill": "sequence",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Tell a growing-plant story with a beginning, middle and end.",
+      "answerKey": "A coherent sequence might start with planting, continue with caring, and end with new growth.",
+      "traceText": "grow",
+      "altText": "Kip shares a handmade picture story with a young deer at a woodland storytelling camp, semicircle of logs, giant open book, seedling props, canopy of branches, lanterns and an illustrated story easel without lettering",
+      "pdfPage": 15,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/reading.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Kip shares a handmade picture story with a young deer at a woodland storytelling camp, semicircle of logs, giant open book, seedling props, canopy of branches, lanterns and an illustrated story easel without lettering",
+      "storyBeat": "Chapter 2 of 14"
+    },
+    {
+      "id": "aethera-3-5-03-water",
+      "bookId": "aethera-3-5",
+      "order": 3,
+      "title": "From cloud to creek",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "science"
+      ],
+      "skill": "water-cycle",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Explain how liquid water can reach the air and later return as rain.",
+      "answerKey": "Liquid water evaporates to water vapor, condenses into droplets and can fall as precipitation.",
+      "traceText": "water",
+      "altText": "A rich panoramic mountain watershed with clouds, sun, rocky stream, waterfall, meadow, winding river and lake, tiny fox field scientist observes from a safe overlook, clear sunlit storybook geography, no arrows or labels",
+      "pdfPage": 16,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/science.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A rich panoramic mountain watershed with clouds, sun, rocky stream, waterfall, meadow, winding river and lake, tiny fox field scientist observes from a safe overlook, clear sunlit storybook geography, no arrows or labels",
+      "storyBeat": "Chapter 3 of 14"
+    },
+    {
+      "id": "aethera-3-5-04-map",
+      "bookId": "aethera-3-5",
+      "order": 4,
+      "title": "A route through the fair",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "social"
+      ],
+      "skill": "map-coordinates",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Find the book tent and greenhouse. Draw a route between them and describe two landmarks along the way.",
+      "answerKey": "Routes vary. Use clear landmarks and directions so another person could follow the route.",
+      "traceText": "route",
+      "altText": "A lively bird-eye illustrated map of a community fair in a park, winding lanes between book tent, pond, music gazebo and greenhouse, tiny original fox travelers, large recognizable landmarks, decorative compass symbol without letters",
+      "pdfPage": 17,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/social.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A lively bird-eye illustrated map of a community fair in a park, winding lanes between book tent, pond, music gazebo and greenhouse, tiny original fox travelers, large recognizable landmarks, decorative compass symbol without letters",
+      "storyBeat": "Chapter 4 of 14"
+    },
+    {
+      "id": "aethera-3-5-05-wash",
+      "bookId": "aethera-3-5",
+      "order": 5,
+      "title": "Ready for the shared meal",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "health"
+      ],
+      "skill": "sequence-hygiene",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Say the sequence: wet, soap and scrub, rinse, dry. Why use that order?",
+      "answerKey": "Clean with soap and water before drying; follow a helper directions. This is a sequence task, not a timed health score.",
+      "traceText": "wash",
+      "altText": "A friendly fox child washes paws at a real outdoor garden handwashing station before a community meal, working faucet, soap pump, clean towel rail, complete sink and drainage, picnic tables and herb planters behind, natural perspective",
+      "pdfPage": 18,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/health.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A friendly fox child washes paws at a real outdoor garden handwashing station before a community meal, working faucet, soap pump, clean towel rail, complete sink and drainage, picnic tables and herb planters behind, natural perspective",
+      "storyBeat": "Chapter 5 of 14"
+    },
+    {
+      "id": "aethera-3-5-06-budget",
+      "bookId": "aethera-3-5",
+      "order": 6,
+      "title": "The fair-day budget",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "money"
+      ],
+      "skill": "budgeting",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "You start with 12 tokens and spend 7. How many can you save?",
+      "answerKey": "12 - 7 = 5 tokens. Tokens are fictional learning units.",
+      "traceText": "save",
+      "altText": "A fox and a rabbit plan a small craft stall at a cheerful village fair, handmade plant pots, plain token jars, simple ledger with no writing, awning, crates and supplies, inviting over-the-counter viewpoint",
+      "pdfPage": 19,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A fox and a rabbit plan a small craft stall at a cheerful village fair, handmade plant pots, plain token jars, simple ledger with no writing, awning, crates and supplies, inviting over-the-counter viewpoint",
+      "storyBeat": "Chapter 6 of 14"
+    },
+    {
+      "id": "aethera-3-5-07-evidence",
+      "bookId": "aethera-3-5",
+      "order": 7,
+      "title": "Two seedlings, one question",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "debate"
+      ],
+      "skill": "evidence",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "In a trial, one plant grows 8 cm and another 3 cm. Which measured result shows more growth?",
+      "answerKey": "8 cm is greater than 3 cm. A fair comparison also considers starting height, time and growing conditions.",
+      "traceText": "fact",
+      "altText": "A fox learner and an owl teacher compare two complete potted seedlings on a sunny classroom windowsill, notebooks, magnifying glass, wooden measuring tools with blank marks and a surrounding botanical study corner, one plant taller than the other",
+      "pdfPage": 20,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/debate.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A fox learner and an owl teacher compare two complete potted seedlings on a sunny classroom windowsill, notebooks, magnifying glass, wooden measuring tools with blank marks and a surrounding botanical study corner, one plant taller than the other",
+      "storyBeat": "Chapter 7 of 14"
+    },
+    {
+      "id": "aethera-3-5-08-measures",
+      "bookId": "aethera-3-5",
+      "order": 8,
+      "title": "The rehearsal nook",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "music"
+      ],
+      "skill": "counting-beats",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Tap four beats, pause, then tap four more. How many beats altogether?",
+      "answerKey": "4 + 4 = 8 quarter-note beats; four per measure in this exercise.",
+      "traceText": "4 8",
+      "altText": "A young fox practices rhythm in a charming music conservatory nook with piano, violin case, hand drum, metronome, sheet pages with no notation, curved window, plants and another musician keeping time, intimate off-center composition",
+      "pdfPage": 21,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/music.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A young fox practices rhythm in a charming music conservatory nook with piano, violin case, hand drum, metronome, sheet pages with no notation, curved window, plants and another musician keeping time, intimate off-center composition",
+      "storyBeat": "Chapter 8 of 14"
+    },
+    {
+      "id": "aethera-3-5-09-cyber4",
+      "bookId": "aethera-3-5",
+      "order": 9,
+      "title": "A message at the treehouse",
+      "gradeBand": "3-5",
+      "minGrade": 4,
+      "subjects": [
+        "cyber"
+      ],
+      "skill": "protecting-codes",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A prize message asks for your secret sign-in code. What should you do?",
+      "answerKey": "Pause and ask a trusted adult. A sign-in code can give access to an account; do not share it.",
+      "traceText": "safe",
+      "altText": "A fox learner pauses at a plain tablet in a cozy treehouse study and turns toward a trusted owl adult, open window, rope bridge outside, shelves, potted plants and a messenger satchel, no readable screen content",
+      "pdfPage": 22,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A fox learner pauses at a plain tablet in a cozy treehouse study and turns toward a trusted owl adult, open window, rope bridge outside, shelves, potted plants and a messenger satchel, no readable screen content",
+      "storyBeat": "Chapter 9 of 14"
+    },
+    {
+      "id": "aethera-3-5-10-ai5",
+      "bookId": "aethera-3-5",
+      "order": 10,
+      "title": "The sorting-machine surprise",
+      "gradeBand": "3-5",
+      "minGrade": 5,
+      "subjects": [
+        "ai"
+      ],
+      "skill": "training-coverage",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A model has only seen circles and squares. Why might a triangle be difficult?",
+      "answerKey": "Its training examples did not represent triangles; unfamiliar inputs can expose a gap.",
+      "traceText": "data",
+      "altText": "A friendly fox maker examines a small transparent tabletop sorting machine with circle and square blocks and a new triangular block beside it, detailed inventor workshop, drawers, gears safely enclosed, plants and a skylight, playful yet plausible",
+      "pdfPage": 23,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A friendly fox maker examines a small transparent tabletop sorting machine with circle and square blocks and a new triangular block beside it, detailed inventor workshop, drawers, gears safely enclosed, plants and a skylight, playful yet plausible",
+      "storyBeat": "Chapter 10 of 14"
+    },
+    {
+      "id": "aethera-6-8-01-scale",
+      "bookId": "aethera-6-8",
+      "order": 1,
+      "title": "A miniature town takes shape",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "math"
+      ],
+      "skill": "scale-drawings",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A plan uses 1 cm for 2 m. What real length does 4 cm represent?",
+      "answerKey": "4 × 2 = 8 meters. Measuring the printed artwork is not required.",
+      "traceText": "scale",
+      "altText": "An original diverse teenage student architect at an attic design studio builds a detailed scale town model, large drafting table, model homes, ruler, paper rolls, sloping roof window and shelving, mature editorial coloring line art",
+      "pdfPage": 26,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/math.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "An original diverse teenage student architect at an attic design studio builds a detailed scale town model, large drafting table, model homes, ruler, paper rolls, sloping roof window and shelving, mature editorial coloring line art",
+      "storyBeat": "Chapter 1 of 14"
+    },
+    {
+      "id": "aethera-6-8-02-circuit",
+      "bookId": "aethera-6-8",
+      "order": 2,
+      "title": "Light for the stream station",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "science"
+      ],
+      "skill": "circuit-continuity",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "An ideal circuit has an open switch. Can its lamp light? Explain.",
+      "answerKey": "No. The open switch breaks the conducting loop.",
+      "traceText": "loop",
+      "altText": "Two original middle-school students safely assemble a tiny low-voltage battery-and-bulb demonstration at an outdoor field station, disconnected switch clearly part of the apparatus, cables, magnifiers, rain gauges and river landscape, no mains electricity",
+      "pdfPage": 27,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/science.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Two original middle-school students safely assemble a tiny low-voltage battery-and-bulb demonstration at an outdoor field station, disconnected switch clearly part of the apparatus, cables, magnifiers, rain gauges and river landscape, no mains electricity",
+      "storyBeat": "Chapter 2 of 14"
+    },
+    {
+      "id": "aethera-6-8-03-truss",
+      "bookId": "aethera-6-8",
+      "order": 3,
+      "title": "Learning from a river crossing",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "engineering"
+      ],
+      "skill": "structural-forms",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Explain why triangle frames resist changing shape when side lengths stay fixed.",
+      "answerKey": "A triangle cannot change shape without changing a side length; its joints and construction still matter.",
+      "traceText": "truss",
+      "altText": "Teen field researchers examine triangular framing on a pedestrian bridge from a safe riverside boardwalk, clipboards, detailed timber and steel joints, reeds, flowing water and distant buildings, strong bridge perspective, mature linework",
+      "pdfPage": 28,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/engineering.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "Paper and model activity only; no real tools, electrical wiring or structural work.",
+      "traceCapToBaselinePt": 54,
+      "scene": "Teen field researchers examine triangular framing on a pedestrian bridge from a safe riverside boardwalk, clipboards, detailed timber and steel joints, reeds, flowing water and distant buildings, strong bridge perspective, mature linework",
+      "storyBeat": "Chapter 3 of 14"
+    },
+    {
+      "id": "aethera-6-8-04-measure",
+      "bookId": "aethera-6-8",
+      "order": 4,
+      "title": "Measure before making",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "trades"
+      ],
+      "skill": "measurement",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A board runs from the 2 cm mark to the 7 cm mark. What is its length?",
+      "answerKey": "7 - 2 = 5 cm. The start is not zero.",
+      "traceText": "2 7 5",
+      "altText": "A teenage apprentice and adult mentor measure a board on a tidy woodworking bench, tools stored safely, clamps, pegboard, timber offcuts and side window, close foreground hands and real ruler without numerical labels, no cutting action",
+      "pdfPage": 29,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/trades.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "Paper and model activity only; no real tools, electrical wiring or structural work.",
+      "traceCapToBaselinePt": 54,
+      "printCalibration": {
+        "rulerLengthMm": 100,
+        "sourceLength": 337.4578177727784,
+        "placedScale": 0.84
+      },
+      "scene": "A teenage apprentice and adult mentor measure a board on a tidy woodworking bench, tools stored safely, clamps, pegboard, timber offcuts and side window, close foreground hands and real ruler without numerical labels, no cutting action",
+      "storyBeat": "Chapter 4 of 14"
+    },
+    {
+      "id": "aethera-6-8-05-frame",
+      "bookId": "aethera-6-8",
+      "order": 5,
+      "title": "A frame in miniature",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "construction"
+      ],
+      "skill": "frame-parts",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "For a planned model, choose five vertical strips and two horizontal ones. How many strips must you prepare?",
+      "answerKey": "5 + 2 = 7 strips for this plan. The illustrated model supplies context rather than an exact counting array.",
+      "traceText": "frame",
+      "altText": "Teen learners assemble a small safe architectural wall model from wooden strips on a studio worktable, completed model house, clamps, blueprint with no words, organized material shelves and skylight, no full-size construction action",
+      "pdfPage": 30,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/extras.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "Paper and model activity only; no real tools, electrical wiring or structural work.",
+      "traceCapToBaselinePt": 54,
+      "scene": "Teen learners assemble a small safe architectural wall model from wooden strips on a studio worktable, completed model house, clamps, blueprint with no words, organized material shelves and skylight, no full-size construction action",
+      "storyBeat": "Chapter 5 of 14"
+    },
+    {
+      "id": "aethera-6-8-06-route",
+      "bookId": "aethera-6-8",
+      "order": 6,
+      "title": "The canal delivery challenge",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "logistics"
+      ],
+      "skill": "route-comparison",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Compare two planned deliveries: 4 + 3 km and 2 + 6 km. Which is shorter, and by how much?",
+      "answerKey": "7 km versus 8 km. The first route is shorter by 1 km.",
+      "traceText": "route",
+      "altText": "A helmeted teenage bicycle courier studies a map beside a safe canal-side cycle path, parcel panniers, two distant bridges, waterside warehouses, moored boat and clear route choices, dynamic landscape perspective",
+      "pdfPage": 31,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/extras.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A helmeted teenage bicycle courier studies a map beside a safe canal-side cycle path, parcel panniers, two distant bridges, waterside warehouses, moored boat and clear route choices, dynamic landscape perspective",
+      "storyBeat": "Chapter 6 of 14"
+    },
+    {
+      "id": "aethera-6-8-07-phishing",
+      "bookId": "aethera-6-8",
+      "order": 7,
+      "title": "Pause at the library terminal",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "cyber"
+      ],
+      "skill": "message-analysis",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A message says: send a sign-in code now or lose access in five minutes. Name two warning signs.",
+      "answerKey": "Urgent pressure and a request for a secret code. Verify through a known school or service channel.",
+      "traceText": "check",
+      "altText": "Two teenage learners examine an unexpected message on a library computer with a trusted librarian nearby, screen blank except a simple alert symbol, beautiful shelves, reading lamps and notebook, mature thoughtful editorial scene",
+      "pdfPage": 32,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Two teenage learners examine an unexpected message on a library computer with a trusted librarian nearby, screen blank except a simple alert symbol, beautiful shelves, reading lamps and notebook, mature thoughtful editorial scene",
+      "storyBeat": "Chapter 7 of 14"
+    },
+    {
+      "id": "aethera-6-8-08-dataset",
+      "bookId": "aethera-6-8",
+      "order": 8,
+      "title": "What the sample leaves out",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "ai"
+      ],
+      "skill": "data-distribution",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A training set has 6 fish cards, 2 crab cards and no seahorse cards. What fraction shows fish, and what is missing?",
+      "answerKey": "6/8 = 3/4 = 75% show fish. There are no seahorse examples, so that category is unrepresented.",
+      "traceText": "6 2 0",
+      "altText": "Teen science students in an aquarium field classroom sort observation cards showing fish silhouettes, sample trays, magnifiers, aquatic plants, tanks, cabinet and broad harbor window, no readable labels",
+      "pdfPage": 33,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Teen science students in an aquarium field classroom sort observation cards showing fish silhouettes, sample trays, magnifiers, aquatic plants, tanks, cabinet and broad harbor window, no readable labels",
+      "storyBeat": "Chapter 8 of 14"
+    },
+    {
+      "id": "aethera-6-8-09-claim",
+      "bookId": "aethera-6-8",
+      "order": 9,
+      "title": "Evidence in the garden",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "debate"
+      ],
+      "skill": "evidence-quality",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Which supports growth: I like the pot, or +5 cm in 7 days? What comparison is missing?",
+      "answerKey": "The measured increase supports growth. Compare a similar plant over the same time under fair conditions.",
+      "traceText": "proof",
+      "altText": "Two teenage researchers compare garden observations at a community greenhouse entrance, measuring sticks, sample pots, notebooks, rain barrel, detailed plants and a chart easel without words, different plant sizes",
+      "pdfPage": 34,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/debate.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Two teenage researchers compare garden observations at a community greenhouse entrance, measuring sticks, sample pots, notebooks, rain barrel, detailed plants and a chart easel without words, different plant sizes",
+      "storyBeat": "Chapter 9 of 14"
+    },
+    {
+      "id": "aethera-6-8-10-rhythm",
+      "bookId": "aethera-6-8",
+      "order": 10,
+      "title": "Build the groove",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "music"
+      ],
+      "skill": "duration-values",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Do quarter + quarter + half fill one measure of 4/4?",
+      "answerKey": "1 + 1 + 2 = 4 quarter-note beats.",
+      "traceText": "1 1 2",
+      "altText": "A diverse teen percussion ensemble rehearses in a modern school music room, drum kit, cajon, keyboard, vibraphone, acoustic wall panels, cables safely routed and plants, mature energetic composition, no musical notation",
+      "pdfPage": 35,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/music.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A diverse teen percussion ensemble rehearses in a modern school music room, drum kit, cajon, keyboard, vibraphone, acoustic wall panels, cables safely routed and plants, mature energetic composition, no musical notation",
+      "storyBeat": "Chapter 10 of 14"
+    },
+    {
+      "id": "aethera-9-12-01-data",
+      "bookId": "aethera-9-12",
+      "order": 1,
+      "title": "The coastal field log",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "math"
+      ],
+      "skill": "data-summary",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Trials measure 2 m, 5 m and 3 m. Find mean, range and population standard deviation.",
+      "answerKey": "Mean 10/3 m; range 3 m; population SD sqrt(14)/3 m, approximately 1.25 m.",
+      "traceText": "data",
+      "altText": "Older secondary students at a coastal ecology field station record experiments, shoreline sampling tools, three test model vehicles on a bench, graphs without numbers, telescope, rugged windows and sea view, sophisticated detailed editorial coloring illustration",
+      "pdfPage": 38,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/math.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Older secondary students at a coastal ecology field station record experiments, shoreline sampling tools, three test model vehicles on a bench, graphs without numbers, telescope, rugged windows and sea view, sophisticated detailed editorial coloring illustration",
+      "storyBeat": "Chapter 1 of 14"
+    },
+    {
+      "id": "aethera-9-12-02-source",
+      "bookId": "aethera-9-12",
+      "order": 2,
+      "title": "Follow the source trail",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "reading"
+      ],
+      "skill": "source-evaluation",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "For a claim, record author, date, evidence and an independent source to check.",
+      "answerKey": "Answers vary; identify a retrievable source and relevant evidence rather than appearance alone.",
+      "traceText": "verify",
+      "altText": "An original older teen researcher investigates historical records in a richly detailed museum archive, large reading desk, maps without lettering, document boxes, magnifier, library ladder and architectural archways, elegant mature line art",
+      "pdfPage": 39,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/reading.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "An original older teen researcher investigates historical records in a richly detailed museum archive, large reading desk, maps without lettering, document boxes, magnifier, library ladder and architectural archways, elegant mature line art",
+      "storyBeat": "Chapter 2 of 14"
+    },
+    {
+      "id": "aethera-9-12-03-energy",
+      "bookId": "aethera-9-12",
+      "order": 3,
+      "title": "Energy above the campus",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "science"
+      ],
+      "skill": "energy-transfer",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Name the main energy changes from sunlight through a solar panel to a lamp.",
+      "answerKey": "Radiant energy becomes electrical energy; a lamp releases light and thermal energy.",
+      "traceText": "energy",
+      "altText": "Older teen engineering students inspect a school rooftop solar installation with an adult professional from a safe fenced observation platform, panels, inverter enclosure, skylights, city buildings and trees, detailed architectural line art",
+      "pdfPage": 40,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/science.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Older teen engineering students inspect a school rooftop solar installation with an adult professional from a safe fenced observation platform, panels, inverter enclosure, skylights, city buildings and trees, detailed architectural line art",
+      "storyBeat": "Chapter 3 of 14"
+    },
+    {
+      "id": "aethera-9-12-04-civic",
+      "bookId": "aethera-9-12",
+      "order": 4,
+      "title": "Designing a shared library",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "social"
+      ],
+      "skill": "civic-tradeoffs",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Write one benefit, one tradeoff and one question for a public meeting.",
+      "answerKey": "Answers vary; separate supported claims from preferences and include people affected.",
+      "traceText": "civic",
+      "altText": "A diverse youth design team presents a detailed public-library model at an open community planning table in a civic courtyard, neighbors discuss, benches, trees, curved library entrance and architectural plans without text, wide civic scene",
+      "pdfPage": 41,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/social.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A diverse youth design team presents a detailed public-library model at an open community planning table in a civic courtyard, neighbors discuss, benches, trees, curved library entrance and architectural plans without text, wide civic scene",
+      "storyBeat": "Chapter 4 of 14"
+    },
+    {
+      "id": "aethera-9-12-05-access",
+      "bookId": "aethera-9-12",
+      "order": 5,
+      "title": "A welcoming entrance",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "health"
+      ],
+      "skill": "inclusive-design",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A hypothetical ramp rises 0.5 m over 6 m. Calculate rise/run and name another access feature.",
+      "answerKey": "0.5/6 = 1/12, about 8.33%. Consider surface, landing, width or rails. This arithmetic does not certify code compliance.",
+      "traceText": "access",
+      "altText": "Older teen friends including a realistic wheelchair user explore a beautiful accessible public building entrance, ramp, level landing, handrails, stairs, textured paving, trees and wide doorway, careful believable geometry, respectful editorial composition",
+      "pdfPage": 42,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/health.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "Ratio exercise only; not an accessibility compliance specification.",
+      "traceCapToBaselinePt": 54,
+      "scene": "Older teen friends including a realistic wheelchair user explore a beautiful accessible public building entrance, ramp, level landing, handrails, stairs, textured paving, trees and wide doorway, careful believable geometry, respectful editorial composition",
+      "storyBeat": "Chapter 5 of 14"
+    },
+    {
+      "id": "aethera-9-12-06-profit",
+      "bookId": "aethera-9-12",
+      "order": 6,
+      "title": "The cooperative bookshop",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "money"
+      ],
+      "skill": "net-profit",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Revenue is $80 and costs are $35. Find profit and profit as a fraction of revenue.",
+      "answerKey": "Profit $45; 45/80 = 56.25%. No other costs assumed.",
+      "traceText": "profit",
+      "altText": "Older teen entrepreneurs arrange a cooperative secondhand bookshop and repair stall, bookshelves, blank ledger, plain cash box, price tags without numbers, reusable bags, large front window and urban sidewalk, detailed scene",
+      "pdfPage": 43,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Older teen entrepreneurs arrange a cooperative secondhand bookshop and repair stall, bookshelves, blank ledger, plain cash box, price tags without numbers, reusable bags, large front window and urban sidewalk, detailed scene",
+      "storyBeat": "Chapter 6 of 14"
+    },
+    {
+      "id": "aethera-9-12-07-threat",
+      "bookId": "aethera-9-12",
+      "order": 7,
+      "title": "Protect the community archive",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "cyber"
+      ],
+      "skill": "threat-modeling",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Plan a prevention and a recovery step for device loss and accidental browser clearing.",
+      "answerKey": "Examples: lock the device, keep separate backups, export records and test restore.",
+      "traceText": "secure",
+      "altText": "A youth digital-preservation team works in a community archive studio, external backup drives, a locked document cabinet, laptops with blank screens, storage boxes, labeled-shape icons without text and a helpful adult archivist, mature scene",
+      "pdfPage": 44,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A youth digital-preservation team works in a community archive studio, external backup drives, a locked document cabinet, laptops with blank screens, storage boxes, labeled-shape icons without text and a helpful adult archivist, mature scene",
+      "storyBeat": "Chapter 7 of 14"
+    },
+    {
+      "id": "aethera-9-12-08-matrix",
+      "bookId": "aethera-9-12",
+      "order": 8,
+      "title": "The inspection robot lab",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "ai"
+      ],
+      "skill": "classification-metrics",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "True positives = 18; false positives = 4; false negatives = 2; true negatives = 16. Find precision, recall and accuracy.",
+      "answerKey": "Precision 18/22 ≈ 81.82%; recall 18/20 = 90%; accuracy 34/40 = 85%; false negatives 2.",
+      "traceText": "model",
+      "altText": "Older secondary students evaluate a small industrial inspection robot at a clean research workbench, sample shapes on a conveyor, safe enclosed arm, camera, data cards, control monitor without text and workshop windows, sophisticated robotics line art",
+      "pdfPage": 45,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/future.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "Older secondary students evaluate a small industrial inspection robot at a clean research workbench, sample shapes on a conveyor, safe enclosed arm, camera, data cards, control monitor without text and workshop windows, sophisticated robotics line art",
+      "storyBeat": "Chapter 8 of 14"
+    },
+    {
+      "id": "aethera-9-12-09-design",
+      "bookId": "aethera-9-12",
+      "order": 9,
+      "title": "Test before the final build",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "engineering"
+      ],
+      "skill": "design-constraints",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "Propose one design change and a test. Compare the result with span, budget and load constraints.",
+      "answerKey": "Answers vary; test a safe model and compare measured outcomes with stated constraints.",
+      "traceText": "design",
+      "altText": "Older teen structural-design students test a scale bridge in a university-style wind tunnel laboratory, enclosed transparent test chamber, bridge models, sensors, clipped plans and a large observation window, intricate mature technical coloring scene",
+      "pdfPage": 46,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/engineering.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "Paper and model activity only; no real tools, electrical wiring or structural work.",
+      "traceCapToBaselinePt": 54,
+      "scene": "Older teen structural-design students test a scale bridge in a university-style wind tunnel laboratory, enclosed transparent test chamber, bridge models, sensors, clipped plans and a large observation window, intricate mature technical coloring scene",
+      "storyBeat": "Chapter 9 of 14"
+    },
+    {
+      "id": "aethera-9-12-10-packing",
+      "bookId": "aethera-9-12",
+      "order": 10,
+      "title": "The harbor packing plan",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "logistics"
+      ],
+      "skill": "area-packing",
+      "minutes": 15,
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "task": "A 120 × 80 cm pallet takes 30 × 40 cm boxes. Explain how eight fit in one layer and a ninth cannot.",
+      "answerKey": "4 × 2 = 8 fit; pallet area 9600 cm² divided by box area 1200 cm² gives an upper bound of eight.",
+      "traceText": "plan",
+      "altText": "A detailed overhead-isometric port logistics planning studio with older teen trainees arranging miniature cartons on a pallet model, warehouse windows, distant container harbor and organized packing supplies, precise mature line illustration",
+      "pdfPage": 47,
+      "sourceFiles": [
+        "src/app/academy/curriculum.ts",
+        "src/app/academy/glyphs.ts",
+        "src/app/academy/bank/extras.ts"
+      ],
+      "frameworkAlignment": "Subject and skill tags only; no per-standard certification.",
+      "modeSupport": [
+        "region-color",
+        "brush",
+        "eraser",
+        "trace",
+        "paper-color",
+        "discuss"
+      ],
+      "safetyNote": "",
+      "traceCapToBaselinePt": 54,
+      "scene": "A detailed overhead-isometric port logistics planning studio with older teen trainees arranging miniature cartons on a pallet model, warehouse windows, distant container harbor and organized packing supplies, precise mature line illustration",
+      "storyBeat": "Chapter 10 of 14"
+    },
+    {
+      "id": "aethera-k-2-cyber-story",
+      "bookId": "aethera-k-2",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "cyber"
+      ],
+      "title": "Ask a trusted helper",
+      "scene": "Kip pauses at an unfamiliar tablet alert in a cozy woodland home and turns toward an adult owl helper, window seat, plants, bookcase and backpack, warm intimate corner composition",
+      "task": "If a screen asks for a secret, what could you do?",
+      "answerKey": "Pause and ask a trusted adult. Do not share private codes.",
+      "traceText": "ask",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "cyber creative application",
+      "minutes": 15,
+      "altText": "Kip pauses at an unfamiliar tablet alert in a cozy woodland home and turns toward an adult owl helper, window seat, plants, bookcase and backpack, warm intimate corner composition",
+      "safetyNote": "",
+      "order": 11,
+      "storyBeat": "Chapter 11 of 15"
+    },
+    {
+      "id": "aethera-k-2-ai-story",
+      "bookId": "aethera-k-2",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "ai"
+      ],
+      "title": "A robot learns to sort",
+      "scene": "Kip and a tiny friendly original robot sort large circles, squares and triangles on a workshop rug, curved storage cubbies, shape bins, a toy ramp and skylight, playful wide indoor view",
+      "task": "Sort by one visible feature. Can a sorting machine make a mistake?",
+      "answerKey": "Shape or size are possible features. A machine can make mistakes and should be checked.",
+      "traceText": "sort",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "ai creative application",
+      "minutes": 15,
+      "altText": "Kip and a tiny friendly original robot sort large circles, squares and triangles on a workshop rug, curved storage cubbies, shape bins, a toy ramp and skylight, playful wide indoor view",
+      "safetyNote": "",
+      "order": 12,
+      "storyBeat": "Chapter 12 of 15"
+    },
+    {
+      "id": "aethera-k-2-trades-story",
+      "bookId": "aethera-k-2",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "trades"
+      ],
+      "title": "Repair the little wagon",
+      "scene": "Kip watches an adult beaver repair a toy wagon wheel at a safe village repair bench, stored hand tools, rounded spare wheels, parts trays, plants and open workshop doors, low child-height viewpoint",
+      "task": "What could you check before using a toy with a loose wheel?",
+      "answerKey": "Stop using it and ask a trusted adult to inspect and repair it.",
+      "traceText": "fix",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "trades creative application",
+      "minutes": 15,
+      "altText": "Kip watches an adult beaver repair a toy wagon wheel at a safe village repair bench, stored hand tools, rounded spare wheels, parts trays, plants and open workshop doors, low child-height viewpoint",
+      "safetyNote": "Use this as a paper activity. Real repairs or construction need an appropriate adult or qualified professional.",
+      "order": 13,
+      "storyBeat": "Chapter 13 of 15"
+    },
+    {
+      "id": "aethera-k-2-construction-story",
+      "bookId": "aethera-k-2",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "construction"
+      ],
+      "title": "A home made of blocks",
+      "scene": "Kip and Sprout build a toy house from large blocks in a sunlit playroom, low sturdy base, sorted block baskets, window garden and a completed miniature street, overhead diagonal composition",
+      "task": "Why might a wide, steady base help a block building?",
+      "answerKey": "A stable base supports the blocks above; compare safe models.",
+      "traceText": "home",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "construction creative application",
+      "minutes": 15,
+      "altText": "Kip and Sprout build a toy house from large blocks in a sunlit playroom, low sturdy base, sorted block baskets, window garden and a completed miniature street, overhead diagonal composition",
+      "safetyNote": "Use this as a paper activity. Real repairs or construction need an appropriate adult or qualified professional.",
+      "order": 14,
+      "storyBeat": "Chapter 14 of 15"
+    },
+    {
+      "id": "aethera-k-2-logistics-story",
+      "bookId": "aethera-k-2",
+      "gradeBand": "K-2",
+      "minGrade": 0,
+      "subjects": [
+        "logistics"
+      ],
+      "title": "Pack for the discovery picnic",
+      "scene": "Kip and woodland friends load baskets, books and blankets onto a small handcart at an orchard gate, detailed complete picnic supplies, winding path to a distant celebration, joyful closing story scene",
+      "task": "Which items belong together so they can be found and carried?",
+      "answerKey": "Group related items, protect delicate objects and balance the load.",
+      "traceText": "pack",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "logistics creative application",
+      "minutes": 15,
+      "altText": "Kip and woodland friends load baskets, books and blankets onto a small handcart at an orchard gate, detailed complete picnic supplies, winding path to a distant celebration, joyful closing story scene",
+      "safetyNote": "",
+      "order": 15,
+      "storyBeat": "Chapter 15 of 15"
+    },
+    {
+      "id": "aethera-3-5-engineering-story",
+      "bookId": "aethera-3-5",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "engineering"
+      ],
+      "title": "A breeze powers the fair",
+      "scene": "Young fox makers test a hand-built pinwheel garden beside a community fair pavilion, safe small turbine models, ribbons, benches, plants and a breezy sky, sweeping outdoor diagonal composition",
+      "task": "How could you test which pinwheel design turns more easily?",
+      "answerKey": "Change one feature, keep other conditions similar and compare observations.",
+      "traceText": "test",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "engineering creative application",
+      "minutes": 15,
+      "altText": "Young fox makers test a hand-built pinwheel garden beside a community fair pavilion, safe small turbine models, ribbons, benches, plants and a breezy sky, sweeping outdoor diagonal composition",
+      "safetyNote": "",
+      "order": 11,
+      "storyBeat": "Chapter 11 of 14"
+    },
+    {
+      "id": "aethera-3-5-trades-story",
+      "bookId": "aethera-3-5",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "trades"
+      ],
+      "title": "The birdhouse repair desk",
+      "scene": "A young fox learner and adult beaver inspect a small birdhouse door hinge at a safe repair-cafe table, no cutting, organized rounded parts, jars, plant pots and a garden workshop, close workbench perspective",
+      "task": "Before replacing something, what could you inspect to find the problem?",
+      "answerKey": "Observe the part, compare how it should move and ask a capable adult for safe help.",
+      "traceText": "repair",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "trades creative application",
+      "minutes": 15,
+      "altText": "A young fox learner and adult beaver inspect a small birdhouse door hinge at a safe repair-cafe table, no cutting, organized rounded parts, jars, plant pots and a garden workshop, close workbench perspective",
+      "safetyNote": "Use this as a paper activity. Real repairs or construction need an appropriate adult or qualified professional.",
+      "order": 12,
+      "storyBeat": "Chapter 12 of 14"
+    },
+    {
+      "id": "aethera-3-5-construction-story",
+      "bookId": "aethera-3-5",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "construction"
+      ],
+      "title": "Build a model meeting place",
+      "scene": "Young fox and deer makers assemble a detailed cardboard pavilion model for their fair, cutting already completed, tabs, folds, braces, glue stick, colorful-in-concept paper shapes rendered black outlines and shelves, unique overhead view",
+      "task": "Compare a folded brace with a flat strip. What test could show which supports a model better?",
+      "answerKey": "Use the same small load on safe models and observe bending; keep the comparison fair.",
+      "traceText": "brace",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "construction creative application",
+      "minutes": 15,
+      "altText": "Young fox and deer makers assemble a detailed cardboard pavilion model for their fair, cutting already completed, tabs, folds, braces, glue stick, colorful-in-concept paper shapes rendered black outlines and shelves, unique overhead view",
+      "safetyNote": "Use this as a paper activity. Real repairs or construction need an appropriate adult or qualified professional.",
+      "order": 13,
+      "storyBeat": "Chapter 13 of 14"
+    },
+    {
+      "id": "aethera-3-5-logistics-story",
+      "bookId": "aethera-3-5",
+      "gradeBand": "3-5",
+      "minGrade": 3,
+      "subjects": [
+        "logistics"
+      ],
+      "title": "Parcels reach the festival",
+      "scene": "A fox station helper sorts plain parcel boxes onto a tiny railway handcart beside a charming rural station, tracks separated from the safe platform, baskets, route board without lettering and fair tents in the distance",
+      "task": "Why plan delivery order before loading a cart?",
+      "answerKey": "Put earlier stops within reach and protect fragile items; explain the chosen order.",
+      "traceText": "order",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "logistics creative application",
+      "minutes": 15,
+      "altText": "A fox station helper sorts plain parcel boxes onto a tiny railway handcart beside a charming rural station, tracks separated from the safe platform, baskets, route board without lettering and fair tents in the distance",
+      "safetyNote": "",
+      "order": 14,
+      "storyBeat": "Chapter 14 of 14"
+    },
+    {
+      "id": "aethera-6-8-reading-story",
+      "bookId": "aethera-6-8",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "reading"
+      ],
+      "title": "The river archive",
+      "scene": "Diverse middle-school students compare a historical river photograph and an old map in a local museum reading room, archival boxes, tall windows, magnifiers and display cases, mature detailed editorial illustration",
+      "task": "Describe a claim a source can support and a question it cannot answer alone.",
+      "answerKey": "Answers vary; connect evidence to a limited claim and identify missing context.",
+      "traceText": "source",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "reading creative application",
+      "minutes": 15,
+      "altText": "Diverse middle-school students compare a historical river photograph and an old map in a local museum reading room, archival boxes, tall windows, magnifiers and display cases, mature detailed editorial illustration",
+      "safetyNote": "",
+      "order": 11,
+      "storyBeat": "Chapter 11 of 14"
+    },
+    {
+      "id": "aethera-6-8-social-story",
+      "bookId": "aethera-6-8",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "social"
+      ],
+      "title": "A council for the river park",
+      "scene": "Middle-school learners present a river-park model to neighbors in an open community pavilion, accessible paths, trees, benches, civic discussion and the actual river beyond, mature outdoor planning scene",
+      "task": "Name two groups affected by a park plan and a question each might ask.",
+      "answerKey": "Examples include nearby residents, wheelchair users, cyclists and wildlife groups; needs may differ.",
+      "traceText": "voice",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "social creative application",
+      "minutes": 15,
+      "altText": "Middle-school learners present a river-park model to neighbors in an open community pavilion, accessible paths, trees, benches, civic discussion and the actual river beyond, mature outdoor planning scene",
+      "safetyNote": "",
+      "order": 12,
+      "storyBeat": "Chapter 12 of 14"
+    },
+    {
+      "id": "aethera-6-8-health-story",
+      "bookId": "aethera-6-8",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "health"
+      ],
+      "title": "A park for moving and resting",
+      "scene": "Diverse middle-school friends use a welcoming riverside recreation park, one walks, another stretches gently and another rests with water, adaptive path, benches, shade trees and gardens, no competitive fitness imagery",
+      "task": "Plan a balanced afternoon with comfortable movement, water and rest.",
+      "answerKey": "Answers vary; respect individual ability and choose comfortable activities.",
+      "traceText": "balance",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "health creative application",
+      "minutes": 15,
+      "altText": "Diverse middle-school friends use a welcoming riverside recreation park, one walks, another stretches gently and another rests with water, adaptive path, benches, shade trees and gardens, no competitive fitness imagery",
+      "safetyNote": "",
+      "order": 13,
+      "storyBeat": "Chapter 13 of 14"
+    },
+    {
+      "id": "aethera-6-8-money-story",
+      "bookId": "aethera-6-8",
+      "gradeBand": "6-8",
+      "minGrade": 6,
+      "subjects": [
+        "money"
+      ],
+      "title": "Funding the river project",
+      "scene": "Teen learners run a community craft stall to support a river project, repairable handmade items, donation tokens without currency labels, blank budget ledger and festival walkway, mature detailed market scene",
+      "task": "A project earns 36 units and spends 14. How many remain, and why record both?",
+      "answerKey": "22 units remain. Recording income and expenses explains the balance.",
+      "traceText": "budget",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "money creative application",
+      "minutes": 15,
+      "altText": "Teen learners run a community craft stall to support a river project, repairable handmade items, donation tokens without currency labels, blank budget ledger and festival walkway, mature detailed market scene",
+      "safetyNote": "",
+      "order": 14,
+      "storyBeat": "Chapter 14 of 14"
+    },
+    {
+      "id": "aethera-9-12-debate-story",
+      "bookId": "aethera-9-12",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "debate"
+      ],
+      "title": "The campus forum",
+      "scene": "Older secondary students hold an evidence-focused public discussion in a landscaped outdoor amphitheater, two speakers at simple lecterns, listeners, a wheelchair-accessible path, note cards without writing and campus buildings, elegant wide scene",
+      "task": "Write a claim, a supporting reason and a question that could challenge it fairly.",
+      "answerKey": "Answers vary; distinguish evidence, inference and preference, and address the strongest relevant objection.",
+      "traceText": "reason",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "debate creative application",
+      "minutes": 15,
+      "altText": "Older secondary students hold an evidence-focused public discussion in a landscaped outdoor amphitheater, two speakers at simple lecterns, listeners, a wheelchair-accessible path, note cards without writing and campus buildings, elegant wide scene",
+      "safetyNote": "",
+      "order": 11,
+      "storyBeat": "Chapter 11 of 14"
+    },
+    {
+      "id": "aethera-9-12-music-story",
+      "bookId": "aethera-9-12",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "music"
+      ],
+      "title": "The sound of a shared place",
+      "scene": "Older teen musicians record an original piece in a detailed modern studio, acoustic guitar, keyboard, percussion, mixing console, microphones, cables and acoustic panels, mature energetic editorial composition",
+      "task": "A recording lasts 3 minutes at 80 beats per minute. How many steady beats?",
+      "answerKey": "3 × 80 = 240 beats at a constant tempo.",
+      "traceText": "rhythm",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "music creative application",
+      "minutes": 15,
+      "altText": "Older teen musicians record an original piece in a detailed modern studio, acoustic guitar, keyboard, percussion, mixing console, microphones, cables and acoustic panels, mature energetic editorial composition",
+      "safetyNote": "",
+      "order": 12,
+      "storyBeat": "Chapter 12 of 14"
+    },
+    {
+      "id": "aethera-9-12-trades-story",
+      "bookId": "aethera-9-12",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "trades"
+      ],
+      "title": "Repair before replacing",
+      "scene": "An older teen apprentice and adult mechanic diagnose a bicycle at a community repair workshop, believable wheel spokes, chain, repair stand, organized tools and spare parts, no powered tools in use, sophisticated mechanical coloring detail",
+      "task": "Describe an observation, a likely cause and a safe test for a slipping bicycle chain.",
+      "answerKey": "Examples: inspect wear or adjustment, test only in a safe controlled setting and seek a qualified mechanic when needed.",
+      "traceText": "inspect",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "trades creative application",
+      "minutes": 15,
+      "altText": "An older teen apprentice and adult mechanic diagnose a bicycle at a community repair workshop, believable wheel spokes, chain, repair stand, organized tools and spare parts, no powered tools in use, sophisticated mechanical coloring detail",
+      "safetyNote": "Use this as a paper activity. Real repairs or construction need an appropriate adult or qualified professional.",
+      "order": 13,
+      "storyBeat": "Chapter 13 of 14"
+    },
+    {
+      "id": "aethera-9-12-construction-story",
+      "bookId": "aethera-9-12",
+      "gradeBand": "9-12",
+      "minGrade": 9,
+      "subjects": [
+        "construction"
+      ],
+      "title": "The courtyard design review",
+      "scene": "Older teen architecture students review a sustainable courtyard building model with a professional mentor, green roof shown as line art plants, cutaway wall layers, paper plans without text, accessible entrance and urban context, sophisticated architectural perspective",
+      "task": "Name a material, structural or access constraint and explain how it could affect a design choice.",
+      "answerKey": "Answers vary; support the choice with evidence and seek applicable professional/code guidance before real construction.",
+      "traceText": "build",
+      "instructions": [
+        "Color the scene and follow the learning question below.",
+        "Trace the word or numbers, then explain your idea."
+      ],
+      "skill": "construction creative application",
+      "minutes": 15,
+      "altText": "Older teen architecture students review a sustainable courtyard building model with a professional mentor, green roof shown as line art plants, cutaway wall layers, paper plans without text, accessible entrance and urban context, sophisticated architectural perspective",
+      "safetyNote": "Use this as a paper activity. Real repairs or construction need an appropriate adult or qualified professional.",
+      "order": 14,
+      "storyBeat": "Chapter 14 of 14"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "math",
+      "name": "Math",
+      "short": "Math",
+      "blurb": "Arithmetic, fractions, geometry, rates and data.",
+      "skill": "Number sense",
+      "accent": "blue",
+      "group": "core",
+      "label": "Math",
+      "grades": "K-12"
+    },
+    {
+      "id": "reading",
+      "name": "Reading & Language",
+      "short": "Reading",
+      "blurb": "Vocabulary, grammar, figurative language and comprehension.",
+      "skill": "Literacy",
+      "accent": "clay",
+      "group": "core",
+      "label": "ELA",
+      "grades": "K-12"
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "short": "Science",
+      "blurb": "Motion, matter, earth, life systems and the scientific method.",
+      "skill": "Scientific thinking",
+      "accent": "lime",
+      "group": "core",
+      "label": "Science",
+      "grades": "K-12"
+    },
+    {
+      "id": "social",
+      "name": "Social Studies",
+      "short": "Social",
+      "blurb": "Geography, civics, economics, history and world cultures.",
+      "skill": "Civics & geography",
+      "accent": "ink",
+      "group": "core",
+      "label": "Social studies",
+      "grades": "K-12"
+    },
+    {
+      "id": "health",
+      "name": "Health & Body",
+      "short": "Health",
+      "blurb": "Sleep, food, movement, first aid and staying well.",
+      "skill": "Health literacy",
+      "accent": "clay",
+      "group": "core",
+      "label": "Health",
+      "grades": "K-12"
+    },
+    {
+      "id": "money",
+      "name": "Money & Ownership",
+      "short": "Money",
+      "blurb": "Compounding, budgets, pricing and building something you own.",
+      "skill": "Financial compounding",
+      "accent": "lime",
+      "group": "future",
+      "label": "Financial literacy",
+      "grades": "K-12"
+    },
+    {
+      "id": "cyber",
+      "name": "Cyber Defense",
+      "short": "Cyber",
+      "blurb": "Spot the trick, close the hole, defend what is yours.",
+      "skill": "Ethical cyber defense",
+      "accent": "blue",
+      "group": "future",
+      "label": "Cyber safety",
+      "grades": "4-12"
+    },
+    {
+      "id": "ai",
+      "name": "AI Logic",
+      "short": "AI",
+      "blurb": "How machines learn, where they fail, and how to stay in charge.",
+      "skill": "AI literacy",
+      "accent": "clay",
+      "group": "future",
+      "label": "AI literacy",
+      "grades": "5-12"
+    },
+    {
+      "id": "debate",
+      "name": "Communication & Debate",
+      "short": "Debate",
+      "blurb": "Claims, evidence, listening, negotiation and speaking up for yourself.",
+      "skill": "Persuasion & listening",
+      "accent": "blue",
+      "group": "core",
+      "label": "Communication",
+      "grades": "K-12"
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "short": "Music",
+      "blurb": "Beat, rhythm, pitch and the instruments that make them.",
+      "skill": "Rhythm and listening",
+      "accent": "berry",
+      "group": "core",
+      "label": "Music",
+      "grades": "K-12"
+    },
+    {
+      "id": "engineering",
+      "name": "Engineering & Making",
+      "short": "Engineering",
+      "blurb": "Gears, circuits, materials and turning ideas into tested builds.",
+      "skill": "Design & build",
+      "accent": "ink",
+      "group": "future",
+      "label": "Engineering",
+      "grades": "K-12"
+    },
+    {
+      "id": "trades",
+      "name": "Trades & Repair",
+      "short": "Trades",
+      "blurb": "Tools, materials, wiring, measuring and fixing real things by hand.",
+      "skill": "Skilled trades",
+      "accent": "clay",
+      "group": "future",
+      "label": "Trades",
+      "grades": "6-12"
+    },
+    {
+      "id": "construction",
+      "name": "Construction & Site",
+      "short": "Build",
+      "blurb": "Concrete, framing, drawings, inspections and building something that stands.",
+      "skill": "Construction",
+      "accent": "clay",
+      "group": "future",
+      "label": "Construction",
+      "grades": "6-12"
+    },
+    {
+      "id": "logistics",
+      "name": "Logistics & Trade",
+      "short": "Freight",
+      "blurb": "Pallets, routes, lead times and how goods actually reach a door.",
+      "skill": "Supply chain",
+      "accent": "blue",
+      "group": "future",
+      "label": "Logistics",
+      "grades": "6-12"
+    }
+  ],
+  "glyphs": {
+    "0": {
+      "char": "0",
+      "paths": [
+        "M50 18 C36 18 26 32 26 50 C26 68 36 82 50 82 C64 82 74 68 74 50 C74 32 64 18 50 18"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "1": {
+      "char": "1",
+      "paths": [
+        "M37 30 L50 18 V82",
+        "M34 82 H66"
+      ],
+      "start": {
+        "x": 37,
+        "y": 30
+      }
+    },
+    "2": {
+      "char": "2",
+      "paths": [
+        "M28 36 C28 23 39 16 51 18 C63 20 72 28 72 38 C72 47 66 54 58 60 L26 82 H74"
+      ],
+      "start": {
+        "x": 28,
+        "y": 36
+      }
+    },
+    "3": {
+      "char": "3",
+      "paths": [
+        "M29 30 C35 20 46 16 55 19 C66 23 68 34 61 42 C57 46 52 49 48 49 C54 49 61 52 64 58 C69 68 62 80 50 82 C40 83 32 79 27 72"
+      ],
+      "start": {
+        "x": 29,
+        "y": 30
+      }
+    },
+    "4": {
+      "char": "4",
+      "paths": [
+        "M64 18 L26 62 H74",
+        "M64 18 V82"
+      ],
+      "start": {
+        "x": 64,
+        "y": 18
+      }
+    },
+    "5": {
+      "char": "5",
+      "paths": [
+        "M70 18 H36 V44 H50 C64 44 72 52 72 62 C72 74 62 82 50 82 C40 82 32 78 28 72"
+      ],
+      "start": {
+        "x": 70,
+        "y": 18
+      }
+    },
+    "6": {
+      "char": "6",
+      "paths": [
+        "M64 20 C48 28 36 42 36 58 C36 72 42 82 52 82 C62 82 70 74 70 64 C70 54 62 46 52 46 C43 46 36 53 36 62"
+      ],
+      "start": {
+        "x": 64,
+        "y": 20
+      }
+    },
+    "7": {
+      "char": "7",
+      "paths": [
+        "M28 18 H72 L44 82"
+      ],
+      "start": {
+        "x": 28,
+        "y": 18
+      }
+    },
+    "8": {
+      "char": "8",
+      "paths": [
+        "M50 18 C62 18 68 24 68 32 C68 41 61 47 50 47 C39 47 32 41 32 32 C32 24 38 18 50 18",
+        "M50 47 C63 47 71 55 71 64 C71 75 62 82 50 82 C38 82 29 75 29 64 C29 55 37 47 50 47"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "9": {
+      "char": "9",
+      "paths": [
+        "M68 38 C68 25 61 18 50 18 C39 18 31 25 31 35 C31 44 39 50 50 50 C61 50 68 44 68 36",
+        "M68 38 C68 55 62 70 54 82"
+      ],
+      "start": {
+        "x": 68,
+        "y": 38
+      }
+    },
+    "10": {
+      "char": "10",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "11": {
+      "char": "11",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "12": {
+      "char": "12",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "13": {
+      "char": "13",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "14": {
+      "char": "14",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "15": {
+      "char": "15",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "16": {
+      "char": "16",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "17": {
+      "char": "17",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "18": {
+      "char": "18",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "19": {
+      "char": "19",
+      "paths": [
+        "M13.4 32.92L24.5 22.67V77.33",
+        "M10.83 77.33H38.17",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 13.395833333333332,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 13.395833333333332,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "20": {
+      "char": "20",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "21": {
+      "char": "21",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "22": {
+      "char": "22",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "23": {
+      "char": "23",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "24": {
+      "char": "24",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "25": {
+      "char": "25",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "26": {
+      "char": "26",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "27": {
+      "char": "27",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "28": {
+      "char": "28",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "29": {
+      "char": "29",
+      "paths": [
+        "M5.71 38.04C5.71 26.94 15.1 20.96 25.35 22.67C35.6 24.38 43.29 31.21 43.29 39.75C43.29 47.44 38.17 53.42 31.33 58.54L4 77.33H45",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 38.04166666666667
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 38.04166666666667
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "30": {
+      "char": "30",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "31": {
+      "char": "31",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "32": {
+      "char": "32",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "33": {
+      "char": "33",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "34": {
+      "char": "34",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "35": {
+      "char": "35",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "36": {
+      "char": "36",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "37": {
+      "char": "37",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "38": {
+      "char": "38",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "39": {
+      "char": "39",
+      "paths": [
+        "M6.56 32.92C11.69 24.38 21.08 20.96 28.77 23.52C38.17 26.94 39.88 36.33 33.9 43.17C30.48 46.58 26.21 49.15 22.79 49.15C27.92 49.15 33.9 51.71 36.46 56.83C40.73 65.38 34.75 75.63 24.5 77.33C15.96 78.19 9.13 74.77 4.85 68.79",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 6.5625,
+        "y": 32.91666666666667
+      },
+      "starts": [
+        {
+          "x": 6.5625,
+          "y": 32.91666666666667
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "40": {
+      "char": "40",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "41": {
+      "char": "41",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "42": {
+      "char": "42",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "43": {
+      "char": "43",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "44": {
+      "char": "44",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "45": {
+      "char": "45",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "46": {
+      "char": "46",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "47": {
+      "char": "47",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "48": {
+      "char": "48",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "49": {
+      "char": "49",
+      "paths": [
+        "M36.46 22.67L4 60.25H45",
+        "M36.46 22.67V77.33",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "50": {
+      "char": "50",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "51": {
+      "char": "51",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "52": {
+      "char": "52",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "53": {
+      "char": "53",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "54": {
+      "char": "54",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "55": {
+      "char": "55",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "56": {
+      "char": "56",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "57": {
+      "char": "57",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "58": {
+      "char": "58",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "59": {
+      "char": "59",
+      "paths": [
+        "M41.58 22.67H12.54V44.88H24.5C36.46 44.88 43.29 51.71 43.29 60.25C43.29 70.5 34.75 77.33 24.5 77.33C15.96 77.33 9.13 73.92 5.71 68.79",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 41.58333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 41.58333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "60": {
+      "char": "60",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "61": {
+      "char": "61",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "62": {
+      "char": "62",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "63": {
+      "char": "63",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "64": {
+      "char": "64",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "65": {
+      "char": "65",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "66": {
+      "char": "66",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "67": {
+      "char": "67",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "68": {
+      "char": "68",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "69": {
+      "char": "69",
+      "paths": [
+        "M36.46 24.38C22.79 31.21 12.54 43.17 12.54 56.83C12.54 68.79 17.67 77.33 26.21 77.33C34.75 77.33 41.58 70.5 41.58 61.96C41.58 53.42 34.75 46.58 26.21 46.58C18.52 46.58 12.54 52.56 12.54 60.25",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 36.45833333333333,
+        "y": 24.375
+      },
+      "starts": [
+        {
+          "x": 36.45833333333333,
+          "y": 24.375
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "70": {
+      "char": "70",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "71": {
+      "char": "71",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "72": {
+      "char": "72",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "73": {
+      "char": "73",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "74": {
+      "char": "74",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "75": {
+      "char": "75",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "76": {
+      "char": "76",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "77": {
+      "char": "77",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "78": {
+      "char": "78",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "79": {
+      "char": "79",
+      "paths": [
+        "M5.71 22.67H43.29L19.37 77.33",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 5.708333333333333,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 5.708333333333333,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "80": {
+      "char": "80",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "81": {
+      "char": "81",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "82": {
+      "char": "82",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "83": {
+      "char": "83",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "84": {
+      "char": "84",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "85": {
+      "char": "85",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "86": {
+      "char": "86",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "87": {
+      "char": "87",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "88": {
+      "char": "88",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "89": {
+      "char": "89",
+      "paths": [
+        "M24.5 22.67C34.75 22.67 39.88 27.79 39.88 34.63C39.88 42.31 33.9 47.44 24.5 47.44C15.1 47.44 9.13 42.31 9.13 34.63C9.13 27.79 14.25 22.67 24.5 22.67",
+        "M24.5 47.44C35.6 47.44 42.44 54.27 42.44 61.96C42.44 71.35 34.75 77.33 24.5 77.33C14.25 77.33 6.56 71.35 6.56 61.96C6.56 54.27 13.4 47.44 24.5 47.44",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 24.5,
+        "y": 22.666666666666668
+      },
+      "starts": [
+        {
+          "x": 24.5,
+          "y": 22.666666666666668
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "90": {
+      "char": "90",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M75.5 22.67C63.54 22.67 55 34.63 55 50C55 65.38 63.54 77.33 75.5 77.33C87.46 77.33 96 65.38 96 50C96 34.63 87.46 22.67 75.5 22.67"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "91": {
+      "char": "91",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M64.4 32.92L75.5 22.67V77.33",
+        "M61.83 77.33H89.17"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 64.39583333333333,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "92": {
+      "char": "92",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M56.71 38.04C56.71 26.94 66.1 20.96 76.35 22.67C86.6 24.38 94.29 31.21 94.29 39.75C94.29 47.44 89.17 53.42 82.33 58.54L55 77.33H96"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 38.04166666666667
+        }
+      ]
+    },
+    "93": {
+      "char": "93",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M57.56 32.92C62.69 24.38 72.08 20.96 79.77 23.52C89.17 26.94 90.88 36.33 84.9 43.17C81.48 46.58 77.21 49.15 73.79 49.15C78.92 49.15 84.9 51.71 87.46 56.83C91.73 65.38 85.75 75.63 75.5 77.33C66.96 78.19 60.13 74.77 55.85 68.79"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 57.5625,
+          "y": 32.91666666666667
+        }
+      ]
+    },
+    "94": {
+      "char": "94",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M87.46 22.67L55 60.25H96",
+        "M87.46 22.67V77.33"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "95": {
+      "char": "95",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M92.58 22.67H63.54V44.88H75.5C87.46 44.88 94.29 51.71 94.29 60.25C94.29 70.5 85.75 77.33 75.5 77.33C66.96 77.33 60.13 73.92 56.71 68.79"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 92.58333333333333,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "96": {
+      "char": "96",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M87.46 24.38C73.79 31.21 63.54 43.17 63.54 56.83C63.54 68.79 68.67 77.33 77.21 77.33C85.75 77.33 92.58 70.5 92.58 61.96C92.58 53.42 85.75 46.58 77.21 46.58C69.52 46.58 63.54 52.56 63.54 60.25"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 87.45833333333333,
+          "y": 24.375
+        }
+      ]
+    },
+    "97": {
+      "char": "97",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M56.71 22.67H94.29L70.38 77.33"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 56.708333333333336,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "98": {
+      "char": "98",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M75.5 22.67C85.75 22.67 90.88 27.79 90.88 34.63C90.88 42.31 84.9 47.44 75.5 47.44C66.1 47.44 60.13 42.31 60.13 34.63C60.13 27.79 65.25 22.67 75.5 22.67",
+        "M75.5 47.44C86.6 47.44 93.44 54.27 93.44 61.96C93.44 71.35 85.75 77.33 75.5 77.33C65.25 77.33 57.56 71.35 57.56 61.96C57.56 54.27 64.4 47.44 75.5 47.44"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 75.5,
+          "y": 22.666666666666668
+        }
+      ]
+    },
+    "99": {
+      "char": "99",
+      "paths": [
+        "M39.88 39.75C39.88 28.65 33.9 22.67 24.5 22.67C15.1 22.67 8.27 28.65 8.27 37.19C8.27 44.88 15.1 50 24.5 50C33.9 50 39.88 44.88 39.88 38.04",
+        "M39.88 39.75C39.88 54.27 34.75 67.08 27.92 77.33",
+        "M90.88 39.75C90.88 28.65 84.9 22.67 75.5 22.67C66.1 22.67 59.27 28.65 59.27 37.19C59.27 44.88 66.1 50 75.5 50C84.9 50 90.88 44.88 90.88 38.04",
+        "M90.88 39.75C90.88 54.27 85.75 67.08 78.92 77.33"
+      ],
+      "start": {
+        "x": 39.875,
+        "y": 39.75
+      },
+      "starts": [
+        {
+          "x": 39.875,
+          "y": 39.75
+        },
+        {
+          "x": 90.875,
+          "y": 39.75
+        }
+      ]
+    },
+    "100": {
+      "char": "100",
+      "paths": [
+        "M9.5 40L16 34V66",
+        "M8 66H24",
+        "M50 34C43 34 38 41 38 50C38 59 43 66 50 66C57 66 62 59 62 50C62 41 57 34 50 34",
+        "M84 34C77 34 72 41 72 50C72 59 77 66 84 66C91 66 96 59 96 50C96 41 91 34 84 34"
+      ],
+      "start": {
+        "x": 9.5,
+        "y": 40
+      },
+      "starts": [
+        {
+          "x": 9.5,
+          "y": 40
+        },
+        {
+          "x": 50,
+          "y": 34
+        },
+        {
+          "x": 84,
+          "y": 34
+        }
+      ]
+    },
+    "A": {
+      "char": "A",
+      "paths": [
+        "M50 18 L26 82",
+        "M50 18 L74 82",
+        "M34 60 H66"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "B": {
+      "char": "B",
+      "paths": [
+        "M34 18 V82",
+        "M34 18 H56 C71 18 71 46 56 46 H34",
+        "M34 46 H58 C75 46 75 82 58 82 H34"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "C": {
+      "char": "C",
+      "paths": [
+        "M74 30 C66 20 55 16 45 19 C31 24 24 41 25 53 C26 69 35 82 50 82 C60 82 68 78 74 70"
+      ],
+      "start": {
+        "x": 74,
+        "y": 30
+      }
+    },
+    "D": {
+      "char": "D",
+      "paths": [
+        "M32 18 V82",
+        "M32 18 H50 C70 18 78 33 78 50 C78 67 70 82 50 82 H32"
+      ],
+      "start": {
+        "x": 32,
+        "y": 18
+      }
+    },
+    "E": {
+      "char": "E",
+      "paths": [
+        "M72 18 H34 V82 H72",
+        "M34 50 H64"
+      ],
+      "start": {
+        "x": 72,
+        "y": 18
+      }
+    },
+    "F": {
+      "char": "F",
+      "paths": [
+        "M72 18 H34 V82",
+        "M34 50 H64"
+      ],
+      "start": {
+        "x": 72,
+        "y": 18
+      }
+    },
+    "G": {
+      "char": "G",
+      "paths": [
+        "M74 30 C66 20 55 16 45 19 C31 24 24 41 25 53 C26 69 35 82 50 82 C63 82 73 75 75 62 V54 H54"
+      ],
+      "start": {
+        "x": 74,
+        "y": 30
+      }
+    },
+    "H": {
+      "char": "H",
+      "paths": [
+        "M32 18 V82",
+        "M70 18 V82",
+        "M32 50 H70"
+      ],
+      "start": {
+        "x": 32,
+        "y": 18
+      }
+    },
+    "I": {
+      "char": "I",
+      "paths": [
+        "M50 18 V82",
+        "M36 18 H64",
+        "M36 82 H64"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "J": {
+      "char": "J",
+      "paths": [
+        "M66 18 V58 C66 73 59 82 47 82 C37 82 31 75 30 67"
+      ],
+      "start": {
+        "x": 66,
+        "y": 18
+      }
+    },
+    "K": {
+      "char": "K",
+      "paths": [
+        "M34 18 V82",
+        "M74 18 L34 56",
+        "M48 43 L76 82"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "L": {
+      "char": "L",
+      "paths": [
+        "M34 18 V82 H74"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "M": {
+      "char": "M",
+      "paths": [
+        "M28 82 V18 L50 60 L72 18 V82"
+      ],
+      "start": {
+        "x": 28,
+        "y": 82
+      }
+    },
+    "N": {
+      "char": "N",
+      "paths": [
+        "M30 82 V18 L70 82 V18"
+      ],
+      "start": {
+        "x": 30,
+        "y": 82
+      }
+    },
+    "O": {
+      "char": "O",
+      "paths": [
+        "M50 18 C34.5 18 22 32.3 22 50 C22 67.7 34.5 82 50 82 C65.5 82 78 67.7 78 50 C78 32.3 65.5 18 50 18"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "P": {
+      "char": "P",
+      "paths": [
+        "M34 18 V82",
+        "M34 18 H55 C70 18 70 48 55 48 H34"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "Q": {
+      "char": "Q",
+      "paths": [
+        "M50 18 C34.5 18 22 32.3 22 50 C22 67.7 34.5 82 50 82 C65.5 82 78 67.7 78 50 C78 32.3 65.5 18 50 18",
+        "M61 61 L80 84"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "R": {
+      "char": "R",
+      "paths": [
+        "M34 18 V82",
+        "M34 18 H55 C70 18 70 48 55 48 H34",
+        "M53 48 L76 82"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "S": {
+      "char": "S",
+      "paths": [
+        "M73 29 C67 19 56 15 46 18 C34 21 29 31 33 39 C37 47 50 47 58 51 C70 57 72 69 63 77 C53 86 38 84 27 73"
+      ],
+      "start": {
+        "x": 73,
+        "y": 29
+      }
+    },
+    "T": {
+      "char": "T",
+      "paths": [
+        "M22 18 H78",
+        "M50 18 V82"
+      ],
+      "start": {
+        "x": 22,
+        "y": 18
+      }
+    },
+    "U": {
+      "char": "U",
+      "paths": [
+        "M30 18 V58 C30 74 39 82 50 82 C61 82 70 74 70 58 V18"
+      ],
+      "start": {
+        "x": 30,
+        "y": 18
+      }
+    },
+    "V": {
+      "char": "V",
+      "paths": [
+        "M24 18 L50 82 L76 18"
+      ],
+      "start": {
+        "x": 24,
+        "y": 18
+      }
+    },
+    "W": {
+      "char": "W",
+      "paths": [
+        "M20 18 L32 82 L50 44 L68 82 L80 18"
+      ],
+      "start": {
+        "x": 20,
+        "y": 18
+      }
+    },
+    "X": {
+      "char": "X",
+      "paths": [
+        "M28 18 L72 82",
+        "M72 18 L28 82"
+      ],
+      "start": {
+        "x": 28,
+        "y": 18
+      }
+    },
+    "Y": {
+      "char": "Y",
+      "paths": [
+        "M26 18 L50 52 L74 18",
+        "M50 52 V82"
+      ],
+      "start": {
+        "x": 26,
+        "y": 18
+      }
+    },
+    "Z": {
+      "char": "Z",
+      "paths": [
+        "M26 18 H74 L26 82 H74"
+      ],
+      "start": {
+        "x": 26,
+        "y": 18
+      }
+    },
+    "a": {
+      "char": "a",
+      "paths": [
+        "M64 46 V82",
+        "M64 64 C64 53 58 46 49 46 C39 46 32 54 32 64 C32 74 39 82 49 82 C58 82 64 75 64 64"
+      ],
+      "start": {
+        "x": 64,
+        "y": 46
+      }
+    },
+    "b": {
+      "char": "b",
+      "paths": [
+        "M34 18 V82",
+        "M34 64 C34 53 40 46 49 46 C59 46 66 53 66 64 C66 75 59 82 49 82 C40 82 34 75 34 64"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "c": {
+      "char": "c",
+      "paths": [
+        "M67 53 C63 48 57 46 50 46 C40 46 33 54 33 64 C33 74 40 82 50 82 C57 82 63 80 67 75"
+      ],
+      "start": {
+        "x": 67,
+        "y": 53
+      }
+    },
+    "d": {
+      "char": "d",
+      "paths": [
+        "M66 18 V82",
+        "M66 64 C66 53 60 46 51 46 C41 46 34 53 34 64 C34 75 41 82 51 82 C60 82 66 75 66 64"
+      ],
+      "start": {
+        "x": 66,
+        "y": 18
+      }
+    },
+    "e": {
+      "char": "e",
+      "paths": [
+        "M33 64 H67 C67 53 61 46 50 46 C40 46 33 54 33 64 C33 74 40 82 50 82 C57 82 63 79 67 74"
+      ],
+      "start": {
+        "x": 33,
+        "y": 64
+      }
+    },
+    "f": {
+      "char": "f",
+      "paths": [
+        "M57 18 C51 18 47 22 47 31 V82",
+        "M34 46 H63"
+      ],
+      "start": {
+        "x": 57,
+        "y": 18
+      }
+    },
+    "g": {
+      "char": "g",
+      "paths": [
+        "M66 46 V84 C66 91 60 94 53 94",
+        "M66 64 C66 53 60 46 51 46 C41 46 34 53 34 64 C34 75 41 82 51 82 C60 82 66 75 66 64"
+      ],
+      "start": {
+        "x": 66,
+        "y": 46
+      }
+    },
+    "h": {
+      "char": "h",
+      "paths": [
+        "M34 18 V82",
+        "M34 64 C34 53 41 46 50 46 C59 46 66 53 66 64 V82"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "i": {
+      "char": "i",
+      "paths": [
+        "M50 46 V82",
+        "M50 32 V33"
+      ],
+      "start": {
+        "x": 50,
+        "y": 46
+      }
+    },
+    "j": {
+      "char": "j",
+      "paths": [
+        "M54 46 V86 C54 91 49 94 44 94",
+        "M54 32 V33"
+      ],
+      "start": {
+        "x": 54,
+        "y": 46
+      }
+    },
+    "k": {
+      "char": "k",
+      "paths": [
+        "M34 18 V82",
+        "M64 46 L34 68",
+        "M46 58 L66 82"
+      ],
+      "start": {
+        "x": 34,
+        "y": 18
+      }
+    },
+    "l": {
+      "char": "l",
+      "paths": [
+        "M50 18 V82"
+      ],
+      "start": {
+        "x": 50,
+        "y": 18
+      }
+    },
+    "m": {
+      "char": "m",
+      "paths": [
+        "M28 46 V82",
+        "M28 62 C28 51 34 46 41 46 C48 46 52 51 52 62 V82",
+        "M52 62 C52 51 58 46 65 46 C72 46 72 51 72 62 V82"
+      ],
+      "start": {
+        "x": 28,
+        "y": 46
+      }
+    },
+    "n": {
+      "char": "n",
+      "paths": [
+        "M32 46 V82",
+        "M32 62 C32 51 39 46 47 46 C56 46 62 52 62 62 V82"
+      ],
+      "start": {
+        "x": 32,
+        "y": 46
+      }
+    },
+    "o": {
+      "char": "o",
+      "paths": [
+        "M50 46 C40 46 32 54 32 64 C32 74 40 82 50 82 C60 82 68 74 68 64 C68 54 60 46 50 46"
+      ],
+      "start": {
+        "x": 50,
+        "y": 46
+      }
+    },
+    "p": {
+      "char": "p",
+      "paths": [
+        "M32 46 V94",
+        "M32 64 C32 53 38 46 47 46 C57 46 64 53 64 64 C64 75 57 82 47 82 C38 82 32 75 32 64"
+      ],
+      "start": {
+        "x": 32,
+        "y": 46
+      }
+    },
+    "q": {
+      "char": "q",
+      "paths": [
+        "M68 46 V94",
+        "M68 64 C68 53 62 46 53 46 C43 46 36 53 36 64 C36 75 43 82 53 82 C62 82 68 75 68 64"
+      ],
+      "start": {
+        "x": 68,
+        "y": 46
+      }
+    },
+    "r": {
+      "char": "r",
+      "paths": [
+        "M36 46 V82",
+        "M36 61 C36 51 42 46 50 46 C55 46 60 47 63 50"
+      ],
+      "start": {
+        "x": 36,
+        "y": 46
+      }
+    },
+    "s": {
+      "char": "s",
+      "paths": [
+        "M64 52 C60 47 54 45 48 46 C41 47 37 51 38 56 C39 62 46 62 51 64 C58 66 62 70 61 75 C60 80 54 83 47 82 C41 81 37 79 33 75"
+      ],
+      "start": {
+        "x": 64,
+        "y": 52
+      }
+    },
+    "t": {
+      "char": "t",
+      "paths": [
+        "M46 22 V74 C46 80 50 82 56 82",
+        "M34 46 H62"
+      ],
+      "start": {
+        "x": 46,
+        "y": 22
+      }
+    },
+    "u": {
+      "char": "u",
+      "paths": [
+        "M32 46 V66 C32 76 39 82 47 82 C55 82 62 76 62 66",
+        "M62 46 V82"
+      ],
+      "start": {
+        "x": 32,
+        "y": 46
+      }
+    },
+    "v": {
+      "char": "v",
+      "paths": [
+        "M30 46 L50 82 L70 46"
+      ],
+      "start": {
+        "x": 30,
+        "y": 46
+      }
+    },
+    "w": {
+      "char": "w",
+      "paths": [
+        "M26 46 L36 82 L50 58 L64 82 L74 46"
+      ],
+      "start": {
+        "x": 26,
+        "y": 46
+      }
+    },
+    "x": {
+      "char": "x",
+      "paths": [
+        "M32 46 L68 82",
+        "M68 46 L32 82"
+      ],
+      "start": {
+        "x": 32,
+        "y": 46
+      }
+    },
+    "y": {
+      "char": "y",
+      "paths": [
+        "M32 46 L50 79",
+        "M68 46 C62 62 55 78 46 94"
+      ],
+      "start": {
+        "x": 32,
+        "y": 46
+      }
+    },
+    "z": {
+      "char": "z",
+      "paths": [
+        "M32 46 H68 L32 82 H68"
+      ],
+      "start": {
+        "x": 32,
+        "y": 46
+      }
+    }
+  }
+}

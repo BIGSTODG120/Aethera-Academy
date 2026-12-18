@@ -1,0 +1,14 @@
+const {playwright,launchOptions}=require('../qa-runtime.cjs'),{chromium}=playwright();
+const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{const browser=await chromium.launch(launchOptions()),page=await browser.newPage();const findings=[];let pages=0;
+for(const paper of ['letter','a4']){await page.goto(pathToFileURL(path.resolve(`artifacts/color-learn/books-${paper}.html`)).href);await page.evaluate(()=>document.fonts.ready);
+const results=await page.locator('section>svg').evaluateAll(roots=>roots.map(root=>{
+ const invRoot=root.getScreenCTM().inverse(),transform=el=>invRoot.multiply(el.getScreenCTM()),elements=[...root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon')];
+ const texts=[...root.querySelectorAll('text')].map(el=>{const b=el.getBBox(),m=transform(el),a=new DOMPoint(b.x,b.y).matrixTransform(m),z=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);return{text:el.textContent,b:{x:a.x-.8,y:a.y-.8,right:z.x+.8,bottom:z.y+.8}}});
+ const shapes=elements.map((el,index)=>{const m=transform(el),b=el.getBBox(),pts=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]].map(p=>new DOMPoint(...p).matrixTransform(m));return{el,index,m,inv:m.inverse(),b:{x:Math.min(...pts.map(p=>p.x)),y:Math.min(...pts.map(p=>p.y)),right:Math.max(...pts.map(p=>p.x)),bottom:Math.max(...pts.map(p=>p.y))}}});
+ const errors=new Set(),white=shapes.filter(s=>s.el.getAttribute('fill')==='white');
+ for(const s of shapes){if(!s.el.getAttribute('stroke')||s.el.getAttribute('stroke')==='none')continue;const candidates=texts.filter(t=>t.b.x<=s.b.right&&t.b.right>=s.b.x&&t.b.y<=s.b.bottom&&t.b.bottom>=s.b.y);if(!candidates.length)continue;const len=s.el.getTotalLength(),steps=Math.max(1,Math.ceil(len*Math.hypot(s.m.a,s.m.b)/.8));for(let i=0;i<=steps;i++){const p=s.el.getPointAtLength(i*len/steps).matrixTransform(s.m);const hit=candidates.find(t=>p.x>=t.b.x&&p.x<=t.b.right&&p.y>=t.b.y&&p.y<=t.b.bottom);if(!hit)continue;const hidden=white.some(f=>f.index>s.index&&p.x>=f.b.x&&p.x<=f.b.right&&p.y>=f.b.y&&p.y<=f.b.bottom&&f.el.isPointInFill(p.matrixTransform(f.inv)));if(!hidden)errors.add(hit.text)}}
+ return{title:root.querySelector('title')?.textContent,collisions:[...errors]};
+}));pages+=results.length;findings.push(...results.filter(r=>r.collisions.length).map(r=>({paper,...r})))}
+fs.writeFileSync('artifacts/color-learn/layout-audit.json',JSON.stringify({status:findings.length?'REVIEW':'PASS',pages,findings,scope:'Visible vector stroke intersections with text boxes, with 0.8-point clearance; does not replace an illustration review.'},null,2));console.log(JSON.stringify({pages,findings}));await browser.close();if(findings.length)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exit(1)});

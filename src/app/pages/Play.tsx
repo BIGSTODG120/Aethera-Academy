@@ -4,10 +4,12 @@ import { Link } from 'react-router'
 import { BANK_SIZE, QUEST_LENGTH } from '../academy/curriculum'
 import { BUILD_WORDS } from '../academy/words'
 import { KipMascot, Sprout } from '../components/KipMascot'
+import { ColorLearnFeature } from '../components/ColorLearnFeature'
 import { Reveal } from '../components/Reveal'
 import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 
 const TOOLS = [
+  { to: '/color-learn', title: 'Color & Learn', icon: Brush, tone: 'bg-lime', light: false, blurb: '57 illustrated adventures across every academy subject and grade band. Save your colors, trace and make a printable book.', meta: '4 books / Letter + A4' },
   {
     to: '/games',
     title: 'Game room',
@@ -107,8 +109,8 @@ export function Play() {
               the pressure.
             </h1>
             <p className="mt-3 max-w-[430px] text-[14px] font-semibold leading-relaxed text-ink-soft">
-              Three ways to drill the same material — flip it, spell it, or print it — plus a game room for the fun
-              of it. Nothing here is timed and nothing leaves this device.
+              Draw a world, build a word, make music or try a game. Choose a way to practice that fits today.
+              Your work stays on this device.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <Link to="/session" className={buttonClass('ink', 'lg')}>
@@ -132,6 +134,7 @@ export function Play() {
         </div>
       </Patch>
 
+      <ColorLearnFeature />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {TOOLS.map((tool, position) => {
           const Icon = tool.icon

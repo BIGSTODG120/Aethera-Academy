@@ -21,10 +21,20 @@ export function saveJsonFile(filename: string, content: string) {
 export function ExportAll() {
   const { learners } = useAcademy()
   const [note, setNote] = useState('')
+  const [incomplete, setIncomplete] = useState(false)
 
-  function saveAll() {
+  async function saveAll() {
     if (!learners.length) return
-    saveJsonFile(`aethera-records-${dayKey()}.json`, JSON.stringify(recordSetFileFor(learners), null, 2))
+    try {
+      const { exportCreative } = await import('../creative/storage')
+      const creative = await exportCreative(learners.map(learner => learner.id))
+      saveJsonFile(`aethera-records-${dayKey()}.json`, JSON.stringify({ ...recordSetFileFor(learners), creative }, null, 2))
+      setIncomplete(false)
+    } catch {
+      setNote('The studio records could not be read. Retry before downloading a complete backup.')
+      setIncomplete(true)
+      return
+    }
     setNote(
       learners.length === 1
         ? `Saved ${learners[0].profile.explorer}'s record.`
@@ -49,6 +59,7 @@ export function ExportAll() {
         </span>
       </div>
       {note && <p className="mt-2 text-[11.5px] font-bold text-ink-soft">{note}</p>}
+      {incomplete && <Button size="sm" variant="paper" className="mt-2" onClick={() => saveJsonFile(`aethera-learning-only-${dayKey()}.json`, JSON.stringify({ ...recordSetFileFor(learners), creativeUnavailable: true }, null, 2))}>Download learning record only (studio work excluded)</Button>}
     </div>
   )
 }
