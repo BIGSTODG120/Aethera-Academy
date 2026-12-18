@@ -181,6 +181,12 @@ jobs:
           node scripts/check-product-presentation.cjs
           node scripts/check-release-safety.mjs --built
 
+      - name: Publish the product tour
+        run: |
+          mkdir -p dist/client/tour
+          cp docs/watch.html dist/client/tour/index.html
+          cp docs/expanded-walkthrough.mp4 docs/walkthrough-poster.png dist/client/tour/
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

@@ -8,7 +8,7 @@ A free K–12 academy for questions, colorful adventures, music, games and thing
 
 **22,455 questions · 14 subjects · 67 illustrated pages · 5 games**
 
-[**Start exploring →**](https://bigstodg120.github.io/Aethera-Academy/) &nbsp; · &nbsp; [**Watch the tour ▶**](docs/expanded-walkthrough.mp4)
+[**Start exploring →**](https://bigstodg120.github.io/Aethera-Academy/) &nbsp; · &nbsp; [**Watch the tour ▶**](https://bigstodg120.github.io/Aethera-Academy/tour/)
 
 No accounts. No ads. No subscriptions.
 
@@ -59,12 +59,12 @@ Four storybooks follow learners from K–2 through 9–12. Art Studio adds ten m
 A question to think about. A picture to color. A tune to try. Take a look around, then choose where to begin.
 
 <p align="center">
-<a href="docs/expanded-walkthrough.mp4">
+<a href="https://bigstodg120.github.io/Aethera-Academy/tour/">
   <img src="docs/walkthrough-poster.png" alt="Watch Aethera Academy in action" width="960">
 </a>
 </p>
 
-[**▶ Watch the tour**](docs/expanded-walkthrough.mp4)
+[**▶ Watch the tour**](https://bigstodg120.github.io/Aethera-Academy/tour/)
 
 <br>
 
