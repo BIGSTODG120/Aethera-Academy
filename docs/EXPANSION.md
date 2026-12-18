@@ -16,13 +16,14 @@ December 18, 2026. Implemented in the existing app and tested with isolated synt
 - Play groups tools by activity. Kip/Sprout reactions are replayable and finite. Reduced-motion removes mascot animation. Band-safe Home recommendations and mobile Coach controls retain their earlier fixes.
 - Sticker Pond is optional: explicit Start/Pause/Reset/Stir, child-friendly original stickers, a 160-piece cap, bounded pixel density, offscreen/hidden pause, and static reduced-motion/no-WebGL arrangements. It does not add global autoplay or external fonts.
 - Offline installation now uses six download/cache workers, retains the full library before activation, and includes worker-source changes in the deterministic cache version.
+- Product-tour requests bypass the app service worker cache, including video range requests, so the separate watch page cannot replace the offline app shell. The watch page refreshes any existing worker registration. A regression verifies bypassed tour requests and preserved normal academy navigation.
 - The post-deployment review test now recognizes singular “1 miss still queued”; this was a parser failure, not lost review data.
 
 ## Observed validation
 
 | Check | Observed result |
 | --- | --- |
-| TypeScript / units | PASS; staging 343 tests, 0 failures, 43 files |
+| TypeScript / units | PASS; staging 344 tests, 0 failures, 43 files |
 | Bank, supply, grade-band and K–2 audits | PASS; 22,455 questions retained |
 | Full route sweep | PASS; 379 checks, 48 routes, 60 distinct Math prompts over six missions, zero runtime errors |
 | Learning studio | 23 browser groups; all 57 activities opened, 140 questions played across 14 labs |
@@ -37,7 +38,7 @@ December 18, 2026. Implemented in the existing app and tested with isolated synt
 | Worksheet print quality |PASS; all 4 modes × 4 bands, 16 PDFs/24 pages; minimum 8 pt printed labels, no small-text warnings; word-key phone overflow repaired |
 | PNG export |Actual 5100×6600 vector rerender at selected 600 PPI |
 | Source rebuild / release guard |Exact catalog from shipped SVGs without originals/Potrace/API; stale PDF deliberately rejected; source/public/built private-file scan passes |
-| Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1339 ms within unchanged 20 s check |
+| Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1548 ms within unchanged 20 s check |
 | Original Python browser gates |16/16 PASS after correcting the observed install bottleneck |
 | Walkthrough |64.33s silent 1080p MP4; 1930 decoded frames; 9 fresh screenshots; zero capture errors |
 
@@ -74,7 +75,7 @@ Original Python gates: replay-review, replay-games, replay-today, replay-session
 
 ## Media and handoff
 
-[Current product walkthrough](expanded-walkthrough.mp4), [sharp preview](walkthrough-poster.png), and 9 bounded screenshots in docs/readme. Captured from the tested application build 5e44e0ec5e87; public product copy is separated from engineering and publishing notes. [Facebook/LinkedIn images, editable HTML and post copy](release-media/SOCIAL_POSTS.md) are prepared; nothing was posted. [Illustration and print implementation](color-learn/README.md).
+[Current product walkthrough](https://bigstodg120.github.io/Aethera-Academy/tour/), [sharp preview](walkthrough-poster.png), and 9 bounded screenshots in docs/readme. Captured from the tested application build 5e44e0ec5e87; public product copy is separated from engineering and publishing notes. [Facebook/LinkedIn images, editable HTML and post copy](release-media/SOCIAL_POSTS.md) are prepared; nothing was posted. [Illustration and print implementation](color-learn/README.md).
 
 The owner's ignored handoff folder receives exactly five files: the continuation prompt, implemented specification, lossless source/art JSON,79-page printable proof, and verified report. Git excludes learner records, environment files, keys, backups, dependencies and local originals.
 

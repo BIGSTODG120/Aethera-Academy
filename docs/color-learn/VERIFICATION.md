@@ -4,7 +4,7 @@ Current expanded-app checks are in [the release report](../EXPANSION.md).
 
 | Check | Observed result |
 | --- | --- |
-| TypeScript / units | PASS; staging 343 tests, 0 failures, 43 files |
+| TypeScript / units | PASS; staging 344 tests, 0 failures, 43 files |
 | Bank, supply, grade-band and K–2 audits | PASS; 22,455 questions retained |
 | Full route sweep | PASS; 379 checks, 48 routes, 60 distinct Math prompts over six missions, zero runtime errors |
 | Learning studio | 23 browser groups; all 57 activities opened, 140 questions played across 14 labs |
@@ -19,7 +19,7 @@ Current expanded-app checks are in [the release report](../EXPANSION.md).
 | Worksheet print quality |PASS; all 4 modes × 4 bands, 16 PDFs/24 pages; minimum 8 pt printed labels, no small-text warnings; word-key phone overflow repaired |
 | PNG export |Actual 5100×6600 vector rerender at selected 600 PPI |
 | Source rebuild / release guard |Exact catalog from shipped SVGs without originals/Potrace/API; stale PDF deliberately rejected; source/public/built private-file scan passes |
-| Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1339 ms within unchanged 20 s check |
+| Offline installation |PASS; six complete download/cache workers, all 277 assets cached before offline use; local first visit 1548 ms within unchanged 20 s check |
 | Original Python browser gates |16/16 PASS after correcting the observed install bottleneck |
 | Walkthrough |64.33s silent 1080p MP4; 1930 decoded frames; 9 fresh screenshots; zero capture errors |
 

@@ -109,6 +109,7 @@ Additional checks: node scripts/test-art-studio-expansion.cjs; node scripts/test
 - Play groups tools by activity. Kip/Sprout reactions are replayable and finite. Reduced-motion removes mascot animation. Band-safe Home recommendations and mobile Coach controls retain their earlier fixes.
 - Sticker Pond is optional: explicit Start/Pause/Reset/Stir, child-friendly original stickers, a 160-piece cap, bounded pixel density, offscreen/hidden pause, and static reduced-motion/no-WebGL arrangements. It does not add global autoplay or external fonts.
 - Offline installation now uses six download/cache workers, retains the full library before activation, and includes worker-source changes in the deterministic cache version.
+- Product-tour requests bypass the app service worker cache, including video range requests, so the separate watch page cannot replace the offline app shell. The watch page refreshes any existing worker registration. A regression verifies bypassed tour requests and preserved normal academy navigation.
 - The post-deployment review test now recognizes singular “1 miss still queued”; this was a parser failure, not lost review data.
 
 The tracing model retains54pt cap height; its x-height is derived from GLYPH_METRICS and a separate descender guide shows the bottom of g/j/q/y. See [current verification](../EXPANSION.md), media and reproducible checks.

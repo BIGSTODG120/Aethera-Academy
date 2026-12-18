@@ -16,3 +16,15 @@ test('offline installation bounds fetch plus cache-write work and finishes every
  handlers.fetch({request:new Request(shell+'assets/39.js'),respondWith:(response:Promise<Response>)=>delivered=response})
  expect(await (await delivered!).text()).toBe('cached '+shell+'assets/39.js')
 })
+
+
+test('the public tour and video bypass the app cache without replacing its offline shell',async()=>{
+ const handlers:Record<string,(event:any)=>void>={},values=new Map<string,Response>();let fetches=0;
+ const shell='https://academy.test/Aethera-Academy/';values.set(shell,new Response('academy shell'));
+ const self={location:new URL(shell+'sw.js'),__AETHERA__:{build:'tour-fixture',precache:[]},addEventListener:(name:string,fn:any)=>handlers[name]=fn};
+ runInNewContext(readFileSync('public/sw.js','utf8'),{self,URL,Request,Response,caches:{open:async()=>({put:async(key:string,response:Response)=>values.set(key,response),match:async()=>values.get(shell)})},fetch:async()=>{fetches++;return new Response('academy network shell')}});
+ for(const route of ['tour/','tour/index.html','tour/expanded-walkthrough.mp4','tour/walkthrough-poster.png']){let intercepted=false;handlers.fetch({request:{method:'GET',url:shell+route,mode:route.endsWith('/')?'navigate':'cors'},respondWith:()=>intercepted=true});expect(intercepted).toBe(false)}
+ expect(fetches).toBe(0);expect(await values.get(shell)!.clone().text()).toBe('academy shell');
+ let response:Promise<Response>|undefined;handlers.fetch({request:{method:'GET',url:shell+'games',mode:'navigate'},respondWith:(result:Promise<Response>)=>response=result});
+ expect(await (await response!).text()).toBe('academy network shell');expect(fetches).toBe(1);expect(await values.get(shell)!.text()).toBe('academy network shell');
+})

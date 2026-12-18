@@ -58,6 +58,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // The public product tour is a separate document and video, not the app shell.
+  // Leave it to the browser, including native video range requests.
+  if (url.pathname.startsWith(new URL('tour/', SHELL).pathname)) return
 
   // A page load: network first, so a new deploy is picked up the moment it is
   // live, and the cached shell when there is no network. Deep links are then
