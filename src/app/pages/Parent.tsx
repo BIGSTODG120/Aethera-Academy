@@ -16,7 +16,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import {
@@ -126,14 +126,16 @@ export function Parent() {
 
   // Drafts belong to the active record. Switching or restoring a learner must
   // never save another learner's name, grade band or standards over it.
-  useEffect(() => {
+  // Reset before paint: passive effects leave a frame where the new heading
+  // and previous learner's editable fields disagree.
+  useLayoutEffect(() => {
     setDraftName(profile?.explorer ?? '')
     setDraftBand(profile?.ageBand ?? '3-5')
     setDraftState(profile?.stateCode ?? 'US')
     setDraftGoal(data.dailyGoal)
   }, [data.id, profile?.explorer, profile?.ageBand, profile?.stateCode, data.dailyGoal])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setConfirmReset(false)
     setConfirmDelete(false)
     setSaved(false)
