@@ -214,16 +214,21 @@ export function todayRows(
 
   if (state.stale) {
     const name = subjectById(state.stale)?.name ?? state.stale
+    const triedToday = answers.some((answer) => answer.subject === state.stale && answer.at >= dayStart)
     const done = answers.some((answer) => answer.subject === state.stale && answer.correct && answer.at >= dayStart)
     rows.push({
       id: 'stale',
       title: `One right answer in ${name}`,
       detail:
-        state.staleReason === 'never'
-          ? 'You have not opened this lab yet.'
-          : state.staleReason === 'least'
-            ? 'One of your quietest labs this week.'
-            : 'You have not opened this lab in a week.',
+        done
+          ? 'One right answer today. This small step is done.'
+          : triedToday
+            ? 'You have started today. Try for one right answer.'
+            : state.staleReason === 'never'
+              ? 'You have not opened this lab yet.'
+              : state.staleReason === 'least'
+                ? 'One of your quietest labs this week.'
+                : 'You have not opened this lab in a week.',
       to: `/quest/${state.stale}`,
       count: done ? 1 : 0,
       need: 1,

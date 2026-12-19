@@ -1,3 +1,4 @@
+import { VoxelStoryVideoCard } from '../components/VoxelCards'
 import { ArrowUpRight, Blocks, Brush, Gamepad2, Hammer, Layers, MessagesSquare, Music2, PenLine, Printer, Sparkles, Timer, Users } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -138,6 +139,7 @@ export function Play() {
         </div>
       </Patch>
 
+      <VoxelStoryVideoCard />
       <ColorLearnFeature compact />
       {TOOL_GROUPS.map(group => <section key={group.title} aria-label={group.title} className="mt-3">
         <SectionTitle>{group.title}</SectionTitle>
@@ -175,7 +177,7 @@ export function Play() {
         <SectionTitle>How a session fits together</SectionTitle>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {[
-            ['01 · Warm up', 'Two minutes of flashcards on the lab you are weakest in.'],
+            ['01 · Warm up', 'A short flashcard warm up in the lab that needs it most.'],
             ['02 · Mission', `${QUEST_LENGTH} questions, each tagged with its grade band and framework, XP for correct answers.`],
             ['03 · Print', 'Take the same topic onto paper so it sticks away from a screen.'],
           ].map(([title, body]) => (

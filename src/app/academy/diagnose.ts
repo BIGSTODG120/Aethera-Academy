@@ -106,7 +106,11 @@ export function diagnose(answers: readonly DiagnoseInput[], band: GradeBandId = 
         b.lastAt - a.lastAt,
     )
 
-  const plan = buildPlan(spots, tagged, band)
+  // Historical evidence stays visible, but a changed grade band must not
+  // recommend labs that the learner can no longer open.
+  const openSubjects = new Set(labsForGrade(band).map((subject) => subject.id))
+  const currentTagged = answers.filter((answer) => answer.family && skillKey(answer.family) && openSubjects.has(answer.subject)).length
+  const plan = buildPlan(spots.filter((spot) => openSubjects.has(spot.subject)), currentTagged, band)
 
   return { answers: tagged, spots, weakest: spots[0] ?? null, plan }
 }

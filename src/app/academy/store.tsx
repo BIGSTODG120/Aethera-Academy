@@ -591,7 +591,7 @@ export function persistVault(vault: Vault): boolean {
 }
 
 /** Older vault keys hold the same child's data, so they are redundant copies. */
-function clearLegacyKeys() {
+function clearLegacyKeys(vault: Vault | null = null) {
   for (const key of [V4_KEY, ...LEGACY_KEYS]) {
     try {
       localStorage.removeItem(key)
@@ -601,7 +601,27 @@ function clearLegacyKeys() {
   }
   // Local-only melody drafts are removed only after the complete v5 vault
   // persisted successfully, so migration cannot discard its only saved copy.
-  try{for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('aethera-melody-v1:'))localStorage.removeItem(key)}}catch{}
+  clearLegacyMelodies(vault)
+}
+
+/** Delete a migrated draft only when the just-saved vault holds that exact tune.
+ * A late write from an older tab can otherwise lose its only saved copy.
+ * null is reserved for the explicitly confirmed delete-everything action. */
+export function clearLegacyMelodies(vault: Vault | null, storage: Pick<Storage, 'length' | 'key' | 'getItem' | 'removeItem'> = localStorage) {
+  try {
+    for (let i = storage.length - 1; i >= 0; i--) {
+      const key = storage.key(i)
+      if (!key?.startsWith('aethera-melody-v1:')) continue
+      if (vault !== null) {
+        const saved = vault.learners.find(learner => learner.id === key.slice('aethera-melody-v1:'.length))?.melody
+        const old = validMelody(JSON.parse(storage.getItem(key) ?? 'null'))
+        if (!saved || !old || JSON.stringify(saved) !== JSON.stringify(old)) continue
+      }
+      storage.removeItem(key)
+    }
+  } catch {
+    // Preserve the source draft when it cannot safely be inspected or removed.
+  }
 }
 
 function activeLearner(vault: Vault): Learner | null {
@@ -692,7 +712,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     // Once v5 is on disk, the older keys it migrated from are only a second
     // copy of the same data — and would survive "delete everything".
     if (persistVault(vault)) {
-      clearLegacyKeys()
+      clearLegacyKeys(vault)
       setSaveFailed(false)
     } else {
       setSaveFailed(true)
@@ -735,6 +755,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
     clearLearnerGames(id)
     clearSession(id)
     clearChallengeFor(id)
+    try { localStorage.removeItem('aethera-melody-v1:' + id) } catch {}
     setVault((prev) => {
       const learners = prev.learners.filter((learner) => learner.id !== id)
       const activeId = learners.some((learner) => learner.id === prev.activeId) ? prev.activeId : (learners[0]?.id ?? null)
@@ -943,6 +964,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
 
   const resetProgress = useCallback(async () => {
     try { const { clearCreative } = await import('../creative/storage'); if (vault.activeId) await clearCreative(vault.activeId) } catch { setSaveFailed(true); window.alert('Studio work could not be cleared. Progress has not been reset. Retry after closing other academy tabs.'); return }
+    try { if (vault.activeId) localStorage.removeItem('aethera-melody-v1:' + vault.activeId) } catch {}
     // A reset clears work, not what the child already earned in the Field Kit.
     setVault((prev) =>
       updateActive(prev, (learner) => ({

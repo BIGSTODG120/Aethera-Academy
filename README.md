@@ -50,11 +50,17 @@ They reset at midnight. Nothing is sent, so the board never nags — it is there
 
 <div align="center">
 
-<img src="docs/sections/today.png" alt="Today's three: clear two review cards, one mission in Math ticked done, and one right answer in Health &amp; Body still open" width="720" />
+<img src="docs/sections/today.png" alt="Today’s Three brings the learner’s current practice and review tasks together" width="720" />
 
 <sub>Straight from the record on this device. It resets at midnight and it never sends a reminder.</sub>
 
 </div>
+
+## Your progress. A world of possibilities.
+
+A miniature world with Kip and Sprout brings practice to life. The streak, level and daily progress come from your learner’s own work. Play the scene when you want a little motion, add the academy’s music, or enjoy the still picture. The original earned practice tile stays one click away.
+
+<p align="center"><a href="docs/screenshots/voxel-streak.png"><img src="docs/screenshots/voxel-streak.png" alt="Real learner progress beside Kip and Sprout’s original voxel island" width="760"></a></p>
 
 ## A wrong answer is the most useful thing in the app.
 
@@ -112,7 +118,9 @@ Download a complete 69-page learning book in Letter or A4, or pick favorite page
 
 ## More ways to make it yours
 
-Play brings making, thinking and practice together. The Game Room adds Memory Match and Pattern Detective, and pool works with a mouse, touch or keyboard. In Music Lab, choose an instrument and compose an eight- or sixteen-step melody with notes, rests and a tempo of your own. Keep the melody with your learner’s record. Sticker Pond is a playful break you choose to start, pause or reset, with gentle-motion options.
+Play brings making, thinking and practice together. The Game Room adds Memory Match and Pattern Detective, and pool works with a mouse, touch or keyboard. In Music Lab, choose an instrument and compose an eight- or sixteen-step melody with notes, rests and a tempo of your own. Keep the melody with your learner’s record. Sticker Pond is a playful break you choose to start, pause or reset. Mix academy friends, space or garden stickers; try ripples, a fountain or a swirl; then arrange a ring and look closely. Still-picture options keep the play comfortable.
+
+<p align="center"><a href="docs/screenshots/voxel-story.png"><img src="docs/screenshots/voxel-story.png" alt="The maker-island story card connects learners to subjects, hands-on projects and games" width="760"></a></p>
 
 ### Make a melody · Mix the stickers
 
@@ -126,7 +134,7 @@ Play brings making, thinking and practice together. The Game Room adds Memory Ma
 
 ## The only screen with no questions.
 
-Chess and checkers against Kip. A pool table to clear on your own. Memory Match and Pattern Detective for noticing, remembering and figuring out what comes next.
+Chess and checkers against Kip, with clearer boards and keyboard navigation. A pool table with 9- or 15-ball practice, wooden cue finishes and an aiming guide. Memory Match offers six, eight or twelve pairs with fresh pictures on a new board. Pattern Detective brings new number rules, objects, colors, sizes and directions to explore.
 
 They are not a reward and they do not touch the record: no XP, no answers, no session. They are just there — offline, untimed — and a game left mid-play comes back where it stopped.
 
@@ -194,7 +202,7 @@ Real screens, real print, no mockups.
 
 ### Watch the walkthrough
 
-See Home and Play, hints from Kip, the illustrated library, on-screen coloring, print preview, Art Studio, all five games, Music Lab and Sticker Pond. A silent tour with captions lets you look around at your own pace. [Play the new walkthrough](https://bigstodg120.github.io/Aethera-Academy/tour/).
+See Home and Play, hints from Kip, the illustrated library, on-screen coloring, print preview, Art Studio, all five games, Music Lab and Sticker Pond. Captions and the academy’s music accompany a tour of classes, projects, tracing, flashcards, word building, plans, progress, family tools, rewards and all the new creative and play features. [Play the new walkthrough](https://bigstodg120.github.io/Aethera-Academy/tour/).
 
 <p align="center"><a href="https://bigstodg120.github.io/Aethera-Academy/tour/"><img src="docs/walkthrough-poster.png" alt="Watch the whole-academy tour, including the newest creative and play features" width="800"></a></p>
 
@@ -206,6 +214,10 @@ Explore the whole academy below: learning, practical skills, coaching, projects,
 
 <p align="center"><a href="docs/readme/games.png"><img src="docs/readme/games.png" alt="The game room: chess, checkers, solo pool, memory and patterns" width="420"></a>
 <a href="docs/screenshots/review-queue.png"><img src="docs/screenshots/review-queue.png" alt="A cross-lab review round drawn from the queue" width="420"></a></p>
+
+<p align="center"><a href="docs/screenshots/expanded-pool.png"><img src="docs/screenshots/expanded-pool.png" alt="Pool with a wooden cue, aiming guide and 15-ball practice rack" width="284"></a>
+<a href="docs/screenshots/expanded-memory.png"><img src="docs/screenshots/expanded-memory.png" alt="Memory Match with fresh picture decks and board-size choices" width="284"></a>
+<a href="docs/screenshots/expanded-patterns.png"><img src="docs/screenshots/expanded-patterns.png" alt="Pattern Detective with new rule families and varied collections" width="284"></a></p>
 
 ### Worksheet studio · Word builder
 
@@ -250,7 +262,7 @@ Explore the whole academy below: learning, practical skills, coaching, projects,
 ### The curriculum map · The certificate
 
 <p align="center"><a href="docs/screenshots/curriculum-map.png"><img src="docs/screenshots/curriculum-map.png" alt="The curriculum map: every grade band, every lab, with the skills and question counts for K-2 read from the bank" width="420"></a>
-<a href="docs/screenshots/certificate.png"><img src="docs/screenshots/certificate.png" alt="A printed certificate of progress: Maya, 121 questions across five labs, the rank she earned and 6,925 XP" width="420"></a></p>
+<a href="docs/screenshots/certificate.png"><img src="docs/screenshots/certificate.png" alt="A printable certificate drawn from the learner’s actual practice record" width="420"></a></p>
 
 ## Inside the academy
 

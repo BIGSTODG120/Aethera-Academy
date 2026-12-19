@@ -58,7 +58,7 @@ export function buildRotatingQuest(
 }
 
 /**
- * A mission dealt from one skill family, in the learner's band first, then
+ * A mission dealt from one skill family strictly inside the learner's band, then
  * topped up from the rest of the lab when that family is short. The
  * trouble-spot links use this, so "practice this" really is a mission on it.
  */
@@ -74,7 +74,7 @@ export function buildFocusedQuest(
   const label = labelFor(subject, standard)
   const wanted = skillKey(family)
   const pool = QUESTION_BANK.filter(
-    (question) => question.subject === subjectId && question.family && skillKey(question.family) === wanted,
+    (question) => question.subject === subjectId && question.family && skillKey(question.family) === wanted && (!band || QUESTION_BAND[question.id] === band),
   )
   if (!pool.length) return buildQuest(subjectId, standard, count, [], band, recent)
 
@@ -93,7 +93,7 @@ export function buildFocusedQuest(
     )
 
   // Shuffle inside each group, never across them: the learner's band stays
-  // first, and a short pool reaches only as far as the nearest band.
+  // first. A short skill pool is topped up from other skills in the same band.
   const target = band ? bandIndex(band) : null
   const inBand = target === null ? [] : fresh.filter((question) => QUESTION_BAND[question.id] === band)
   const inBandIds = new Set(inBand.map((question) => question.id))

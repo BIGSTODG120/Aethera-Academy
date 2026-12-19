@@ -155,6 +155,17 @@ describe('today’s rows read the record, not a guess', () => {
     expect(todayRows({ ...state, day: '2026-12-08' }, DAY, START, [], [])).toEqual([])
   })
 
+  test('a started or completed quiet-lab task no longer claims the lab was never opened', () => {
+    const never = { ...state, staleReason: 'never' as const }
+    const started = todayRows(never, DAY, START, [today('reading', false)], [])[1]
+    expect(started.done).toBe(false)
+    expect(started.detail).toBe('You have started today. Try for one right answer.')
+    const completed = todayRows(never, DAY, START, [today('reading', true)], [])[1]
+    expect(completed.done).toBe(true)
+    expect(completed.detail).toBe('One right answer today. This small step is done.')
+    expect(todayRows(never, DAY, START, [answer('reading', true, 1)], [])[1].detail).toBe('You have not opened this lab yet.')
+  })
+
   test('the rows keep one order and one id each', () => {
     const rows = todayRows({ ...state, reviewNeed: 2 }, DAY, START, [], [])
     expect(rows.map((row) => row.id)).toEqual(['review', 'mission', 'stale'])

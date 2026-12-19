@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Flame, Trophy, X } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { BANK_SIZE, RANKS, SUBJECTS, computeRank, subjectById } from '../academy/curriculum'
+import { BANK_SIZE, RANKS, SUBJECTS, computeRank, subjectById, subjectOpensFor, subjectStartGrade } from '../academy/curriculum'
 import { diagnose } from '../academy/diagnose'
 import { activityByDay, scoreBySubject, useAcademy } from '../academy/store'
 import { buttonClass, Chip, Meter, Patch, SectionTitle, Stat } from '../components/ui'
@@ -88,13 +88,13 @@ export function Progress() {
                       {spot.subjectName}
                       {spot.standard ? ` · ${spot.standard}` : ''}
                     </span>
-                    <Link
+                    {subjectOpensFor(subjectById(spot.subject)!, profile.ageBand) ? <Link
                       to={spot.href}
                       className="inline-flex shrink-0 items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.06em] underline decoration-2 underline-offset-2"
                     >
                       Practice
                       <ArrowRight className="size-3" strokeWidth={3} />
-                    </Link>
+                    </Link> : <span className="text-[11px] font-bold text-ink-soft">Opens grade {subjectStartGrade(subjectById(spot.subject)!)}</span>}
                   </div>
                 </li>
               ))}

@@ -118,6 +118,7 @@ export function Rewards() {
                 key={kind.id}
                 type="button"
                 onClick={() => setFilter(kind.id)}
+                aria-pressed={filter === kind.id}
                 className={cx(
                   'rounded-[9px] border-2 border-ink px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]',
                   filter === kind.id ? 'bg-ink text-paper' : 'bg-card text-ink hover:bg-paper',

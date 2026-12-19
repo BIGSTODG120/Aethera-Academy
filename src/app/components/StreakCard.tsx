@@ -2,6 +2,7 @@ import { Flame, Sparkles } from 'lucide-react'
 
 import { computeRank } from '../academy/curriculum'
 import { cx } from '../lib/cx'
+import { VoxelVideoStreakCard } from './VoxelCards'
 
 // A voxel "campus tile" streak card: a 4 x 4 isometric plate that gains one
 // stacked block for every answer logged today. Ten answers (the daily goal)
@@ -90,7 +91,7 @@ function blocksFor(today: number): Block[] {
   }).sort((a, b) => a.x + a.y - (b.x + b.y) || a.z - b.z)
 }
 
-export function StreakCard({ streak, xp, days, goal, today }: { streak: number; xp: number; days: number; goal: number; today: number }) {
+function EarnedPracticeTile({ streak, xp, days, goal, today }: { streak: number; xp: number; days: number; goal: number; today: number }) {
   const rank = computeRank(xp)
   const progress = Math.min(100, Math.round((today / Math.max(1, goal)) * 100))
   const blocks = blocksFor(today)
@@ -115,7 +116,7 @@ export function StreakCard({ streak, xp, days, goal, today }: { streak: number; 
             <span className="text-lime">{`${days} ${days === 1 ? 'question' : 'questions'} logged.`}</span>
           </h2>
           <p className="mt-2 max-w-[360px] text-[12.5px] font-semibold leading-relaxed text-paper/70">
-            Every answer stacks another block. Ten a day keeps the streak alive, and sixteen fill the tile.
+            Every answer stacks another block. One answer marks a practice day; sixteen fill the tile.
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -183,4 +184,9 @@ export function StreakCard({ streak, xp, days, goal, today }: { streak: number; 
       </div>
     </section>
   )
+}
+
+export function StreakCard(props: { streak: number; xp: number; days: number; goal: number; today: number }) {
+ const rank=computeRank(props.xp)
+ return <div><VoxelVideoStreakCard streakDays={props.streak} levelNumber={rank.level} xp={props.xp} totalAnswers={props.days} today={props.today} goal={props.goal}/><details className="voxel-earned-tile"><summary>See your practice tile</summary><EarnedPracticeTile {...props}/></details></div>
 }

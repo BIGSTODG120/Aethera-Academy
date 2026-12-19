@@ -1,3 +1,4 @@
+import './game-room.css'
 import { Crown, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -23,6 +24,7 @@ export function CheckersGame({ learner = null }: { learner?: string | null }) {
   // A game left mid-play comes back where it stopped, for this learner only:
   // the save is the game room's own key, never the vault.
   const [state, setState] = useState<CheckersState>(() => readGame(learner, 'checkers', savedCheckers) ?? initialCheckers())
+  const [focusSquare,setFocusSquare]=useState(40)
   const [selected, setSelected] = useState<number | null>(null)
 
   const moves = useMemo(() => legalMoves(state), [state])
@@ -101,7 +103,7 @@ export function CheckersGame({ learner = null }: { learner?: string | null }) {
 
       <div
         aria-label="Checkers board, red at the bottom"
-        className="mx-auto grid w-full max-w-[420px] grid-cols-8 overflow-hidden rounded-[14px] border-[2.5px] border-ink shadow-[4px_4px_0_var(--color-ink)]"
+        className="checkers-board game-board mx-auto grid w-full max-w-[420px] grid-cols-8 overflow-hidden rounded-[14px] border-[2.5px] border-ink shadow-[4px_4px_0_var(--color-ink)]"
       >
         {state.board.map((piece, index) => {
           const dark = (Math.floor(index / 8) + (index % 8)) % 2 === 1
@@ -115,6 +117,9 @@ export function CheckersGame({ learner = null }: { learner?: string | null }) {
             <button
               key={index}
               type="button"
+              tabIndex={focusSquare===index?0:-1}
+              onFocus={()=>setFocusSquare(index)}
+              onKeyDown={event=>{const delta:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4};if(!(event.key in delta))return;event.preventDefault();const buttons=Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('button'));const position=buttons.indexOf(event.currentTarget);buttons[Math.max(0,Math.min(buttons.length-1,position+delta[event.key]))]?.focus()}}
               onClick={() => play(index)}
               aria-label={label}
               aria-pressed={isSelected}
@@ -122,7 +127,7 @@ export function CheckersGame({ learner = null }: { learner?: string | null }) {
             >
               {piece && (
                 <span
-                  className={`grid size-[76%] place-items-center rounded-full border-[2px] ${
+                  className={`checker-piece grid size-[76%] place-items-center rounded-full border-[2px] ${
                     piece.color === 'r' ? 'border-ink bg-clay' : 'border-paper/70 bg-[#26252d]'
                   }`}
                 >

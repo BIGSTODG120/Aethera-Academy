@@ -24,7 +24,7 @@ from claims import COUNT_SHOTS, fields, stamps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GALLERY = os.path.join(ROOT, "docs", "screenshots")
-SOURCE = "scripts/shoot-readme.py"
+SOURCES = {"scripts/shoot-readme.py", "scripts/capture-academy-gallery.cjs"}
 SHOOT = "re-run python scripts/shoot-readme.py"
 
 values = fields()
@@ -56,8 +56,8 @@ for name in sorted(os.listdir(GALLERY)):
     if not marks:
         continue
     stamped += 1
-    if marks.get("source") != SOURCE:
-        failures.append(f"{relative(path)} was stamped by {marks.get('source')!r}, want {SOURCE!r}")
+    if marks.get("source") not in SOURCES:
+        failures.append(f"{relative(path)} was stamped by {marks.get('source')!r}, want one of {sorted(SOURCES)!r}")
     for mark, claim in (("bank", "QUESTIONS"), ("labs", "LABS"), ("projects", "PROJECTS")):
         if marks.get(mark) != values[claim]:
             failures.append(

@@ -1,3 +1,4 @@
+import '../games/game-room.css'
 import { ArrowLeft, ArrowUpRight, CircleDot, Crown, Gamepad2, Sparkles, Target, Brain, Search } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router'
 
@@ -9,6 +10,7 @@ import { ChessGame } from '../games/ChessGame'
 import { PoolTable } from '../games/PoolTable'
 import { MemoryMatch } from '../games/MemoryMatch'
 import { PatternDetective } from '../games/PatternDetective'
+import { MEMORY_SYMBOLS, PATTERNS } from '../games/brain-games'
 
 interface Game {
   id: 'chess' | 'checkers' | 'pool' | 'memory' | 'patterns'
@@ -29,7 +31,7 @@ const GAMES: Game[] = [
     tone: 'bg-ink',
     light: true,
     meta: 'You play white',
-    blurb: 'Castling, en passant, automatic queen promotion, check and checkmate. Kip searches two half-moves ahead.',
+    blurb: 'Plan a move against Kip with clear move guides. Castling, en passant, queen promotion, check and checkmate are included.',
     detail: 'Click a piece, then a lit square. Promotion queens automatically. No clock. Stalemate and bare/single-minor-piece draws end automatically; repetition and fifty-move claims are not tracked.',
   },
   {
@@ -38,7 +40,7 @@ const GAMES: Game[] = [
     icon: Target,
     tone: 'bg-clay',
     meta: 'You play red',
-    blurb: 'Forced captures, double jumps and kings that move backwards. Kip searches five half-moves ahead.',
+    blurb: 'Find your next jump against Kip. Forced captures, double jumps and kings that can move backward.',
     detail: 'Captures are compulsory: when a jump is on the board, quiet moves are not offered. Reach the far row to be crowned.',
   },
   {
@@ -48,11 +50,11 @@ const GAMES: Game[] = [
     tone: 'bg-blue',
     light: true,
     meta: 'Solo practice',
-    blurb: 'Cushions, six pockets and ball collisions. Practice aim with a drag or keyboard controls, and choose instant settling for less motion.',
+    blurb: 'Choose a nine-ball or full fifteen-ball rack. Aim with a wooden cue, practice your power and angle, and choose instant settling for less motion.',
     detail: 'Drag toward your target and release to shoot, or set direction and power below. After a scratch, wait for the balls to stop and re-spot the cue on clear cloth.',
   },
-  {id:'memory',title:'Memory Match',icon:Brain,tone:'bg-lime',meta:'Discover six pairs',blurb:'Turn over illustrated symbols, remember their places and find the matching pairs. Take as many turns as you like.',detail:'Choose two cards. A match stays uncovered; for a mismatch, study the pictures then turn them back when you are ready. No countdown.'},
-  {id:'patterns',title:'Pattern Detective',icon:Search,tone:'bg-berry',meta:'Find the next step',blurb:'Investigate repeating shapes and changing numbers. Eight discoveries, clear explanations and unlimited tries.',detail:'Study the sequence, choose what comes next and discover its rule. A wrong guess is another clue. Your collection keeps its place when you leave.'},
+  {id:'memory',title:'Memory Match',icon:Brain,tone:'bg-lime',meta:'6, 8 or 12 pairs',blurb:`${MEMORY_SYMBOLS.length} pictures, three board sizes. New boards bring fresh objects and new places to remember. Take as many turns as you like.`,detail:'Choose two cards. A match stays uncovered; for a mismatch, study the pictures then turn them back when you are ready. No countdown.'},
+  {id:'patterns',title:'Pattern Detective',icon:Search,tone:'bg-berry',meta:'Find the next step',blurb:`${PATTERNS.length} distinct puzzles with pictures, sizes, directions and number trails. Eight new discoveries per collection, with clear rules and unlimited tries.`,detail:'Study the sequence, choose what comes next and discover its rule. A wrong guess is another clue. Your collection keeps its place when you leave.'},
 ]
 
 export function Games() {
@@ -145,6 +147,7 @@ export function Games() {
                 </span>
                 <ArrowUpRight className={`size-4 ${item.light ? 'text-white' : ''}`} strokeWidth={3} />
               </div>
+              <div className={`game-preview game-preview-${item.id}`} aria-hidden="true">{(item.id==='chess'?['♞','♔','♜']:item.id==='checkers'?['●','♛','●']:item.id==='pool'?['1','8','9']:item.id==='memory'?['🍎','🚀','🍎']:['●','◆','★','?']).map((v,i)=><span key={i}>{v}</span>)}</div>
               <div className="flex flex-1 flex-col p-4">
                 <h2 className="text-[19px] font-black leading-tight tracking-[-0.02em]">{item.title}</h2>
                 <p className="mt-1.5 flex-1 text-[12.5px] font-semibold leading-relaxed text-ink-soft">{item.blurb}</p>

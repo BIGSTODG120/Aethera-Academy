@@ -120,7 +120,6 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-5">
-      <ColorLearnFeature compact />
       <Patch className="relative overflow-hidden p-0">
         <div className="grid items-center gap-5 p-6 sm:p-8 lg:grid-cols-[1.35fr_0.65fr]">
           <div>
@@ -230,6 +229,7 @@ export function Home() {
       </Patch>
 
       <TodayCard rows={todayRows(data.quest, dayKey(), startOfDay(), data.answers, data.sessionLog)} />
+      <ColorLearnFeature compact />
 
       <Patch flat className="flex flex-col gap-3 bg-card p-4 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">

@@ -1,3 +1,4 @@
+import './game-room.css'
 import { Crown, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -48,6 +49,7 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
   // A game left mid-play comes back where it stopped, for this learner only:
   // the save is the game room's own key, never the vault.
   const [state, setState] = useState<ChessState>(() => readGame(learner, 'chess', savedChess) ?? initialChess())
+  const [focusSquare,setFocusSquare]=useState(52)
   const [selected, setSelected] = useState<number | null>(null)
   const [last, setLast] = useState<ChessMove | null>(null)
 
@@ -123,7 +125,7 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
       <div
         role="grid"
         aria-label="Chess board, white at the bottom"
-        className="grid aspect-square w-[min(100%,420px)] grid-cols-8 overflow-hidden rounded-[16px] border-[2.5px] border-ink shadow-[5px_5px_0_var(--color-ink)]"
+        className="chess-board game-board grid aspect-square w-[min(100%,420px)] grid-cols-8 overflow-hidden rounded-[16px] border-[2.5px] border-ink shadow-[5px_5px_0_var(--color-ink)]"
       >
         {state.board.map((piece, square) => {
           const dark = (Math.floor(square / 8) + (square % 8)) % 2 === 1
@@ -136,6 +138,9 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
               key={square}
               type="button"
               role="gridcell"
+              tabIndex={focusSquare===square?0:-1}
+              onFocus={()=>setFocusSquare(square)}
+              onKeyDown={event=>{const delta:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8};if(!(event.key in delta))return;event.preventDefault();const buttons=Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('button'));const position=buttons.indexOf(event.currentTarget);buttons[Math.max(0,Math.min(buttons.length-1,position+delta[event.key]))]?.focus()}}
               onClick={() => choose(square)}
               aria-label={`${squareName(square)}, ${
                 piece ? `${piece.color === 'w' ? 'white' : 'black'} ${NAME[piece.type]}` : 'empty'
@@ -156,7 +161,7 @@ export function ChessGame({ learner = null }: { learner?: string | null }) {
                 <span
                   aria-hidden
                   className={cx(
-                    'relative select-none leading-none',
+                    'chess-piece relative select-none leading-none',
                     piece.color === 'w' ? 'text-[#fffdf6] drop-shadow-[0_2px_0_rgba(20,22,26,0.5)]' : 'text-[#191b22]',
                   )}
                   style={{ fontSize: 'clamp(17px, 7vw, 34px)' }}

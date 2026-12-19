@@ -15,6 +15,7 @@ export const GAMES_STORAGE_KEY = 'aethera-academy/games/v1'
 
 /** A pool rack as it is written down: where each ball sat, and how many shots. */
 export interface PoolSave {
+  rack?: 'nine' | 'eight'
   positions: { x: number; y: number; pocketed: boolean }[]
   shots: number
 }
@@ -141,7 +142,8 @@ export function savedCheckers(value: unknown): value is CheckersState {
 export function savedPool(value: unknown): value is PoolSave {
   if (!value || typeof value !== 'object') return false
   const save = value as Partial<PoolSave>
-  if (!Array.isArray(save.positions) || save.positions.length !== BALL_COUNT) return false
+  if (save.rack !== undefined && save.rack !== 'nine' && save.rack !== 'eight') return false
+    if (!Array.isArray(save.positions) || save.positions.length !== (save.rack === 'eight' ? 16 : BALL_COUNT)) return false
   if (!Number.isInteger(save.shots) || (save.shots as number) < 0) return false
   return save.positions.every((spot) => {
     if (!spot || typeof spot !== 'object') return false

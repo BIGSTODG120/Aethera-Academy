@@ -194,3 +194,24 @@ describe('hints read the chosen distractor', () => {
     expect(line).not.toContain('more than enough')
   })
 })
+
+
+test('a lower grade band retains historic evidence without recommending a closed lab', () => {
+  const history = [{ subject: 'ai' as const, family: 'def', correct: false, at: 1 }]
+  const result = diagnose(history, 'K-2')
+  expect(result.spots).toHaveLength(1)
+  expect(result.spots[0].subject).toBe('ai')
+  expect(result.plan.length).toBeGreaterThan(0)
+  expect(result.plan.every(step => !step.to.includes('/ai') && !step.to.includes('subject=ai'))).toBe(true)
+  expect(result.plan[0].to).toBe('/quest/math')
+})
+
+
+test('an old higher-band skill focus never pulls a younger learner out of their band', () => {
+ const k2Families = new Set(QUESTION_BANK.filter(q=>q.subject==='math' && QUESTION_BAND[q.id]==='K-2' && q.family).map(q=>skillKey(q.family!)))
+ const older = QUESTION_BANK.find(q=>q.subject==='math' && QUESTION_BAND[q.id]==='9-12' && q.family && !k2Families.has(skillKey(q.family)))!
+ expect(older).toBeDefined()
+ const deck=buildFocusedQuest('math',getStandard('US'),older.family!,10,'K-2')
+ expect(deck).toHaveLength(10)
+ expect(deck.every(q=>QUESTION_BAND[q.id]==='K-2')).toBe(true)
+})

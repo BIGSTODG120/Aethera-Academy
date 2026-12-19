@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { COMPARE } from '../academy/compare'
 import { BANK_SIZE, RANKS, SUBJECTS, type Subject } from '../academy/curriculum'
+import { NARRATORS } from '../academy/voice'
 import { REWARDS } from '../academy/rewards'
 import { filterByQuery, matchesQuery } from '../academy/search'
 import { STATE_LIST } from '../academy/standards'
@@ -83,7 +84,7 @@ const SERVICES: Record<TabId, Service[]> = {
       icon: Volume2,
       tone: 'bg-cyan',
       title: 'Read aloud with Kip and Sprout',
-      body: 'Every question, option and explanation can be spoken by the device itself. Two narrators, a pace that fits the grade band, and a word that lights up as it is read.',
+      body: `Every question, option and explanation can be spoken by the device itself. ${NARRATORS.length} narrators, a pace that fits the grade band, and a word that lights up as it is read.`,
       meta: 'On-device voices · no upload',
       to: '/parent',
       cta: 'Set the voice',

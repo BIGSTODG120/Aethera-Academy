@@ -16,7 +16,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import {
@@ -123,6 +123,21 @@ export function Parent() {
   const [newName, setNewName] = useState('')
   const [newBand, setNewBand] = useState<AgeBandId>('3-5')
   const [newState, setNewState] = useState(data.profile?.stateCode ?? 'US')
+
+  // Drafts belong to the active record. Switching or restoring a learner must
+  // never save another learner's name, grade band or standards over it.
+  useEffect(() => {
+    setDraftName(profile?.explorer ?? '')
+    setDraftBand(profile?.ageBand ?? '3-5')
+    setDraftState(profile?.stateCode ?? 'US')
+    setDraftGoal(data.dailyGoal)
+  }, [data.id, profile?.explorer, profile?.ageBand, profile?.stateCode, data.dailyGoal])
+
+  useEffect(() => {
+    setConfirmReset(false)
+    setConfirmDelete(false)
+    setSaved(false)
+  }, [data.id])
 
   if (!profile || !standard) return null
 
@@ -274,6 +289,7 @@ export function Parent() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
+              aria-pressed={tab === item.id}
               className={cx(
                 'inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-extrabold transition-colors',
                 tab === item.id ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-ink/6',

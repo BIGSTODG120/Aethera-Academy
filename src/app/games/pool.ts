@@ -1,5 +1,5 @@
-// Top-down pool for the practice table: cue ball plus nine object balls, no
-// rules engine beyond potting. Kept dependency-free so the physics can be
+// Top-down pool practice: cue plus a nine-ball diamond or fifteen-ball set,
+// with no competitive rules engine beyond potting. Kept dependency-free so the physics can be
 // unit-tested without a DOM.
 
 export interface Ball {
@@ -39,12 +39,11 @@ export const BALL_COLORS = [
   '#2f9e6b',
   '#8b2f4a',
   '#1f2a44',
-  '#c9c2ad',
 ] as const
 
 /** The rack's rows: nine object balls behind the cue ball. */
 export const RACK_ROWS = [1, 2, 3, 2, 1] as const
-/** Every ball on the table: the cue ball plus the nine object balls. */
+/** Default rack size: the cue ball plus nine object balls. */
 export const BALL_COUNT = 1 + RACK_ROWS.reduce((total, count) => total + count, 0)
 
 export const DEFAULT_TABLE: Table = { w: TABLE_W, h: TABLE_H }
@@ -69,8 +68,10 @@ export function pocketsFor(table: Table): Pocket[] {
   ]
 }
 
-/** The cue ball, then a diamond rack of nine (rows of 1, 2, 3, 2, 1). */
-export function createRack(table: Table = DEFAULT_TABLE): Ball[] {
+/** Cue plus a nine-ball diamond or fifteen-ball triangle; default stays compatible. */
+export type PoolRack = 'nine' | 'eight'
+
+export function createRack(table: Table = DEFAULT_TABLE, rack: PoolRack = 'nine'): Ball[] {
   const gap = 0.6
   const stepX = (BALL_R * 2 + gap) * Math.cos(Math.PI / 6)
   const stepY = BALL_R * 2 + gap
@@ -89,7 +90,8 @@ export function createRack(table: Table = DEFAULT_TABLE): Ball[] {
     },
   ]
   let id = 1
-  RACK_ROWS.forEach((count, row) => {
+  const rows = rack === 'eight' ? [1, 2, 3, 4, 5] : RACK_ROWS
+  rows.forEach((count, row) => {
     for (let i = 0; i < count; i += 1) {
       balls.push({
         id,
@@ -105,6 +107,13 @@ export function createRack(table: Table = DEFAULT_TABLE): Ball[] {
       id += 1
     }
   })
+  if (rack === 'eight') {
+    // The black eight belongs in the center of the triangle.
+    const center = balls[5], eight = balls[8]
+    ;[center.id, eight.id] = [eight.id, center.id]
+    center.color = BALL_COLORS[(center.id - 1) % BALL_COLORS.length]
+    eight.color = BALL_COLORS[(eight.id - 1) % BALL_COLORS.length]
+  }
   return balls
 }
 
@@ -228,4 +237,25 @@ function collide(one: Ball, two: Ball): void {
   one.vy += (twoNormal - oneNormal) * ny
   two.vx += (oneNormal - twoNormal) * nx
   two.vy += (oneNormal - twoNormal) * ny
+}
+
+/** First object-ball contact or cushion reached by the cue center along an aim ray. */
+export function aimContact(balls: Ball[], angle: number, table: Table = DEFAULT_TABLE) {
+  const cue = balls.find(ball => ball.cue && !ball.pocketed)
+  if (!cue || !Number.isFinite(angle)) return null
+  const dx = Math.cos(angle), dy = Math.sin(angle)
+  let distance = Infinity
+  for (const [delta, direction] of [[table.w-cue.r-cue.x, dx], [cue.r-cue.x, dx], [table.h-cue.r-cue.y, dy], [cue.r-cue.y, dy]]) {
+    if (Math.abs(direction) > 1e-9 && delta/direction > 0) distance = Math.min(distance, delta/direction)
+  }
+  let target: Ball | null = null
+  for (const ball of balls) {
+    if (ball.cue || ball.pocketed) continue
+    const ox = ball.x-cue.x, oy = ball.y-cue.y, along = ox*dx+oy*dy, side = ox*dy-oy*dx, radius=cue.r+ball.r
+    if (along <= 0 || Math.abs(side) > radius) continue
+    const hit = along-Math.sqrt(Math.max(0,radius*radius-side*side))
+    if (hit >= 0 && hit < distance) { distance=hit; target=ball }
+  }
+  if (!Number.isFinite(distance)) return null
+  return { x:cue.x+dx*distance, y:cue.y+dy*distance, distance, target }
 }
