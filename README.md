@@ -58,7 +58,7 @@ They reset at midnight. Nothing is sent, so the board never nags — it is there
 
 ## Your progress. A world of possibilities.
 
-A miniature world with Kip and Sprout brings practice to life. The streak, level and daily progress come from your learner’s own work. Play the scene when you want a little motion, add the academy’s music, or enjoy the still picture. The original earned practice tile stays one click away.
+A miniature world with Kip and Sprout brings practice to life. The streak, level and daily progress come from your learner’s own work. Play the scene when you want a little motion, add the academy’s music, or enjoy the still picture. The original earned practice tile stays in view: every answer adds one of today’s sixteen blocks. Set the ground tiles dancing, or pause and enjoy the stack you built.
 
 <p align="center"><a href="docs/screenshots/voxel-streak.png"><img src="docs/screenshots/voxel-streak.png" alt="Real learner progress beside Kip and Sprout’s original voxel island" width="760"></a></p>
 
@@ -118,7 +118,7 @@ Download a complete 69-page learning book in Letter or A4, or pick favorite page
 
 ## More ways to make it yours
 
-Play brings making, thinking and practice together. The Game Room adds Memory Match and Pattern Detective, and pool works with a mouse, touch or keyboard. In Music Lab, choose an instrument and compose an eight- or sixteen-step melody with notes, rests and a tempo of your own. Keep the melody with your learner’s record. Sticker Pond is a playful break you choose to start, pause or reset. Mix academy friends, space or garden stickers; try ripples, a fountain or a swirl; then arrange a ring and look closely. Still-picture options keep the play comfortable.
+Play brings making, thinking and practice together. The Game Room adds Memory Match and Pattern Detective, and pool works with a mouse, touch or keyboard. In Music Lab, choose an instrument and compose an eight- or sixteen-step melody with notes, rests and a tempo of your own. Keep the melody with your learner’s record. Sticker Pond is a playful break you choose to start, pause or reset. Mix academy friends, space or garden stickers; choose Calm or Lively energy, try ripples, a fountain or a swirl, and send a burst; then arrange a ring and look closely. Still-picture options keep the play comfortable.
 
 <p align="center"><a href="docs/screenshots/voxel-story.png"><img src="docs/screenshots/voxel-story.png" alt="The maker-island story card connects learners to subjects, hands-on projects and games" width="760"></a></p>
 

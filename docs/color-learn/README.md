@@ -121,3 +121,17 @@ Additional checks: node scripts/test-art-studio-expansion.cjs; node scripts/test
 - The post-deployment review test now recognizes singular “1 miss still queued”; this was a parser failure, not lost review data.
 
 The tracing model retains54pt cap height; its x-height is derived from GLYPH_METRICS and a separate descender guide shows the bottom of g/j/q/y. See [current verification](../EXPANSION.md), media and reproducible checks.
+
+## Final motion and presentation pass
+
+The original earned practice tile is always visible inside Home's progress card; there is no dropdown. Its actual recorded answers determine the stack, up to sixteen blocks. Play/Pause moves the ground, orb and flag without changing earned progress. Video islands now have moving perimeter tiles, levitating construction blocks, a moving bridge model and larger character gestures. Both clips remain local eight-second 1080p loops with explicit controls and the existing academy music setting.
+
+Sticker Pond adds Calm/Lively energy and a bounded Burst action, available by button or Space when the pond has focus. Actions and settings occupy separate rows. Reduced-motion and no-WebGL modes keep still mixing/remixing and ring arrangements. The page retains its 160-piece limit, explicit Start/Pause, reset and offscreen/hidden pause. New controls stay in their existing Home/Play/Sticker locations; no extra global tab is needed.
+
+Observed QA: 6 motion/browser groups passed, including changing SVG transforms, Pause freezing, offscreen behavior, reduced-motion changes, snapshot mode, rendered pond pixel changes, keyboard burst, still remix, 360px controls and print styling. The existing voxel suite additionally plays ten real answers and checks ten earned blocks. Native decoded video comparisons measured 7.9% / 8.4% changed pixels at two seconds; each loop seam is smaller than that interior movement. These measures demonstrate motion, not subjective artistic certification.
+
+The new 169.43s walkthrough has 36 actual-app scenes, explanatory captions, native 1920×1080 lossless source frames, a single H.264 encode and the academy note-icon music track at its app volume. Static-scene SSIM: 0.994315; audio: -23.2dB mean / -6.8dB peak. It covers academics, future skills, Coach, review, projects, plans, tracing, creative labs, games, music, stickers, progress, mastery, Parent, Awards, Services, curriculum and certificates. A print-only CSS correction followed capture; on-screen composition is unchanged. All original 21 README sections and the full 45-image gallery remain; only the new-feature descriptions and current media were refreshed.
+
+Facebook 1080×1350 and LinkedIn 1200×630 images, editable HTML and ready-to-post whole-academy copy are in docs/release-media. No social account was posted to. The existing 79-page vector proof and all four native illustrated PDFs are retained unchanged. Physical printers, real mobile/GPU hardware, screen readers and subjective listening quality remain outside this automated check.
+
+Recheck with node scripts/test-motion-polish.cjs, node scripts/test-voxel-cards.cjs, node scripts/test-sticker-expansion.cjs, node scripts/test-stickers.cjs and bun run check:product, alongside the existing academy release gates. The deployment workflow includes the new motion check.

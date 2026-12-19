@@ -180,6 +180,7 @@ jobs:
           node scripts/test-academy-family.cjs
           node scripts/test-voxel-cards.cjs
           node scripts/test-sticker-expansion.cjs
+          node scripts/test-motion-polish.cjs
           node scripts/test-cache-stamp.mjs
           node scripts/test-offline-install.cjs
           node scripts/test-worksheet-quality.cjs

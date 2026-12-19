@@ -1,5 +1,5 @@
 import { Flame, Music2, Pause, Play, Sparkles, VolumeX } from 'lucide-react'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useMusic } from './MusicProvider'
 import './voxel-cards.css'
@@ -66,8 +66,9 @@ export interface VoxelVideoStreakCardProps {
   totalAnswers: number
   today: number
   goal: number
+  practiceTile?: ReactNode
 }
-export function VoxelVideoStreakCard({ streakDays, levelNumber, xp, totalAnswers, today, goal }: VoxelVideoStreakCardProps) {
+export function VoxelVideoStreakCard({ streakDays, levelNumber, xp, totalAnswers, today, goal, practiceTile }: VoxelVideoStreakCardProps) {
   const progress = Math.max(0, Math.min(100, Math.round(today / Math.max(1, goal) * 100)))
   return <section className="voxel-progress-card" aria-label="Your practice world">
     <div className="voxel-progress-copy">
@@ -81,6 +82,7 @@ export function VoxelVideoStreakCard({ streakDays, levelNumber, xp, totalAnswers
       <div className="voxel-goal"><div><span>Today’s practice</span><strong>{today} / {goal}</strong></div><progress value={progress} max={100} aria-label="Today’s practice progress" /><p>{totalAnswers.toLocaleString('en-US')} {totalAnswers === 1 ? 'question' : 'questions'} in your record. Every try is part of the story.</p></div>
     </div>
     <VoxelScene scene="streak" label="Original voxel island with a learner, Kip and Sprout" />
+    {practiceTile}
   </section>
 }
 

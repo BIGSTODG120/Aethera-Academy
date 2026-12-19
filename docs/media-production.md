@@ -33,3 +33,11 @@ Facebook image: 1080 × 1350. LinkedIn image: 1200 × 630. Suggested descriptive
 `render-voxel-media.cjs` renders the original code-native scenes in `voxel-worlds.html` into local 1920 × 1080 MP4s and WebP posters. Three is isolated build tooling and is not added to the app runtime. The clips are silent; the cards coordinate the existing global academy music control. Motion is explicit and pauses out of view. Reduced-motion mode keeps a still poster and does not download a clip. No supplied college/demo footage is used.
 
 To reproduce the voxel media, install `three@0.180.0` in an isolated tooling directory with `npm install --prefix <tooling-directory> --ignore-scripts --no-audit --no-fund three@0.180.0`. Point `THREE_MODULE_DIR` at that directory’s `node_modules/three`, select `FFMPEG_PATH`, then run `node scripts/render-voxel-media.cjs`. Keep the tooling directory outside the app and Git. Rendering uses installed Playwright/Chromium through the same QA runtime described above.
+
+## Motion polish
+
+The original earned SVG practice tile is always visible inside the progress card. Its stack contains up to sixteen blocks, one per recorded answer today; Play/Pause controls presentation only. Ground columns move together; the orb and flag move independently. Offscreen and hidden documents pause the tile. Changing to reduced motion clears playback intent, and snapshot mode stays still. The two local scenes now include moving perimeter tiles, levitating construction blocks, a moving bridge model and more visible character gestures. All loops remain eight seconds and use the existing global music setting.
+
+Sticker Pond adds Calm/Lively impulse strength and a Burst button/Space shortcut, within the existing 160-piece limit. Action buttons and settings occupy separate rows. Reduced-motion and unavailable-WebGL modes provide a still Remix action. These controls belong to the existing cards and Sticker Pond page, keeping global navigation unchanged.
+
+Run `node scripts/test-motion-polish.cjs` to compare actual transforms and rendered canvas pixels across Play, Pause and reduced-motion changes, and check 360px layout. The walkthrough explains each academy section, includes the visible earned tile and demonstrates Lively sticker motion and a burst. Captions belong to the recording, not the app.

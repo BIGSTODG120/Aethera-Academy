@@ -1,12 +1,12 @@
-import { Flame, Sparkles } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { computeRank } from '../academy/curriculum'
-import { cx } from '../lib/cx'
+import { useDocumentVisible, useInView, usePrefersReducedMotion } from '../lib/motion'
 import { VoxelVideoStreakCard } from './VoxelCards'
 
 // A voxel "campus tile" streak card: a 4 x 4 isometric plate that gains one
-// stacked block for every answer logged today. Ten answers (the daily goal)
-// fill the first three layers; the newest block drops in and the flag rides the
+// stacked block for every answer logged today, up to sixteen. The flag rides the
 // highest column. The art is generated from the same number the card reports,
 // so it can never show a stack the learner did not earn.
 
@@ -38,14 +38,14 @@ function project(x: number, y: number, z: number) {
   return { sx: (x - y) * 34, sy: (x + y) * 17 - z * CUBE }
 }
 
-function Cube({ block, fresh }: { block: Block; fresh?: boolean }) {
+function Cube({ block, fresh, phase = 0 }: { block: Block; fresh?: boolean; phase?: number }) {
   const { sx, sy } = project(block.x, block.y, block.z)
   const top = TOPS[block.kind]
   const left = LEFT[block.kind]
   const right = RIGHT[block.kind]
   return (
     <g transform={`translate(${sx + 170} ${sy + 100})`}>
-      <g className={cx(fresh && 'tile-drop')}>
+      <g className="practice-cube-core" style={{ animationDelay: `${phase * -.16}s` }}>
         <polygon
           points="0,-17 34,0 0,17 -34,0"
           fill={top}
@@ -91,102 +91,36 @@ function blocksFor(today: number): Block[] {
   }).sort((a, b) => a.x + a.y - (b.x + b.y) || a.z - b.z)
 }
 
-function EarnedPracticeTile({ streak, xp, days, goal, today }: { streak: number; xp: number; days: number; goal: number; today: number }) {
-  const rank = computeRank(xp)
-  const progress = Math.min(100, Math.round((today / Math.max(1, goal)) * 100))
-  const blocks = blocksFor(today)
-  const newest = blocks.find((block) => block.fresh)
+function EarnedPracticeTile({ today }: { today: number }) {
+  const reduced = usePrefersReducedMotion(), documentVisible = useDocumentVisible()
+  const { ref, inView } = useInView<HTMLElement>({ once: false, threshold: .15 })
+  const [wanted, setWanted] = useState(false)
+  const capture = ['capture', 'snapshot'].some(key => new URLSearchParams(window.location.search).get(key) === '1')
+  useEffect(() => { if (reduced || capture) setWanted(false) }, [reduced, capture])
+  const running = wanted && !reduced && !capture && documentVisible && inView
+  const blocks = blocksFor(today), newest = blocks.find(block => block.fresh)
   const top = newest ? project(newest.x, newest.y, newest.z) : null
-
-  return (
-    <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-ink bg-[#201f26] text-paper shadow-[6px_6px_0_var(--color-ink)]">
-      <div className="pointer-events-none absolute inset-0 opacity-[0.16]" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,#b9ef52_0,transparent_55%),radial-gradient(circle_at_85%_80%,#35d8f0_0,transparent_45%)]" />
-      </div>
-
-      <div className="relative grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-6">
-        <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.24em] text-lime">
-            <span className="inline-block size-1.5 rounded-full bg-lime" />
-            Campus tile · live
-          </p>
-          <h2 className="mt-2 text-[26px] font-black leading-[0.98] tracking-[-0.03em] sm:text-[32px]">
-            {streak > 0 ? `Day ${streak}.` : 'Light the first tile.'}
-            <br />
-            <span className="text-lime">{`${days} ${days === 1 ? 'question' : 'questions'} logged.`}</span>
-          </h2>
-          <p className="mt-2 max-w-[360px] text-[12.5px] font-semibold leading-relaxed text-paper/70">
-            Every answer stacks another block. One answer marks a practice day; sixteen fill the tile.
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-[10px] border-2 border-paper/25 bg-paper/10 px-2.5 py-1 text-[12px] font-extrabold tabular-nums">
-              <Flame className="size-3.5 text-clay" strokeWidth={3} />
-              {streak} day{streak === 1 ? '' : 's'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[10px] border-2 border-paper/25 bg-paper/10 px-2.5 py-1 text-[12px] font-extrabold tabular-nums">
-              <Sparkles className="size-3.5 text-lime" strokeWidth={3} />
-              {xp} XP · level {rank.level}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[10px] border-2 border-paper/25 bg-paper/10 px-2.5 py-1 text-[12px] font-extrabold tabular-nums">
-              {blocks.length} block{blocks.length === 1 ? '' : 's'} stacked
-            </span>
-          </div>
-
-          <div className="mt-4 max-w-[300px]">
-            <div className="flex items-baseline justify-between text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-paper/60">
-              <span>Today's mission</span>
-              <span className="tabular-nums">
-                {today}/{goal}
-              </span>
-            </div>
-            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full border-2 border-paper/30 bg-paper/10">
-              <div className="h-full rounded-full bg-lime transition-[width] duration-500" style={{ width: `${progress}%` }} />
-            </div>
-          </div>
-        </div>
-
-        <svg
-          viewBox="0 0 340 260"
-          className="mx-auto w-full max-w-[320px]"
-          role="img"
-          aria-label={`Voxel campus tile with ${blocks.length} block${blocks.length === 1 ? '' : 's'} stacked from today's answers`}
-        >
-          <g opacity="0.92">
-            {PLATE.map((tile) => (
-              <Cube key={`plate-${tile.x}-${tile.y}-${tile.z}`} block={tile} />
-            ))}
-            {blocks.map((block) => (
-              <Cube key={`block-${block.x}-${block.y}-${block.z}`} block={block} fresh={block.fresh} />
-            ))}
-          </g>
-
-          {/* floating data cube, the only thing on the tile that is not earned */}
-          <g transform="translate(285 44)" opacity={blocks.length ? 1 : 0.5}>
-            <polygon points="0,-10 16,0 0,10 -16,0" fill="#35d8f0" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="-16,0 0,10 0,21 -16,11" fill="#1aa7c4" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
-            <polygon points="16,0 0,10 0,21 16,11" fill="#0f7f97" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round" />
-          </g>
-
-          {top && (
-            <g transform={`translate(${top.sx + 170} ${top.sy + 100})`}>
-              <rect x="-1.5" y="-52" width="3" height="52" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6" />
-              <polygon
-                points="2,-48 30,-40 2,-32"
-                fill="#b9ef52"
-                stroke="var(--color-ink)"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </g>
-          )}
-        </svg>
-      </div>
-    </section>
-  )
+  return <section ref={ref} className="practice-tile" aria-label="Your earned practice tile" data-playing={running}>
+    <div className="practice-tile-copy">
+      <p className="voxel-eyebrow">YOUR EARNED PRACTICE TILE</p>
+      <h3>{blocks.length} / 16 blocks built today.</h3>
+      <p>Every answer adds a block. The ground can dance; your earned stack always follows your real practice.</p>
+      <button type="button" disabled={reduced || capture} aria-label={wanted ? 'Pause practice tile motion' : 'Play practice tile motion'} aria-pressed={wanted && !reduced && !capture} onClick={() => setWanted(value => !value)}>{wanted && !reduced ? <Pause size={16}/> : <Play size={16}/>} {reduced || capture ? 'Still tile' : wanted ? 'Pause tile motion' : 'Move my tile'}</button>
+    </div>
+    <svg viewBox="0 -8 340 276" role="img" aria-label={`Voxel campus tile with ${blocks.length} blocks stacked from today's answers`}>
+      <g className="practice-ground">{PLATE.map(tile => <Cube key={`plate-${tile.x}-${tile.y}-${tile.z}`} block={tile} phase={tile.x + tile.y * 4}/>)}</g>
+      <g className="practice-earned">{blocks.map((block,i) => <Cube key={`block-${block.x}-${block.y}-${block.z}`} block={block} fresh={block.fresh} phase={i}/>)}</g>
+      <g transform="translate(285 44)" opacity={blocks.length ? 1 : .5}><g className="practice-orb">
+        <polygon points="0,-10 16,0 0,10 -16,0" fill="#35d8f0" stroke="var(--color-ink)" strokeWidth="2"/>
+        <polygon points="-16,0 0,10 0,21 -16,11" fill="#1aa7c4" stroke="var(--color-ink)" strokeWidth="2"/>
+        <polygon points="16,0 0,10 0,21 16,11" fill="#0f7f97" stroke="var(--color-ink)" strokeWidth="2"/>
+      </g></g>
+      {top && <g transform={`translate(${top.sx + 170} ${top.sy + 100})`}><rect x="-1.5" y="-52" width="3" height="52" fill="var(--color-paper)" stroke="var(--color-ink)" strokeWidth="1.6"/><polygon className="practice-flag" points="2,-48 30,-40 2,-32" fill="#b9ef52" stroke="var(--color-ink)" strokeWidth="2" strokeLinejoin="round"/></g>}
+    </svg>
+  </section>
 }
 
 export function StreakCard(props: { streak: number; xp: number; days: number; goal: number; today: number }) {
  const rank=computeRank(props.xp)
- return <div><VoxelVideoStreakCard streakDays={props.streak} levelNumber={rank.level} xp={props.xp} totalAnswers={props.days} today={props.today} goal={props.goal}/><details className="voxel-earned-tile"><summary>See your practice tile</summary><EarnedPracticeTile {...props}/></details></div>
+ return <VoxelVideoStreakCard streakDays={props.streak} levelNumber={rank.level} xp={props.xp} totalAnswers={props.days} today={props.today} goal={props.goal} practiceTile={<EarnedPracticeTile today={props.today}/>}/>
 }

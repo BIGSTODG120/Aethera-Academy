@@ -15,19 +15,19 @@
     "poster": "docs/walkthrough-poster.png",
     "width": 1920,
     "height": 1080,
-    "sourceFrames": 738,
+    "sourceFrames": 1173,
     "sourceFormat": "lossless PNG",
     "encoding": "one H.264 encode, CRF16, no resizing",
-    "duration": 127.38,
-    "decodedFrames": 3821,
-    "bytes": 12652106,
+    "duration": 169.43,
+    "decodedFrames": 5083,
+    "bytes": 14616480,
     "silent": false,
     "audio": {
       "source": "music/prettyjohn1-kids-kids-music-604448.mp3",
       "volume": 0.35,
       "method": "The same local track played by the app note-icon control, mixed continuously across scene cuts; no microphone or narrator/game-effect recording"
     },
-    "staticSceneSSIM": 0.994266,
+    "staticSceneSSIM": 0.994315,
     "contactSheet": "artifacts/color-learn/product-media/contact.jpg"
   },
   "files": [
@@ -38,8 +38,8 @@
     },
     {
       "path": "docs/readme/tour.png",
-      "bytes": 1466328,
-      "sha256": "9bfc765b5bd4993b0632126a34b56ac4fb9ead38e34b735e3e28a45d9a17f165"
+      "bytes": 1468653,
+      "sha256": "48f1eae37a872c8bf6e50443ca0cf3706ae958299f5411c8370923118ac102f9"
     },
     {
       "path": "docs/readme/color.png",
@@ -63,18 +63,18 @@
     },
     {
       "path": "docs/readme/voxel-streak.png",
-      "bytes": 347951,
-      "sha256": "802f1dc64b6245a1874fa43654dcfb659dfbee495f55cd5fed0fccdf89e6b119"
+      "bytes": 417206,
+      "sha256": "c6f19d80d0f0756e0f877274753a47457adce4a915b69cb0511dec7c17c02ff5"
     },
     {
       "path": "docs/readme/voxel-story.png",
-      "bytes": 428166,
-      "sha256": "39e822625a41d413cdfdbb37a7faa84525e1a0ab8172dea0d728d05cef198e1b"
+      "bytes": 430936,
+      "sha256": "1d62b0de5e0ff8962a84bd1d314d34db9d5c5d562fff510dd563d73c74340580"
     },
     {
       "path": "docs/readme/parent.png",
-      "bytes": 1248308,
-      "sha256": "7ffffbfb40c3ed540ce1c12d3bc13495c2d4ad0040f949d1646957d82886dc49"
+      "bytes": 1248214,
+      "sha256": "b9ba091ab2f69c77ebc637d9b5f5dc13d0f2aaafe07880e573f3d76a7f77679d"
     },
     {
       "path": "docs/readme/mobile-home.png",
@@ -88,13 +88,13 @@
     },
     {
       "path": "docs/walkthrough-poster.png",
-      "bytes": 1466328,
-      "sha256": "9bfc765b5bd4993b0632126a34b56ac4fb9ead38e34b735e3e28a45d9a17f165"
+      "bytes": 1468653,
+      "sha256": "48f1eae37a872c8bf6e50443ca0cf3706ae958299f5411c8370923118ac102f9"
     },
     {
       "path": "docs/expanded-walkthrough.mp4",
-      "bytes": 12652106,
-      "sha256": "f6371f8143fc7e64ad32a75ef6fb1d3de8256dc6fdf6b8257dafbd5e482c210b"
+      "bytes": 14616480,
+      "sha256": "b6f8051025343120a2615ac26ca323837b2a1213a97c88b48425d3c33289abf4"
     }
   ]
 }

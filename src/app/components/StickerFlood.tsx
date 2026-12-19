@@ -125,15 +125,16 @@ void main() { o = texture(uAtlas, vUv); }`;
 export function StickerFlood({className=""}:Props) {
   const box=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const [playing,setPlaying]=useState(false),[started,setStarted]=useState(false),[fill,setFill]=useState(.35),[resetKey,setResetKey]=useState(0),[fallback,setFallback]=useState(false),[mix,setMix]=useState(0);
-  const [theme,setTheme]=useState('everything'),[motion,setMotion]=useState<PondMotion>('ripples'),[arranged,setArranged]=useState(false);
-  const motionRef=useRef<PondMotion>('ripples');motionRef.current=motion;const chosenNames=THEME_MIXES[theme];
+  const [theme,setTheme]=useState('everything'),[motion,setMotion]=useState<PondMotion>('ripples'),[arranged,setArranged]=useState(false),[energy,setEnergy]=useState('calm'),[burstCount,setBurstCount]=useState(0);
+  const motionRef=useRef<PondMotion>('ripples');motionRef.current=motion;const energyRef=useRef('calm');energyRef.current=energy;const chosenNames=THEME_MIXES[theme];
   const [reduced,setReduced]=useState(()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const playRef=useRef(false),control=useRef<{pause:()=>void;resume:()=>void;stir:(dx?:number)=>void}|null>(null);
+  const playRef=useRef(false),control=useRef<{pause:()=>void;resume:()=>void;stir:(dx?:number,burst?:boolean)=>void}|null>(null);
   playRef.current=playing;
   const look='stickers',names=chosenNames.join(','),size=.11,color='#ffffff';
   useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>{setReduced(media.matches);setPlaying(false);setStarted(false)};media.addEventListener('change',change);return()=>media.removeEventListener('change',change)},[]);
   useEffect(()=>{if(playing)control.current?.resume();else control.current?.pause()},[playing]);
   const stir=()=>{setMix(v=>v+1);control.current?.stir()};
+  const burst=()=>{setMix(v=>v+1);setBurstCount(v=>v+1);control.current?.stir(1,true)};
   useEffect(() => {
     const host=box.current!,el=canvas.current!;
     if(reduced){host.dataset.running='false';return}
@@ -717,7 +718,19 @@ export function StickerFlood({className=""}:Props) {
 
     const pause=()=>{cancelAnimationFrame(raf);running=false;holding=false;pointer.on=false;host.dataset.running='false'};
     const resume=()=>{if(reduced)return;pouring=true;lastMove=performance.now();wake()};
-    const stir=(direction=1)=>{if(!playRef.current||reduced)return;const mode=motionRef.current;host.dataset.impulse=mode;for(let i=0;i<poured;i++){const dx=x[i]-W/2,dy=y[i]-H*.6,d=Math.max(1,Math.hypot(dx,dy));if(mode==='fountain'){vx[i]+=dx/Math.max(W,1)*3;vy[i]-=7+Math.random()*3}else if(mode==='swirl'){vx[i]+=-dy/d*6*direction;vy[i]+=dx/d*6*direction-2}else{vx[i]+=(i%2?1:-1)*3*direction;vy[i]-=2+Math.random()*3}}lastMove=performance.now();wake()};
+    const stir=(direction=1,burst=false)=>{
+      if(!playRef.current||reduced)return;
+      const mode=motionRef.current,boost=energyRef.current==='lively'?1.8:1;
+      host.dataset.impulse=burst?'burst':mode;
+      for(let i=0;i<poured;i++){
+        const dx=x[i]-W/2,dy=y[i]-H*.6,d=Math.max(1,Math.hypot(dx,dy));
+        if(burst){vx[i]+=dx/Math.max(W*.5,1)*8*boost;vy[i]-=(9+Math.random()*4)*boost}
+        else if(mode==='fountain'){vx[i]+=dx/Math.max(W,1)*3*boost;vy[i]-=(7+Math.random()*3)*boost}
+        else if(mode==='swirl'){vx[i]+=-dy/d*6*direction*boost;vy[i]+=(dx/d*6*direction-2)*boost}
+        else{vx[i]+=(i%2?1:-1)*3*direction*boost;vy[i]-=(2+Math.random()*3)*boost}
+      }
+      lastMove=performance.now();wake();
+    };
     control.current={pause,resume,stir};host.dataset.running='false';
     const visibility=()=>{if(document.hidden)pause();else if(playRef.current)resume()};
     const lost=(event:Event)=>{event.preventDefault();pause();disposed=true;setFallback(true);setPlaying(false)};
@@ -792,20 +805,26 @@ export function StickerFlood({className=""}:Props) {
   const still=reduced||fallback||arranged;
   return <section className={`sf-playground ${className}`} aria-label="Sticker playground">
     <div className="sf-controls">
+      <div className="sf-actions">
       <button type="button" onClick={()=>{setArranged(false);setStarted(true);setPlaying(v=>!v)}} disabled={reduced||fallback}>{playing?'Pause stickers':'Start stickers'}</button>
       <button type="button" onClick={()=>{setPlaying(false);setStarted(false);setResetKey(v=>v+1);setMix(0);setArranged(false)}}>Reset stickers</button>
       <button type="button" onClick={stir} disabled={!still&&!playing}>{still?'Mix arrangement':'Stir stickers'}</button>
+      <button type="button" onClick={burst} disabled={!still&&!playing}>{still?'Remix stickers':'Burst stickers'}</button>
       <button type="button" onClick={()=>{setPlaying(false);setStarted(false);setArranged(true);setMix(v=>v+1)}}>Arrange a ring</button>
+      </div><div className="sf-settings">
       <label>Sticker mix<select aria-label="Sticker mix" value={theme} onChange={e=>{setPlaying(false);setStarted(false);setArranged(false);setTheme(e.target.value)}}><option value="everything">A little of everything</option><option value="friends">Academy friends</option><option value="space">Space explorers</option><option value="garden">Garden party</option></select></label>
       <label>Stir style<select aria-label="Stir style" value={motion} disabled={reduced||fallback} onChange={e=>setMotion(e.target.value as PondMotion)}><option value="ripples">Ripples</option><option value="fountain">Fountain</option><option value="swirl">Swirl</option></select></label>
+      <label>Energy<select aria-label="Sticker energy" value={energy} disabled={reduced||fallback} onChange={e=>setEnergy(e.target.value)}><option value="calm">Calm</option><option value="lively">Lively</option></select></label>
       <label>Sticker density<select aria-label="Sticker density" value={fill} onChange={e=>{setPlaying(false);setStarted(false);setFill(Number(e.target.value))}}><option value="0.2">A few</option><option value="0.35">A handful</option><option value="0.5">A crowd</option></select></label>
     </div>
-    <p id="sticker-instructions" className="sf-help">{still?'Choose a sticker mix, mix the still arrangement, or make a ring.': 'Choose a sticker mix and stir style, then Start. Move or touch the pond, or focus it and press Enter or an arrow key to stir. Arrange a ring to pause and look closely.'}</p>
-    <div ref={box} className="sf-stage" data-theme={theme} data-motion={motion} data-arrangement={arranged?'ring':'pond'} role="group" tabIndex={0} aria-label="Interactive sticker pond" aria-describedby="sticker-instructions" onKeyDown={e=>{if(['Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(!e.repeat)stir()}}}>
+    </div>
+    <p id="sticker-instructions" className="sf-help">{still?'Choose a sticker mix, mix the still arrangement, or make a ring.': 'Choose a sticker mix and stir style, then Start. Stir with a finger or mouse. Focus the pond and use Enter or arrows to stir; Space sends a burst. Arrange a ring to pause and look closely.'}</p>
+    <div ref={box} className="sf-stage" data-theme={theme} data-motion={motion} data-energy={energy} data-arrangement={arranged?'ring':'pond'} role="group" tabIndex={0} aria-label="Interactive sticker pond" aria-describedby="sticker-instructions" onKeyDown={e=>{if(e.key===' '){e.preventDefault();if(!e.repeat)burst();return}if(['Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(!e.repeat)stir()}}}>
+      {!still&&started&&burstCount>0&&<span key={burstCount} className="sf-burst-ring" aria-hidden="true"/>}
       <canvas ref={canvas} aria-hidden="true" className={still?'sf-hidden':''}/>
       {(still||!started)&&<div className={`sf-still ${!still?'sf-preview':''} ${arranged?'sf-circle':''}`} aria-hidden="true">{Array.from({length:still?Math.round(fill*60):12},(_,i)=><img key={i} src={sticker(chosenNames[(i+mix)%chosenNames.length],.5)} alt="" style={arranged?{left:`${50+36*Math.cos(i/(Math.round(fill*60))*Math.PI*2)}%`,top:`${50+36*Math.sin(i/(Math.round(fill*60))*Math.PI*2)}%`,transform:`translate(-50%,-50%) rotate(${((i*13+mix*17)%31)-15}deg)`}:{transform:`rotate(${((i*13+mix*17)%31)-15}deg)`}}/>)}</div>}
     </div>
-    <p className="sf-status" role="status">{reduced?'Still stickers · reduced motion':fallback?'Still stickers · motion is unavailable here':arranged?'Ring arrangement · motion paused':playing?`Playing · ${motion} · stays inside this pond`:'Paused · ready when you are'}</p>
+    <p className="sf-status" role="status">{reduced?'Still stickers · reduced motion':fallback?'Still stickers · motion is unavailable here':arranged?'Ring arrangement · motion paused':playing?`Playing · ${motion} · ${energy} · stays inside this pond`:'Paused · ready when you are'}</p>
   </section>;
 }
 export default StickerFlood;
