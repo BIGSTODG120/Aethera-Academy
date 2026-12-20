@@ -115,3 +115,7 @@ The new 169.43s walkthrough has 36 actual-app scenes, explanatory captions, nati
 Facebook 1080×1350 and LinkedIn 1200×630 images, editable HTML and ready-to-post whole-academy copy are in docs/release-media. No social account was posted to. The existing 79-page vector proof and all four native illustrated PDFs are retained unchanged. Physical printers, real mobile/GPU hardware, screen readers and subjective listening quality remain outside this automated check.
 
 Recheck with node scripts/test-motion-polish.cjs, node scripts/test-voxel-cards.cjs, node scripts/test-sticker-expansion.cjs, node scripts/test-stickers.cjs and bun run check:product, alongside the existing academy release gates. The deployment workflow includes the new motion check.
+
+## Final still-preview review
+
+A regression reproduced pointer-driven card tilt while snapshot mode disabled video playback. VoxelScene now gates pointer motion with the same motionOff condition used by its video control. The new browser assertion failed on the preceding release and passes after the fix; all eight voxel groups and six tile/sticker motion groups pass. Normal academy screens and the existing walkthrough footage are unchanged. The final social download adds original branded opening/closing cards around all36 actual-app scenes, with continuous academy music and explanatory captions. No social account was posted to.

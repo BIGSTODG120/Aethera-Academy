@@ -43,7 +43,7 @@ export function VoxelScene({ scene, label }: { scene: SceneName; label: string }
     return () => { element.pause(); document.removeEventListener('visibilitychange', sync) }
   }, [wanted, visible, motionOff])
   const tilt = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduced || event.pointerType !== 'mouse') return
+    if (motionOff || event.pointerType !== 'mouse') return
     const bounds = event.currentTarget.getBoundingClientRect()
     event.currentTarget.style.setProperty('--voxel-x', `${(event.clientX - bounds.left - bounds.width / 2) / bounds.width * 3}deg`)
     event.currentTarget.style.setProperty('--voxel-y', `${-(event.clientY - bounds.top - bounds.height / 2) / bounds.height * 3}deg`)
