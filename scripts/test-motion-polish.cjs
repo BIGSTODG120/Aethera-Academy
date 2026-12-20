@@ -11,7 +11,12 @@ const {playwright,launchOptions}=require('./qa-runtime.cjs'),{createStudioServer
   await page.goto(base+'/welcome');await page.getByPlaceholder('e.g. Ada').fill('Motion QA');await page.getByRole('button',{name:'Start exploring',exact:true}).click();
   const tile=page.getByRole('region',{name:'Your earned practice tile',exact:true});await tile.scrollIntoViewIfNeeded();assert.equal(await tile.locator('xpath=ancestor::details').count(),0);assert.match(await tile.innerText(),/0 \/ 16 blocks/);
   const before=await transforms(tile);await tile.getByRole('button',{name:'Play practice tile motion',exact:true}).click();await page.waitForTimeout(650);assert.notDeepEqual(await transforms(tile),before);assert.equal(await tile.getAttribute('data-playing'),'true');
-  await tile.getByRole('button',{name:'Pause practice tile motion',exact:true}).click();const paused=await transforms(tile);await page.waitForTimeout(350);assert.deepEqual(await transforms(tile),paused);
+  await tile.getByRole('button',{name:'Pause practice tile motion',exact:true}).click();
+  // CSS pause is committed on the animation timeline, after the click has returned.
+  // Wait for that real paused state before sampling the frozen phase.
+  await tile.evaluate(async element=>{await Promise.all(element.getAnimations({subtree:true}).map(animation=>animation.ready))});
+  await page.waitForFunction(()=>{const tile=document.querySelector('.practice-tile'),animations=tile.getAnimations({subtree:true});return tile.dataset.playing==='false'&&animations.length>0&&animations.every(animation=>!animation.pending&&animation.playState==='paused')});
+  const paused=await transforms(tile);await page.waitForTimeout(350);assert.deepEqual(await transforms(tile),paused);
   await tile.getByRole('button',{name:'Play practice tile motion',exact:true}).click();await page.evaluate(()=>scrollTo(0,0));await page.waitForFunction(()=>document.querySelector('.practice-tile').dataset.playing==='false');await tile.scrollIntoViewIfNeeded();await page.waitForFunction(()=>document.querySelector('.practice-tile').dataset.playing==='true');
   checks.push('Original earned tile is visible without a dropdown; ground/orb actually move, Pause freezes transforms, offscreen stops and requested motion resumes');
   await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('.practice-tile').dataset.playing==='false');assert.ok(await tile.getByRole('button').isDisabled());const still=await transforms(tile);await page.waitForTimeout(250);assert.deepEqual(await transforms(tile),still);await page.emulateMedia({reducedMotion:'no-preference'});assert.equal(await tile.getAttribute('data-playing'),'false');
