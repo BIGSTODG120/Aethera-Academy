@@ -22,6 +22,13 @@ const fixtures=JSON.parse(cp.execFileSync(process.env.BUN_EXECUTABLE||'bun',['ru
  try{
   for(const fixture of fixtures){
    const p=await fresh(fixture),q=fixture.target;await p.goto(base+'/quest/reading');await p.getByRole('heading',{name:q.prompt,exact:true}).waitFor();
+   if(q.prompt.includes('Bring your notebook')){
+    const option=p.locator('button[aria-disabled="false"]').first();await option.scrollIntoViewIfNeeded();await p.mouse.move(0,0);
+    const box=await option.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height-.5);
+    const positions=await option.evaluate(async el=>{const values=[];for(let i=0;i<30;i++){await new Promise(requestAnimationFrame);values.push(el.getBoundingClientRect().y)}return values});
+    const range=Math.max(...positions)-Math.min(...positions);assert.ok(range<.25,'Answer hit area must stay still at its bottom edge');await p.mouse.move(0,0);
+    report.checks.push({pointerEdgeRange:range,frames:positions.length,reason:'Hover feedback must not oscillate out from under the pointer'});
+   }
    await p.getByRole('button',{name:fixture.band==='K-2'?'Read it to me':'Listen',exact:true}).click();
    const first=await p.evaluate(()=>window.__tts.rows[0]);assert.equal(first.voice,'local-zira');assert.ok(first.rate<1);
    if(q.prompt.includes('___')){

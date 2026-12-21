@@ -448,8 +448,8 @@ export function Quest() {
                   }}
                   aria-disabled={answered}
                   className={cx(
-                    'flex items-center gap-3 rounded-[14px] border-[2.5px] border-ink px-3.5 py-3 text-left text-[14.5px] font-bold leading-snug transition-[transform,background-color,box-shadow]',
-                    state === 'idle' && 'bg-card shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-0.5 hover:bg-lime',
+                    'flex items-center gap-3 rounded-[14px] border-[2.5px] border-ink px-3.5 py-3 text-left text-[14.5px] font-bold leading-snug transition-[background-color,box-shadow]',
+                    state === 'idle' && 'bg-card shadow-[3px_3px_0_var(--color-ink)] hover:shadow-[4px_4px_0_var(--color-ink)] hover:bg-lime',
                     state === 'right' && 'bg-lime shadow-[3px_3px_0_var(--color-ink)]',
                     state === 'wrong' && 'bg-berry shadow-[3px_3px_0_var(--color-ink)]',
                     state === 'dim' && 'bg-card opacity-45',
