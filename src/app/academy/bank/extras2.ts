@@ -1,3 +1,4 @@
+import { futureBands } from './future-bands'
 // Second expansion wave. Parameters are derived from the item index rather
 // than drawn at random, so every combination is used exactly once and the
 // supply is predictable.
@@ -66,7 +67,7 @@ export function moneyExtras2(): Draft[] {
     out.push(
       numericUsd(
         `y-interest:${i}`,
-        `What is the simple interest on ${usd(principal)} at ${rate}% for ${years} years?`,
+        `What is the simple interest on ${usd(principal)} at ${rate}% per year for ${years} years?`,
         answer,
         [principal, -rate, 10],
         `Interest = ${usd(principal)} × ${rate / 100} × ${years} = ${usd(answer)}.`,
@@ -95,7 +96,7 @@ export function constructionExtras2(): Draft[] {
       ),
     )
   }
-  return out
+  return futureBands('construction', out)
 }
 
 export function logisticsExtras2(): Draft[] {
@@ -130,7 +131,7 @@ export function logisticsExtras2(): Draft[] {
       ),
     )
   }
-  return out
+  return futureBands('logistics', out)
 }
 
 export function healthExtras2(): Draft[] {
@@ -191,7 +192,7 @@ export function engineeringExtras2(): Draft[] {
     out.push(
       numeric(
         `y-gear:${i}`,
-        `A ${teethA}-tooth gear turns ${turns} times and drives a ${teethB}-tooth gear. How many turns does the driven gear make?`,
+        `A ${teethA}-tooth gear turns ${turns} times and drives a ${teethB}-tooth gear. How many turns does the driven gear make, rounded to the nearest hundredth?`,
         answer,
         [1, -1, 2],
         `Turns = ${turns} × ${teethA} ÷ ${teethB} = ${answer}.`,
@@ -212,5 +213,5 @@ export function engineeringExtras2(): Draft[] {
       ),
     )
   }
-  return out
+  return futureBands('engineering', out)
 }

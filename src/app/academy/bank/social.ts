@@ -3,6 +3,7 @@
 
 import { draft, numeric, type Draft } from './core'
 import { STATE_STANDARDS } from '../standards'
+import { socialEvidence } from './social-evidence'
 
 const CAPITALS: Record<string, string> = {
   AL: 'Montgomery',
@@ -85,7 +86,7 @@ const CITIES: [string, string][] = [
   ['Boston', 'Massachusetts'],
   ['Nashville', 'Tennessee'],
   ['Detroit', 'Michigan'],
-  ['Portland', 'Oregon'],
+  ['Portland, Oregon', 'Oregon'],
   ['Las Vegas', 'Nevada'],
   ['Memphis', 'Tennessee'],
   ['Louisville', 'Kentucky'],
@@ -110,7 +111,7 @@ const CITIES: [string, string][] = [
   ['Wichita', 'Kansas'],
   ['Lexington', 'Kentucky'],
   ['Baton Rouge', 'Louisiana'],
-  ['Portland', 'Maine'],
+  ['Portland, Maine', 'Maine'],
   ['Annapolis', 'Maryland'],
   ['Springfield', 'Massachusetts'],
   ['Jackson', 'Mississippi'],
@@ -194,8 +195,17 @@ const COUNTRIES: [string, string, string, string, string][] = [
   ['Malaysia', 'Kuala Lumpur', 'Asia', 'Ringgit', 'Malay'],
   ['Singapore', 'Singapore', 'Asia', 'Dollar', 'English'],
   ['Senegal', 'Dakar', 'Africa', 'Franc', 'French'],
-  ['Zimbabwe', 'Harare', 'Africa', 'Dollar', 'English'],
+  ['Zimbabwe', 'Harare', 'Africa', 'Zimbabwe Gold (ZiG)', 'English'],
 ]
+
+// Exclude other valid national/official languages from this question's distractors.
+const OTHER_LANGUAGES: Record<string, string[]> = {
+  Kenya: ['English'], Canada: ['French'], India: ['English'],
+  Ireland: [], 'South Africa': [], Tanzania: ['English'], Pakistan: ['English'],
+  Fiji: ['English', 'Hindi'], Belgium: ['French', 'German'], Switzerland: ['French', 'Italian'],
+  Singapore: ['Mandarin', 'Malay'], Zimbabwe: [], Philippines: ['English'],
+  Morocco: ['French'], Israel: ['Arabic'],
+}
 
 const LANDMARKS: [string, string, string][] = [
   ['Eiffel Tower', 'Paris, France', 'Europe'],
@@ -238,11 +248,11 @@ const AMENDMENTS: [string, string][] = [
   ['Fourth Amendment', 'Protects against unreasonable searches and seizures'],
   ['Fifth Amendment', 'Protects against self-incrimination'],
   ['Eighth Amendment', 'Bans cruel and unusual punishment'],
-  ['Thirteenth Amendment', 'Abolished slavery'],
+  ['Thirteenth Amendment', 'Abolished slavery except as punishment for a crime after conviction'],
   ['Fourteenth Amendment', 'Guarantees equal protection under the law'],
-  ['Fifteenth Amendment', 'Gave voting rights regardless of race'],
-  ['Nineteenth Amendment', 'Gave women the right to vote'],
-  ['Twenty-Sixth Amendment', 'Set the voting age at 18'],
+  ['Fifteenth Amendment', 'Prohibits denying voting rights because of race, color or previous enslavement'],
+  ['Nineteenth Amendment', 'Prohibits denying voting rights because of sex'],
+  ['Twenty-Sixth Amendment', 'Protects voting rights for citizens age 18 and older'],
 ]
 
 const CIVICS: [string, string][] = [
@@ -261,7 +271,7 @@ const CIVICS: [string, string][] = [
   ['What is the minimum voting age in the United States?', '18'],
   ['What is a proposed law called before it passes?', 'A bill'],
   ['What is the process of becoming a citizen called?', 'Naturalization'],
-  ['What is the first ten amendments called?', 'The Bill of Rights'],
+  ['What are the first ten amendments called?', 'The Bill of Rights'],
   ['Who elects the president?', 'The Electoral College'],
   ['What is the capital of the United States?', 'Washington, D.C.'],
   ['What does the Preamble begin with?', '“We the People”'],
@@ -330,7 +340,7 @@ const HISTORY: [string, string][] = [
   ['What was the Underground Railroad?', 'A network that helped enslaved people escape'],
   ['When was the U.S. Constitution signed?', '1787'],
   ['Which war ended slavery in the United States?', 'The Civil War'],
-  ['Who led the Civil Rights Movement of the 1950s and 1960s?', 'Martin Luther King Jr.'],
+  ['Who was one of the leaders of the U.S. Civil Rights Movement of the 1950s and 1960s?', 'Martin Luther King Jr.'],
   ['What did the Montgomery Bus Boycott protest?', 'Segregated seating on buses'],
   ['What was the Louisiana Purchase?', 'Land bought from France in 1803'],
   ['Who explored the Louisiana Purchase with Lewis?', 'William Clark'],
@@ -343,19 +353,19 @@ const HISTORY: [string, string][] = [
   ['What was Ellis Island used for?', 'Processing immigrants arriving in New York'],
   ['What was the Trail of Tears?', 'The forced removal of Native American nations'],
   ['Who was Sacagawea?', 'A guide for the Lewis and Clark expedition'],
-  ['What was the Emancipation Proclamation?', 'An order freeing enslaved people in Confederate states'],
+  ['What was the Emancipation Proclamation?', 'An order declaring enslaved people free in designated areas in rebellion'],
 ]
 
 const ANCIENT: [string, string][] = [
   ['Which civilization built the pyramids of Giza?', 'Ancient Egypt'],
   ['Which civilization built Machu Picchu?', 'The Inca'],
   ['Which civilization built the Colosseum?', 'Ancient Rome'],
-  ['Which civilization created democracy?', 'Ancient Athens'],
-  ['Which civilization invented the wheel?', 'Mesopotamia'],
+  ['Which ancient Greek city-state developed a form of direct democracy?', 'Ancient Athens'],
+  ['In which region have archaeologists found some of the earliest wheeled vehicles?', 'Mesopotamia'],
   ['Which civilization developed cuneiform?', 'Sumer'],
   ['Which civilization built Chichen Itza?', 'The Maya'],
   ['Which civilization used hieroglyphics?', 'Ancient Egypt'],
-  ['Which empire was ruled by Julius Caesar?', 'Rome'],
+  ['Which ancient republic made Julius Caesar its dictator?', 'Rome'],
   ['Which civilization built the Great Wall?', 'China'],
 ]
 
@@ -374,10 +384,10 @@ export function buildSocial(): Draft[] {
   for (const [code, capital] of Object.entries(CAPITALS)) {
     const stateName = STATE_STANDARDS[code].name
     out.push(
-      draft(`cap:${code}`, `What is the capital of ${stateName}?`, capital, CAPITAL_NAMES, `${capital} is the capital of ${stateName}.`),
+      draft(`cap:${code}`, `What is the ${code === 'DC' ? 'seat of government in' : 'capital of'} ${stateName}?`, capital, CAPITAL_NAMES, `${capital} is the capital of ${stateName}.`),
     )
     out.push(
-      draft(`state:${code}`, `${capital} is the capital of which state?`, stateName, STATE_NAMES, `${capital} is the capital of ${stateName}.`),
+      draft(`state:${code}`, `${capital} is the capital of which ${code === 'DC' ? 'federal district' : 'state'}?`, stateName, STATE_NAMES, `${capital} is the capital of ${stateName}.`),
     )
     out.push(
       draft(
@@ -400,44 +410,54 @@ export function buildSocial(): Draft[] {
       out.push(
         draft(
           `region:${code}`,
-          `Which region of the United States is ${name} in?`,
+          `In the U.S. Census four-region system, which region includes ${name}?`,
           region,
           ['Northeast', 'South', 'Midwest', 'West'],
-          `${name} is in the ${region}.`,
+          `${name} is in the ${region} in the U.S. Census four-region system.`,
         ),
       )
     }
   }
 
   for (const [country, capital, continent, currency, language] of COUNTRIES) {
+    // Qualifiers belong in both directions, including the explanatory copy.
+    // Indonesia's transition is intentionally anchored to a stable past date.
+    const capitalRole = country === 'South Africa' ? 'administrative capital' : country === 'Switzerland' ? 'federal city' : 'capital'
+    const capitalPrompt = country === 'Israel'
+      ? 'Which city houses Israel’s parliament, the Knesset?'
+      : country === 'Indonesia' ? 'In 2020, what was the capital of Indonesia?'
+      : `What is the ${capitalRole} of ${country}?`
+    const capitalReason = country === 'Israel' ? 'The Knesset building is in Jerusalem.'
+      : country === 'Indonesia' ? 'Jakarta was the capital of Indonesia in 2020. Indonesia later began developing Nusantara as a new capital.'
+      : `${capital} is the ${capitalRole} of ${country}.`
     out.push(
-      draft(`ccap:${country}`, `What is the capital of ${country}?`, capital, COUNTRIES.map((row) => row[1]), `${capital} is the capital of ${country}.`),
+      draft(`ccap:${country}`, capitalPrompt, capital, COUNTRIES.map((row) => row[1]), capitalReason),
     )
     out.push(
       draft(
         `ccon:${country}`,
-        `Which continent is ${country} in?`,
+        `Which world region contains most of ${country}’s land area?`,
         continent,
         ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'],
-        `${country} is in ${continent}.`,
+        `Most of ${country}’s land area is in ${continent}.${continent === 'Oceania' ? ' Oceania is a world region that includes Australia and Pacific islands.' : ''}`,
       ),
     )
     out.push(
       draft(
         `ccur:${country}`,
-        `What currency is used in ${country}?`,
+        country === 'Zimbabwe' ? 'Which new domestic currency did Zimbabwe introduce in April 2024?' : `What currency is used in ${country}?`,
         currency,
         COUNTRIES.map((row) => row[3]),
-        `${country} uses the ${currency}.`,
+        country === 'Zimbabwe' ? 'Zimbabwe introduced Zimbabwe Gold (ZiG) in April 2024. Other currencies also circulated; this question asks about that dated introduction.' : `${country} uses the ${currency}.`,
       ),
     )
     out.push(
       draft(
         `clang:${country}`,
-        `Which language is most widely spoken in ${country}?`,
+        `Which of these is an official or de facto official language of ${country} at the national level?`,
         language,
-        COUNTRIES.map((row) => row[4]),
-        `The main language in ${country} is ${language}.`,
+        COUNTRIES.map((row) => row[4]).filter((candidate) => !OTHER_LANGUAGES[country]?.includes(candidate)),
+        `${language} is one of the languages used nationally in ${country}; many countries use more than one language.`,
       ),
     )
   }
@@ -469,10 +489,18 @@ export function buildSocial(): Draft[] {
     out.push(
       draft(
         `rcountry:${capital}`,
-        `Which country has ${capital} as its capital?`,
+        country === 'Israel' ? 'The Knesset in Jerusalem is the parliament of which country?'
+          : country === 'Indonesia' ? 'In 2020, Jakarta was the capital of which country?'
+          : country === 'South Africa' ? 'Pretoria is the administrative capital of which country?'
+          : country === 'Switzerland' ? 'Bern is the federal city of which country?'
+          : `Which country has ${capital} as its capital?`,
         country,
         COUNTRIES.map((row) => row[0]),
-        `${capital} is the capital of ${country}.`,
+        country === 'Israel' ? 'The Knesset is Israel’s parliament and its building is in Jerusalem.'
+          : country === 'Indonesia' ? 'Jakarta was the capital of Indonesia in 2020.'
+          : country === 'South Africa' ? 'Pretoria is South Africa’s administrative capital.'
+          : country === 'Switzerland' ? 'Bern is Switzerland’s federal city.'
+          : `${capital} is the capital of ${country}.`,
       ),
     )
   }
@@ -575,7 +603,7 @@ export function buildSocial(): Draft[] {
       out.push(
         numeric(
           `tz:${zone}:${hour}`,
-          `It is ${hour}:00 in the Eastern time zone. What time is it in the ${zone} time zone?`,
+          `On a twelve-hour clock, it is ${hour}:00 Eastern Standard Time. What hour is it in ${zone} Standard Time?`,
           answer,
           [1, -1, 2],
           `${zone} time is ${Math.abs(offset)} hour${Math.abs(offset) === 1 ? '' : 's'} ${offset === 0 ? 'the same as' : 'behind'} Eastern.`,
@@ -585,5 +613,8 @@ export function buildSocial(): Draft[] {
     }
   }
 
-  return out
+  // Recall does not become high-school work merely because its wording is long.
+  // Analytical senior tasks have their own deliberately authored source below.
+  const middle = /^(amend:|civ2:|clang:)/
+  return [...out.map((row) => ({ ...row, band: /^(cap|state|abbr|nick):/.test(row.key) ? '3-5' as const : middle.test(row.key) || /opportunity cost|monopoly|inflation|Cold War|Emancipation|Trail of Tears|Civil Rights|Underground Railroad|federal|naturalization|commander in chief/i.test(row.prompt) ? '6-8' as const : '3-5' as const })), ...socialEvidence()]
 }

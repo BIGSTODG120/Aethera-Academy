@@ -94,7 +94,7 @@ if (findings.length === 0) {
   for (const item of findings.slice(0, 12)) console.log(`- ${item}`)
 }
 
-if (findings.some((item) => /duplicate|missing|expected|below/.test(item))) {
+if (findings.some((item) => /duplicate|missing|expected|below|very short prompt|float artifact|thin explanation/.test(item))) {
   console.error('\nAUDIT FAILED')
   process.exit(1)
 }

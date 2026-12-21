@@ -4,15 +4,34 @@
 // four ways and left 48 in the top band. These sets say their band outright so
 // a grade-4 reader never meets a breach-response question.
 
-import { draft, type Draft } from './core'
+import { draft as baseDraft, type Draft } from './core'
+
+// Scenarios need an explicit task. Risk-identification cards and action cards
+// ask different questions; neither should show only a fragment or statement.
+function draft(...args: Parameters<typeof baseDraft>): Draft {
+  const [key, prompt] = args
+  if (!prompt.includes('?')) {
+    const task = key.startsWith('social:') ? 'Which social-engineering tactic is illustrated?'
+      : key.startsWith('supply:') ? 'Which supplier-related risk should be reviewed?'
+      : 'What is the safest next step?'
+    args[1] = `${prompt} ${task}`
+  }
+  return baseDraft(...args)
+}
 
 type Row = [prompt: string, answer: string]
 
 type Band = '3-5' | '6-8' | '9-12'
 
 function table(key: string, band: Band, rows: Row[], pool: string[], why: (answer: string) => string): Draft[] {
+  const directions: Record<string, string> = {
+    habit3: 'Which habit is safer?',
+    pii3: 'Is this private information or a general preference that does not identify you?',
+    flag3: 'Which warning sign does this message show?',
+    safe3: 'What is the safest response?',
+  }
   return rows.map(([prompt, answer], index) => ({
-    ...draft(`${key}:${index}`, prompt, answer, pool, why(answer)),
+    ...draft(`${key}:${index}`, `${prompt} ${directions[key] ?? 'What is the best response?'}`, answer, pool, why(answer)),
     band,
   }))
 }
@@ -93,7 +112,7 @@ const PII: Row[] = [
   ['Your favorite color', 'Safe to share'],
   ['Your school name', 'Personal information'],
   ['Your full name and birthday', 'Personal information'],
-  ['Your pet’s name', 'Personal information'],
+  ['Your pet’s name used as an account recovery answer', 'Personal information'],
   ['A photo of your house', 'Personal information'],
   ['Your phone number', 'Personal information'],
   ['Your favorite book', 'Safe to share'],
@@ -111,7 +130,7 @@ const PII: Row[] = [
 
 const FLAGS: Row[] = [
   ['“Urgent! Act in 5 minutes or lose access!”', 'Extreme urgency'],
-  ['“You have won a prize you never entered.”', 'An impossible prize'],
+  ['“You have won a prize you never entered.”', 'An unverified prize claim'],
   ['“Reply with your password to confirm.”', 'A request for a password'],
   ['“Keep this secret from your parents.”', 'A request for secrecy'],
   ['“Pay a small fee to release your package.”', 'A payment demand'],
@@ -159,7 +178,7 @@ const DOMAINS: [string, string, string][] = [
   ['Microsoft', 'micros0ft.com', 'microsoft.com'],
   ['Netflix', 'netflix-billing.com', 'netflix.com'],
   ['FedEx', 'fedex-delivery.net', 'fedex.com'],
-  ['Walmart', 'wal-mart.com', 'walmart.com'],
+  ['Walmart', 'walmart-login.example', 'walmart.com'],
   ['Instagram', 'instagram-login.net', 'instagram.com'],
   ['Chase Bank', 'chase-secure.net', 'chase.com'],
 ]
@@ -197,10 +216,10 @@ export function earlyCyberExtra(): Draft[] {
     out.push({
       ...draft(
         `domain3:${brand}`,
-        `A link claims to be from ${brand} at “${fake}”. Which address is the real one?`,
+        `Your trusted reference lists ${real} for ${brand}. A message links to “${fake}”. Which address matches your reference?`,
         real,
         [fake, `www.${fake}`, `${fake}.example`],
-        `The real ${brand} address is ${real}; “${fake}” only looks close.`,
+        `The reference address is ${real}. Open that address independently rather than trusting a link in a message.`,
       ),
       band: '3-5',
     })
@@ -214,49 +233,49 @@ export function earlyCyberExtra(): Draft[] {
 const MID_MAIL: Row[] = [
   ['A delivery email says you owe a fee and links to a card form.', 'It asks for card details by link'],
   ['A mail says your mailbox is full and links to a login page.', 'It asks you to log in from a link'],
-  ['The display name says “Bank” but the address ends in .top', 'The address does not match the name'],
+  ['Your bank’s known domain is bank.example. An email claiming to be that bank comes from unrelated.top.', 'The address does not match the known bank domain'],
   ['An email offers a refund for a purchase you never made.', 'It invents a purchase to start a conversation'],
-  ['A message says your password expires today.', 'It uses a false deadline'],
+  ['A scam message falsely claims your password expires today to rush you.', 'It uses a false deadline'],
   ['The greeting reads “Dear valued client” with no name.', 'The greeting is generic'],
   ['A message asks you to open an invoice you did not request.', 'The attachment is unexpected'],
   ['The reply-to address differs from the sender.', 'Replies would go somewhere else'],
   ['A mail says “do not tell your teacher about this offer.”', 'It asks for secrecy'],
   ['A job offer asks for your bank details before an interview.', 'It asks for money details too early'],
-  ['A mail claims to be from your own address.', 'The sender is spoofed'],
+  ['An attacker uses your address as the displayed From address in a scam email.', 'The sender is spoofed'],
   ['A message says “forward this to ten friends to win.”', 'It uses a chain-letter promise'],
   ['A charity mail pressures you to give within the hour.', 'It uses urgency to stop you checking'],
   ['A mail includes a link whose text and target differ.', 'The link text hides the real address'],
   ['A message says your device is infected and offers a download.', 'It offers a file that could be malware'],
   ['A supplier mail changes bank details without warning.', 'It quietly changes payment details'],
   ['A “principal” mail asks staff to buy gift cards.', 'It asks for gift cards'],
-  ['An email asks you to confirm a password by reply.', 'A password request never comes by email'],
-  ['A mail says “your account was accessed in another country.”', 'It uses fear about a login you cannot check'],
+  ['An unsolicited email asks you to send your account password by reply.', 'It asks you to expose a secret credential'],
+  ['A scam email invents a foreign-login alert and pressures you to use its link.', 'It uses fear to push an unverified login link'],
   ['A message offers a free grant and asks for a processing fee.', 'It asks you to pay to receive money'],
-  ['The message has no signature or contact details.', 'There is no way to verify the sender'],
-  ['A mail says the link is “safe to click, we promise.”', 'It tells you not to check the link'],
+  ['The message has no signature or contact details.', 'It supplies no identifying contact details'],
+  ['A mail says the link is “safe to click, we promise.”', 'It offers reassurance instead of evidence of identity'],
   ['An email copies a real newsletter layout exactly.', 'A copied layout proves nothing'],
   ['A message says “reply STOP to cancel” and asks for your number.', 'It collects a phone number'],
-  ['A mail asks you to install a “security update” from an attachment.', 'Real updates do not arrive as attachments'],
+  ['An unexpected email offers a “security update” in an attachment from an unverified sender.', 'An unexpected attachment could contain malware'],
   ['A message warns that your account closes unless you call a number.', 'It pushes you to a phone number you cannot verify'],
   ['A mail says the sender is traveling and needs a favor.', 'It uses a familiar story to lower your guard'],
   ['A message says “this offer is only for people who act now.”', 'It rushes the decision'],
-  ['A mail asks you to scan a QR code to “restore access.”', 'It moves the link off the screen'],
-  ['The subject line says “Re:” for a thread you never started.', 'It fakes an existing conversation'],
+  ['An unverified email asks you to scan a QR code to “restore access.”', 'It asks you to follow an unverified QR link'],
+  ['A scam email adds “Re:” to pretend it continues a conversation that did not happen.', 'It fakes an existing conversation'],
 ]
 
 const MID_2FA: Row[] = [
   ['You sign in to your school account on a new laptop.', 'Approve the login only if you started it'],
-  ['A code arrives that you did not request.', 'Do not share it; someone has your password'],
-  ['A caller asks for the six-digit code on your screen.', 'Never read a code to a caller'],
-  ['You lose the phone that holds your codes.', 'Use your backup codes and reset the device'],
+  ['A code arrives that you did not request.', 'Do not share it; check your account through the official app'],
+  ['An unsolicited caller asks for your account’s six-digit sign-in code.', 'Do not read your sign-in code to the caller'],
+  ['You lose your authenticator phone but have securely stored recovery codes.', 'Use recovery codes through the official recovery process'],
   ['A site offers SMS codes or an authenticator app.', 'Choose the authenticator app'],
   ['You get five approval prompts in a row.', 'Deny them and change your password'],
   ['A friend asks to borrow your phone to “check a code.”', 'Say no and keep the screen private'],
   ['Your email offers “remember this device” on a shared computer.', 'Do not remember the device'],
-  ['A support agent asks you to disable two-factor temporarily.', 'Refuse; real support never needs that'],
+  ['An unsolicited caller claiming to be support asks you to turn off two-factor sign-in.', 'Keep it on; contact official support independently'],
   ['You change your password after a breach.', 'Keep two-factor on and re-check your sessions'],
   ['A code is sent to an old phone number.', 'Update the number before you need it'],
-  ['An app asks for a code it just sent you.', 'Close the app; no honest app asks for that'],
+  ['You started signing in through the official app, and it asks for the code it just sent you.', 'Enter the code only in that official app'],
   ['You use the same code for two different sites.', 'Each site needs its own code'],
   ['A backup code list is saved in your downloads folder.', 'Store backup codes somewhere private'],
   ['A message says your code was “reused” and asks for a new one.', 'Do not reply; that is a phishing script'],
@@ -269,7 +288,7 @@ const MID_2FA: Row[] = [
   ['You are locked out after too many code attempts.', 'Wait and use the official recovery route'],
   ['A stranger offers to “fix” your two-factor for a fee.', 'Refuse; that is a scam'],
   ['Your code expires while you type it.', 'Request a fresh code on the site itself'],
-  ['A site asks for a code that it says “never expires.”', 'That is not a real code'],
+  ['A caller asks for a recovery code that does not expire until used.', 'Keep recovery codes private; do not read it to the caller'],
 ]
 
 const MID_PRIVACY: Row[] = [
@@ -306,7 +325,7 @@ const MID_WIFI: Row[] = [
   ['You need to check your bank balance on public Wi-Fi.', 'Use mobile data instead'],
   ['A public network asks you to install a “certificate.”', 'Leave and do not install it'],
   ['You are on hotel Wi-Fi and a login page asks for your card.', 'Do not enter card details'],
-  ['A captive portal asks for your email password.', 'Use a different password or disconnect'],
+  ['A captive portal asks for your email password.', 'Disconnect; never give it your email password'],
   ['Your laptop auto-joins any open network.', 'Turn off auto-join'],
   ['You finish working on a shared computer.', 'Sign out of every account'],
   ['A public network blocks secure sites only.', 'Do not continue on that network'],
@@ -369,7 +388,7 @@ const MID_BACKUP: Row[] = [
   ['A backup is stored in a public folder.', 'Move it to a private location'],
   ['Your backup takes so long you skip it.', 'Back up only the important folders'],
   ['You share one backup with the whole family.', 'Give each person their own copy'],
-  ['A backup file is encrypted and the key is lost.', 'Store the recovery key safely'],
+  ['You are setting up an encrypted backup. How should you protect its recovery key?', 'Store the recovery key safely'],
   ['You back up your documents but not your photos.', 'Include photos and school work'],
   ['A ransomware message appears on your screen.', 'Disconnect and restore from an offline backup'],
   ['You change phones and lose your notes.', 'Restore from the account backup'],
@@ -383,7 +402,7 @@ const MID_BACKUP: Row[] = [
 
 const MID_ACCOUNT: Row[] = [
   ['You cannot remember which email you used for an account.', 'Check your password manager for the saved entry'],
-  ['A site asks you to answer a security question.', 'Use an answer only you can guess'],
+  ['You must set a security-question answer for an account.', 'Use a random answer saved in your password manager'],
   ['You must choose a recovery email.', 'Use an address you still control'],
   ['A recovery text goes to a number you changed.', 'Update the number before you need it'],
   ['A site offers to remember your password on a library computer.', 'Decline the offer'],
@@ -408,7 +427,7 @@ const MID_ACCOUNT: Row[] = [
   ['A password manager suggests a long random password.', 'Accept the suggestion'],
   ['You need to share a streaming login with family.', 'Use the service’s family profiles'],
   ['A site asks you to pick a PIN for quick sign-in.', 'Choose a PIN that is not your birthday'],
-  ['A login screen has no padlock and asks for a password.', 'Leave the page'],
+  ['A login page explicitly warns its connection is unencrypted and asks for a password.', 'Leave the page'],
   ['A site’s reset form asks for your mother’s maiden name.', 'Use a random answer stored in your manager'],
   ['You are signed out of every device after a password change.', 'Sign in again only on devices you trust'],
   ['A friend sends you their password to “hold”.', 'Tell them to change it'],
@@ -425,7 +444,7 @@ const MID_ACCOUNT: Row[] = [
   ['You are asked to type your password twice.', 'Check both fields before you submit'],
   ['A site asks for a “hint” for your password.', 'Skip the hint'],
   ['A login page misspells the brand name.', 'Close it and check the address'],
-  ['You need a password you can type on a TV remote.', 'Use a short passphrase, not a single word'],
+  ['You need a password you can type on a TV remote.', 'Use a long unique passphrase'],
   ['A site sends a login code by email.', 'Use it once and delete the message'],
   ['An account asks for your birth date to reset a password.', 'Enter only what is required'],
   ['A browser warns that a password was found in a breach.', 'Change it now'],
@@ -441,9 +460,12 @@ export function middleCyberExtra(): Draft[] {
   const malware = MID_MALWARE.map((row) => row[1])
   const backup = MID_BACKUP.map((row) => row[1])
   const account = MID_ACCOUNT.map((row) => row[1])
+  const riskGroups = [/attachment|file.*malware|download/i, /urgenc|rush|deadline|fear/i, /password|credential|log in|login/i,
+    /pay|money|card|fee|refund|bank details/i, /sender|address|identity|spoof|layout|greeting|contact/i, /link|QR/i]
+  const distinctRiskChoices = (answer: string) => mail.filter((option) => option === answer || !riskGroups.some((group) => group.test(answer) && group.test(option)))
 
   MID_MAIL.forEach(([prompt, answer], index) =>
-    out.push({ ...draft(`mail:${index}`, `${prompt} What is the warning sign?`, answer, mail, `The warning sign: ${answer.toLowerCase()}.`), band: '6-8' }),
+    out.push({ ...draft(`mail:${index}`, `${prompt} What is the warning sign?`, answer, distinctRiskChoices(answer), `The feature to check: ${answer.toLowerCase()}. A warning sign calls for independent verification; it is not proof by itself.`), band: '6-8' }),
   )
   MID_2FA.forEach(([prompt, answer], index) =>
     out.push({ ...draft(`twofa:${index}`, prompt, answer, twofa, `The safe choice: ${answer.toLowerCase()}.`), band: '6-8' }),
@@ -509,7 +531,7 @@ const HI_CRYPTO: Row[] = [
   ['A certificate has expired.', 'Renew it before users see warnings'],
   ['You want to confirm a public key belongs to a person.', 'Check it against a trusted source'],
   ['A service offers “military-grade encryption” with no detail.', 'Ask which algorithm and key length'],
-  ['You need to erase a drive before selling it.', 'Encrypt the whole drive from the start'],
+  ['You are setting up a new drive. How can you protect its stored data from the start?', 'Encrypt the whole drive from the start'],
   ['A message arrives with a valid signature but from a stranger.', 'A signature proves origin, not honesty'],
   ['A team stores secrets in the source code.', 'Move them to a secret manager'],
   ['You need a password for a service account.', 'Generate a long random secret'],
@@ -519,7 +541,7 @@ const HI_CRYPTO: Row[] = [
   ['You rotate an encryption key.', 'Re-encrypt data that still uses the old key'],
   ['A backup is encrypted but the key is in the same folder.', 'Store the key separately'],
   ['You need to verify a download’s integrity.', 'Check the published checksum'],
-  ['A VPN claims to make you anonymous.', 'It hides traffic from the local network only'],
+  ['A VPN claims to make you anonymous.', 'It does not guarantee anonymity; accounts and sites can still identify you'],
   ['A colleague asks for your private key to “test something.”', 'Never share a private key'],
   ['You send a one-time code by SMS.', 'Prefer an app-based code where possible'],
   ['A password is “encrypted” in a database column.', 'Use a salted hash instead'],
@@ -590,7 +612,7 @@ const HI_SOCIAL: Row[] = [
   ['A stranger offers a gift card to “speed up” a delivery.', 'Incentive pressure'],
   ['A message says everyone else already approved it.', 'Social proof pressure'],
   ['A caller keeps you on the line so you cannot check.', 'Urgency and isolation'],
-  ['A visitor wears a badge and walks into a staff area.', 'Tailgating'],
+  ['An unverified visitor slips through a secure door directly behind a staff member.', 'Tailgating'],
   ['A message asks for a small favor before a big request.', 'Foot-in-the-door'],
   ['A caller claims authority and threatens a fine.', 'Authority and fear'],
   ['A message flatters you before asking for access.', 'Flattery'],
@@ -598,7 +620,7 @@ const HI_SOCIAL: Row[] = [
   ['An offer seems too good and expires today.', 'Scarcity'],
   ['A caller knows your manager’s name from LinkedIn.', 'Public-information grooming'],
   ['A message says “I am in a meeting, just send the file.”', 'Bypassing normal process'],
-  ['A stranger asks you to hold a door with your badge.', 'Badge sharing'],
+  ['A stranger asks to borrow your access badge.', 'Badge sharing'],
   ['A message asks you to move the conversation to a private chat.', 'Channel switching'],
   ['A caller reads your email address back to prove identity.', 'Information you already know'],
   ['A message says the request is confidential from your team.', 'Secrecy request'],

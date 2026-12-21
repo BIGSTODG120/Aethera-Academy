@@ -28,6 +28,8 @@ ROUTES = [
     "/play",
     "/services",
     "/curriculum",
+    "/question-library",
+    "/word-practice",
     "/flashcards",
     "/games",
     "/games/chess",

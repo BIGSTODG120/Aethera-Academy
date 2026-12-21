@@ -1,3 +1,4 @@
+import { futureBands } from './future-bands'
 // Deterministic expansion sets. Every value comes from a fixed seed, so the
 // same questions exist on every device. These templates widen each lab's
 // supply toward the published bank without repeating a prompt.
@@ -210,7 +211,7 @@ export function scienceExtras(): Draft[] {
         `${work} J of work is done in ${time} s. What is the power?`,
         work / time,
         [time, -time, 5],
-        `Power = work ÷ time = ${work} ÷ ${time} = ${work / time} W.`,
+        `Power = work ÷ time = ${work} ÷ ${time} ≈ ${Math.round(work / time * 100) / 100} W, rounded to two decimal places.`,
       )
     }),
     ...series(160, 2207, (rng, i) => {
@@ -272,7 +273,7 @@ export function moneyExtras(): Draft[] {
       const answer = (principal * rate * years) / 100
       return numericUsd(
         `x-interest:${i}`,
-        `What is the simple interest on ${usd(principal)} at ${rate}% for ${years} year${years > 1 ? 's' : ''}?`,
+        `What is the simple interest on ${usd(principal)} at ${rate}% per year for ${years} year${years > 1 ? 's' : ''}?`,
         answer,
         [principal, -rate, 10],
         `Interest = principal × rate × time = ${usd(principal)} × ${rate / 100} × ${years} = ${usd(answer)}.`,
@@ -331,7 +332,7 @@ export function moneyExtras(): Draft[] {
 // ---------------------------------------------------------------- trades
 
 export function tradesExtras(): Draft[] {
-  return [
+  return futureBands('trades', [
     ...series(200, 4401, (rng, i) => {
       const piece = pick(rng, [10, 15, 20, 25, 30, 40, 50, 60])
       const count = int(rng, 3, 18)
@@ -389,13 +390,13 @@ export function tradesExtras(): Draft[] {
         `Perimeter = 2 × (${width} + ${depth}) = ${2 * (width + depth)} m.`,
       )
     }),
-  ]
+  ])
 }
 
 // ---------------------------------------------------------------- engineering
 
 export function engineeringExtras(): Draft[] {
-  return [
+  return futureBands('engineering', [
     ...series(180, 5501, (rng, i) => {
       const teethA = pick(rng, [8, 10, 12, 15, 16, 20, 24, 30, 36, 40])
       const teethB = pick(rng, [8, 10, 12, 15, 16, 20, 24, 30, 36, 40])
@@ -403,7 +404,7 @@ export function engineeringExtras(): Draft[] {
       const answer = Math.round(((turns * teethA) / teethB) * 100) / 100
       return numeric(
         `x-gear:${i}`,
-        `A ${teethA}-tooth gear turns ${turns} times and drives a ${teethB}-tooth gear. How many turns does the driven gear make?`,
+        `A ${teethA}-tooth gear turns ${turns} times and drives a ${teethB}-tooth gear. How many turns does the driven gear make, rounded to the nearest hundredth?`,
         answer,
         [1, -1, 2],
         `Turns = ${turns} × ${teethA} ÷ ${teethB} = ${answer}.`,
@@ -426,7 +427,7 @@ export function engineeringExtras(): Draft[] {
       const ropes = pick(rng, [2, 4, 5])
       return numeric(
         `x-pulley:${i}`,
-        `A pulley system with ${ropes} supporting ropes lifts a ${load} N load. What effort is needed?`,
+        `An ideal pulley system with ${ropes} supporting rope segments lifts a ${load} N load. Ignoring friction and pulley weight, what effort is needed?`,
         load / ropes,
         [ropes, -ropes, 10],
         `Effort = load ÷ ropes = ${load} ÷ ${ropes} = ${load / ropes} N.`,
@@ -443,7 +444,7 @@ export function engineeringExtras(): Draft[] {
         `Real length = ${drawn} × ${scale} = ${drawn * scale} cm.`,
       )
     }),
-  ]
+  ])
 }
 
 // ---------------------------------------------------------------- health
@@ -500,7 +501,7 @@ export function healthExtras(): Draft[] {
 // ---------------------------------------------------------------- debate
 
 export function debateExtras(): Draft[] {
-  return [
+  return futureBands('debate', [
     ...series(120, 7701, (rng, i) => {
       const rate = pick(rng, [100, 110, 120, 130, 140, 150, 160])
       const minutes = pick(rng, [1, 2, 3, 4, 5, 6])
@@ -535,7 +536,7 @@ export function debateExtras(): Draft[] {
         `${rows} × ${seats} = ${rows * seats} seats.`,
       )
     }),
-  ]
+  ])
 }
 
 // ---------------------------------------------------------------- construction
@@ -616,7 +617,7 @@ export function constructionExtras(): Draft[] {
     facts.push(draft(`construction:${prompt}`, prompt, answer, CONSTRUCTION_FACTS.map(([, value]) => value), 'Site work follows drawings, codes and a safety plan.'))
   })
 
-  return [
+  return futureBands('construction', [
     ...series(220, 8801, (rng, i) => {
       const length = int(rng, 2, 10)
       const width = int(rng, 2, 8)
@@ -636,10 +637,10 @@ export function constructionExtras(): Draft[] {
       const answer = Math.ceil(wall / spacing) + 1
       return numeric(
         `x-studs:${i}`,
-        `A wall is ${wall} m long. Studs sit every ${spacing} m, plus one at each end. About how many studs?`,
+        `A wall is ${wall} m long. Place a stud at both ends and keep gaps no larger than ${spacing} m. What is the minimum number of studs?`,
         answer,
         [1, -1, 2],
-        `${wall} ÷ ${spacing} = ${Math.ceil(wall / spacing)} spaces, plus one end stud = ${answer}.`,
+        `Round ${wall} ÷ ${spacing} up to ${Math.ceil(wall / spacing)} gaps, then add one stud: ${answer}.`,
       )
     }),
     ...series(140, 8803, (rng, i) => {
@@ -659,10 +660,10 @@ export function constructionExtras(): Draft[] {
       const area = int(rng, 2, 20) * 10
       return numeric(
         `x-roof:${i}`,
-        `A roof covers ${area} m². One square of shingles covers 10 m². How many squares are needed?`,
+        `A roof covers ${area} m². A package of shingles covers 10 m². How many packages are needed?`,
         area / 10,
         [1, -1, 10],
-        `${area} ÷ 10 = ${area / 10} squares.`,
+        `${area} ÷ 10 = ${area / 10} packages.`,
       )
     }),
     ...series(140, 8805, (rng, i) => {
@@ -681,14 +682,14 @@ export function constructionExtras(): Draft[] {
       const perBar = pick(rng, [3, 4, 5, 6])
       return numeric(
         `x-rebar:${i}`,
-        `A run is ${meters} m long. Each rebar is ${perBar} m. How many bars are needed?`,
+        `A straight run is ${meters} m long. Each reinforcing bar is ${perBar} m. Ignoring overlap and cutting loss, what minimum whole number of bars covers the run?`,
         Math.ceil(meters / perBar),
         [1, -1, 2],
-        `${meters} ÷ ${perBar} = ${Math.ceil(meters / perBar)} bars.`,
+        `Divide ${meters} by ${perBar}, then round up: ${Math.ceil(meters / perBar)} whole bars are needed. This simplified count ignores overlap and cutting loss.`,
       )
     }),
     ...facts,
-  ]
+  ])
 }
 
 export function logisticsExtras(): Draft[] {
@@ -697,7 +698,7 @@ export function logisticsExtras(): Draft[] {
     facts.push(draft(`logistics:${prompt}`, prompt, answer, LOGISTICS_FACTS.map(([, value]) => value), 'Supply chains move goods through hubs, documents and time windows.'))
   })
 
-  return [
+  return futureBands('logistics', [
     ...series(200, 9901, (rng, i) => {
       const perPallet = pick(rng, [24, 30, 36, 40, 48, 60])
       const pallets = int(rng, 2, 20)
@@ -748,7 +749,7 @@ export function logisticsExtras(): Draft[] {
       const mpg = pick(rng, [10, 12, 15, 18, 20])
       return numeric(
         `x-fuel:${i}`,
-        `A van travels ${distance} km on ${mpg} km per liter. How many liters does it use?`,
+        `A van travels ${distance} km on ${mpg} km per liter. How many liters does it use, rounded to the nearest tenth?`,
         Math.round((distance / mpg) * 10) / 10,
         [mpg, -mpg, 5],
         `${distance} ÷ ${mpg} = ${Math.round((distance / mpg) * 10) / 10} liters.`,
@@ -766,5 +767,5 @@ export function logisticsExtras(): Draft[] {
       )
     }),
     ...facts,
-  ]
+  ])
 }

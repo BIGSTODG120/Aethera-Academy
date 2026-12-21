@@ -21,9 +21,9 @@ import { promptKey, seenPrompts, type SeenAnswer } from './rotation'
 import { skillKey } from './skills'
 
 function labelFor(subject: Subject, standard: StandardRef): string {
-  // Show the framework this lab is mapped to. No invented standard codes: a
-  // label is a map, not a fake citation.
-  return `${standard.framework} · ${subject.label}`
+  // Name the chosen reference without suggesting a per-item standards
+  // certification. That would require mappings this bank does not contain.
+  return `${subject.label} practice · ${standard.framework} reference`
 }
 
 export function buildQuest(
@@ -33,10 +33,11 @@ export function buildQuest(
   exclude: string[] = [],
   band?: GradeBandId,
   recent: string[] = [],
+  historyIds: readonly string[] = [],
 ): Question[] {
   const subject = subjectById(subjectId) ?? SUBJECTS[0]
   const label = labelFor(subject, standard)
-  return drawQuestions(subjectId, count, Date.now(), exclude, band, recent).map((question) => ({
+  return drawQuestions(subjectId, count, Date.now(), exclude, band, recent, historyIds).map((question) => ({
     ...question,
     standardLabel: label,
   }))
@@ -53,8 +54,9 @@ export function buildRotatingQuest(
   band: GradeBandId | undefined,
   answers: readonly SeenAnswer[],
   count = QUEST_LENGTH,
+  historyIds: readonly string[] = [],
 ): Question[] {
-  return buildQuest(subjectId, standard, count, [], band, seenPrompts(answers, subjectId))
+  return buildQuest(subjectId, standard, count, [], band, seenPrompts(answers, subjectId), historyIds)
 }
 
 /**
@@ -69,6 +71,7 @@ export function buildFocusedQuest(
   count = QUEST_LENGTH,
   band?: GradeBandId,
   recent: string[] = [],
+  historyIds: readonly string[] = [],
 ): Question[] {
   const subject = subjectById(subjectId) ?? SUBJECTS[0]
   const label = labelFor(subject, standard)
@@ -76,13 +79,18 @@ export function buildFocusedQuest(
   const pool = QUESTION_BANK.filter(
     (question) => question.subject === subjectId && question.family && skillKey(question.family) === wanted && (!band || QUESTION_BAND[question.id] === band),
   )
-  if (!pool.length) return buildQuest(subjectId, standard, count, [], band, recent)
+  if (!pool.length) return buildQuest(subjectId, standard, count, [], band, recent, historyIds)
 
   // A skill mission rotates too: fresh cards first, then the oldest answers.
   const age = new Map<string, number>()
+  const history = new Map(historyIds.map((id, index) => [id, index]))
+  for (const question of pool) {
+    const index = history.get(question.id)
+    if (index !== undefined) age.set(promptKey(question.prompt), index)
+  }
   recent.forEach((prompt, index) => {
     const key = promptKey(prompt)
-    if (!age.has(key)) age.set(key, index)
+    age.set(key, historyIds.length + index)
   })
   const fresh = pool.filter((question) => !age.has(promptKey(question.prompt)))
   const returning = pool
@@ -133,6 +141,7 @@ export function buildFocusedQuest(
         deck.map((item) => item.id),
         band,
         recent,
+        historyIds,
       ).filter((item) => !deck.some((card) => card.id === item.id)),
     )
   }

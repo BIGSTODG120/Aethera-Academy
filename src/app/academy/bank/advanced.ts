@@ -174,5 +174,10 @@ export function advancedMath(): Draft[] {
     }
   }
 
-  return out
+  // These are useful middle-school skills too; being in this module does not
+  // make an elementary mean or one-variable equation high-school material.
+  return out.map((q) => ({
+    ...q,
+    band: /^(a-lin|a-slope|a-exp|a-expq|a-prob|a-mean|a-median|a-sci|a-pctchg):/.test(q.key) ? '6-8' : BAND,
+  }))
 }

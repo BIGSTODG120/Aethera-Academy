@@ -1,3 +1,4 @@
+import { futureBands } from './future-bands'
 // Engineering & making: gears, levers, circuits, measurement, materials and the
 // design loop that turns an idea into a tested build.
 
@@ -14,7 +15,7 @@ const MACHINE_EXAMPLES: [string, string][] = [
   ['a flagpole rope', 'Pulley'],
   ['a crane hook', 'Pulley'],
   ['window blinds', 'Pulley'],
-  ['a climbing harness carabiner set', 'Pulley'],
+  ['a grooved wheel with a rope running over it', 'Pulley'],
   ['an axe', 'Wedge'],
   ['a knife', 'Wedge'],
   ['a chisel', 'Wedge'],
@@ -22,7 +23,7 @@ const MACHINE_EXAMPLES: [string, string][] = [
   ['a jar lid', 'Screw'],
   ['a bolt', 'Screw'],
   ['a bottle cap', 'Screw'],
-  ['a spiral staircase', 'Screw'],
+  ['a threaded wood screw', 'Screw'],
   ['a playground slide', 'Inclined plane'],
   ['a wheelchair ramp', 'Inclined plane'],
   ['a loading ramp', 'Inclined plane'],
@@ -55,7 +56,7 @@ const BRIDGES: [string, string][] = [
   ['Which bridge type uses a framework of triangles?', 'Truss bridge'],
   ['Which bridge type is the simplest: a deck resting on piers?', 'Beam bridge'],
   ['Which bridge type has cables running straight from towers to the deck?', 'Cable-stayed bridge'],
-  ['Which shape is strongest for a bridge frame?', 'Triangle'],
+  ['Which three-sided shape is commonly used to brace a bridge frame?', 'Triangle'],
 ]
 
 const BLUEPRINTS: [string, string][] = [
@@ -70,7 +71,7 @@ const BLUEPRINTS: [string, string][] = [
 const TOOL_SAFETY: [string, string][] = [
   ['What should you wear when drilling or sawing?', 'Safety glasses'],
   ['Where should your hands stay when using a saw?', 'Behind the blade, never in its path'],
-  ['What should you do before changing a drill bit?', 'Unplug the drill'],
+  ['What should you do before changing a drill bit?', 'Disconnect the cord or remove the battery'],
   ['How should a sharp knife be passed to someone?', 'Handle first, blade down'],
   ['What should you check before using a glue gun?', 'That the cord is not damaged'],
   ['What should you do with a tool that sparks or smells hot?', 'Stop and tell an adult'],
@@ -93,11 +94,11 @@ const STRUCTURE_FACTS: [string, string][] = [
   ['What does cross-bracing stop?', 'A frame from racking sideways'],
   ['What is a prototype?', 'A first build used to test an idea'],
   ['What does a factor of safety mean?', 'The design holds much more than the expected load'],
-  ['What is the strongest way to join two flat pieces at a corner?', 'A bracket with screws on both faces'],
+  ['Which joint uses a metal angle to reinforce two pieces at a corner?', 'A bracket with screws on both faces'],
 ]
 
 const GEAR_DIRECTION: [string, string][] = [
-  ['Two gears mesh together. If one turns clockwise, what does the other do?', 'Turn anticlockwise'],
+  ['Two external gears mesh together. If one turns clockwise, what does the other do?', 'Turn counterclockwise'],
   ['Three gears in a row: the first turns clockwise. What does the third do?', 'Turn clockwise'],
   ['What does a larger driven gear do to speed?', 'Slows it down and increases turning force'],
 ]
@@ -158,7 +159,7 @@ export function buildEngineering(): Draft[] {
       out.push(
         numeric(
           `ramp:${length}:${rise}`,
-          `A ramp is ${length} m long and lifts a cart ${rise} m high. What is its mechanical advantage?`,
+          `A ramp is ${length} m long and lifts a cart ${rise} m high. Ignoring friction, what is its ideal mechanical advantage?`,
           length / rise,
           [1, -1, 2, -2],
           `Mechanical advantage = ${length} ÷ ${rise} = ${length / rise}.`,
@@ -174,7 +175,7 @@ export function buildEngineering(): Draft[] {
       out.push(
         numeric(
           `pulley:${ropes}:${load}`,
-          `A pulley system has ${ropes} supporting ropes and lifts a ${load} N load. How much effort is needed?`,
+          `An ideal pulley system has ${ropes} rope segments supporting a ${load} N load. Ignoring friction and pulley weight, how much effort is needed?`,
           load / ropes,
           [ropes, -ropes, 50, -50],
           `Effort = ${load} ÷ ${ropes} = ${load / ropes} N.`,
@@ -364,5 +365,5 @@ export function buildEngineering(): Draft[] {
     }
   }
 
-  return out
+  return futureBands('engineering', out)
 }

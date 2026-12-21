@@ -30,8 +30,8 @@ describe('the cross-lab review deck', () => {
 
   test('each card keeps the label of the lab it came from', () => {
     const deck = buildReviewQuest([miss('math', 2), miss('reading', 1)], STANDARD)
-    expect(deck.find((card) => card.subject === 'math')?.standardLabel).toBe('Test · Math')
-    expect(deck.find((card) => card.subject === 'reading')?.standardLabel).toBe('Test · ELA')
+    expect(deck.find((card) => card.subject === 'math')?.standardLabel).toBe('Math practice · Test reference')
+    expect(deck.find((card) => card.subject === 'reading')?.standardLabel).toBe('ELA practice · Test reference')
   })
 
   test('one card per question even when the queue holds it twice', () => {

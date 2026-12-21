@@ -2,8 +2,9 @@
 // the everyday habits that keep a kid safe and strong.
 
 import { draft, numeric, type Draft } from './core'
+import { healthLiteracy } from './health-literacy'
 
-const FOOD_GROUPS = ['Fruit', 'Vegetables', 'Grains', 'Protein', 'Dairy']
+const FOOD_GROUPS = ['Fruit', 'Vegetables', 'Grains', 'Protein', 'Dairy', 'Protein and vegetables']
 
 const FOODS: [string, string][] = [
   ['an apple', 'Fruit'],
@@ -31,10 +32,10 @@ const FOODS: [string, string][] = [
   ['quinoa', 'Grains'],
   ['an egg', 'Protein'],
   ['chicken', 'Protein'],
-  ['beans', 'Protein'],
+  ['beans', 'Protein and vegetables'],
   ['fish', 'Protein'],
   ['tofu', 'Protein'],
-  ['lentils', 'Protein'],
+  ['lentils', 'Protein and vegetables'],
   ['turkey', 'Protein'],
   ['peanut butter', 'Protein'],
   ['milk', 'Dairy'],
@@ -44,6 +45,19 @@ const FOODS: [string, string][] = [
 ]
 
 const NUTRIENTS = ['Calcium', 'Vitamin C', 'Iron', 'Fiber', 'Vitamin A', 'Potassium', 'Protein', 'Omega-3 fats']
+
+// Food contains many nutrients. Ask about a specific role, not which of
+// several real nutrients a food is vaguely "best known for".
+const NUTRIENT_ROLES: Record<string, string> = {
+  Calcium: 'is the main mineral stored in bones and teeth',
+  'Vitamin C': 'is the vitamin needed to make collagen and help absorb iron',
+  Iron: 'is the mineral in hemoglobin that helps carry oxygen in blood',
+  Fiber: 'is plant material that helps add bulk to stools',
+  'Vitamin A': 'is the vitamin needed for normal vision, including in dim light',
+  Potassium: 'is an electrolyte mineral that helps nerves and muscles work',
+  Protein: 'is made of amino acids used to build and repair body tissues',
+  'Omega-3 fats': 'are a family of unsaturated fats that includes ALA, EPA and DHA',
+}
 
 const NUTRIENT_FOODS: [string, string][] = [
   ['milk', 'Calcium'],
@@ -77,7 +91,7 @@ const ORGAN_FACTS: [string, string][] = [
   ['Which body parts clean waste out of your blood and make urine?', 'Kidneys'],
   ['Which body part is the control center that sends signals everywhere?', 'Brain'],
   ['Which body part cleans your blood and stores energy as glycogen?', 'Liver'],
-  ['Which body part is the waterproof covering that keeps germs out?', 'Skin'],
+  ['Which body part forms a protective covering over your body?', 'Skin'],
   ['Which body part is the hard frame that holds you upright?', 'Bones'],
 ]
 
@@ -104,7 +118,7 @@ interface Fact {
 // Hand-written multiple choice: every option is plausible for its question.
 const FACTS: Fact[] = [
   {
-    prompt: 'How long should you spend washing your hands with soap?',
+    prompt: 'For at least how long should you scrub your hands with soap?',
     answer: '20 seconds',
     wrong: ['2 seconds', '1 minute', '5 minutes'],
     why: 'Twenty seconds of scrubbing lifts germs off the skin and down the drain.',
@@ -131,13 +145,13 @@ const FACTS: Fact[] = [
     prompt: 'Which item is safe to share with a friend?',
     answer: 'A library book',
     wrong: ['A toothbrush', 'A water bottle', 'A straw'],
-    why: 'Books do not carry the saliva that shares germs between people.',
+    why: 'A book can be shared without sharing saliva. Wash your hands before eating after handling shared objects.',
   },
   {
     prompt: 'How often should you replace your toothbrush?',
     answer: 'Every 3 months',
     wrong: ['Every week', 'Once a year', 'Only when it is lost'],
-    why: 'Bristles fray and hold bacteria, so a fresh brush every three months cleans better.',
+    why: 'Replace a toothbrush about every three to four months, or sooner if its bristles are frayed.',
   },
   {
     prompt: 'What should you always do after using the bathroom?',
@@ -170,10 +184,10 @@ const FACTS: Fact[] = [
     why: 'SPF 30 blocks about 97% of burning UVB rays when applied properly.',
   },
   {
-    prompt: 'How often should sunscreen be reapplied when swimming?',
-    answer: 'Every 2 hours',
+    prompt: 'When should you reapply sunscreen after swimming or towel drying?',
+    answer: 'Right away, following the label',
     wrong: ['Once a day', 'Every 8 hours', 'Only at noon'],
-    why: 'Water and towels strip sunscreen, so it needs a fresh coat every couple of hours.',
+    why: 'Reapply right after swimming or towel drying, and at least every two hours outdoors. Ask an adult to help and follow the label.',
   },
   {
     prompt: 'When is the sun strongest?',
@@ -203,7 +217,7 @@ const FACTS: Fact[] = [
     prompt: 'Who should give you medicine?',
     answer: 'A trusted adult who checks the label',
     wrong: ['A friend your age', 'Anyone holding the bottle', 'You, on your own'],
-    why: 'A adult can read the dose and confirm it is the right medicine for you.',
+    why: 'An adult can read the dose and confirm it is the right medicine for you.',
   },
   {
     prompt: 'What should you check before taking medicine?',
@@ -230,10 +244,10 @@ const FACTS: Fact[] = [
     why: 'Expired medicine can lose strength or change, and needs proper disposal.',
   },
   {
-    prompt: 'Are vitamins medicine?',
-    answer: 'Yes, they can be harmful in large amounts',
+    prompt: 'Can taking too many vitamin supplements be harmful?',
+    answer: 'Yes, too much can be harmful',
     wrong: ['No, they are food', 'No, they are water', 'Only for adults'],
-    why: 'Vitamins are dosed like medicine, so more is not better.',
+    why: 'Vitamin supplements have dose limits too. Ask a trusted adult before taking them.',
   },
   {
     prompt: 'What should you do if you are not sure about a dose?',
@@ -311,10 +325,10 @@ const FACTS: Fact[] = [
     prompt: 'How many baby teeth does a child usually have?',
     answer: '20',
     wrong: ['32', '12', '28'],
-    why: 'Twenty baby teeth are gradually replaced by 32 adult teeth.',
+    why: 'A full set has 20 baby teeth. Most are replaced by adult teeth as a child grows.',
   },
   {
-    prompt: 'How many adult teeth does a person usually have?',
+    prompt: 'How many teeth are in a full adult set, including four wisdom teeth?',
     answer: '32',
     wrong: ['20', '28', '40'],
     why: 'That includes four wisdom teeth at the back.',
@@ -329,7 +343,7 @@ const FACTS: Fact[] = [
     prompt: 'Which drink is kindest to teeth?',
     answer: 'Water',
     wrong: ['Soda', 'Sweet tea', 'Fruit juice with added sugar'],
-    why: 'Water has no sugar and no acid, so it does not feed plaque.',
+    why: 'Plain water has no added sugar and helps rinse the mouth.',
   },
   {
     prompt: 'How many bones does an adult human have?',
@@ -398,21 +412,21 @@ const FACTS: Fact[] = [
     why: 'A spark can ignite gas, so get out first and call from outside.',
   },
   {
-    prompt: 'What should you do if a pan catches fire?',
-    answer: 'Turn off the heat and cover it with a lid',
+    prompt: 'You are a child and a pan catches fire. What should you do?',
+    answer: 'Move away, alert an adult and get outside if needed',
     wrong: ['Throw water on it', 'Carry it outside', 'Blow on it'],
-    why: 'Cutting off oxygen smothers the fire; water can spread burning oil.',
+    why: 'Children should move away and get an adult. Never put water on an oil fire; leave and call 911 from outside if it is not safe.',
   },
   {
-    prompt: 'Where is the safest place during an earthquake?',
+    prompt: 'You are indoors during an earthquake. Where can you take cover?',
     answer: 'Under a sturdy table, away from windows',
     wrong: ['In a doorway', 'On a balcony', 'Next to a window'],
-    why: 'A sturdy table shields you from falling objects and glass.',
+    why: 'Drop, cover and hold on under a sturdy table if one is nearby. Stay away from windows.',
   },
   {
     prompt: 'What should you do if you are lost in a store?',
     answer: 'Stay put and tell a worker at the counter',
-    wrong: ['Run outside', 'Hide in the racks', 'Walk to the car park'],
+    wrong: ['Run outside', 'Hide in the racks', 'Walk to the parking lot'],
     why: 'Staying in one place makes you findable and a worker can page your adult.',
   },
 ]
@@ -425,7 +439,7 @@ const FIRST_AID = [
   'Rest it, apply a cold pack, wrap it snugly and raise it up.',
   'Scrape the stinger out with a card and wash the area.',
   'Rest, sip fluids and tell an adult so they can check the temperature.',
-  'Call for help, check that they are breathing and stay with them.',
+  'Call 911 if they do not wake promptly, check breathing and follow the dispatcher.',
   'Call poison control and do not make them throw up.',
   'Rinse the eye with clean water and let them blink.',
   'Wash it, pull the splinter out with clean tweezers, then cover it.',
@@ -440,11 +454,11 @@ const FIRST_AID_WHY = [
   'Rest, cold and compression reduce swelling in the first 24 hours.',
   'Removing the stinger stops more venom going in.',
   'Fluids and rest help, but a high fever needs an adult to check it.',
-  'Breathing and company matter more than moving someone who is unconscious.',
+  'An unresponsive person needs urgent help. An adult checks breathing and follows the 911 dispatcher, including CPR if instructed.',
   'Poison control gives the exact steps for that specific substance.',
   'Clean water flushes particles out without scratching the eye.',
   'Clean tweezers remove the splinter before the skin closes over it.',
-  'Cooling and fluids reverse overheating before it becomes dangerous.',
+  'Get an adult and cool the person. Confusion, fainting or worsening symptoms need 911; do not give drinks to someone who is not fully alert.',
 ]
 
 const FIRST_AID_CASES = [
@@ -463,7 +477,7 @@ const FIRST_AID_CASES = [
 ]
 
 export function buildHealth(): Draft[] {
-  const out: Draft[] = []
+  const out: Draft[] = healthLiteracy()
 
   // Heart rate.
   for (const bpm of [60, 70, 75, 80, 90, 100, 110, 120]) {
@@ -670,10 +684,10 @@ export function buildHealth(): Draft[] {
     out.push(
       numeric(
         `fever:${temp}`,
-        `Normal body temperature is 37 °C. A thermometer reads ${temp} °C. How many degrees above normal is that?`,
+        `Use 37 °C as a reference. A thermometer reads ${temp} °C. How many degrees above that reference is it?`,
         Math.round((temp - 37) * 10) / 10,
         [1, -1, 2, 37],
-        `${temp} − 37 = ${Math.round((temp - 37) * 10) / 10} °C above normal.`,
+        `${temp} − 37 = ${Math.round((temp - 37) * 10) / 10} °C above the reference.`,
       ),
     )
   }
@@ -709,10 +723,10 @@ export function buildHealth(): Draft[] {
     out.push(
       draft(
         `nutrient:${food}`,
-        `Which nutrient is ${food} best known for?`,
+        `Which listed nutrient found in ${food} ${NUTRIENT_ROLES[nutrient]}?`,
         nutrient,
         NUTRIENTS,
-        `${food.charAt(0).toUpperCase()}${food.slice(1)} is a good source of ${nutrient.toLowerCase()}.`,
+        `${nutrient} ${NUTRIENT_ROLES[nutrient]}. ${food.charAt(0).toUpperCase()}${food.slice(1)} contains this nutrient along with others.`,
       ),
     )
   }
@@ -734,8 +748,8 @@ export function buildHealth(): Draft[] {
 
   // First aid.
   FIRST_AID_CASES.forEach((situation, i) => {
-    out.push(draft(`aid:${i}`, `A friend has ${situation}. What is the best first step?`, FIRST_AID[i], FIRST_AID, FIRST_AID_WHY[i]))
+    out.push({ ...draft(`aid:${i}`, `A friend ${i === 7 || i === 8 ? situation : `has ${situation}`}. Get an adult right away. What should the adult help do?`, FIRST_AID[i], FIRST_AID, FIRST_AID_WHY[i]), band: '6-8' })
   })
 
-  return out
+  return out.map((q) => ({ ...q, band: q.band ?? (/^(nutrient|organ|system):/.test(q.key) ? '6-8' : '3-5') }))
 }

@@ -29,7 +29,7 @@ function broken(question: (typeof QUESTION_BANK)[number]): string | null {
   if (!question.explanation.trim()) return 'empty explanation'
   if (!question.answer.trim()) return 'empty answer'
   if (question.options.length !== 4) return `has ${question.options.length} options`
-  if (new Set(question.options.map((option) => option.trim().toLowerCase())).size !== 4) return 'duplicate options'
+  if (new Set(question.options.map((option) => question.family === 'cap' ? option.trim() : option.trim().toLowerCase())).size !== 4) return 'duplicate options'
   if (!question.options.includes(question.answer)) return 'answer is not an option'
   if (MISSING.test(`${question.prompt} ${question.answer} ${question.explanation}`)) return 'placeholder text'
   return null

@@ -38,6 +38,8 @@ const Session = lazy(() => import('./pages/Session').then((m) => ({ default: m.S
 const Trace = lazy(() => import('./pages/Trace').then((m) => ({ default: m.Trace })))
 const Welcome = lazy(() => import('./pages/Welcome').then((m) => ({ default: m.Welcome })))
 const Worksheet = lazy(() => import('./pages/Worksheet').then((m) => ({ default: m.Worksheet })))
+const WordPractice = lazy(() => import('./pages/WordPractice').then((m) => ({ default: m.WordPractice })))
+const QuestionLibrary = lazy(() => import('./pages/QuestionLibrary').then((m) => ({ default: m.QuestionLibrary })))
 
 // A saved block belongs to the learner who was working, so a switch remounts
 // the page and reads the new child's block instead of the old one's.
@@ -88,6 +90,8 @@ export function App() {
             <Route path="play" element={<Play />} />
             <Route path="services" element={<Services />} />
             <Route path="curriculum" element={<Curriculum />} />
+            <Route path="question-library" element={<QuestionLibrary />} />
+            <Route path="word-practice" element={<WordPractice />} />
             <Route path="flashcards" element={<Flashcards />} />
             <Route path="games" element={<Games />} />
             <Route path="games/:game" element={<Games />} />

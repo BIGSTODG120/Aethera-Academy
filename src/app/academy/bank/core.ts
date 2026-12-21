@@ -133,7 +133,13 @@ const LONG_DECIMAL = /-?\d+\.\d{3,}/g
 export function tidyText(text: string): string {
   // The pattern needs a decimal point, so most copy needs no scan at all.
   if (!text.includes('.')) return text
-  return text.replace(LONG_DECIMAL, (match) => String(tidyNumber(Number(match))))
+  return text.replace(LONG_DECIMAL, (match) => {
+    const value = Number(match)
+    const rounded = tidyNumber(value)
+    // Remove floating-point noise, never alter a meaningful input such as
+    // 0.012 while still calculating the key with the unrounded coefficient.
+    return Math.abs(value - rounded) < 1e-9 ? String(rounded) : match
+  })
 }
 
 /** Numeric question with wrong answers built from offsets. */
@@ -144,9 +150,17 @@ export function numeric(
   offsets: number[],
   explanation: string,
 ): Draft {
+  if (!Number.isFinite(answer) || offsets.some((offset) => !Number.isFinite(offset))) {
+    throw new RangeError(`Non-finite numeric question: ${key}`)
+  }
+  const unrounded = answer
   answer = tidyNumber(answer)
   prompt = tidyText(prompt)
   explanation = tidyText(explanation)
+  if (Math.abs(unrounded - answer) > 1e-9 && !/\bround(?:ed|ing)?\s+(?:to|your|the|off)\b|\bnearest\b|\bdecimal places\b/i.test(prompt)) {
+    prompt += ' Round to two decimal places.'
+    explanation += ` Rounded to two decimal places, the answer is ${answer}.`
+  }
   // At most four short strings: a plain array beats a Set here.
   const seen = [String(answer)]
   const distractors: string[] = []
@@ -173,8 +187,10 @@ export function numeric(
 
 /** Numeric question whose answers are formatted currency. */
 export function numericUsd(key: string, prompt: string, answer: number, offsets: number[], explanation: string): Draft {
+  const unrounded = answer
   answer = tidyNumber(answer)
-  const base = numeric(key, prompt, answer, offsets, explanation)
+  const base = numeric(key, prompt, unrounded, offsets, explanation)
+  base.prompt = base.prompt.replace('Round to two decimal places.', 'Round to the nearest cent.')
   const seen = new Set<string>([usd(answer)])
   const distractors: string[] = []
   for (const offset of offsets) {

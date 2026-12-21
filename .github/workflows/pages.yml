@@ -45,6 +45,9 @@ jobs:
       - name: Audit the bank
         run: bun run audit:bank
 
+      - name: Export and cross-check the complete question library
+        run: bun run audit:content
+
       # The band rules keep a five-year-old away from compound interest. They
       # were only run by hand, so a question in the wrong band could ship. Both
       # walks read every question and exit non-zero on the first violation.
@@ -178,6 +181,7 @@ jobs:
           node scripts/test-pool-upgrade.cjs
           node scripts/test-game-variety.cjs
           node scripts/test-academy-family.cjs
+          node scripts/test-content-preview.cjs
           node scripts/test-voxel-cards.cjs
           node scripts/test-sticker-expansion.cjs
           node scripts/test-motion-polish.cjs

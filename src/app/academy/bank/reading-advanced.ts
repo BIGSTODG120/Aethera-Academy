@@ -2,6 +2,7 @@
 // rhetorical purpose. Hand-banded 9-12 so the top band is not empty.
 
 import { draft, type Draft } from './core'
+import { distinctReadingOptions } from './reading'
 
 const BAND = '9-12' as const
 
@@ -28,7 +29,7 @@ const WORDS: Word[] = [
   ['consolidate', 'to combine into one', 'merge', 'separate', 'The teams ___ their findings.'],
   ['innovate', 'to introduce something new', 'pioneer', 'imitate', 'Small firms often ___ faster than large ones.'],
   ['deteriorate', 'to become worse', 'decline', 'improve', 'The roads ___ after years of frost.'],
-  ['biased', 'unfairly favouring one side', 'partial', 'impartial', 'A ___ sample skews the survey.'],
+  ['biased', 'unfairly favoring one side', 'partial', 'impartial', 'A ___ sample skews the survey.'],
   ['empirical', 'based on observation', 'observed', 'theoretical', 'The claim needs ___ evidence.'],
   ['nuance', 'a subtle difference', 'subtlety', 'simplification', 'The translation lost the ___ of the original.'],
   ['rhetoric', 'the art of persuasive language', 'persuasion', 'plain speech', 'The speech relied on stirring ___.'],
@@ -55,12 +56,12 @@ const TONES: [string, string][] = [
  * and social studies text, banded 6-8 so that band is not nearly empty. */
 const MIDDLE_WORDS: Word[] = [
   ['analyze', 'to break something into parts and study them', 'examine', 'ignore', 'Scientists ___ the sample before drawing a conclusion.'],
-  ['contrast', 'to show how two things differ', 'compare', 'equate', 'The essay will ___ the two plans.'],
+  ['contrast', 'to show how two things differ', 'differentiate', 'equate', 'The essay will ___ the two plans.'],
   ['evidence', 'facts that support a claim', 'proof', 'guess', 'The report cites ___ from three studies.'],
   ['relevant', 'closely connected to the topic', 'related', 'unrelated', 'Only ___ details belong in the summary.'],
   ['paraphrase', 'to restate in your own words', 'reword', 'quote', '___ the paragraph instead of copying it.'],
   ['summarize', 'to state the main points briefly', 'condense', 'expand', '___ the chapter in three sentences.'],
-  ['emphasize', 'to give special importance to', 'stress', 'downplay', 'The diagram ___ the water cycle.'],
+  ['emphasize', 'to give special importance to', 'stress', 'downplay', 'Diagrams ___ the water cycle.'],
   ['convey', 'to communicate an idea', 'communicate', 'conceal', 'The chart must ___ the trend clearly.'],
   ['sequence', 'the order in which things happen', 'order', 'randomness', 'List the steps in the correct ___.'],
   ['claim', 'a statement presented as true', 'assertion', 'denial', 'Support the ___ with two details.'],
@@ -70,8 +71,8 @@ const MIDDLE_WORDS: Word[] = [
   ['structure', 'the way parts are arranged', 'arrangement', 'disorder', 'The text ___ moves from problem to solution.'],
   ['connotation', 'the feeling a word carries', 'undertone', 'literal meaning', 'The word "cheap" has a negative ___.'],
   ['cite', 'to name the source of information', 'reference', 'plagiarize', 'Remember to ___ the article.'],
-  ['develop', 'to build an idea in detail', 'elaborate', 'abandon', 'The writer ___ the argument across two paragraphs.'],
-  ['counterargument', 'the opposing point of view', 'rebuttal', 'agreement', 'Answer the ___ before concluding.'],
+  ['develop', 'to build an idea in detail', 'elaborate', 'abandon', 'Writers ___ the argument across two paragraphs.'],
+  ['counterargument', 'an argument against another argument', 'objection', 'agreement', 'Answer the ___ before concluding.'],
   ['objective', 'based on facts, not feelings', 'factual', 'biased', 'A lab report should stay ___.'],
   ['tone', 'the writer’s attitude toward the subject', 'attitude', 'neutrality', 'The ___ shifts from hopeful to resigned.'],
 ]
@@ -86,9 +87,9 @@ export function middleReading(): Draft[] {
 
   for (const [word, meaning, synonym, antonym, sentence] of MIDDLE_WORDS) {
     out.push({ ...draft(`mid-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`), band: BAND_MIDDLE })
-    out.push({ ...draft(`mid-syn:${word}`, `Which word is closest in meaning to “${word}”?`, synonym, synonyms, `“${synonym}” is closest to “${word}”.`), band: BAND_MIDDLE })
-    out.push({ ...draft(`mid-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, antonyms, `“${antonym}” is the opposite of “${word}”.`), band: BAND_MIDDLE })
-    out.push({ ...draft(`mid-fill:${word}`, sentence, word, lexicon, `“${word}” fits: ${sentence}`), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, synonyms), `“${synonym}” is closest to “${word}”.`), band: BAND_MIDDLE })
+    if (!['analyze', 'evidence', 'paraphrase', 'sequence', 'interpret', 'connotation', 'cite', 'develop', 'counterargument', 'tone'].includes(word)) out.push({ ...draft(`mid-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, antonyms), `“${antonym}” is the opposite of “${word}”.`), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: BAND_MIDDLE })
   }
   return out
 }
@@ -102,9 +103,9 @@ export function advancedReading(): Draft[] {
 
   for (const [word, meaning, synonym, antonym, sentence] of WORDS) {
     out.push({ ...draft(`adv-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`), band: BAND })
-    out.push({ ...draft(`adv-syn:${word}`, `Which word is closest in meaning to “${word}”?`, synonym, synonyms, `“${synonym}” is closest to “${word}”.`), band: BAND })
-    out.push({ ...draft(`adv-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, antonyms, `“${antonym}” is the opposite of “${word}”.`), band: BAND })
-    out.push({ ...draft(`adv-fill:${word}`, sentence, word, lexicon, `“${word}” fits: ${sentence}`), band: BAND })
+    out.push({ ...draft(`adv-syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, synonyms), `“${synonym}” is closest to “${word}”.`), band: BAND })
+    if (!['infer', 'nuance', 'rhetoric', 'empirical'].includes(word)) out.push({ ...draft(`adv-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, antonyms), `“${antonym}” is the opposite of “${word}”.`), band: BAND })
+    out.push({ ...draft(`adv-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: BAND })
   }
 
   for (const [line, tone] of TONES) {
@@ -113,7 +114,7 @@ export function advancedReading(): Draft[] {
         `adv-tone:${line.slice(0, 20)}`,
         `What is the tone of this sentence? ${line}`,
         tone,
-        ['Sarcastic', 'Nostalgic', 'Urgent', 'Objective', 'Indignant', 'Tentative', 'Sympathetic', 'Matter-of-fact'].filter((entry) => entry !== tone),
+        ['Sarcastic', 'Nostalgic', 'Urgent', 'Objective', 'Indignant', 'Tentative', 'Sympathetic', 'Matter-of-fact'].filter((entry) => entry !== tone && !(['Objective', 'Matter-of-fact'].includes(tone) && ['Objective', 'Matter-of-fact'].includes(entry))),
         `The tone is ${tone.toLowerCase()}.`,
       ),
       band: BAND,

@@ -184,7 +184,7 @@ const MODES: [string, string][] = [
   ['Lydian', 'a major scale with a raised fourth'],
   ['Mixolydian', 'a major scale with a lowered seventh'],
   ['Aeolian', 'the natural minor scale'],
-  ['Locrian', 'a diminished scale built on the seventh degree'],
+  ['Locrian', 'a natural minor scale with lowered second and fifth degrees'],
 ]
 
 function add(
@@ -217,7 +217,7 @@ function k2(out: Draft[]): void {
   const order: string[] = ['whole note', 'half note', 'quarter note', 'eighth note']
   for (let i = 0; i < order.length; i += 1) {
     for (let j = i + 1; j < order.length; j += 1) {
-      add(out, `cmp:${i}:${j}:a`, 'K-2', `Which note lasts longer: a ${order[i]} or a ${order[j]}?`, order[i], order, `A ${order[i]} is longer than a ${order[j]}.`)
+      add(out, `cmp:${i}:${j}:a`, 'K-2', `Which note lasts longer: ${order[i]} or ${order[j]}?`, order[i], order, `The ${order[i]} is longer than the ${order[j]}.`)
       add(out, `cmp:${i}:${j}:b`, 'K-2', `Which of these is the shorter note: ${order[j]} or ${order[i]}?`, order[j], order, `The ${order[j]} is shorter than the ${order[i]}.`)
     }
   }
@@ -364,7 +364,7 @@ function grade35(out: Draft[]): void {
         if (beats < 5 || beats > 12) continue
         sums.push({
           key: `rhythm:3:${a.name}|${b.name}|${c.name}`,
-          prompt: `A measure holds a ${a.name}, a ${b.name} and a ${c.name}. How many beats is that?`,
+          prompt: `With a quarter note as one beat, how many beats: ${a.name}, ${b.name}, ${c.name}?`,
           answer: String(beats),
           distractors: [],
           explanation: `${a.beats} + ${b.beats} + ${c.beats} = ${beats} beats.`,
@@ -381,7 +381,7 @@ function grade35(out: Draft[]): void {
           if (beats < 6 || beats > 12) continue
           sums.push({
             key: `rhythm:4:${a.name}|${b.name}|${c.name}|${d.name}`,
-            prompt: `Add the beats: ${a.name}, ${b.name}, ${c.name}, ${d.name}.`,
+            prompt: `With a quarter note as one beat, add: ${a.name}, ${b.name}, ${c.name}, ${d.name}.`,
             answer: String(beats),
             distractors: [],
             explanation: `${a.beats} + ${b.beats} + ${c.beats} + ${d.beats} = ${beats} beats.`,
@@ -461,11 +461,11 @@ function grade68(out: Draft[]): void {
   // Key signatures, sharps and flats.
   for (const [key, count] of MAJOR_SHARPS) {
     addCount(out, `key:${key}:sharps`, '6-8', `How many sharps does ${key} have in its key signature?`, count, `${key} has ${count} sharp${count === 1 ? '' : 's'}.`)
-    add(out, `key:${key}:sharps-order`, '6-8', `The sharps in ${key} are drawn in which order?`, 'F C G D A E B', ['F C G D A E B', 'B E A D G C F', 'C G D A E B F', 'F B E A D G C'], 'Sharps always appear in the order F, C, G, D, A, E, B and the key uses the first ones.')
+    add(out, `key:${key}:sharps-order`, '6-8', `For ${key}, which standard sharp order supplies the sharps it needs?`, 'F C G D A E B', ['F C G D A E B', 'B E A D G C F', 'C G D A E B F', 'F B E A D G C'], 'Sharps always appear in the order F, C, G, D, A, E, B and the key uses the first ones.')
   }
   for (const [key, count] of MAJOR_FLATS) {
     addCount(out, `key:${key}:flats`, '6-8', `How many flats does ${key} have in its key signature?`, count, `${key} has ${count} flat${count === 1 ? '' : 's'}.`)
-    add(out, `key:${key}:flats-order`, '6-8', `The flats in ${key} are drawn in which order?`, 'B E A D G C F', ['B E A D G C F', 'F C G D A E B', 'C F B E A D G', 'B G D A E C F'], 'Flats always appear in the order B, E, A, D, G, C, F.')
+    add(out, `key:${key}:flats-order`, '6-8', `For ${key}, which standard flat order supplies the flats it needs?`, 'B E A D G C F', ['B E A D G C F', 'F C G D A E B', 'C F B E A D G', 'B G D A E C F'], 'Flats always appear in the order B, E, A, D, G, C, F.')
   }
   addCount(out, 'key:C:zero', '6-8', 'How many sharps or flats does C major have?', 0, 'C major has no sharps and no flats.')
 
@@ -497,7 +497,7 @@ function grade68(out: Draft[]): void {
       out,
       `scale:${name}`,
       '6-8',
-      `The ${degree} of a scale is called the what?`,
+      `The ${degree} of a major scale is called what?`,
       name,
       degreeNames.map((entry) => entry[1]),
       `The ${degree} is the ${name}.`,
@@ -708,7 +708,7 @@ function grade912(out: Draft[]): void {
 
   // Cadences and harmonic function.
   const cadences: [string, string][] = [
-    ['perfect authentic cadence', 'V to I with both chords in root position'],
+    ['perfect authentic cadence', 'V to I, both in root position, with the tonic in the soprano at the end'],
     ['half cadence', 'a phrase ending on V'],
     ['plagal cadence', 'IV to I'],
     ['deceptive cadence', 'V to vi instead of V to I'],
@@ -931,7 +931,7 @@ function grade68Extra(out: Draft[]): void {
     ['12/8', 12, 'twelve eighth notes per measure, felt in four groups of three'],
   ]
   for (const [signature, count, note] of meters) {
-    addCount(out, `meter:${signature}:count`, '6-8', `How many beats are in one measure of ${signature}?`, count, `${signature} has ${note}.`)
+    addCount(out, `meter:${signature}:count`, '6-8', `How many ${signature.endsWith('/8') ? 'eighth notes' : 'half-note beats'} are in one measure of ${signature}?`, count, `${signature} has ${note}.`)
     add(out, `meter:${signature}:feel`, '6-8', `How is ${signature} grouped?`, note, meters.map((entry) => entry[2]), `${signature} has ${note}.`)
   }
 
@@ -968,7 +968,7 @@ function grade68Extra(out: Draft[]): void {
     ['seventh degree', 'ti'],
   ]
   for (const [degree, syllable] of solfege) {
-    add(out, `solfege:${syllable}`, '6-8', `Which solfège syllable is the ${degree} of the scale?`, syllable, solfege.map((entry) => entry[1]), `The ${degree} is ${syllable}.`)
+    add(out, `solfege:${syllable}`, '6-8', `In movable-do major solfège, which syllable is the ${degree}?`, syllable, solfege.map((entry) => entry[1]), `The ${degree} is ${syllable}.`)
   }
 
   const ensembles: [string, string][] = [
@@ -1105,14 +1105,14 @@ const COUNTERPOINT: [string, string][] = [
   ['fifth species counterpoint', 'florid counterpoint mixing the earlier species'],
   ['imitation', 'one voice repeats a phrase stated by another'],
   ['inversion of a melody', 'the melody turned upside down'],
-  ['retrograde', 'the melody played backwards'],
+  ['retrograde', 'the melody played backward'],
 ]
 
 const SCALES_TYPES: [string, string][] = [
   ['chromatic scale', 'twelve semitones in order'],
   ['whole-tone scale', 'only whole steps'],
   ['pentatonic scale', 'five notes per octave'],
-  ['blues scale', 'a minor pentatonic with a lowered fifth'],
+  ['blues scale', 'a minor pentatonic with an added lowered fifth'],
   ['harmonic minor scale', 'natural minor with a raised seventh'],
   ['melodic minor scale', 'natural minor with a raised sixth and seventh ascending'],
 ]
@@ -1147,7 +1147,7 @@ function grade912Extra(out: Draft[]): void {
   }
 
   for (const [meter, grouping] of IRREGULAR_METERS) {
-    add(out, `irregular:${meter}`, '9-12', `How is ${meter} normally grouped?`, grouping, IRREGULAR_METERS.map((entry) => entry[1]), `${meter} is usually grouped ${grouping}.`)
+    add(out, `irregular:${meter}`, '9-12', `Which is one possible grouping of eighth notes in ${meter}?`, grouping, IRREGULAR_METERS.map((entry) => entry[1]), `${grouping} is one possible grouping in ${meter}; the score and accents determine the grouping.`)
   }
 
   for (const [term, meaning] of FORM_DEEP) {
@@ -1256,7 +1256,7 @@ function grade912Extra(out: Draft[]): void {
 
   // Harmonic function.
   const functions: [string, string][] = [
-    ['a secondary dominant', 'a V chord borrowed to tonicise another chord'],
+    ['a secondary dominant', 'a dominant chord that temporarily tonicizes another chord'],
     ['a pivot chord', 'a chord shared by the old and new key during a modulation'],
     ['an augmented sixth chord', 'a chromatic chord that pushes toward the dominant'],
     ['a Neapolitan chord', 'a major triad built on the lowered second degree'],
@@ -1309,7 +1309,7 @@ function grade912Extra(out: Draft[]): void {
   }
 
   const cadenceByProgression: [string, string][] = [
-    ['V to I, both in root position', 'perfect authentic cadence'],
+    ['V to I, both in root position, ending with tonic in the soprano', 'perfect authentic cadence'],
     ['IV to I', 'plagal cadence'],
     ['V to vi', 'deceptive cadence'],
     ['a phrase stopping on V', 'half cadence'],

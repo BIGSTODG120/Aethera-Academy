@@ -184,7 +184,7 @@ if (violations.length) {
 } else {
   lines.push('## Result')
   lines.push('')
-  lines.push('No violations. Every question sits in a band whose rules allow it, and no lab opens a band with fewer than 40 questions.')
+  lines.push(`No rule violations. ${thinPools.length ? 'Thin pools remain listed above.' : 'Every open band has at least 40 practice questions.'} These automated bounds do not certify pedagogical suitability or complete standards coverage.`)
   lines.push('')
 }
 writeFileSync('docs/band-audit.md', `${lines.join('\n').trimEnd()}\n`)
@@ -193,4 +193,4 @@ console.log('report written: docs/band-audit.md')
 
 // A K-2 violation is a release blocker; a template in four bands is the same
 // defect one level up, so it fails the same way.
-process.exit(k2.length > 0 || sharedFamilies.some((entry) => entry.bands.length === 4) ? 1 : 0)
+process.exit(violations.length > 0 || thinPools.length > 0 || sharedFamilies.some((entry) => entry.bands.length === 4) ? 1 : 0)

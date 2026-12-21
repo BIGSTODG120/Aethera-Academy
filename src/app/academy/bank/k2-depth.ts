@@ -12,9 +12,9 @@ import { draft, type Draft, type SubjectId } from './core'
 const BAND = 'K-2' as const
 
 /** Build a family from a table: [prompt, answer, distractors]. */
-function family(key: string, rows: Array<[string, string, string[]]>, explanation: (answer: string) => string): Draft[] {
+function family(key: string, rows: Array<[string, string, string[]]>, explanation: (answer: string, prompt: string) => string): Draft[] {
   return rows.map(([prompt, answer, wrong]) => ({
-    ...draft(`${key}:${prompt}`, prompt, answer, wrong, explanation(answer)),
+    ...draft(`${key}:${prompt}`, prompt, answer, wrong, explanation(answer, prompt)),
     band: BAND,
   }))
 }
@@ -204,7 +204,16 @@ export function k2Depth(subject: SubjectId): Draft[] {
             ['How many toes are on one foot?', '5', ['4', '6', '10']],
             ['How many legs does a spider have?', '8', ['6', '4', '10']],
           ],
-          (answer) => `That is ${answer}.`,
+          (answer, prompt) => ({
+            'How many fingers are on two hands?': 'Five fingers on each hand make ten: five and five.',
+            'How many wheels does a bicycle have?': 'A bicycle has a front wheel and a back wheel: two wheels.',
+            'How many days are in a week?': 'Count Monday through Sunday: seven days make one week.',
+            'How many legs does a dog have?': 'A typical dog has two front legs and two back legs: four legs.',
+            'How many sides does a stop sign have?': 'A standard U.S. stop sign is an octagon, a shape with eight sides.',
+            'How many months are in a year?': 'Count January through December: twelve months make one year.',
+            'How many toes are on one foot?': 'A typical foot has one big toe and four other toes: five toes.',
+            'How many legs does a spider have?': 'A spider has four pairs of legs. Counting them gives eight legs.',
+          } as Record<string, string>)[prompt] ?? `The count is ${answer}.`,
         ),
         ...family(
           'k2-half',
@@ -670,7 +679,7 @@ export function k2Depth(subject: SubjectId): Draft[] {
             ['Why do we wait in line?', 'So everyone gets a turn', ['To make it slower', 'To be first', 'Because lines are fun']],
             ['Why do we raise a hand in class?', 'So one person talks at a time', ['To stretch', 'To be loud', 'To hide']],
             ['Why do we hold a grown-up’s hand near a road?', 'To stay safe from cars', ['To walk faster', 'To keep warm', 'To carry things']],
-            ['Why do we put trash in a bin?', 'To keep places clean', ['To hide it', 'To collect it', 'To make art']],
+            ['Why do we put trash in a trash can?', 'To keep places clean', ['To hide it', 'To collect it', 'To make art']],
             ['Why do we share?', 'So everyone gets some', ['To lose our things', 'To be first', 'To make a mess']],
           ],
           (answer) => `The reason is that ${answer.toLowerCase()}.`,
@@ -803,8 +812,8 @@ export function k2Depth(subject: SubjectId): Draft[] {
 
     case 'reading':
       return [
-        ...family('k2-rhyme', RHYMES, (answer) => `“${answer}” ends with the same sound.`),
-        ...family('k2-opposite', OPPOSITES, (answer) => `The opposite is “${answer}”.`),
+        ...family('k2-rhyme', RHYMES.map(([word, answer, wrong]) => [`Which word rhymes with “${word}”?`, answer, wrong]), (answer) => `“${answer}” ends with the same sound.`),
+        ...family('k2-opposite', OPPOSITES.map(([word, answer, wrong]) => [`Which word means the opposite of “${word}”?`, answer, wrong]), (answer) => `The opposite is “${answer}”.`),
         ...family(
           'k2-start',
           STARTS.map(([word, letter, wrong]) => [
@@ -824,10 +833,8 @@ export function k2Depth(subject: SubjectId): Draft[] {
           ],
           (answer) => `“${answer}” is the mark for that job.`,
         ),
-        // Capital-letter questions cannot work in this bank: "Red", "red" and
-        // "RED" are the same choice to a reader, so the option check rightly
-        // drops them. These two families teach the same early-reading ground
-        // with options that really differ.
+        // Letter order and word boundaries complement the capitalization
+        // exercises in the Reading generator.
         ...family(
           'k2-alphabet',
           ([
@@ -892,9 +899,9 @@ export function k2Depth(subject: SubjectId): Draft[] {
           [
             ['I ___ hello to my friend.', 'said', ['sad', 'sand', 'seed']],
             ['___ are my best friends.', 'They', ['Them', 'Their', 'Then']],
-            ['I ___ a red ball.', 'have', ['has', 'had', 'having']],
+            ['I ___ a red ball right now.', 'have', ['has', 'having', 'haves']],
             ['We came ___ the park.', 'from', ['for', 'form', 'far']],
-            ['___ moon is bright tonight.', 'The', ['A', 'An', 'Each']],
+            ['___ moon is bright tonight.', 'The', ['Them', 'Then', 'They']],
             ['She ___ at school today.', 'was', ['were', 'be', 'been']],
             ['Can ___ help me?', 'you', ['your', 'yours', 'yet']],
             ['The cat licked ___ paws.', 'its', ['it’s', 'it', 'itself']],
@@ -914,8 +921,8 @@ export function k2Depth(subject: SubjectId): Draft[] {
           ([
             ['What should you do when you sneeze?', 'Sneeze into your elbow', ['Sneeze on your hands', 'Sneeze into a cup', 'Hold your breath']],
             ['Why do we cover a cough?', 'To keep germs from spreading', ['To stay warm', 'To be polite only', 'To hide our voice']],
-            ['What should you do with a used tissue?', 'Put it in the bin', ['Keep it in your pocket', 'Put it on the table', 'Give it to a friend']],
-            ['When should you wash your hands?', 'Before eating and after the toilet', ['Only in the morning', 'Once a week', 'Only after art']],
+            ['What should you do with a used tissue?', 'Put it in the trash can', ['Keep it in your pocket', 'Put it on the table', 'Give it to a friend']],
+            ['When should you wash your hands?', 'Before eating and after using the bathroom', ['Only in the morning', 'Once a week', 'Only after art']],
             ['What should you use to dry your hands?', 'A clean towel', ['Your shirt', 'A friend’s hands', 'The floor']],
           ] as Array<[string, string, string[]]>),
           (answer) => `${answer} — that is how germs stop spreading.`,
@@ -993,7 +1000,7 @@ export function k2Depth(subject: SubjectId): Draft[] {
             ['carrot', 'Vegetable'],
             ['broccoli', 'Vegetable'],
             ['chicken', 'Protein'],
-            ['beans', 'Protein'],
+            ['egg', 'Protein'],
             ['bread', 'Grains'],
             ['rice', 'Grains'],
           ].map(([food, group]) => [

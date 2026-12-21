@@ -76,6 +76,11 @@ export function Curriculum() {
             one. Every count is read from the fourteen lab pools a mission draws on — counted when this build was made,
             with a test that fails if these numbers and the pools ever disagree.
           </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link to="/question-library" className={buttonClass('paper', 'sm')}>Preview every question and answer</Link>
+            <Link to="/word-practice" className={buttonClass('paper', 'sm')}>Practice high-frequency words</Link>
+          </div>
+          <p className="mt-3 max-w-2xl text-sm text-ink-soft">This map shows available practice, not a complete course or individual grade assessment. State framework labels identify the selected reference framework; they do not certify each question against a specific standard.</p>
         </div>
       </Patch>
 

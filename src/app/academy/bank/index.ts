@@ -1,10 +1,10 @@
 // Assembles the deterministic question bank. Generators over-produce; this
 // module de-duplicates by prompt text and publishes every distinct prompt the
-// fourteen labs hold (22,455 of 22,530, because 75 prompts teach in two labs).
+// fourteen lab pools hold. The independently measured count lives in target.ts.
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
 import { BANK_SIZE } from './target'
-import { absoluteBand, assignBands, bandIndex, difficultyScore, type QuestionBand } from './difficulty'
+import { absoluteBand, bandIndex, difficultyScore, type QuestionBand } from './difficulty'
 import { bandCeiling, liftBand } from './band-rules'
 import { buildEngineering } from './engineering'
 import { buildTrades } from './trades'
@@ -38,10 +38,14 @@ import { buildMusic } from './music'
 import { buildReading } from './reading'
 import { advancedReading, middleReading } from './reading-advanced'
 import { advancedReadingExtra, earlyReadingExtra, middleReadingExtra } from './reading-extra'
+import { frequentWordQuestions } from '../high-frequency'
+import { seniorFuture } from './future-senior'
+import { seniorCyberEvidence, seniorDebateEvidence } from './evidence-practice'
 import { advancedCyberExtra, earlyCyberExtra, middleCyberExtra } from './cyber-extra'
 import { advancedDebateExtra, earlyDebateExtra, middleDebateExtra, upperDebateExtra } from './debate-extra'
 import { buildScience } from './science'
 import { buildSocial } from './social'
+import { socialEvidence } from './social-evidence'
 import { earlyDebate, earlyEngineering, earlyMoney, earlyScience, earlySocial } from './early-labs'
 import { k2Depth } from './k2-depth'
 import { k2MathMore } from './k2-math-more'
@@ -88,18 +92,18 @@ const SUBJECT_BUILDS: SubjectBuild[] = [
   // Hand-written K-2 families come first for every lab that has them: a cap is
   // a first-N cut, and the youngest band is the one that used to be starved.
   { id: 'math', parts: [() => k2Depth('math'), k2MathMore, earlyMath, advancedMath, buildMath, mathExtras, mathExtras2], cap: 5942, xp: 60 },
-  { id: 'reading', parts: [() => k2Depth('reading'), advancedReading, middleReading, buildReading, advancedReadingExtra, middleReadingExtra, earlyReadingExtra], cap: 1750, xp: 65 },
+  { id: 'reading', parts: [() => k2Depth('reading'), frequentWordQuestions, earlyReadingExtra, advancedReading, middleReading, buildReading, advancedReadingExtra, middleReadingExtra], cap: 2000, xp: 65 },
   { id: 'science', parts: [() => k2Depth('science'), k2ScienceMore, earlyScience, buildScience, scienceExtras, scienceExtras2], cap: 3666, xp: 65 },
-  { id: 'social', parts: [() => k2Depth('social'), k2SocialMore, earlySocial, buildSocial], cap: 888, xp: 65 },
+  { id: 'social', parts: [() => k2Depth('social'), socialEvidence, k2SocialMore, earlySocial, buildSocial], cap: 1500, xp: 65 },
   { id: 'health', parts: [() => k2Depth('health'), buildHealth, healthExtras, healthExtras2], cap: 890, xp: 65 },
   { id: 'money', parts: [() => k2Depth('money'), k2MoneyMore, earlyMoney, buildMoney, moneyExtras, moneyExtras2], cap: 2646, xp: 75 },
-  { id: 'cyber', parts: [buildCyber, earlyCyberExtra, middleCyberExtra, advancedCyberExtra], cap: 700, xp: 85 },
-  { id: 'ai', parts: [buildAi], cap: 704, xp: 75 },
-  { id: 'engineering', parts: [() => k2Depth('engineering'), k2EngineeringMore, earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1338, xp: 70 },
-  { id: 'trades', parts: [buildTrades, tradesExtras], cap: 950, xp: 70 },
-  { id: 'debate', parts: [earlyDebate, buildDebate, debateExtras, earlyDebateExtra, middleDebateExtra, upperDebateExtra, advancedDebateExtra], cap: 1000, xp: 70 },
-  { id: 'construction', parts: [constructionExtras, constructionExtras2], cap: 1000, xp: 75 },
-  { id: 'logistics', parts: [logisticsExtras, logisticsExtras2], cap: 900, xp: 75 },
+  { id: 'cyber', parts: [seniorCyberEvidence, buildCyber, earlyCyberExtra, middleCyberExtra, advancedCyberExtra], cap: 748, xp: 85 },
+  { id: 'ai', parts: [() => seniorFuture('ai'), buildAi], cap: 744, xp: 75 },
+  { id: 'engineering', parts: [() => k2Depth('engineering'), () => seniorFuture('engineering'), k2EngineeringMore, earlyEngineering, buildEngineering, engineeringExtras, engineeringExtras2], cap: 1378, xp: 70 },
+  { id: 'trades', parts: [() => seniorFuture('trades'), buildTrades, tradesExtras], cap: 990, xp: 70 },
+  { id: 'debate', parts: [earlyDebate, seniorDebateEvidence, buildDebate, debateExtras, earlyDebateExtra, middleDebateExtra, upperDebateExtra, advancedDebateExtra], cap: 1054, xp: 70 },
+  { id: 'construction', parts: [() => seniorFuture('construction'), constructionExtras, constructionExtras2], cap: 1040, xp: 75 },
+  { id: 'logistics', parts: [() => seniorFuture('logistics'), logisticsExtras, logisticsExtras2], cap: 940, xp: 75 },
   { id: 'music', parts: [() => k2Depth('music'), buildMusic], cap: 900, xp: 60 },
 ]
 
@@ -145,14 +149,15 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
     const key = normalize(item.prompt)
     if (seen.has(key)) continue
     if (!item.answer || item.distractors.length < 3) continue
-    seen.add(key)
     const options = shuffleWith([item.answer, item.distractors[0], item.distractors[1], item.distractors[2]], `${subject}:${item.key}`)
     // Variants like "fox1999" and "Fox1999" are the same choice to a reader;
     // a four-option question must offer four genuinely different options.
     let unique = true
     const distinct: string[] = []
     for (const option of options) {
-      const choice = normalize(option)
+      // Capitalization exercises deliberately distinguish e.g. "My" and
+      // "my". Other families still reject case-only duplicates.
+      const choice = item.key.startsWith('cap:') ? option.replace(WHITESPACE, ' ').trim() : normalize(option)
       if (distinct.includes(choice)) {
         unique = false
         break
@@ -160,6 +165,7 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
       distinct.push(choice)
     }
     if (!unique) continue
+    seen.add(key)
     const question: BankQuestion = {
       id: `${subject}-${hashSeed(item.key + item.prompt).toString(36)}`,
       subject,
@@ -212,15 +218,14 @@ function pools(): Record<SubjectId, BankQuestion[]> {
 }
 
 /** Round-robin across subjects so no single subject swallows the bank. */
-function assemble(total: number): BankQuestion[] {
+function assemble(): BankQuestion[] {
   const cursors = Object.fromEntries(SUBJECT_IDS.map((id) => [id, 0])) as Record<SubjectId, number>
   const out: BankQuestion[] = []
   const seen = new Set<string>()
   let progressed = true
-  while (out.length < total && progressed) {
+  while (progressed) {
     progressed = false
     for (const subject of SUBJECT_IDS) {
-      if (out.length >= total) break
       const pool = pools()[subject]
       let cursor = cursors[subject]
       while (cursor < pool.length) {
@@ -243,7 +248,7 @@ let bankCache: BankQuestion[] | null = null
 
 /** The assembled bank: built on first use, kept for the rest of the session. */
 export function questionBank(): BankQuestion[] {
-  if (!bankCache) bankCache = assemble(TARGET_TOTAL)
+  if (!bankCache) bankCache = assemble()
   return bankCache
 }
 
@@ -362,7 +367,6 @@ const MATH_FLOOR: Record<string, QuestionBand> = {
  * Labs whose easiest quartile is still above kindergarten. Their K-2 band is
  * hand-authored only: relative ranking made "W = F x d" into a K-2 question.
  */
-const HAND_BANDED_EARLY = new Set<SubjectId>(['science', 'social', 'debate', 'engineering', 'money', 'health'])
 
 /** Labs that do not open until grade 3 or later must not carry a K-2 label. */
 const CLOSED_BEFORE_K2 = new Set<SubjectId>(['cyber', 'ai', 'trades', 'construction', 'logistics'])
@@ -379,28 +383,23 @@ function bandMapFor(subject: SubjectId): Map<string, QuestionBand> {
   const cached = bandMaps.get(subject)
   if (cached) return cached
   const pool = labPool(subject)
-  const ranked = assignBands(pool, scoreOf)
-  const handBanded = HAND_BANDED_EARLY.has(subject)
   const closed = CLOSED_BEFORE_K2.has(subject)
   const out = new Map<string, QuestionBand>()
   for (const question of pool) {
-    const rank = ranked.get(question) ?? '3-5'
     let band: QuestionBand
     if (question.band) {
       // Hand-set bands are a starting point; the band rules can still raise
       // one (a long K-2 prompt, a numeric science fact).
       band = liftBand(question, question.band)
-    } else if (handBanded && rank === 'K-2') {
-      band = liftBand(question, '3-5')
-    } else if (subject === 'math') {
-      // Math uses content difficulty, not a forced quartile, so the top band
-      // is genuinely advanced; a family floor only raises a question.
-      const content = absoluteBand(scoreOf(question))
-      const floor = question.family ? MATH_FLOOR[question.family] : undefined
-      const candidate = floor && bandIndex(floor) > bandIndex(content) ? floor : content
-      band = liftBand(question, candidate)
     } else {
-      band = liftBand(question, rank)
+      // Older numeric extension modules do not tag every row. Use the
+      // taught skill, never a quota that promotes the last quarter to senior.
+      const family = question.family?.replace(/^[xy]-/, '') ?? ''
+      let candidate: QuestionBand = '3-5'
+      if (subject === 'math') candidate = MATH_FLOOR[family] ?? (['pct', 'mean', 'two'].includes(family) ? '6-8' : '3-5')
+      if (subject === 'money' && /interest|tax|discount/.test(family)) candidate = '6-8'
+      if (subject === 'science') candidate = /ohm|momentum/.test(family) ? '9-12' : '6-8'
+      band = liftBand(question, candidate)
     }
     // A ceiling caps the band a template may reach: state capitals are grade-3
     // work however many of them the bank holds, so ranking must not park them
@@ -474,6 +473,7 @@ export function drawQuestions(
   exclude: string[] = [],
   band?: QuestionBand,
   recent: string[] = [],
+  historyIds: readonly string[] = [],
 ): BankQuestion[] {
   const pool = labPool(subject)
   if (pool.length === 0) return []
@@ -482,9 +482,16 @@ export function drawQuestions(
   const answered = new Set(recent.map(keyOf))
   // The list arrives oldest first, so its position is how long ago it was seen.
   const age = new Map<string, number>()
+  const byId = new Map(pool.map((item) => [item.id, item]))
+  historyIds.forEach((id, index) => {
+    const item = byId.get(id)
+    if (!item) return
+    const key = keyOf(item.prompt)
+    answered.add(key); age.set(key, index)
+  })
   recent.forEach((prompt, index) => {
     const key = keyOf(prompt)
-    if (!age.has(key)) age.set(key, index)
+    age.set(key, historyIds.length + index)
   })
 
   const ordered = ordering(subject, band)
@@ -552,7 +559,7 @@ export function drawQuestions(
     if (prompts.has(key)) return
     const stemKey = stem(item.prompt)
     if (capped && stems.has(stemKey) && picked.length < count) return
-    const family = shape(item.prompt)
+    const family = item.family?.replace(/^(?:x|y|adv|mid|adv2|mid2)-/, '') ?? shape(item.prompt)
     const used = families.get(family) ?? 0
     if (capped && used >= 2 && picked.length < count) return
     prompts.add(key)

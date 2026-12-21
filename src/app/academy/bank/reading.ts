@@ -3,6 +3,37 @@
 
 import { draft, type Draft } from './core'
 
+// These pools contain related words taught elsewhere in the same bank.
+// Exclude alternatives from the answer's semantic neighborhood so a seed
+// cannot make two defensible synonyms/opposites appear in the same item.
+const SEMANTIC_NEIGHBORS = [
+  ['huge', 'colossal', 'immense', 'enormous', 'gigantic', 'massive', 'vast'],
+  ['brave', 'bold', 'fearless', 'daring', 'courageous'],
+  ['cowardly', 'timid', 'bashful', 'afraid'],
+  ['quick', 'rapid', 'swift', 'fast', 'lively', 'energetic', 'brisk'],
+  ['slow', 'sluggish', 'inactive', 'idle'],
+  ['rough', 'uneven', 'jagged'],
+  ['gentle', 'mild', 'soft'],
+  ['harsh', 'severe', 'ferocious', 'fierce'],
+  ['strong', 'sturdy', 'robust'],
+  ['steady', 'stable', 'stability', 'firm'],
+  ['rigid', 'stiff'],
+  ['quiet', 'silent', 'stillness', 'silence'],
+  ['calm', 'serene', 'peaceful'],
+  ['tired', 'weary', 'exhausted'],
+  ['construct', 'build', 'assemble', 'create', 'invent', 'produce', 'generate'],
+  ['examine', 'inspect', 'observe', 'scrutinize', 'notice'],
+  ['explain', 'clarify', 'describe', 'depict', 'elaborate', 'interpret', 'reword'],
+  ['smart', 'clever', 'witty', 'amusing'],
+  ['idea', 'thought', 'concept', 'plan', 'method', 'procedure'],
+  ['reliable', 'dependable', 'faithful', 'loyal'],
+  ['eager', 'enthusiastic', 'keen'],
+]
+export function distinctReadingOptions(answer: string, pool: string[]): string[] {
+  const neighbors = new Set(SEMANTIC_NEIGHBORS.filter(group => group.includes(answer)).flat())
+  return pool.filter(option => option === answer || !neighbors.has(option))
+}
+
 type Word = [string, string, string, string, string, string]
 // word, meaning, synonym, antonym, part of speech, fill-in sentence
 
@@ -37,7 +68,7 @@ const WORDS: Word[] = [
   ['shabby', 'worn and untidy', 'ragged', 'neat', 'adjective', 'He wore a ___ old coat.'],
   ['silent', 'making no sound', 'quiet', 'noisy', 'adjective', 'The library was completely ___.'],
   ['sincere', 'honest and genuine', 'heartfelt', 'fake', 'adjective', 'Her ___ apology surprised him.'],
-  ['slender', 'thin in an attractive way', 'slim', 'stout', 'adjective', 'A ___ branch bent in the wind.'],
+  ['slender', 'thin or narrow', 'slim', 'stout', 'adjective', 'A ___ branch bent in the wind.'],
   ['sturdy', 'strong and solid', 'robust', 'flimsy', 'adjective', 'The ___ table held the heavy box.'],
   ['swift', 'happening quickly', 'rapid', 'sluggish', 'adjective', 'A ___ reply arrived within minutes.'],
   ['tidy', 'neat and organized', 'orderly', 'messy', 'adjective', 'Keep your desk ___.'],
@@ -69,9 +100,9 @@ const WORDS: Word[] = [
   ['explore', 'to travel and learn about', 'investigate', 'avoid', 'verb', 'We will ___ the cave.'],
   ['produce', 'to make or create', 'generate', 'consume', 'verb', 'These trees ___ shade.'],
   ['suggest', 'to offer an idea', 'propose', 'demand', 'verb', 'I ___ we start early.'],
-  ['compare', 'to note similarities', 'contrast', 'ignore', 'verb', '___ the two maps.'],
+  ['compare', 'to examine similarities and differences', 'liken', 'ignore', 'verb', '___ the two maps.'],
   ['journey', 'a trip from one place to another', 'voyage', 'stay', 'noun', 'The ___ took three days.'],
-  ['courage', 'the ability to face fear', 'bravery', 'fear', 'noun', 'She showed ___ during the storm.'],
+  ['courage', 'the ability to face fear', 'bravery', 'cowardice', 'noun', 'She showed ___ during the storm.'],
   ['freedom', 'the power to act as you choose', 'liberty', 'captivity', 'noun', 'The poem celebrates ___.'],
   ['friendship', 'a bond between friends', 'companionship', 'hostility', 'noun', 'Their ___ lasted decades.'],
   ['gratitude', 'the feeling of being thankful', 'thankfulness', 'resentment', 'noun', 'He wrote a note of ___.'],
@@ -79,7 +110,7 @@ const WORDS: Word[] = [
   ['knowledge', 'information you have learned', 'wisdom', 'ignorance', 'noun', 'Reading builds ___.'],
   ['liberty', 'the state of being free', 'freedom', 'slavery', 'noun', 'The statue stands for ___.'],
   ['memory', 'the ability to remember', 'recollection', 'amnesia', 'noun', 'That song brings back a ___.'],
-  ['patience', 'the ability to wait calmly', 'tolerance', 'haste', 'noun', 'Fishing requires ___.'],
+  ['patience', 'the ability to wait calmly', 'tolerance', 'impatience', 'noun', 'Fishing requires ___.'],
   ['promise', 'a statement that you will do something', 'pledge', 'threat', 'noun', 'He kept his ___.'],
   ['respect', 'consideration for others', 'regard', 'contempt', 'noun', 'Treat every teammate with ___.'],
   ['silence', 'the absence of sound', 'stillness', 'noise', 'noun', 'The ___ after the bell was total.'],
@@ -148,7 +179,7 @@ const WORDS: Word[] = [
   ['warm', 'slightly hot', 'heated', 'cool', 'adjective', 'The soup is still ___.'],
   ['yield', 'to produce or give way', 'produce', 'withhold', 'verb', 'These fields ___ corn.'],
   ['zone', 'an area with a special purpose', 'area', 'whole', 'noun', 'This is a quiet ___.'],
-  ['grasp', 'to hold or understand', 'grip', 'release', 'verb', 'She ___ the rope.'],
+  ['grasp', 'to hold firmly', 'grip', 'release', 'verb', 'Please ___ the rope.'],
   ['wander', 'to move without a fixed path', 'roam', 'stay', 'verb', 'We ___ through the market.'],
 ]
 
@@ -175,8 +206,8 @@ const IRREGULAR_PLURALS: [string, string][] = [
   ['half', 'halves'],
   ['life', 'lives'],
   ['thief', 'thieves'],
-  ['cactus', 'cacti'],
-  ['fungus', 'fungi'],
+  ['cactus', 'cactuses'],
+  ['fungus', 'funguses'],
   ['crisis', 'crises'],
   ['analysis', 'analyses'],
   ['datum', 'data'],
@@ -223,23 +254,47 @@ const HOMOPHONES: [string, string, string][] = [
   ['your', 'you’re', 'Is this ___ backpack?'],
   ['its', 'it’s', 'The dog wagged ___ tail.'],
   ['to', 'too', 'I want ___ come along.'],
-  ['then', 'than', 'She is taller ___ her brother.'],
+  ['than', 'then', 'She is taller ___ her brother.'],
   ['accept', 'except', 'Please ___ the invitation.'],
   ['affect', 'effect', 'Rain can ___ the game.'],
   ['brake', 'break', 'Press the ___ slowly.'],
-  ['dear', 'deer', 'A ___ crossed the road.'],
+  ['deer', 'dear', 'A ___ crossed the road.'],
   ['hear', 'here', 'Can you ___ the bell?'],
-  ['peace', 'piece', 'She ate one ___ of cake.'],
-  ['right', 'write', 'Please ___ your name.'],
+  ['piece', 'peace', 'She ate one ___ of cake.'],
+  ['write', 'right', 'Please ___ your name.'],
   ['sea', 'see', 'We swam in the ___.'],
   ['their', 'there', 'The students raised ___ hands.'],
-  ['weather', 'whether', 'I do not know ___ to go.'],
+  ['whether', 'weather', 'I do not know ___ to go.'],
   ['whose', 'who’s', '___ jacket is this?'],
   ['quiet', 'quite', 'The room was very ___.'],
   ['passed', 'past', 'He ___ the ball.'],
-  ['principle', 'principal', 'The school ___ gave a speech.'],
-  ['stationary', 'stationery', 'She bought new ___.'],
+  ['principal', 'principle', 'The school ___ gave a speech.'],
+  ['stationery', 'stationary', 'She bought writing paper at the ___ store.'],
 ]
+
+
+const HOMOPHONE_REASONS: Record<string, string> = {
+  there: '“There” names a place; “their” shows belonging.',
+  your: '“Your” shows belonging; “you’re” means “you are”.',
+  its: '“Its” shows belonging; “it’s” means “it is” or “it has”.',
+  to: 'Use “to” before the verb “come”; “too” means also or more than needed.',
+  than: 'Use “than” in a comparison; “then” refers to time or order.',
+  accept: '“Accept” means receive or agree; “except” means leaving out.',
+  affect: 'Here “affect” is a verb meaning influence.',
+  brake: 'A brake slows or stops a vehicle.',
+  deer: 'A deer is an animal; “dear” can mean beloved.',
+  hear: '“Hear” means notice a sound; “here” names a place.',
+  piece: 'A piece is one part of something.',
+  write: '“Write” means form letters or words.',
+  sea: 'The sea is a large body of salt water.',
+  their: '“Their” shows that something belongs to them.',
+  whether: '“Whether” introduces alternatives; weather means conditions outside.',
+  whose: '“Whose” asks about belonging; “who’s” means “who is” or “who has”.',
+  quiet: '“Quiet” means making little noise; “quite” means rather or completely.',
+  passed: '“Passed” is the past tense of “pass”.',
+  principal: 'A principal leads a school; a principle is a rule or belief.',
+  stationery: '“Stationery” means writing materials; “stationary” means not moving.',
+}
 
 const SUBJECT_VERB: [string, string][] = [
   ['The dogs ___ loudly.', 'bark'],
@@ -338,7 +393,7 @@ const PASSAGES: [string, string, string, string, string][] = [
     'Cyclists are not allowed on bridges',
   ],
   [
-    'Recycling one aluminum can saves enough energy to run a television for three hours. A school collected 2,000 cans in a month, which saved a lot of energy.',
+    'Making cans from recycled aluminum uses less energy than making aluminum from raw ore. A school collected 2,000 cans in a month to send for recycling.',
     'Recycling cans saves energy',
     'Televisions should be left on',
     'Aluminum cannot be recycled',
@@ -393,30 +448,31 @@ export function buildReading(): Draft[] {
 
   for (const [word, meaning, synonym, antonym, part, sentence] of WORDS) {
     out.push(draft(`def:${word}`, `What does “${word}” mean?`, meaning, MEANINGS, `“${word}” means ${meaning}.`))
-    out.push(draft(`syn:${word}`, `Which word means the same as “${word}”?`, synonym, SYNONYMS, `“${synonym}” is a synonym of “${word}”.`))
-    out.push(draft(`ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, ANTONYMS, `“${antonym}” is the opposite of “${word}”.`))
-    out.push(draft(`fill:${word}`, sentence, word, LEXICON, `“${word}” fits because it means ${meaning}.`))
+    out.push(draft(`syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, SYNONYMS), `“${synonym}” is a synonym of “${word}” in this sense.`))
+    if (part !== 'noun' || ['courage', 'freedom', 'friendship', 'gratitude', 'hardship', 'knowledge', 'liberty', 'patience', 'respect', 'silence', 'strength', 'victory', 'wisdom', 'balance', 'effort', 'honesty', 'decision'].includes(word)) out.push(draft(`ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, ANTONYMS), `“${antonym}” is the opposite of “${word}”.`))
+    out.push(draft(`fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, LEXICON), `“${word}” fits because it means ${meaning}.`))
     out.push(
       draft(
         `pos:${word}`,
-        `In “${word}”, what part of speech is this word?`,
+        `In “${sentence.replace('___', word)}”, what part of speech is “${word}”?`,
         part,
         PARTS[part] ?? ['noun', 'verb', 'adjective', 'adverb'],
-        `“${word}” is an ${part}.`,
+        `Here “${word}” is ${part === 'adjective' ? 'an' : 'a'} ${part}.`,
       ),
     )
   }
 
   for (const [singular, plural] of IRREGULAR_PLURALS) {
-    out.push(
-      draft(
+    out.push({
+      ...draft(
         `plural:${singular}`,
-        `What is the plural of “${singular}”?`,
+        `What is ${singular === 'fish' ? 'the usual plural for fish of the same kind' : `the plural of “${singular}”`}?`,
         plural,
-        IRREGULAR_PLURALS.map((pair) => pair[1]),
-        `The plural of “${singular}” is “${plural}”.`,
+        [singular, `${singular}s`, `${singular}es`, `${plural}s`, `${singular}ies`].filter((form) => form !== plural && !({ medium: ['mediums'], curriculum: ['curriculums'], appendix: ['appendixes'], datum: ['datums'] } as Record<string, string[]>)[singular]?.includes(form)),
+        `For more than one ${singular}${singular === 'fish' ? ' of the same kind' : ''}, use “${plural}”.${singular === 'fish' ? ' “Fishes” can refer to different species.' : ''}`,
       ),
-    )
+      band: ['crisis', 'analysis', 'datum', 'medium', 'curriculum', 'appendix', 'species'].includes(singular) ? '6-8' : ['ox', 'half', 'life', 'thief', 'cactus', 'fungus', 'series'].includes(singular) ? '3-5' : 'K-2',
+    })
   }
 
   for (const [idiom, meaning] of IDIOMS) {
@@ -426,25 +482,25 @@ export function buildReading(): Draft[] {
   }
 
   for (const [correct, wrong, sentence] of HOMOPHONES) {
-    const options = [correct, wrong, 'they’re', 'weather']
+    const options = [correct, wrong, 'they’re', 'weather', 'been']
     out.push(
       draft(
         `homo:${correct}:${sentence}`,
         `Choose the correct word: ${sentence}`,
         correct,
         options.filter((option) => option !== correct),
-        `“${correct}” is correct here, not “${wrong}”.`,
+        `Read the completed sentence: ${sentence.replace('___', correct)} ${HOMOPHONE_REASONS[correct] ?? `“${correct}” fits this meaning.`}`,
       ),
     )
   }
 
   for (const [sentence, verb] of SUBJECT_VERB) {
-    const isPlural = sentence.includes('They') || sentence.includes('We') || sentence.includes('dogs') || sentence.includes('cats') || sentence.includes('sisters') || sentence.includes('buses') || sentence.includes('birds') || sentence.includes('Rivers') || sentence.includes('Teachers') || sentence.includes('babies') || sentence.includes('teams') || sentence.includes('Machines')
-    const options = isPlural
-      ? [verb, `${verb}s`, `${verb}ed`, 'is']
-      : [verb, verb.replace(/s$/, ''), `${verb}ed`, 'are']
+    const third: Record<string, string> = { bark: 'barks', walk: 'walks', sing: 'sings', sleep: 'sleeps', finish: 'finishes', arrive: 'arrives', fly: 'flies', know: 'knows', flow: 'flows', explain: 'explains', feel: 'feels', cry: 'cries', have: 'has', use: 'uses', hum: 'hums' }
+    const base = Object.keys(third).find((base) => base === verb || third[base] === verb)!
+    const oppositeForm = verb === base ? third[base] : base
+    const options = [verb, oppositeForm, 'am', 'be']
     out.push(
-      draft(`sv:${sentence}`, `Choose the verb that agrees with the subject: ${sentence}`, verb, options, `The subject and verb must agree: ${verb}.`),
+      draft(`sv:${sentence}`, `Choose the present-tense verb that agrees with the subject: ${sentence}`, verb, options, `The subject and verb must agree: ${verb}.`),
     )
   }
 
@@ -452,9 +508,9 @@ export function buildReading(): Draft[] {
     out.push(
       draft(
         `cap:${correct}`,
-        `Which sentence is capitalized correctly?`,
+        `Which sentence has the correct capitalization? Fix: “${wrong}”`,
         correct,
-        [wrong, correct.toLowerCase(), correct.replace(/^./, (c) => c.toLowerCase())],
+        [wrong, correct.replace(/^./, (c) => c.toLowerCase()), correct.replace(/\b\w/g, (c) => c.toUpperCase())],
         `Capitalize proper nouns and the first word. “${correct}” is correct.`,
       ),
     )
@@ -477,10 +533,10 @@ export function buildReading(): Draft[] {
     out.push(
       draft(
         `detail:${passage.slice(0, 24)}`,
-        `${passage} Which detail supports the main idea?`,
-        main,
+        `${passage} Which detail is stated in the passage?`,
+        passage.split('. ')[0] + '.',
         others,
-        `The main idea is supported by: ${main}.`,
+        `The passage states: ${passage.split('. ')[0]}.`,
       ),
     )
   }
@@ -557,27 +613,13 @@ export function buildReading(): Draft[] {
   ]
   for (const [correct, wrong] of SPELLING) {
     out.push(
-      draft(`spell:${correct}`, `Which spelling is correct?`, correct, [wrong, correct.split('').reverse().join(''), `${correct}e`], `“${correct}” is the correct spelling.`),
+      draft(`spell:${correct}`, `Correct the spelling “${wrong}”.`, correct, [wrong, correct.split('').reverse().join(''), `${correct}e`], `“${correct}” is the correct spelling.`),
     )
   }
 
   // Reverse definitions: meaning → word.
   for (const [word, meaning] of WORDS.map((entry) => [entry[0], entry[1]] as const)) {
-    out.push(draft(`rev:${word}`, `Which word means “${meaning}”?`, word, LEXICON, `“${word}” means ${meaning}.`))
-  }
-
-  // Use the word in a sentence.
-  for (const [word, , , , , sentence] of WORDS) {
-    const others = WORDS.filter((entry) => entry[0] !== word).slice(0, 24).map((entry) => entry[5])
-    out.push(
-      draft(
-        `use:${word}`,
-        `Which sentence uses “${word}” correctly?`,
-        sentence,
-        others,
-        `“${word}” belongs in: ${sentence}`,
-      ),
-    )
+    out.push(draft(`rev:${word}`, `Which word means “${meaning}”?`, word, distinctReadingOptions(word, LEXICON), `“${word}” means ${meaning}.`))
   }
 
   // Prefixes and suffixes.
@@ -623,7 +665,7 @@ export function buildReading(): Draft[] {
     ['Please pass the salt.', 'Command', 'Please pass the salt'],
     ['Where are my shoes?', 'Question', 'Where are my shoes'],
     ['The rain stopped.', 'Statement', 'The rain stopped'],
-    ['Watch out for that car!', 'Exclamation', 'Watch out for that car'],
+    ['That car is enormous!', 'Exclamation', 'That car is enormous'],
     ['How tall is that tree?', 'Question', 'How tall is that tree'],
     ['Bring your notebook.', 'Command', 'Bring your notebook'],
   ]
@@ -644,14 +686,14 @@ export function buildReading(): Draft[] {
     out.push(
       draft(
         `infer:${passage.slice(0, 24)}`,
-        `${passage} What can you infer from this passage?`,
+        `${passage} Which conclusion is supported by this passage?`,
         main,
         [
           'The author dislikes the topic',
           'The story happens in the future',
           'Nothing can be inferred',
         ],
-        `The passage supports the inference: ${main}.`,
+        `The passage supports this conclusion: ${main}.`,
       ),
     )
   }
@@ -695,8 +737,8 @@ export function buildReading(): Draft[] {
     use: '3-5',
     plural: 'K-2',
     idiom: '3-5',
-    homo: 'K-2',
-    sv: 'K-2',
+    homo: '3-5',
+    sv: '3-5',
     cap: 'K-2',
     punc: 'K-2',
     main: '3-5',
@@ -707,10 +749,10 @@ export function buildReading(): Draft[] {
     morph: '3-5',
     stype: 'K-2',
     infer: '6-8',
-    frag: 'K-2',
+    frag: '3-5',
   }
   return out.map((question) => ({
     ...question,
-    band: FAMILY_BAND[question.key.split(':')[0]] ?? question.band,
+    band: question.band ?? FAMILY_BAND[question.key.split(':')[0]],
   }))
 }

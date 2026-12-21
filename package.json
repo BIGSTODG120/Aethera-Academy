@@ -2,7 +2,7 @@
   "name": "aethera-academy",
   "private": true,
   "version": "1.0.0",
-  "description": "Free K-12 academy: 22,455 unique questions, 14 labs, on-device tutor, print studio, no accounts.",
+  "description": "Free K-12 academy: 22,897 unique questions, 14 labs, on-device tutor, print studio, no accounts.",
   "license": "AGPL-3.0-only",
   "author": "NYTHIS OBSIDIAN AI, INC",
   "type": "module",
@@ -54,7 +54,9 @@
     "test:studio:base": "node scripts/test-color-learn-base.cjs",
     "color-learn:preflight": "python scripts/color-learn/preflight.py",
     "color-learn:print": "node scripts/color-learn/rebuild-print.cjs && node scripts/color-learn/build-art-studio.cjs && node scripts/color-learn/render-books.cjs",
-    "check:product": "node scripts/check-product-presentation.cjs"
+    "check:product": "node scripts/check-product-presentation.cjs",
+    "audit:content": "bun run scripts/export-question-audit.ts",
+    "test:content": "node scripts/test-content-preview.cjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

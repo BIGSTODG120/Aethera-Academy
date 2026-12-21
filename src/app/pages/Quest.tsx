@@ -69,10 +69,10 @@ export function Quest() {
       // The answer log is the rotation: a card this learner already answered
       // waits until the band has nothing new, so two turns never share a ten.
       return focus
-        ? buildFocusedQuest(subject.id, standard, focus, count, band, seenPrompts(data.answers, subject.id))
-        : buildRotatingQuest(subject.id, standard, band, data.answers, count)
+        ? buildFocusedQuest(subject.id, standard, focus, count, band, seenPrompts(data.answers, subject.id), data.questionHistory)
+        : buildRotatingQuest(subject.id, standard, band, data.answers, count, data.questionHistory)
     },
-    [band, data.answers, focus, opens, standard, subject],
+    [band, data.answers, data.questionHistory, focus, opens, standard, subject],
   )
 
   // The bank is built the first time a deck is dealt — this lab's first

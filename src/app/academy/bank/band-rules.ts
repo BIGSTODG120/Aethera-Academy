@@ -161,8 +161,6 @@ interface Ceiling {
 const CEILINGS: Ceiling[] = [
   { match: /\bcapital of\b|state capital|postal abbreviation/i, ceiling: '3-5', subjects: ['social'] },
   { match: /how many (beats|breaths)\b/i, ceiling: '6-8', subjects: ['health'] },
-  { match: /\bwater\b/i, ceiling: '6-8', subjects: ['health'] },
-  { match: /\bsleep\b/i, ceiling: '6-8', subjects: ['health'] },
   { match: /\b(travels|covers|runs|drives|walks)\b.*\b(cm|m|km)\b.*\b(second|minute|hour)/i, ceiling: '6-8', subjects: ['science'] },
   { match: /^what sound does a \w+ make/i, ceiling: 'K-2', subjects: ['science'] },
 ]

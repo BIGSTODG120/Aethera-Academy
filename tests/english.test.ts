@@ -53,7 +53,9 @@ describe('US spelling', () => {
   test('no British spelling in any question', () => {
     const found = hits(
       QUESTION_BANK.flatMap((question) => [
-        { where: `${question.subject} prompt`, text: question.prompt },
+        // In this one family the quoted error is the object of correction;
+        // continue checking the actual answer and explanatory copy below.
+        { where: `${question.subject} prompt`, text: question.family === 'spell' ? question.prompt.replace(/“[^”]+”/g, 'the example') : question.prompt },
         { where: `${question.subject} answer`, text: question.answer },
         { where: `${question.subject} explanation`, text: question.explanation },
       ]),

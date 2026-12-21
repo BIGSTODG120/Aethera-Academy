@@ -89,19 +89,13 @@ export function earlyScience(): Draft[] {
       ['Your eyes', 'Your ears', 'Your nose', 'Your tongue', 'Your hands'],
       (row) => `You ${row.ask} with ${row.answer.toLowerCase()}.`,
     ),
-    ...make(
-      'k2-weather-wear',
-      (weather) => `What do you wear when ${weather}?`,
-      [
-        { ask: 'it rains', answer: 'A raincoat' },
-        { ask: 'it snows', answer: 'Boots and a coat' },
-        { ask: 'the sun is out', answer: 'A hat' },
-        { ask: 'it is cold', answer: 'A warm coat' },
-        { ask: 'it is windy', answer: 'A jacket' },
-      ],
-      ['A raincoat', 'Boots and a coat', 'A hat', 'A warm coat', 'A jacket'],
-      (row) => `When ${row.ask}, ${row.answer.toLowerCase()} keeps you comfortable.`,
-    ),
+    ...[
+      ['rain', 'Which item is designed to keep your clothes dry in the rain?', 'A raincoat', ['A sun hat', 'Sandals', 'A scarf']],
+      ['snow', 'Which pair of items helps keep your feet and body warm in snow?', 'Boots and a coat', ['Sandals and shorts', 'A swimsuit and goggles', 'A sun hat and sandals']],
+      ['sun', 'Which item shades your face from the sun?', 'A hat', ['Boots', 'Mittens', 'Socks']],
+      ['cold', 'Which item covers your body to keep it warm outside?', 'A warm coat', ['Sandals', 'Goggles', 'A sun hat']],
+      ['wind', 'Which item covers your arms and body on a windy day?', 'A jacket', ['Sandals', 'A belt', 'Sunglasses']],
+    ].map(([key, prompt, answer, wrong]) => ({ ...draft('k2-weather-wear:' + key, prompt as string, answer as string, wrong as string[], answer + ' fits the clue.'), band: 'K-2' as const })),
     ...make(
       'k2-seasons',
       (season) => `Which season comes after ${season}?`,
@@ -148,25 +142,19 @@ export function earlyScience(): Draft[] {
       ['The sun', 'Ice', 'A coat', 'A fan'],
       (row) => (row.ask.includes('stay warm') ? 'A coat holds in body heat.' : `${row.answer} fits that clue.`),
     ),
-    ...make(
-      'k2-float',
-      (thing) => `${thing}`,
-      [
-        { ask: 'Which one floats in water?', answer: 'A cork' },
-        { ask: 'Which one sinks in water?', answer: 'A stone' },
-        { ask: 'Which one floats on a pond?', answer: 'A leaf' },
-      ],
-      ['A cork', 'A stone', 'A leaf', 'A coin', 'A spoon'],
-      (row) => `${row.answer} is the lightest choice there.`,
-    ),
+    ...[
+      draft('k2-float:float', 'Which object usually floats in water?', 'A cork', ['A solid steel coin', 'A solid glass marble', 'A solid steel spoon'], 'Cork is less dense than water, so it usually floats.'),
+      draft('k2-float:sink', 'Which object usually sinks in water?', 'A solid steel coin', ['A cork', 'A dry leaf', 'A wooden craft stick'], 'A solid steel coin is denser than water, so it sinks.'),
+      draft('k2-float:pond', 'Which object can float on a pond?', 'A dry leaf', ['A solid steel coin', 'A solid glass marble', 'A solid steel spoon'], 'A dry leaf can rest on the water surface.'),
+    ].map((row) => ({ ...row, band: 'K-2' as const })),
     ...make(
       'k2-plant',
-      (part) => `Which part of a plant ${part}?`,
+      (part) => `In a flowering plant, which part ${part}?`,
       [
         { ask: 'takes in water', answer: 'The roots' },
         { ask: 'makes food from light', answer: 'The leaves' },
         { ask: 'holds the plant up', answer: 'The stem' },
-        { ask: 'holds the seeds', answer: 'The flower' },
+        { ask: 'develops into a fruit with seeds', answer: 'The flower' },
       ],
       ['The roots', 'The leaves', 'The stem', 'The flower'],
       (row) =>
@@ -176,14 +164,14 @@ export function earlyScience(): Draft[] {
             ? 'Leaves make food using light.'
             : row.answer === 'The stem'
               ? 'The stem holds the plant up.'
-              : 'The flower holds the seeds.',
+              : 'Part of the flower develops into a fruit that holds seeds.',
     ),
     ...make(
       'k2-seed',
-      () => 'What does a seed need to grow?',
+      () => 'What does a young green plant need to keep growing?',
       [{ ask: 'seed', answer: 'Water and light' }],
       ['Water and light', 'Only darkness', 'Only sand', 'Nothing at all'],
-      () => 'A seed needs water and light to sprout.',
+      () => 'A young green plant needs water and light to keep growing. Many seeds can sprout before they receive light.',
     ),
   ]
 }
@@ -273,7 +261,7 @@ export function earlySocial(): Draft[] {
         { ask: 'Why do we raise a hand?', answer: 'So one person talks at a time' },
         { ask: 'What should you do before crossing a street?', answer: 'Look both ways' },
         { ask: 'Why do we wear a seat belt?', answer: 'To stay safe in a car' },
-        { ask: 'What do we do with trash?', answer: 'Put it in a bin' },
+        { ask: 'What do we do with trash?', answer: 'Put it in a trash can' },
         { ask: 'Why do we wash our hands?', answer: 'To keep germs away' },
       ],
       [
@@ -281,7 +269,7 @@ export function earlySocial(): Draft[] {
         'So one person talks at a time',
         'Look both ways',
         'To stay safe in a car',
-        'Put it in a bin',
+        'Put it in a trash can',
         'To keep germs away',
       ],
       (row) => `${row.answer} is the habit that keeps everyone safe and fair.`,

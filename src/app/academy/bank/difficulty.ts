@@ -1,9 +1,6 @@
-// Grade bands for individual questions. Templates are not hand-tagged, so each
-// question gets a difficulty score from its own text: number size, operations,
-// fractions and decimals, multi-step wording, advanced vocabulary and passage
-// length. Inside each lab the questions are then ranked by that score and cut
-// into four equal slices, so every lab supplies every band and the easiest
-// slice really is the easiest content the lab has.
+// Grade-band helpers. Live assignment uses authored task/family bands plus
+// concrete boundary rules in index.ts. Text scores help order neighboring
+// tasks; a ranked quartile is not evidence of grade suitability.
 
 export type QuestionBand = 'K-2' | '3-5' | '6-8' | '9-12'
 

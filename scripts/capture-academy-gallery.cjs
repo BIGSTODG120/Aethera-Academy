@@ -8,6 +8,8 @@ const app=path.resolve(__dirname,'..'),claims=JSON.parse(cp.execFileSync(process
  for(const file of ['home','expanded-home'])await shot('docs/screenshots/'+file+'.png','/');
  await shot('docs/screenshots/quest.png','/quest/math',q);await shot('docs/screenshots/question.png','/quest/math',async()=>{await q();await page.locator('button[aria-disabled="false"]').first().click()});
  for(const[name,route]of[['progress','/progress'],['mastery','/mastery'],['review-queue','/review'],['curriculum-map','/curriculum'],['services','/services'],['one-academy','/services'],['worksheet-studio','/worksheet'],['practice-print','/worksheet'],['word-builder','/builder'],['session-block','/session'],['trace-lab','/trace'],['learn-build','/projects'],['project-spotlight','/projects'],['missions','/quest/science'],['grade-plans','/plan'],['rewards','/rewards'],['certificate','/certificate'],['expanded-color-learn','/color-learn']])await shot('docs/screenshots/'+name+'.png',route,name==='missions'?q:undefined);
+ await shot('docs/screenshots/word-practice.png','/word-practice');
+ await shot('docs/screenshots/question-library.png','/question-library?q=school%20speech',async()=>{await page.getByLabel('Reveal page answers',{exact:true}).check()},{height:1100});
  await shot('docs/screenshots/challenge.png','/challenge',async()=>{await page.getByRole('button',{name:/Start today.s five/}).click()});
  await shot('docs/screenshots/parent.png','/parent',unlock);
  await shot('docs/screenshots/core-skills.png','/',async()=>page.getByRole('link',{name:/Money & Ownership/}).evaluate(e=>scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-140))));

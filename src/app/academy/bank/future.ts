@@ -1,3 +1,5 @@
+import { futureBands } from './future-bands'
+import { moneyLiteracy } from './money-literacy'
 // Future skills: money and ownership, cyber defense, and AI literacy.
 
 import { draft, numeric, numericUsd, usd, type Draft } from './core'
@@ -5,7 +7,7 @@ import { draft, numeric, numericUsd, usd, type Draft } from './core'
 const RANGE = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
 export function buildMoney(): Draft[] {
-  const out: Draft[] = []
+  const out: Draft[] = moneyLiteracy()
 
   for (const principal of [100, 200, 250, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 5000]) {
     for (const rate of [4, 5, 6, 7, 8, 10]) {
@@ -124,7 +126,7 @@ export function buildMoney(): Draft[] {
       out.push(
         numericUsd(
           `wage:${rate}:${hours}`,
-          `You earn ${usd(rate)} an hour and work ${hours} hours. What is your pay?`,
+          `You earn ${usd(rate)} an hour and work ${hours} hours. What is your gross pay before deductions?`,
           rate * hours,
           [rate, -rate, 10, hours],
           `${usd(rate)} × ${hours} = ${usd(rate * hours)}.`,
@@ -177,10 +179,10 @@ export function buildMoney(): Draft[] {
   const MONEY_TERMS: [string, string][] = [
     ['What is a budget?', 'A plan for income and spending'],
     ['What is debt?', 'Money you owe'],
-    ['What is interest?', 'A fee paid for borrowing or saving money'],
+    ['What is interest?', 'Money paid for borrowing money or earned on savings'],
     ['What is a savings account?', 'A bank account for keeping money safe'],
     ['What is a credit score?', 'A number showing how reliably you repay debt'],
-    ['What is insurance?', 'A payment that protects against loss'],
+    ['What is insurance?', 'An agreement that covers specified financial losses'],
     ['What is a stock?', 'A share of ownership in a company'],
     ['What is a dividend?', 'A share of profit paid to shareholders'],
     ['What is inflation?', 'A general rise in prices over time'],
@@ -281,7 +283,10 @@ export function buildMoney(): Draft[] {
     }
   }
 
-  return out
+  return out.map((q) => ({
+    ...q,
+    band: q.band ?? (q.key.startsWith('ci:') ? '9-12' : /^(budget|unit|goal|coins|monthly|yearly|need):/.test(q.key) ? '3-5' : '6-8'),
+  }))
 }
 
 export function buildCyber(): Draft[] {
@@ -319,7 +324,7 @@ export function buildCyber(): Draft[] {
     ['Use your birthday as a password', 'Use a long random passphrase', 'Use your pet’s name'],
     ['Share the password with a friend', 'Use a unique password for each account', 'Email the password to yourself'],
     ['Use 123456 for a game', 'Use a long random password', 'Use your first name'],
-    ['Turn on two-factor authentication', 'Turn off all security alerts', 'Use one password for years'],
+    ['Turn off two-factor authentication', 'Turn on two-factor authentication', 'Use one password for years'],
     ['Click login links in emails', 'Open the app and log in there', 'Log in from any pop-up'],
     ['Accept every app permission', 'Allow only the permissions the app needs', 'Ignore permissions entirely'],
   ]
@@ -338,7 +343,7 @@ export function buildCyber(): Draft[] {
   // Red flags in a message.
   const FLAGS: [string, string][] = [
     ['“Urgent! Act in 5 minutes or lose access!”', 'Extreme urgency'],
-    ['“You have won a prize you never entered.”', 'An impossible prize'],
+    ['“You have won a prize you never entered.”', 'An unverified prize claim'],
     ['“Reply with your password to confirm.”', 'A request for a password'],
     ['“Keep this secret from your parents.”', 'A request for secrecy'],
     ['“Pay a small fee to release your package.”', 'A payment demand'],
@@ -387,18 +392,18 @@ export function buildCyber(): Draft[] {
       out.push(
         draft(
           `phish:${brand}:${fake}`,
-          `A message claims to be from ${brand} and links to “${fake}”. What is wrong with the link?`,
+          `Your trusted reference lists ${domain} for ${brand}. A message links to “${fake}”. How does this link differ from the reference address?`,
           why,
           ALL_WHYS,
-          `“${fake}” is fake because ${why}. The real site is ${domain}.`,
+          `The address differs from the trusted reference because ${why}. Check independently before signing in; a different address alone does not prove who owns it.`,
         ),
       )
       out.push(
         draft(
           `phishreal:${brand}:${fake}`,
-          `You received a suspicious link “${fake}” that pretends to be ${brand}. Which address should you type instead?`,
+          `Your trusted reference lists ${domain} for ${brand}. A message sends you to “${fake}”. Which reference address should you open independently?`,
           domain,
-          [`www.${domain}`, `http://${domain}`, `${domain}.example`, `login.${domain}`],
+          [fake, `${domain}.example`, `${domain}.verify-now.example`],
           `Go to the real address yourself: ${domain}.`,
         ),
       )
@@ -410,10 +415,10 @@ export function buildCyber(): Draft[] {
     out.push(
       draft(
         `https:${site}`,
-        `Which address is safer to enter a password on?`,
+        `For the same verified website, which address uses an encrypted connection?`,
         `https://${site}`,
         [`http://${site}`, `http://${site}/login`, `http://${site}/free`],
-        `The “s” in https means the connection is encrypted.`,
+        `HTTPS encrypts the connection. It does not prove that a website is trustworthy; verify the site before entering private information.`,
       ),
     )
   }
@@ -457,7 +462,7 @@ export function buildCyber(): Draft[] {
     ['Your favorite color', 'Safe to share'],
     ['Your school name', 'Personal information'],
     ['Your full name and birthday', 'Personal information'],
-    ['Your pet’s name', 'Safe to share'],
+    ['Your pet’s name used as an account recovery answer', 'Personal information'],
     ['A photo of your house', 'Personal information'],
     ['Your phone number', 'Personal information'],
     ['Your favorite book', 'Safe to share'],
@@ -492,7 +497,7 @@ export function buildCyber(): Draft[] {
     out.push(draft(`cterm:${question}`, question, answer, TERMS.map((row) => row[1]), `The answer is: ${answer}.`))
   }
 
-  return out
+  return futureBands('cyber', out)
 }
 
 export function buildAi(): Draft[] {
@@ -508,7 +513,7 @@ export function buildAi(): Draft[] {
     ['What is machine learning?', 'Finding patterns in data without explicit rules'],
     ['What is a neural network?', 'A layered model loosely inspired by neurons'],
     ['What is supervised learning?', 'Learning from labeled examples'],
-    ['What is unsupervised learning?', 'Finding structure in unlabelled data'],
+    ['What is unsupervised learning?', 'Finding structure in unlabeled data'],
     ['What is reinforcement learning?', 'Learning from rewards and penalties'],
     ['What is an algorithm?', 'A step-by-step procedure'],
   ]
@@ -566,7 +571,7 @@ export function buildAi(): Draft[] {
   const RULES: [string, string, string, string][] = [
     ['If it rains, the field is wet.', 'It rained.', 'The field is wet.', 'The field is dry.'],
     ['If a shape is a square, it has four sides.', 'This shape is a square.', 'It has four sides.', 'It has three sides.'],
-    ['If the battery is empty, the toy stops.', 'The toy stopped.', 'The battery may be empty.', 'The toy is new.'],
+    ['If the battery is empty, the toy stops.', 'The battery is empty.', 'The toy stops.', 'The toy is new.'],
     ['If all birds have feathers, and a robin is a bird, then a robin has feathers.', 'A robin is a bird.', 'A robin has feathers.', 'A robin has scales.'],
     ['If a number is even, it ends in 0, 2, 4, 6 or 8.', 'The number ends in 7.', 'The number is not even.', 'The number is even.'],
     ['If you study, you learn more.', 'You studied.', 'You learned more.', 'You learned nothing.'],
@@ -603,7 +608,7 @@ export function buildAi(): Draft[] {
     ['An AI image shows a real person saying something they never said.', 'Treat it as fake and check the source.', 'Share it as proof.'],
     ['A model gives different answers for the same question.', 'Check reliable sources.', 'Believe the first answer.'],
     ['An AI says a fact you cannot find anywhere else.', 'Verify it before repeating it.', 'Repeat it as true.'],
-    ['A chatbot asks for your address to “personalise” answers.', 'Do not share personal details.', 'Give your full address.'],
+    ['A chatbot asks for your address to “personalize” answers.', 'Do not share personal details.', 'Give your full address.'],
     ['An AI tool is trained mostly on one group of people.', 'Expect possible bias and check carefully.', 'Assume it is fair for everyone.'],
     ['A deepfake video of a celebrity is going viral.', 'Check reputable news before believing it.', 'Believe it because it looks real.'],
     ['You use AI to help with homework.', 'Show your own reasoning and cite the help.', 'Hide that you used it.'],
@@ -661,7 +666,7 @@ export function buildAi(): Draft[] {
         `Is this a sign of a deepfake: “${detail}”?`,
         answer,
         ['A sign of a deepfake', 'Not a sign by itself', 'Proof it is real', 'Proof it is fake'],
-        `${detail} — ${answer.toLowerCase()}.`,
+        `${detail} — ${answer.toLowerCase()}. Visual or audio glitches are clues to check, not proof of AI generation. Verify the source and context.`,
       ),
     )
   }
@@ -745,7 +750,7 @@ export function buildAi(): Draft[] {
     ['Grouping customers by behavior with no labels', 'Unsupervised learning'],
     ['Teaching a robot to walk using rewards', 'Reinforcement learning'],
     ['Predicting house prices from labeled sales', 'Supervised learning'],
-    ['Finding clusters in unlabelled sensor data', 'Unsupervised learning'],
+    ['Finding clusters in unlabeled sensor data', 'Unsupervised learning'],
     ['Training a game agent with points for winning', 'Reinforcement learning'],
   ]
   for (const [scenario, answer] of LEARNING) {
@@ -780,5 +785,5 @@ export function buildAi(): Draft[] {
     )
   }
 
-  return out
+  return futureBands('ai', out)
 }

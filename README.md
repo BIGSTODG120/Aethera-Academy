@@ -6,13 +6,13 @@
 
 ### The school that never asks for your email.
 
-**22,455 questions. 14 labs. 36 things to build. 0 accounts.**
+**22,897 questions. 14 labs. 36 things to build. 0 accounts.**
 
 [**Open the academy →**](https://bigstodg120.github.io/Aethera-Academy/) &nbsp; · &nbsp; [**Watch the new walkthrough ▶**](https://bigstodg120.github.io/Aethera-Academy/tour/)
 
 <sub>Free forever · no sign-up · no ads · no uploads · works offline after the first visit</sub>
 
-<img src="docs/infographic.png" alt="The one-page promise: 22,455 questions, 14 labs, 36 things to build, 0 accounts, and the five things the academy refuses to do." width="760" />
+<img src="docs/infographic.png" alt="The one-page promise: 22,897 questions, 14 labs, 36 things to build, 0 accounts, and the five things the academy refuses to do." width="760" />
 
 </div>
 
@@ -35,6 +35,20 @@ No account. No cloud profile. No "upgrade to keep learning".
 **Keep the family in the picture:** Today’s Three, the twenty-minute learning block, Household Challenge, progress, the parent corner, earned awards and the Field Kit. Explore the academy and its services, then choose the next small thing to try.
 
 [Explore the subjects](#inside-the-academy) · [See the academy screens](#the-proof-wall) · [Watch the walkthrough](#watch-the-walkthrough)
+
+## Little words. More confidence.
+
+Look, listen, and read **72 common words**. Notice their spelling, try a short sentence, then take another small set. Early readers can start small; older readers can choose the review that helps them.
+
+[Open word practice →](https://bigstodg120.github.io/Aethera-Academy/word-practice)
+
+<p align="center"><img src="docs/screenshots/word-practice.png" alt="Common-word practice pairs a word with spelling guidance, a spoken example and a short sentence" width="760" /></p>
+
+Families can also **look inside every question**. Search the full library, choose a lab and grade band, reveal the choices and reasoning, or keep a copy to review. New missions vary the question families and remember the learner’s earlier questions, even after the recent answer log rolls over.
+
+[Explore the question library →](https://bigstodg120.github.io/Aethera-Academy/question-library) · [See the curriculum map →](https://bigstodg120.github.io/Aethera-Academy/curriculum)
+
+<p align="center"><img src="docs/screenshots/question-library.png" alt="The question library shows the corrected school principal question, its answer and its explanation" width="760" /></p>
 
 ## Your child's name is the whole sign-up.
 
@@ -178,7 +192,7 @@ Real screens, real print, no mockups.
 
 ### Home · A real question, answered
 
-<p align="center"><a href="docs/screenshots/expanded-home.png"><img src="docs/screenshots/expanded-home.png" alt="Home: the daily board, the review queue and 22,455 questions" width="420"></a>
+<p align="center"><a href="docs/screenshots/expanded-home.png"><img src="docs/screenshots/expanded-home.png" alt="Home: the daily board, the review queue and 22,897 questions" width="420"></a>
 <a href="docs/screenshots/question.png"><img src="docs/screenshots/question.png" alt="A real question from the bank, marked and explained" width="420"></a></p>
 
 ### A ten-question mission · Progress ledger
@@ -268,7 +282,7 @@ Explore the whole academy below: learning, practical skills, coaching, projects,
 
 **Math · Reading & Language · Science · Social Studies · Health & Body · Money & Ownership · Cyber Defense · AI Logic · Communication & Debate · Music · Engineering & Making · Trades & Repair · Construction & Site · Logistics & Trade**
 
-22,455 questions banded K–2 through 9–12. Twelve-week grade plans. Flash cards. A word builder. A worksheet studio with four print formats. Chess, checkers, solo pool, memory and patterns. A melody composer and an optional interactive sticker pond. Four narrators, 60 ranks, and a field kit earned with XP, never with money — never timed, never randomized.
+22,897 questions banded K–2 through 9–12. Twelve-week grade plans. Flash cards. A word builder. A worksheet studio with four print formats. Chess, checkers, solo pool, memory and patterns. A melody composer and an optional interactive sticker pond. Four narrators, 60 ranks, and a field kit earned with XP, never with money — never timed, never randomized.
 
 ---
 

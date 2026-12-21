@@ -15,7 +15,7 @@ gate a deploy.
 
 - **14 labs**: math, reading, science, social, health, money, cyber, ai, debate,
   music, engineering, trades, construction, logistics.
-- **22,455 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
+- **22,897 questions** across **4 grade bands** (K-2, 3-5, 6-8, 9-12),
   **4 print formats**, **22 routes**, **16 test files**, **13 package scripts**.
 - Commands: `bun run dev`, `build`, `typecheck`, `test`, `verify:bank`,
   `audit:bank`, `audit:bands`, plus `check:trace`.
@@ -68,12 +68,12 @@ shipped silently.
 count and map checks. No new dependency.
 
 **Done.** The build job runs `bun run typecheck` and `bun test ./tests`, then
-`bun run verify:bank` and `bun run audit:bank`: a bank that is not 22,455,
+`bun run verify:bank` and `bun run audit:bank`: a bank that is not 22,897,
 repeats a prompt or id, loses an answer option or falls below supply fails there.
 After the build it plays the curriculum map with
 `python scripts/replay-curriculum.py` against the built copy, so a band tile
 that differs from its cards, a totals line that does not reconcile with 22,530
-and 22,455, or a K-2 prompt outside the band rules fails before the artifact is
+and 22,897, or a K-2 prompt outside the band rules fails before the artifact is
 uploaded.
 
 **Verify:** `bun run typecheck && bun test ./tests && bun run verify:bank &&
@@ -324,7 +324,7 @@ families or a new screen, **L** = a new dependency or a new renderer.
 
 **Build these two first: K, then A.** K is the highest leverage per line: it
 improves every wrong answer in every lab without touching a single question.
-A is the strongest job in the table and the only one that turns the 22,455
+A is the strongest job in the table and the only one that turns the 22,897
 questions into targeted practice. D is the cheapest third if time remains.
 
 ### Where each lands here
@@ -491,7 +491,7 @@ or a claim to make a check pass. Run `bun run typecheck`, `bun test ./tests`,
 ## Guardrails for every expansion
 
 - No accounts, no server, no analytics, no tracking. Everything stays on-device.
-- Keep the bank equal to every distinct prompt the labs build (22,455 now).
+- Keep the bank equal to every distinct prompt the labs build (22,897 now).
   A test counts it from the pools, so a change to the content changes the
   published number openly instead of leaving questions out;
   `bun run verify:bank` must print `BANK OK` after any bank change.

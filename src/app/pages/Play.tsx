@@ -10,6 +10,7 @@ import { Reveal } from '../components/Reveal'
 import { buttonClass, Chip, Patch, SectionTitle } from '../components/ui'
 
 const TOOLS = [
+  { to: '/word-practice', title: 'High-frequency words', icon: Layers, tone: 'bg-clay', light: false, blurb: 'Look, listen, and read common words. Notice their spelling, then try a short sentence. Three sets for early reading and review.', meta: '72 common words' },
   { to: '/stickers', title: 'Sticker playground', icon: Sparkles, tone: 'bg-berry', light: false, blurb: 'Make a playful sticker wave in your own contained canvas. Pause, reset, and try a new mix.', meta: 'Creative play' },
   { to: '/color-learn', title: 'Color & Learn', icon: Brush, tone: 'bg-lime', light: false, blurb: '57 illustrated adventures across every academy subject and grade band. Save your colors, trace and make a printable book.', meta: '4 books / Letter + A4' },
   {

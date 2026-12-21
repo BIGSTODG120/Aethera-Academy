@@ -13,6 +13,7 @@ import { rewardById, REWARDS, tokensAvailable } from './rewards'
 import { DEFAULT_VOICE, isNarrator, type VoicePrefs } from './voice'
 import { clearSession } from './session'
 import { clearSheetLedger } from './sheet-ledger'
+import { rememberQuestion, validQuestionHistory } from './rotation'
 import { clearGames, clearLearnerGames } from '../games/resume'
 import { clearAllChallenges, clearChallengeFor } from './challenge-store'
 import {validMelody,type MelodyDraft} from '../lib/melody'
@@ -96,6 +97,8 @@ export interface Learner {
   sessions: number
   sessionLog: SessionLog[]
   answers: AnswerLog[]
+  /** Compact full-bank rotation memory; included in normal learner backups. */
+  questionHistory?: string[]
   /**
    * Every question the learner got wrong and has not since answered right,
    * newest last. One shared queue across all fourteen labs.
@@ -176,6 +179,7 @@ const EMPTY_PROFILE_FIELDS: Omit<Learner, 'id' | 'profile'> = {
   sessions: 0,
   sessionLog: [],
   answers: [],
+  questionHistory: [],
   review: [],
   unlocked: [],
   equipped: null,
@@ -376,6 +380,7 @@ function coerceLearner(raw: unknown): Learner | null {
           )
         })
       : [],
+    questionHistory: validQuestionHistory(value.questionHistory ?? (Array.isArray(value.answers) ? value.answers.map((answer) => answer?.questionId) : [])),
     review: Array.isArray(value.review)
       ? value.review
           .filter((entry): entry is ReviewItem => {
@@ -821,6 +826,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
           lastDay: today,
           quest,
           answers: [...learner.answers, entry].slice(-600),
+          questionHistory: rememberQuestion(learner.questionHistory ?? learner.answers.map((answer) => answer.questionId).filter((id): id is string => !!id), question.id),
           // Every miss joins the one review queue; a right answer clears it.
           review: correct ? withoutMiss(learner.review, question.id) : withMiss(learner.review, question),
         }
@@ -1013,6 +1019,7 @@ export function AcademyProvider({ children }: { children: ReactNode }) {
       sessions: active.sessions,
       sessionLog: active.sessionLog,
       answers: active.answers,
+      questionHistory: active.questionHistory,
       review: active.review,
       unlocked: active.unlocked,
       equipped: active.equipped,

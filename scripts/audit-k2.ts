@@ -44,7 +44,9 @@ for (const lab of SUBJECTS) {
     if (!question.options.includes(question.answer)) {
       failures.push(`${lab.id} ${question.id}: answer missing from options — ${question.prompt}`)
     }
-    if (new Set(question.options.map((option) => option.toLowerCase())).size !== question.options.length) {
+    // Case is the skill being tested in capitalization exercises. Exact
+    // duplicates still fail there; case-only duplicates fail in other families.
+    if (new Set(question.options.map((option) => question.family === 'cap' ? option : option.toLowerCase())).size !== question.options.length) {
       failures.push(`${lab.id} ${question.id}: duplicate options — ${question.prompt}`)
     }
     if (!question.explanation.trim()) failures.push(`${lab.id} ${question.id}: no explanation — ${question.prompt}`)

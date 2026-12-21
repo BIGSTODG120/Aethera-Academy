@@ -72,7 +72,7 @@ export function k2SocialMore(): Draft[] {
       ['Where do many people watch a film on a big screen?', 'The movie theater', ['The bakery', 'The fire station', 'The garage'], 'A movie theater has a huge screen and rows of seats.'],
       ['Where do people go to get a haircut?', 'The barber shop', ['The bakery', 'The clinic', 'The park'], 'A barber shop is where hair is cut and trimmed.'],
       ['Where do people take a car that is broken?', 'The garage', ['The bakery', 'The library', 'The zoo'], 'A garage is where a mechanic fixes a car.'],
-      ['Where can you swim indoors when it is cold?', 'The pool', ['The bakery', 'The garage', 'The library'], 'A pool is a warm indoor place to swim.'],
+      ['Where can you swim indoors when it is cold?', 'The pool', ['The bakery', 'The garage', 'The library'], 'An indoor pool is a place to swim inside a building. Some pools are outdoors.'],
     ]),
     ...family(
       'k2x-rule-why',
@@ -91,9 +91,9 @@ export function k2SocialMore(): Draft[] {
     ...table('k2x-landform', [
       ['What is a very high hill called?', 'A mountain', ['A lake', 'A beach', 'A field'], 'A mountain is a very high hill with steep sides.'],
       ['What is a very large body of salt water?', 'The ocean', ['A river', 'A pond', 'A puddle'], 'The ocean is a huge body of salty water.'],
-      ['What is water that flows across the land?', 'A river', ['A hill', 'A road', 'A cave'], 'A river is water that flows across the land toward the sea.'],
+      ['What is water that flows across the land?', 'A river', ['A hill', 'A road', 'A cave'], 'A river flows across land into another river, a lake or the sea.'],
       ['What is land with sand next to water?', 'A beach', ['A forest', 'A desert', 'A farm'], 'A beach is the sand at the edge of the water.'],
-      ['What is land with very little rain and much sand?', 'A desert', ['A swamp', 'A forest', 'A lake'], 'A desert gets very little rain, so it is mostly dry sand and rock.'],
+      ['What is land with very little rain and much sand?', 'A desert', ['A swamp', 'A forest', 'A lake'], 'A desert gets very little rain. Some deserts are sandy, some are rocky, and some are cold.'],
       ['What is land with water all around it?', 'An island', ['A hill', 'A valley', 'A road'], 'An island is land with water on every side.'],
       ['What is a large area with many trees?', 'A forest', ['A desert', 'A beach', 'A field'], 'A forest is a large area covered in trees.'],
       ['What is low land between two hills called?', 'A valley', ['A mountain', 'A cliff', 'A beach'], 'A valley is the low land between two hills.'],
@@ -116,7 +116,7 @@ export function k2SocialMore(): Draft[] {
       ['Which word tells you a place is close?', 'Near', ['Far', 'Above', 'Below'], 'Near means a short way away.'],
       ['Which word tells you a place is not close?', 'Far', ['Near', 'Inside', 'Under'], 'Far means a long way away.'],
       ['What helps you know what the shapes on a map mean?', 'The key', ['The cover', 'The page number', 'The title only'], 'The key lists what each symbol on the map stands for.'],
-      ['Which one is a map of the whole world?', 'A globe', ['A menu', 'A calendar', 'A letter'], 'A globe is a round model of the whole world.'],
+      ['Which object is a round model of the whole world?', 'A globe', ['A menu', 'A calendar', 'A letter'], 'A globe is a round model of the whole world.'],
     ]),
     ...family(
       'k2x-job-more',

@@ -32,10 +32,10 @@ export function k2MoneyMore(): Draft[] {
       ['Which coin has a picture of George Washington?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'George Washington is on the quarter.'],
       ['Which coin has a picture of Thomas Jefferson?', 'A nickel', ['A penny', 'A dime', 'A quarter'], 'Thomas Jefferson is on the nickel.'],
       ['Which coin has a picture of Franklin Roosevelt?', 'A dime', ['A penny', 'A nickel', 'A quarter'], 'Franklin Roosevelt is on the dime.'],
-      ['Which coin is the smallest?', 'A dime', ['A penny', 'A nickel', 'A quarter'], 'A dime is the smallest coin, even though it is worth more than a penny.'],
+      ['Which listed U.S. coin has the smallest diameter?', 'A dime', ['A penny', 'A nickel', 'A quarter'], 'A dime is the smallest coin, even though it is worth more than a penny.'],
       ['Which coin is copper-colored?', 'A penny', ['A nickel', 'A dime', 'A quarter'], 'The penny is the copper-colored coin; the others look silver.'],
-      ['Which coin is worth the most?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'A quarter is 25 cents, more than a dime, a nickel or a penny.'],
-      ['Which coin is worth the least?', 'A penny', ['A nickel', 'A dime', 'A quarter'], 'A penny is 1 cent, less than a nickel, a dime or a quarter.'],
+      ['Which listed U.S. coin is worth the most?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'A quarter is 25 cents, more than a dime, a nickel or a penny.'],
+      ['Which listed U.S. coin is worth the least?', 'A penny', ['A nickel', 'A dime', 'A quarter'], 'A penny is 1 cent, less than a nickel, a dime or a quarter.'],
       ['Which coin would you hand over for 25 cents?', 'A quarter', ['A penny', 'A nickel', 'A dime'], 'A quarter is worth exactly 25 cents.'],
     ]),
     ...family(

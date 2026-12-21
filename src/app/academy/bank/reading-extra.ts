@@ -6,6 +6,7 @@
 // sets say their level outright, and `liftBand` still checks each one.
 
 import { draft, type Draft } from './core'
+import { distinctReadingOptions } from './reading'
 
 type Word = [word: string, meaning: string, synonym: string, antonym: string, sentence: string]
 
@@ -231,20 +232,20 @@ const MIDDLE_WORDS: Word[] = [
   ['elaborate', 'to add detail to an idea', 'expand', 'simplify', 'Can you ___ on that answer?'],
   ['establish', 'to show something is true', 'confirm', 'disprove', 'Two trials ___ the result.'],
   ['evaluate', 'to judge how good something is', 'assess', 'ignore', '___ the source before you cite it.'],
-  ['assert', 'to state something firmly', 'declare', 'deny', 'The author ___ that the law failed.'],
+  ['assert', 'to state something firmly', 'declare', 'deny', 'The authors ___ that the law failed.'],
   ['illustrate', 'to show with an example', 'demonstrate', 'obscure', 'A map can ___ the pattern.'],
-  ['imply', 'to suggest without saying directly', 'hint', 'state', 'The last line ___ that she left.'],
+  ['imply', 'to suggest without saying directly', 'hint', 'state', 'The last lines ___ that she left.'],
   ['indicate', 'to point out or show', 'show', 'hide', 'The arrows ___ the flow of water.'],
-  ['maintain', 'to keep something going', 'preserve', 'abandon', 'The team ___ a steady pace.'],
+  ['maintain', 'to keep something going', 'preserve', 'abandon', 'The teams ___ a steady pace.'],
   ['minor', 'small in importance', 'slight', 'major', 'A ___ error changed one date.'],
   ['modify', 'to change something a little', 'adjust', 'preserve', 'Engineers ___ the design after testing.'],
   ['obtain', 'to get something', 'acquire', 'lose', 'Scientists ___ samples from the lake.'],
   ['perceive', 'to notice or understand something', 'detect', 'overlook', 'We ___ a change in the tone.'],
-  ['persist', 'to keep going despite difficulty', 'endure', 'stop', 'The problem ___ after the fix.'],
-  ['primary', 'most important', 'main', 'secondary', 'The ___ source is the diary itself.'],
-  ['propose', 'to put an idea forward', 'suggest', 'withdraw', 'She ___ a new schedule.'],
-  ['respond', 'to answer', 'reply', 'ignore', 'He ___ to the question with data.'],
-  ['restrict', 'to keep within limits', 'limit', 'allow', 'The park ___ campfires in summer.'],
+  ['persist', 'to keep going despite difficulty', 'endure', 'stop', 'The problems ___ after the fix.'],
+  ['primary', 'most important', 'main', 'secondary', 'Safety is our ___ concern.'],
+  ['propose', 'to put an idea forward', 'suggest', 'withdraw', 'They ___ a new schedule.'],
+  ['respond', 'to answer', 'reply', 'ignore', 'They ___ to the question with data.'],
+  ['restrict', 'to keep within limits', 'limit', 'allow', 'The parks ___ campfires in summer.'],
   ['significant', 'important enough to matter', 'important', 'trivial', 'The study found a ___ difference.'],
   ['verify', 'to check that something is true', 'confirm', 'assume', '___ the total before you publish it.'],
   ['transform', 'to change completely', 'convert', 'preserve', 'Heat can ___ ice into water.'],
@@ -265,24 +266,24 @@ export function middleReadingExtra(): Draft[] {
     out.push({
       ...draft(
         `mid2-syn:${word}`,
-        `Which word is closest in meaning to “${word}”?`,
+        `Which word is closest to “${word}” meaning “${meaning}”?`,
         synonym,
-        synonyms,
+        distinctReadingOptions(synonym, synonyms),
         `“${synonym}” is closest to “${word}”.`,
       ),
       band: MIDDLE,
     })
-    out.push({
+    if (!['attribute', 'evaluate', 'imply', 'verify'].includes(word)) out.push({
       ...draft(
         `mid2-ant:${word}`,
         `Which word is the opposite of “${word}”?`,
         antonym,
-        antonyms,
+        distinctReadingOptions(antonym, antonyms),
         `“${antonym}” is the opposite of “${word}”.`,
       ),
       band: MIDDLE,
     })
-    out.push({ ...draft(`mid2-fill:${word}`, sentence, word, lexicon, `“${word}” fits: ${sentence}`), band: MIDDLE })
+    out.push({ ...draft(`mid2-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: MIDDLE })
   }
 
   return out
@@ -299,7 +300,7 @@ const ADVANCED_WORDS: Word[] = [
   ['condone', 'to accept behavior that is wrong', 'excuse', 'condemn', 'The board will not ___ cheating.'],
   ['culminate', 'to reach a final point', 'peak', 'begin', 'The festival will ___ in a concert.'],
   ['cursory', 'done quickly with little attention', 'hasty', 'thorough', 'A ___ look missed the second error.'],
-  ['delineate', 'to describe something precisely', 'outline', 'blur', 'The report ___ each step of the process.'],
+  ['delineate', 'to describe something precisely', 'outline', 'blur', 'The reports ___ each step of the process.'],
   ['disparage', 'to speak of something as worthless', 'denigrate', 'praise', 'Do not ___ work you have not read.'],
   ['eclectic', 'drawn from many different sources', 'varied', 'uniform', 'The playlist is an ___ mix of styles.'],
   ['exacerbate', 'to make a problem worse', 'worsen', 'relieve', 'Late buses ___ the morning delay.'],
@@ -311,7 +312,7 @@ const ADVANCED_WORDS: Word[] = [
   ['ostensible', 'stated but not necessarily true', 'supposed', 'actual', 'The ___ reason was safety.'],
   ['pernicious', 'harmful in a gradual way', 'destructive', 'harmless', 'The rumor had a ___ effect on trust.'],
   ['reticent', 'unwilling to speak freely', 'reserved', 'talkative', 'The witness was ___ at first.'],
-  ['vindicate', 'to clear of blame', 'exonerate', 'accuse', 'The recording ___ the driver.'],
+  ['vindicate', 'to clear of blame', 'exonerate', 'accuse', 'The recordings ___ the driver.'],
 ]
 
 export function advancedReadingExtra(): Draft[] {
@@ -329,9 +330,9 @@ export function advancedReadingExtra(): Draft[] {
     out.push({
       ...draft(
         `adv2-syn:${word}`,
-        `Which word is closest in meaning to “${word}”?`,
+        `Which word is closest to “${word}” meaning “${meaning}”?`,
         synonym,
-        synonyms,
+        distinctReadingOptions(synonym, synonyms),
         `“${synonym}” is closest to “${word}”.`,
       ),
       band: ADVANCED,
@@ -341,12 +342,12 @@ export function advancedReadingExtra(): Draft[] {
         `adv2-ant:${word}`,
         `Which word is the opposite of “${word}”?`,
         antonym,
-        antonyms,
+        distinctReadingOptions(antonym, antonyms),
         `“${antonym}” is the opposite of “${word}”.`,
       ),
       band: ADVANCED,
     })
-    out.push({ ...draft(`adv2-fill:${word}`, sentence, word, lexicon, `“${word}” fits: ${sentence}`), band: ADVANCED })
+    out.push({ ...draft(`adv2-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: ADVANCED })
   }
 
   return out

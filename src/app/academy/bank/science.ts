@@ -55,7 +55,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `spd:${distance}/${time}`,
-          `A snail travels ${distance} cm in ${time} seconds. What is its speed?`,
+          `A toy robot travels ${distance} cm in ${time} seconds. What is its average speed?`,
           answer,
           [time, -time, 10, -5],
           `Speed = distance ÷ time = ${distance} ÷ ${time} = ${answer} cm/s.`,
@@ -102,7 +102,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `force:${mass}x${acceleration}`,
-          `What force moves a ${mass} kg cart at ${acceleration} m/s²? (F = m × a)`,
+          `What net force gives a ${mass} kg cart an acceleration of ${acceleration} m/s²? (F = m × a)`,
           mass * acceleration,
           [mass, -mass, acceleration, 10],
           `F = ${mass} × ${acceleration} = ${mass * acceleration} newtons.`,
@@ -117,7 +117,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `work:${force}x${distance}`,
-          `How much work is done pushing with ${force} N over ${distance} m? (W = F × d)`,
+          `How much work is done by a ${force} N force acting in the direction of motion over ${distance} m? (W = F × d)`,
           force * distance,
           [force, -force, distance, 10],
           `Work = ${force} × ${distance} = ${force * distance} joules.`,
@@ -162,10 +162,10 @@ export function buildScience(): Draft[] {
     out.push(
       numeric(
         `f2c:${fahrenheit}`,
-        `Convert ${fahrenheit} °F to Celsius. (°C = (°F − 32) × 5/9)`,
+        `Convert ${fahrenheit} °F to Celsius, rounded to the nearest whole degree. (°C = (°F − 32) × 5/9)`,
         celsius,
         [10, -10, 32, 5],
-        `(${fahrenheit} − 32) = ${fahrenheit - 32}; × 5/9 = ${celsius} °C.`,
+        `(${fahrenheit} − 32) = ${fahrenheit - 32}; × 5/9 ≈ ${celsius} °C, rounded to the nearest whole degree.`,
       ),
     )
   }
@@ -237,7 +237,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `plant:${growth}/${days}`,
-          `A seedling grows ${growth} cm in ${days} days. What is its growth per day?`,
+          `A seedling grows ${growth} cm in ${days} days. What is its average growth per day?`,
           answer,
           [1, -1, days, 2],
           `${growth} ÷ ${days} = ${answer} cm per day.`,
@@ -298,7 +298,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `conc:${solute}/${solvent}`,
-          `${solute} g of salt is dissolved in ${solvent} mL of water. What is the concentration in g per 100 mL?`,
+          `${solute} g of salt is dissolved to make ${solvent} mL of solution. What is the concentration in g per 100 mL?`,
           percent,
           [1, -1, 10, 5],
           `${solute} ÷ ${solvent} × 100 = ${percent} g per 100 mL.`,
@@ -357,9 +357,9 @@ export function buildScience(): Draft[] {
       [
         { prompt: 'Which animal group has feathers?', answer: 'Birds', category: 'animal' },
         { prompt: 'Which animal group feeds milk to its young?', answer: 'Mammals', category: 'animal' },
-        { prompt: 'Which animal group is cold-blooded and has scales?', answer: 'Reptiles', category: 'animal' },
-        { prompt: 'Which animal group lives partly in water and partly on land?', answer: 'Amphibians', category: 'animal' },
-        { prompt: 'Which animal group breathes with gills?', answer: 'Fish', category: 'animal' },
+        { prompt: 'Which animal group includes snakes, lizards and crocodiles?', answer: 'Reptiles', category: 'animal' },
+        { prompt: 'Which animal group includes frogs, toads and salamanders?', answer: 'Amphibians', category: 'animal' },
+        { prompt: 'Which animal group includes salmon, tuna and goldfish?', answer: 'Fish', category: 'animal' },
         { prompt: 'Which animal group has six legs?', answer: 'Insects', category: 'animal' },
         { prompt: 'Which animal group has eight legs?', answer: 'Arachnids', category: 'animal' },
         { prompt: 'Which animal group has a soft body and often a shell?', answer: 'Mollusks', category: 'animal' },
@@ -368,7 +368,7 @@ export function buildScience(): Draft[] {
         { prompt: 'What gas do animals breathe out?', answer: 'Carbon dioxide', category: 'gas' },
         { prompt: 'What part of a plant absorbs water from the soil?', answer: 'Roots', category: 'plant' },
         { prompt: 'What part of a plant carries water to the leaves?', answer: 'Stem', category: 'plant' },
-        { prompt: 'What part of a plant makes seeds?', answer: 'Flower', category: 'plant' },
+        { prompt: 'In a flowering plant, which part develops seeds?', answer: 'Flower', category: 'plant' },
         { prompt: 'What is the green pigment in leaves called?', answer: 'Chlorophyll', category: 'plant' },
       ],
       {
@@ -384,13 +384,13 @@ export function buildScience(): Draft[] {
   out.push(
     ...fromFacts(
       [
-        { prompt: 'What are the three states of matter?', answer: 'Solid, liquid, gas', category: 'matter' },
+        { prompt: 'What are the three common states of matter taught in this lesson?', answer: 'Solid, liquid, gas', category: 'matter' },
         { prompt: 'What happens to water when it freezes?', answer: 'It becomes a solid', category: 'matter' },
         { prompt: 'What is it called when a liquid turns into a gas?', answer: 'Evaporation', category: 'matter' },
         { prompt: 'What is it called when a gas turns into a liquid?', answer: 'Condensation', category: 'matter' },
-        { prompt: 'What is the chemical symbol for water?', answer: 'H₂O', category: 'symbol' },
+        { prompt: 'What is the chemical formula for water?', answer: 'H₂O', category: 'symbol' },
         { prompt: 'What is the chemical symbol for oxygen?', answer: 'O', category: 'symbol' },
-        { prompt: 'What is the chemical symbol for carbon dioxide?', answer: 'CO₂', category: 'symbol' },
+        { prompt: 'What is the chemical formula for carbon dioxide?', answer: 'CO₂', category: 'symbol' },
         { prompt: 'What is the chemical symbol for gold?', answer: 'Au', category: 'symbol' },
         { prompt: 'What is the chemical symbol for iron?', answer: 'Fe', category: 'symbol' },
         { prompt: 'What is the chemical symbol for sodium?', answer: 'Na', category: 'symbol' },
@@ -398,7 +398,7 @@ export function buildScience(): Draft[] {
         { prompt: 'What is a mixture of two or more metals called?', answer: 'Alloy', category: 'matter' },
       ],
       {
-        matter: ['Solid, liquid, gas', 'Solid, plasma, gas', 'Liquid, gas, energy', 'Solid, liquid, vapor'],
+        matter: ['Solid, liquid, gas', 'Solid, plasma, gas', 'Liquid, gas, energy', 'Solid, liquid, electricity'],
         symbol: ['H₂O', 'O', 'CO₂', 'Au', 'Fe', 'Na', 'C', 'N', 'Ag', 'Cu'],
       },
       'chem',
@@ -419,7 +419,7 @@ export function buildScience(): Draft[] {
         { prompt: 'Which simple machine is a ramp?', answer: 'Inclined plane', category: 'machine' },
         { prompt: 'Which simple machine uses a rope over a wheel?', answer: 'Pulley', category: 'machine' },
         { prompt: 'Which simple machine is a seesaw?', answer: 'Lever', category: 'machine' },
-        { prompt: 'Which simple machine holds things together?', answer: 'Screw', category: 'machine' },
+        { prompt: 'Which simple machine has a spiral thread and can fasten wood together?', answer: 'Screw', category: 'machine' },
       ],
       { energy: ENERGY_FORMS, machine: MACHINES },
       'phys',
@@ -469,17 +469,17 @@ export function buildScience(): Draft[] {
   out.push(
     ...fromFacts(
       [
-        { prompt: 'What is the first step of the scientific method?', answer: 'Ask a question', category: 'method' },
-        { prompt: 'What is an educated guess called?', answer: 'Hypothesis', category: 'method' },
+        { prompt: 'Which step turns an observation into something you can investigate?', answer: 'Ask a question', category: 'method' },
+        { prompt: 'What is a testable explanation for an observation called?', answer: 'Hypothesis', category: 'method' },
         { prompt: 'What do you change on purpose in an experiment?', answer: 'Independent variable', category: 'method' },
         { prompt: 'What do you measure in an experiment?', answer: 'Dependent variable', category: 'method' },
         { prompt: 'What stays the same in an experiment?', answer: 'Control variable', category: 'method' },
         { prompt: 'What is the basic unit of life?', answer: 'Cell', category: 'cell' },
         { prompt: 'What part of the cell controls what enters and leaves?', answer: 'Cell membrane', category: 'cell' },
-        { prompt: 'What part of the cell holds genetic material?', answer: 'Nucleus', category: 'cell' },
+        { prompt: 'Which organelle holds most of the DNA in a plant or animal cell?', answer: 'Nucleus', category: 'cell' },
         { prompt: 'Which cell type has a nucleus?', answer: 'Eukaryotic', category: 'cell' },
         { prompt: 'What tool do scientists use to see cells?', answer: 'Microscope', category: 'tool2' },
-        { prompt: 'What is a trait passed from parents to offspring?', answer: 'Heredity', category: 'gene' },
+        { prompt: 'What is the passing of traits from parents to offspring called?', answer: 'Heredity', category: 'gene' },
         { prompt: 'What carries genetic information?', answer: 'DNA', category: 'gene' },
         { prompt: 'What is a change that helps an animal survive?', answer: 'Adaptation', category: 'eco' },
         { prompt: 'What is a living thing called?', answer: 'Organism', category: 'eco' },
@@ -561,7 +561,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `press:${force}/${area}`,
-          `A force of ${force} N acts on an area of ${area} m². What is the pressure? (P = F ÷ A)`,
+          `A force of ${force} N acts on an area of ${area} m². What is the pressure, rounded to the nearest hundredth? (P = F ÷ A)`,
           Math.round((force / area) * 100) / 100,
           [1, -1, area, 10],
           `P = ${force} ÷ ${area} = ${Math.round((force / area) * 100) / 100} pascals.`,
@@ -576,7 +576,7 @@ export function buildScience(): Draft[] {
       out.push(
         numeric(
           `acc:${change}/${time}`,
-          `A cart’s speed rises by ${change} m/s in ${time} seconds. What is its acceleration?`,
+          `Moving in a straight line, a cart’s speed rises by ${change} m/s in ${time} seconds. What is its acceleration?`,
           change / time,
           [1, -1, time, 5],
           `Acceleration = ${change} ÷ ${time} = ${change / time} m/s².`,
@@ -691,5 +691,11 @@ export function buildScience(): Draft[] {
     )
   }
 
-  return out
+  // Explicit content floors replace ranking a simple fact into high school.
+  return out.map((row) => {
+    const family = row.key.split(':')[0]
+    const senior = ['ohm', 'mom'].includes(family)
+    const middle = ['spd', 'dist', 'den', 'force', 'work', 'c2f', 'f2c', 'avg4', 'plant', 'pop', 'conc', 'power', 'press', 'acc', 'wave', 'time', 'avgspeed', 'chem', 'sci', 'unit'].includes(family) || /Nuclear energy/.test(row.answer)
+    return { ...row, band: senior ? '9-12' as const : middle ? '6-8' as const : row.band ?? '3-5' as const }
+  })
 }

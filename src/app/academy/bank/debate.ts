@@ -1,3 +1,4 @@
+import { futureBands } from './future-bands'
 // Communication & debate: claims, evidence, fallacies, listening and the
 // persuasion skills that stay valuable whatever the tools become.
 
@@ -59,7 +60,7 @@ const VOCAB: [string, string][] = [
   ['What does "anecdote" mean?', 'A short personal story'],
 ]
 
-const VOCAB_POOL = ['The statement you want accepted', 'Facts that support a claim', 'A reply to an opposing argument', 'To admit a point is true', 'To move someone toward your view', 'Believable and trustworthy', 'A slant that favors one side', 'General agreement', 'The art of persuasion', 'Short and clear', 'A close connection to the point', 'A short personal story']
+const VOCAB_POOL = VOCAB.map(([, definition]) => definition)
 
 const TONE: [string, string][] = [
   ['How should you speak to a worried parent?', 'Calmly and with clear next steps'],
@@ -196,5 +197,5 @@ export function buildDebate(): Draft[] {
     out.push(draft(`scenario:${prompt}`, prompt, answer, SCENARIOS.map(([, value]) => value), 'In a real conversation, calm specifics beat volume.'))
   }
 
-  return out
+  return futureBands('debate', out)
 }

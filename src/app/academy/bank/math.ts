@@ -170,7 +170,7 @@ export function buildMath(): Draft[] {
         out.push(
           numeric(
             `int:${principal}@${rate}/${years}`,
-            `What is the simple interest on $${principal} at ${rate}% for ${years} year${years > 1 ? 's' : ''}?`,
+            `What is the simple interest on $${principal} at ${rate}% per year for ${years} year${years > 1 ? 's' : ''}?`,
             interest,
             [principal, rate, 10, -5],
             `Interest = principal × rate × time = $${principal} × ${rate / 100} × ${years} = $${interest}.`,
@@ -204,10 +204,10 @@ export function buildMath(): Draft[] {
       out.push(
         numeric(
           `speed:${distance}/${time}`,
-          `A cyclist rides ${distance} km in ${time} hours. What is the average speed?`,
+          `A train travels ${distance} km in ${time} hours. What is the average speed? Round to two decimal places.`,
           answer,
           [10, -10, time, distance / 10],
-          `Speed = distance ÷ time = ${distance} ÷ ${time} = ${answer} km/h.`,
+          `Average speed = distance ÷ time = ${distance} ÷ ${time} ≈ ${Math.round(answer * 100) / 100} km/h, rounded to two decimal places.`,
         ),
       )
     }
@@ -482,5 +482,8 @@ export function buildMath(): Draft[] {
     }
   }
 
-  return out
+  return out.map((q) => ({
+    ...q,
+    band: /^(pct|int|disc|speed|sq|tri|ratio):/.test(q.key) ? '6-8' : '3-5',
+  }))
 }

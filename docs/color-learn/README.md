@@ -1,6 +1,6 @@
 # Aethera Academy: illustrated Color & Learn
 
-Implemented December 17, 2026, contentVersion 2026-12-17.1. This extends the existing academy; it preserves the 22,455-question bank, 14 labs, v5 learner records, Art, Trace, Worksheet and Certificate.
+Implemented December 17, 2026, contentVersion 2026-12-17.1. This extends the existing academy; it preserves the 22,897-question bank, 14 labs, v5 learner records, Art, Trace, Worksheet and Certificate.
 
 ## Complete collection
 

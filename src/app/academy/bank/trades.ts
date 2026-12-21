@@ -1,3 +1,4 @@
+import { futureBands } from './future-bands'
 // Trades & repair: measurement, materials, tools and the hands-on work that
 // does not disappear when software gets smarter.
 
@@ -19,7 +20,7 @@ const TOOLS: [string, string][] = [
 const SAFETY: [string, string][] = [
   ['What should you wear when cutting or drilling?', 'Safety glasses'],
   ['Where should your hands stay while using a saw?', 'Behind the blade'],
-  ['What must you do before changing a drill bit?', 'Unplug the drill'],
+  ['What must you do before changing a drill bit?', 'Disconnect the cord or remove the battery'],
   ['How do you pass a sharp tool to someone?', 'Handle first, blade down'],
   ['What should be on the floor of a work area?', 'Nothing — keep it clear'],
   ['What do you do before using a ladder?', 'Check the feet and lock the hinges'],
@@ -65,7 +66,7 @@ const TRADES: [string, string][] = [
 ]
 
 const MAINTENANCE: [string, string][] = [
-  ['What should you do when a tap drips?', 'Replace the washer'],
+  ['A compression faucet drips because its washer is worn. After an adult shuts off the water, what part needs replacing?', 'The worn washer'],
   ['What should you do before painting a wall?', 'Clean and patch it'],
   ['What keeps a door from squeaking?', 'A drop of oil on the hinge'],
   ['What should you check on a smoke alarm monthly?', 'Press the test button'],
@@ -166,7 +167,7 @@ export function buildTrades(): Draft[] {
 
   // Tiles for a floor.
   for (const [roomW, roomD, tile] of TILE_SIZES) {
-    const count = Math.ceil(((roomW * roomD) / (tile * tile)) * 100) / 100
+    const count = Math.ceil((roomW * roomD) / (tile / 100))
     out.push(
       numeric(
         `tile:${roomW}:${roomD}:${tile}`,
@@ -241,5 +242,5 @@ export function buildTrades(): Draft[] {
     }
   }
 
-  return out
+  return futureBands('trades', out)
 }

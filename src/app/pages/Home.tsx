@@ -181,8 +181,8 @@ export function Home() {
               </h1>
             </div>
             <p className="mt-3 max-w-[440px] text-[14px] font-semibold leading-relaxed text-ink-soft">
-              {SUBJECTS.length} labs, one portfolio. Every answer is banded to a grade, mapped to{' '}
-              <strong className="font-extrabold text-ink">{standard.framework}</strong>, and saved on this device.
+              {SUBJECTS.length} labs, one portfolio. Practice by grade band and keep your work on this device. Your reference framework:{' '}
+              <strong className="font-extrabold text-ink">{standard.framework}</strong>.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link to={`/quest/${suggested.id}`} className={buttonClass('ink', 'lg')}>
@@ -463,7 +463,7 @@ export function Home() {
       </Patch>
 
       <p className="px-1 text-[11px] font-semibold leading-relaxed text-ink-faint">
-        Mapped to math, computer-science and science frameworks · {standard.name}
+        Framework reference · {standard.name}
       </p>
     </div>
   )
