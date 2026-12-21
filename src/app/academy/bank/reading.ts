@@ -536,14 +536,16 @@ export function buildReading(): Draft[] {
   }
 
   for (const [, correct, wrong] of CAPITALIZE) {
+    // Multi-part proper names, book titles, honorifics and named highways are
+    // upper-elementary practice; K-2 keeps its letter and sentence-mark tasks.
     out.push(
-      draft(
+      { ...draft(
         `cap:${correct}`,
         `Which sentence has the correct capitalization? Fix: “${wrong}”`,
         correct,
         [wrong, correct.replace(/^./, (c) => c.toLowerCase()), correct.replace(/\b\w/g, (c) => c.toUpperCase())],
         `Capitalize proper nouns and the first word. “${correct}” is correct.`,
-      ),
+      ), band: '3-5' },
     )
   }
 

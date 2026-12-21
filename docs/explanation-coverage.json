@@ -1740,7 +1740,7 @@
       "family": "cap",
       "rows": 12,
       "bands": [
-        "K-2"
+        "3-5"
       ],
       "changedExplanations": 0,
       "authoredMethodGuide": false,

@@ -1,6 +1,6 @@
 # Grade-band audit
 
-Generated: 2026-12-21T06:53:37.537Z
+Generated: 2026-12-21T07:13:07.776Z
 
 - Questions scanned: 22,897
 - Labs: 14
@@ -15,7 +15,7 @@ Counts are of all 22,897 questions in the bank, which is now every distinct prom
 | Lab | K-2 | 3-5 | 6-8 | 9-12 |
 |---|---|---|---|---|
 | Math | 249 | 4085 | 1334 | 223 |
-| Reading & Language | 245 | 1008 | 207 | 204 |
+| Reading & Language | 233 | 1020 | 207 | 204 |
 | Science | 189 | 575 | 2555 | 347 |
 | Social Studies | 183 | 742 | 103 | 40 |
 | Health & Body | 50 | 752 | 48 | 40 |

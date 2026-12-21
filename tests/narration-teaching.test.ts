@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test'
 import { cleanForSpeech, narrationChunks, speechTextMap, pickVoice, speechChunks, spokenOptions } from '../src/app/academy/voice'
-import { labQuestions, SUBJECT_IDS } from '../src/app/academy/bank'
+import { labQuestions, SUBJECT_IDS, bandOf } from '../src/app/academy/bank'
 import { explainedAnswer, explanationSteps, hintLadder } from '../src/app/academy/coach-lines'
 import { teachingExplanation } from '../src/app/academy/bank/teaching'
 import { draft } from '../src/app/academy/bank/core'
@@ -46,6 +46,12 @@ describe('spoken text means what the learner sees', () => {
 })
 
 describe('teaching reasons support the choice', () => {
+  test('complex proper-name capitalization stays out of the earliest practice band', () => {
+    const cards=labQuestions('reading').filter(q=>q.family==='cap')
+    expect(cards.length).toBe(12)
+    for(const q of cards)expect(bandOf(q)).toBe('3-5')
+    expect(labQuestions('reading').filter(q=>bandOf(q)==='K-2'&&['k2-alphabet','punc'].includes(q.family??'')).length).toBeGreaterThan(0)
+  })
   test('the screenshot sentence types explain function, not just punctuation', () => {
     const q=labQuestions('reading').find(q=>q.prompt.includes('What type of sentence')&&q.prompt.includes('Bring your notebook'))!
     expect(q.answer).toBe('Command');expect(q.explanation).toContain('listener to do an action')

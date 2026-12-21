@@ -121,7 +121,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
   reading: [
     {
       band: "K-2",
-      count: 245,
+      count: 233,
       skills: [
         { key: "k2-rhyme", label: "rhyme (K–2)", count: 31 },
         { key: "k2-sound", label: "sound (K–2)", count: 26 },
@@ -130,7 +130,6 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
         { key: "frequent-starting", label: "high-frequency words: starting", count: 24 },
         { key: "plural", label: "plurals", count: 13 },
         { key: "k2-mark", label: "mark (K–2)", count: 12 },
-        { key: "cap", label: "state capitals", count: 12 },
         { key: "k2-plural-extra", label: "plural extra (K–2)", count: 11 },
         { key: "k2-alphabet", label: "alphabet (K–2)", count: 10 },
         { key: "k2-plural", label: "plurals (K–2)", count: 10 },
@@ -144,7 +143,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
     },
     {
       band: "3-5",
-      count: 1008,
+      count: 1020,
       skills: [
         { key: "pos", label: "parts of speech", count: 143 },
         { key: "fill", label: "sentence fit", count: 143 },
@@ -161,6 +160,7 @@ export const COVERAGE_TABLE: Record<SubjectId, BandCoverage[]> = {
         { key: "frag", label: "complete sentences", count: 12 },
         { key: "detail", label: "details in a passage", count: 12 },
         { key: "main", label: "main idea", count: 12 },
+        { key: "cap", label: "state capitals", count: 12 },
         { key: "purpose", label: "author’s purpose", count: 10 },
         { key: "plural", label: "plurals", count: 7 },
       ],
