@@ -307,10 +307,10 @@ export function buildCyber(): Draft[] {
         out.push(
           draft(
             `pw:${word}:${year}:${person}`,
-            `${person} is choosing a password for ${/^[aeiou]/i.test(account) ? 'an' : 'a'} ${account}. Which option is strongest?`,
+            `${person} is choosing a password for ${/^[aeiou]/i.test(account) ? 'an' : 'a'} ${account}. Which sample has the most characters? These are classroom examples, not passwords to use.`,
             strong,
             [weak, medium, '123456', `${word}!`],
-            `Length plus mixed characters matters most: “${strong}” beats shorter or simpler options.`,
+            `Count the characters in each sample: “${strong}” is longest among these choices. That alone does not make it a safe real password. Use a long, unique, unpredictable password for each account, preferably from a trusted password manager; never reuse these public examples.`,
           ),
         )
       }

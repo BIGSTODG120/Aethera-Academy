@@ -53,7 +53,7 @@ const BAND_PACE: Record<string, number> = {
 }
 
 const PERSONA: Record<NarratorId, { rate: number; pitch: number }> = {
-  kip: { rate: 1, pitch: 1.02 },
+  kip: { rate: 0.98, pitch: 1 },
   sprout: { rate: 0.94, pitch: 1.3 },
   nova: { rate: 1.08, pitch: 1.14 },
   bramble: { rate: 0.9, pitch: 0.82 },
@@ -84,15 +84,59 @@ export function normalizeSpeechText(text: string): string {
 const SPEECH_SYMBOLS: [RegExp, string][] = [
   [/[×✕]/g, ' times '],
   [/÷/g, ' divided by '],
-  [/[−–—]/g, ', '],
+  [/−/g, ' minus '],
+  [/[–—]/g, ', '],
   [/=/g, ' equals '],
   [/°/g, ' degrees '],
   [/¢/g, ' cents '],
   [/→/g, ' to '],
   [/%/g, ' percent '],
   [/&/g, ' and '],
-  [/[*`_]/g, ' '],
+  [/`/g, ' '],
 ]
+
+const PUNCTUATION_NAMES: Record<string, string> = {
+  '.': 'period', '?': 'question mark', '!': 'exclamation point', ',': 'comma',
+  ':': 'colon', ';': 'semicolon', '’': 'apostrophe', "'": 'apostrophe',
+  '—': 'dash', '–': 'dash', '-': 'hyphen', '“ ”': 'quotation marks', '" "': 'quotation marks',
+}
+
+/** Keep an offset back to the written character when a symbol becomes words. */
+export function speechTextMap(text: string): { text: string; offsets: number[] } {
+  let value = text, offsets = Array.from({ length: text.length }, (_, i) => i)
+  const replace = (pattern: RegExp, replacement: string | ((...args: string[]) => string)) => {
+    let next = '', mapped: number[] = [], cursor = 0
+    for (const match of value.matchAll(pattern)) {
+      const at = match.index!; next += value.slice(cursor, at); mapped.push(...offsets.slice(cursor, at))
+      const inserted = typeof replacement === 'string' ? replacement : replacement(...match)
+      next += inserted; mapped.push(...Array(inserted.length).fill(offsets[at] ?? text.length)); cursor = at + match[0].length
+    }
+    next += value.slice(cursor); mapped.push(...offsets.slice(cursor)); value = next; offsets = mapped
+  }
+  const named = PUNCTUATION_NAMES[text.trim()]
+  if (named) return { text: named, offsets: Array(named.length).fill(Math.max(0, text.indexOf(text.trim()))) }
+  // Only a standalone fill-in is a blank. Identifiers such as snake_case and
+  // __init__ retain their literal underscore names.
+  replace(/(?<![\p{L}\p{N}_])_+(?![\p{L}\p{N}_])/gu, ' blank ')
+  replace(/_/g, ' underscore ')
+  replace(/(\d)\s*\*\s*(?=-?\d)/g, (_all, a) => `${a} times `)
+  replace(/\*/g, ' star ')
+  replace(/&&/g, ' and ')
+  replace(/!=|≠/g, ' is not equal to ')
+  replace(/≤/g, ' less than or equal to ')
+  replace(/≥/g, ' greater than or equal to ')
+  replace(/</g, ' less than ')
+  replace(/>/g, ' greater than ')
+  replace(/²/g, ' squared ')
+  replace(/³/g, ' cubed ')
+  replace(/(?<![\p{L}\p{N}])-(?=\d)|(?<=\d)\s*-\s*(?=\d)/gu, ' minus ')
+  for (const [pattern, replacement] of SPEECH_SYMBOLS) replace(pattern, replacement)
+  replace(/(\d)\s*\/\s*(\d)/g, (_all, a, b) => `${a} over ${b}`)
+  replace(/\s+/g, ' ')
+  replace(/\s+([,.;:!?])/g, (_all, mark) => mark)
+  const left = value.length - value.trimStart().length
+  return { text: value.trim(), offsets: offsets.slice(left, left + value.trim().length) }
+}
 
 /**
  * Turn a written prompt into something a voice reads naturally: symbols become
@@ -100,14 +144,7 @@ const SPEECH_SYMBOLS: [RegExp, string][] = [
  * spacing is tidied. The displayed text is never changed.
  */
 export function cleanForSpeech(text: string): string {
-  let out = normalizeSpeechText(text)
-  for (const [pattern, replacement] of SPEECH_SYMBOLS) out = out.replace(pattern, replacement)
-  out = out.replace(/(\d)\s*\/\s*(\d)/g, '$1 over $2')
-  return out
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([,.!?])/g, '$1')
-    .replace(/([,.])\1+/g, '$1')
-    .trim()
+  return speechTextMap(text).text
 }
 
 /** "Option A: … Option B: …" or "Number 1: … Number 2: …". */
@@ -162,7 +199,7 @@ export interface SpeechChunk {
 export function speechChunks(text: string, max = 220): SpeechChunk[] {
   const source = normalizeSpeechText(text)
   if (!source) return []
-  const sentences = source.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) ?? [source]
+  const sentences = source.match(/.*?[.!?]+["')\]]*(?=\s|$)|.+$/g) ?? [source]
   const out: SpeechChunk[] = []
   let cursor = 0
 
@@ -185,6 +222,19 @@ export function speechChunks(text: string, max = 220): SpeechChunk[] {
     if (rest) out.push({ text: rest, start: place(rest) })
   }
   return out
+}
+
+/** The one path used by every speaker, with offsets in the original parts. */
+export function narrationChunks(parts: string[], max = 220): (SpeechChunk & { offsets: number[] })[] {
+  let base = 0
+  return parts.flatMap(part => {
+    const mapped = speechTextMap(part), start = base
+    base += part.length + 1
+    return speechChunks(mapped.text, max).map(chunk => ({
+      ...chunk, start: start + (mapped.offsets[chunk.start] ?? 0),
+      offsets: mapped.offsets.slice(chunk.start, chunk.start + chunk.text.length).map(at => at + start),
+    }))
+  })
 }
 
 /**
@@ -211,7 +261,7 @@ export function activeWordIndex(text: string, charIndex: number): number {
  * out as one voice with a different speed on a device that has several.
  */
 const NARRATOR_VOICE_HINTS: Record<NarratorId, RegExp[]> = {
-  kip: [/samantha/i, /aria/i, /jenny/i, /google us english/i, /natural/i],
+  kip: [/microsoft.*(?:natural|neural)/i, /microsoft.*zira/i, /microsoft.*aria/i, /microsoft.*jenny/i, /samantha/i, /natural/i, /google us english/i],
   sprout: [/zira/i, /moira/i, /susan/i, /google uk english female/i],
   nova: [/victoria/i, /tessa/i, /female/i, /google uk english/i],
   bramble: [/daniel/i, /david/i, /george/i, /alex/i, /male/i],
@@ -226,10 +276,11 @@ const NARRATOR_VOICE_HINTS: Record<NarratorId, RegExp[]> = {
 export function narratorVoices(
   voices: SpeechSynthesisVoice[],
 ): Record<NarratorId, SpeechSynthesisVoice | null> {
-  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'))
-  const pool = english.length ? english : voices
-  const local = pool.filter((voice) => voice.localService)
-  const ranked = local.length ? local : pool
+  const local = voices.filter(voice => voice.localService)
+  const english = local.filter((voice) => voice.lang.toLowerCase().startsWith('en'))
+  const ranked = [...(english.length ? english : local)].sort((a, b) =>
+    Number(b.lang.toLowerCase() === 'en-us') - Number(a.lang.toLowerCase() === 'en-us') ||
+    Number(isNaturalVoice(b)) - Number(isNaturalVoice(a)))
   const used = new Set<string>()
   const out = {} as Record<NarratorId, SpeechSynthesisVoice | null>
 
@@ -263,7 +314,7 @@ export function pickVoice(
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null
   if (voiceURI) {
-    const chosen = voices.find((voice) => voice.voiceURI === voiceURI)
+    const chosen = voices.find((voice) => voice.voiceURI === voiceURI && voice.localService)
     if (chosen) return chosen
   }
   return narratorVoices(voices)[narrator] ?? null

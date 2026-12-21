@@ -236,7 +236,7 @@ const PRESIDENTS: [string, number, string][] = [
   ['Abraham Lincoln', 16, 'Led the Union through the Civil War'],
   ['Theodore Roosevelt', 26, 'Created many national parks and monuments'],
   ['Franklin D. Roosevelt', 32, 'Led the country through the Great Depression'],
-  ['Harry S. Truman', 33, 'Ordered the Marshall Plan'],
+  ['Harry S. Truman', 33, 'Signed the Marshall Plan into law'],
   ['John F. Kennedy', 35, 'Founded the Peace Corps'],
   ['Lyndon B. Johnson', 36, 'Signed the Civil Rights Act of 1964'],
   ['Barack Obama', 44, 'First African American president'],

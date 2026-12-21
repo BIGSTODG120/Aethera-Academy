@@ -4,6 +4,7 @@
 
 import { hashSeed, shuffleWith, type BankQuestion, type Draft, type SubjectId } from './core'
 import { BANK_SIZE } from './target'
+import { teachingExplanation } from './teaching'
 import { absoluteBand, bandIndex, difficultyScore, type QuestionBand } from './difficulty'
 import { bandCeiling, liftBand } from './band-rules'
 import { buildEngineering } from './engineering'
@@ -172,7 +173,7 @@ function prepare(subject: SubjectId, drafts: Iterable<Draft>, cap: number, xp: n
       prompt: item.prompt,
       options,
       answer: item.answer,
-      explanation: item.explanation,
+      explanation: teachingExplanation(subject, item),
       xp,
       band: item.band,
       family: item.key.split(':')[0],

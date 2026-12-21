@@ -838,8 +838,8 @@ export function Parent() {
 
             {!voiceReady ? (
               <p className="mt-3 rounded-[10px] border-2 border-dashed border-ink/25 bg-paper px-3 py-2 text-[12px] font-bold leading-relaxed">
-                This browser has no speech voices, so the listen buttons stay hidden. Chrome, Edge, Safari and most
-                Android browsers include them; Firefox often lists none.
+                No on-device reading voice is available in this browser yet. Listen buttons appear when a local
+                voice loads. A voice installed in Windows may not be exposed by every browser; online voices are not used.
               </p>
             ) : (
               <>
@@ -906,7 +906,7 @@ export function Parent() {
                     label="Voice on this device"
                     hint={
                       voices.length
-                        ? `${voices.length} installed: natural voices first, other languages last. The list comes from this browser.`
+                        ? 'This browser supplies the list. Only device voices are used; online voices stay unavailable. An available local Microsoft voice is preferred for Kip.'
                         : 'The browser is still loading its voice list.'
                     }
                   >
@@ -916,7 +916,7 @@ export function Parent() {
                     >
                       <option value="">Best available</option>
                       {voiceOptions(voices).map((option) => (
-                        <option key={option.uri} value={option.uri}>
+                        <option key={option.uri} value={option.uri} disabled={!option.local}>
                           {option.label}
                         </option>
                       ))}
@@ -928,7 +928,7 @@ export function Parent() {
                       onClick={() =>
                         speakVoice(
                           [
-                            `Hi. I am ${narratorName(voicePrefs.narrator)}. I can read the question, the choices and the reason. Nothing I say leaves this device.`,
+                            `Hi. I am ${narratorName(voicePrefs.narrator)}. Let’s work through an example together. Bring your notebook. The word Bring asks someone to do an action, so this is a command. Now read this sentence: The school ___ gave a speech.`,
                           ],
                           { id: 'voice-test', band: profile.ageBand },
                         )
@@ -941,8 +941,8 @@ export function Parent() {
                 </div>
                 <p className="mt-3 text-[11.5px] font-medium leading-relaxed text-ink-faint">
                   Want more voices? Windows adds free language voice packs under Settings → Time &amp; Language →
-                  Speech → Manage voices → Add voices; iPhone, iPad and Mac have the best ones under
-                  Accessibility → Spoken Content → Voices. Reload this page afterwards. Step by step:{' '}
+                  Speech → Manage voices → Add voices. Apple devices offer voice settings under
+                  Accessibility → Spoken Content → Voices. Availability varies by browser; reload and check this list. Details:{' '}
                   <span className="font-bold">docs/voice-guide.md</span>.
                 </p>
               </>

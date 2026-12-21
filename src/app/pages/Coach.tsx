@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { QUESTION_BAND, QUESTION_BANK } from '../academy/bank'
-import { coachingTip, distractorHint, firstSentence, hintLadder, JOKES, rephraseQuestion } from '../academy/coach-lines'
+import { coachingTip, distractorHint, explainedAnswer, hintLadder, JOKES, rephraseQuestion, simplerExplanation } from '../academy/coach-lines'
 import { gradeBandById, labsForGrade, subjectById, SUBJECTS, type Question, type SubjectId } from '../academy/curriculum'
 import { buildRotatingQuest } from '../academy/quests'
 import { getStandard } from '../academy/standards'
@@ -45,7 +45,6 @@ interface Message {
   tone?: 'plain' | 'good' | 'nudge'
 }
 
-const ONE_LINE = (question: Question) => firstSentence(question.explanation)
 
 const clean = (text: string) =>
   text
@@ -99,7 +98,7 @@ export function Coach() {
 
   const [subjectId, setSubjectId] = useState<SubjectId>(startSubject)
   const [questions, setQuestions] = useState<Question[]>(() =>
-    buildRotatingQuest(startSubject, standard, profile?.ageBand, data.answers, 8),
+    buildRotatingQuest(startSubject, standard, profile?.ageBand, data.answers, 8, data.questionHistory),
   )
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
@@ -110,6 +109,7 @@ export function Coach() {
   const [showAllActions, setShowAllActions] = useState(false)
 
   const hintStep = useRef(0)
+  const explainedId = useRef<string | null>(null)
   const nameRef = useRef(profile?.explorer ?? 'explorer')
   const nextId = useRef(1)
   const listRef = useRef<HTMLDivElement>(null)
@@ -208,7 +208,7 @@ export function Coach() {
   }, [])
 
   const explain = useCallback(
-    (question: Question) => `Answer: ${question.answer}. How we get there: ${question.explanation}`,
+    (question: Question) => { explainedId.current=question.id; return explainedAnswer(question) },
     [],
   )
 
@@ -254,7 +254,7 @@ export function Coach() {
 
   const newQuestion = useCallback(
     (nextSubject: SubjectId = subjectId, announce = true) => {
-      const deck = buildRotatingQuest(nextSubject, standard, profile?.ageBand, data.answers, 8)
+      const deck = buildRotatingQuest(nextSubject, standard, profile?.ageBand, data.answers, 8, data.questionHistory)
       setSubjectId(nextSubject)
       setQuestions(deck)
       setIndex(0)
@@ -266,7 +266,7 @@ export function Coach() {
       }
       return deck[0]
     },
-    [reply, setParams, standard, subjectId, profile?.ageBand, data.answers],
+    [reply, setParams, standard, subjectId, profile?.ageBand, data.answers, data.questionHistory],
   )
 
   /** Move on inside the deck; at the end, deal a fresh set instead of repeating the last card. */
@@ -306,9 +306,9 @@ export function Coach() {
     (question: Question) => {
       const sameBand = QUESTION_BANK.filter((item) => item.subject === question.subject && item.id !== question.id && QUESTION_BAND[item.id] === QUESTION_BAND[question.id])
       const sameSkill = sameBand.filter(item=>item.family===question.family)
-      const pool = sameSkill.length ? sameSkill : sameBand
+      const pool = sameSkill
       const pick = pool[Math.floor(Math.random() * pool.length)]
-      return pick ? `Try a related question from the same grade band: “${pick.prompt}” ${firstStep(pick)}` : `Let us stay with this card. ${firstStep(question)}`
+      return pick ? `Worked example of the same skill: “${pick.prompt}”\n${explainedAnswer(pick)}\nNow return to the card above and try that method.` : `I do not have another example of this exact skill in your band. Let us stay with this card. ${firstStep(question)}`
     },
     [firstStep],
   )
@@ -320,6 +320,7 @@ export function Coach() {
     if (!words.length) return null
     let best: { question: (typeof QUESTION_BANK)[number]; hits: number } | null = null
     for (const question of QUESTION_BANK) {
+      if (QUESTION_BAND[question.id] !== (profile?.ageBand ?? '3-5')) continue
       const prompt = question.prompt.toLowerCase()
       const hits = words.filter((word) => prompt.includes(word)).length
       if (hits && (!best || hits > best.hits)) best = { question, hits }
@@ -327,7 +328,7 @@ export function Coach() {
     // A two-word query should match both words, or it is not the same idea.
     const needed = Math.min(2, words.length)
     return best && best.hits >= needed ? best.question : null
-  }, [])
+  }, [profile?.ageBand])
 
   const handleSend = useCallback(
     (raw?: string) => {
@@ -464,7 +465,7 @@ export function Coach() {
         reply(() => [
           {
             role: 'coach',
-            text: rephraseQuestion(current, QUESTION_BAND[current.id] ?? profile?.ageBand),
+            text: explainedId.current===current.id ? simplerExplanation(current) : rephraseQuestion(current, QUESTION_BAND[current.id] ?? profile?.ageBand),
           },
         ])
         return
@@ -541,8 +542,8 @@ export function Coach() {
         flashMood('happy')
         play('correct')
         reply(() => [
-          { role: 'coach', text: `Yes — ${current.answer}. ${ONE_LINE(current)}`, tone: 'good' },
-          { role: 'coach', text: 'Say “next” when you want another one, or ask me to explain the full reasoning.' },
+          { role: 'coach', text: explain(current), tone: 'good' },
+          { role: 'coach', text: 'Point to the clue that helped you. Say “next” for another question.' },
         ])
         return
       }
@@ -645,8 +646,8 @@ export function Coach() {
       reply(() =>
         correct
           ? [
-              { role: 'coach', text: `Correct — ${current.answer}. ${ONE_LINE(current)}`, tone: 'good' },
-              { role: 'coach', text: 'Say “next” for a fresh question, or “explain” if you want the whole chain.' },
+              { role: 'coach', text: explain(current), tone: 'good' },
+              { role: 'coach', text: 'Try saying the reason in your own words, then say “next” for a fresh question.' },
             ]
           : [
               { role: 'coach', text: distractorHint(current, option, QUESTION_BAND[current.id] ?? profile?.ageBand), tone: 'nudge' },
@@ -830,7 +831,7 @@ export function Coach() {
               )}
               <div
                 className={cx(
-                  'max-w-[82%] rounded-[14px] border-[2.5px] border-ink px-3.5 py-2.5 text-[13px] font-semibold leading-relaxed',
+                  'max-w-[82%] whitespace-pre-line rounded-[14px] border-[2.5px] border-ink px-3.5 py-2.5 text-[13px] font-semibold leading-relaxed',
                   message.role === 'learner'
                     ? 'bg-blue text-white'
                     : message.tone === 'good'

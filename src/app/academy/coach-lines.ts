@@ -19,7 +19,7 @@ export const TIPS: Record<string, [string, string]> = {
   ],
   reading: [
     'Read the question first, then hunt for the one sentence in the passage that answers it.',
-    'Say the answer out loud before you pick it. If it sounds wrong, it usually is.',
+    'Read your choice in the whole sentence. Check its meaning and the clue, even when the words sound familiar.',
   ],
   science: [
     'Ask what is changing and what is staying the same. That pair is usually the whole question.',
@@ -27,19 +27,19 @@ export const TIPS: Record<string, [string, string]> = {
   ],
   social: [
     'Find the place on a map before the story. Geography explains a lot of history.',
-    'Ask who made the rule and who has to follow it. That is most of civics.',
+    'Ask who made a rule, who has to follow it, and what rights and responsibilities are involved.',
   ],
   health: [
     'Pick the answer that helps the body now and still helps it tomorrow.',
     'Sleep, water, food and movement come before any clever trick.',
   ],
   money: [
-    'Write the money going out before the money coming in. The gap is the answer.',
+    'Label money coming in and money going out. Check whether the question asks for a cost, a balance, or a comparison.',
     'A percent is only ever a fraction of something. Name the something first.',
   ],
   cyber: [
     'If a message wants you to hurry, stop. Urgency is the oldest trick there is.',
-    'A password you can say out loud as a phrase is easier to keep and harder to guess.',
+    'Use a long, unique secret for each account. A trusted password manager can help; a familiar phrase or public example can still be predictable.',
   ],
   ai: [
     'Ask what data the pattern came from before you trust the pattern.',
@@ -72,7 +72,7 @@ export const TIPS: Record<string, [string, string]> = {
 }
 
 export const GENERIC_TIPS = [
-  'Read the question twice: once for the story, once for the numbers.',
+  'Read the question twice: once for the situation, once for the clues that answer the task.',
   'Say what the question is asking before you look at the options.',
 ]
 
@@ -225,6 +225,24 @@ const isSequence = (prompt: string) => /what number comes (?:just )?(?:before|af
 /** Task directions, never a worked answer with a few characters removed. */
 function scaffold(q: TutorQuestion, gradeBand?: string): [string, string, string] {
   const p=q.prompt, young=gradeBand==='K-2'
+  if(q.subject==='reading' && /what type of sentence/i.test(p)) {
+    const sentence=p.match(/“(.+?)”/)?.[1]??'the sentence'
+    return [`Read “${sentence}”. Is it telling, asking, requesting an action, or showing a strong feeling?`,
+      'Look at the job of the words before looking at the final mark. Does a listener need to reply with information, do an action, or simply hear what is said?',
+      'Imagine someone saying the sentence to you. Decide what they want the listener to do, then match that job with a sentence-type choice. A final mark is a clue, not the whole test.']
+  }
+  if(q.subject==='reading' && /punctuation|which mark|end mark/i.test(p)) return [
+    'Find the job the mark needs to do. Is the sentence telling, asking, showing a strong feeling, or joining parts?',
+    'Read a calm telling sentence, then an asking sentence. Their words have different jobs. Which job is named in this question?',
+    'Name each mark before comparing the choices. Match its job with the exact job requested; do not choose only because you recognize the shape.']
+  if(q.subject==='reading' && /part of speech/i.test(p)) return [
+    'Read the whole sentence and find the highlighted word. Does it name something, show an action, or describe another word?',
+    'Find the word or idea that the highlighted word connects to. What extra information does it give?',
+    'Choose a word class by its job in this sentence, not just by its spelling. The same spelling can do different jobs in different sentences.']
+  if(q.subject==='reading' && /plural/i.test(p)) return [
+    'Start with one of the thing, then imagine more than one. How would you say the whole phrase aloud?',
+    'Some words add a normal ending, but others change inside or stay the same. Compare the choices with a phrase meaning more than one.',
+    'Read each proposed form after a word such as two or many. Check that it is a real plural form for this noun, rather than adding an ending twice.']
   if(isSequence(p)) {
     const back=/\bbefore\b|\bbackward/i.test(p),direction=back?'back':'forward'
     return [`Start at the number in the question. Move just one step ${direction}. Where do you land?`,
@@ -291,6 +309,35 @@ export function coachingTip(question:TutorQuestion,gradeBand?:string):string {
 export function firstSentence(text: string): string {
   const first = text.split(/(?<=\.)\s/)[0] ?? text
   return first.replace(/\s+/g, ' ').trim()
+}
+
+/** Explicit explanations retain the bank's actual evidence and working. */
+export function explanationSteps(q: TutorQuestion): string[] {
+  const sequence = q.prompt.match(/(?:just )?(before|after)\s+(\d+)/i)
+  if ((!q.subject || q.subject==='math') && sequence) {
+    const n=Number(sequence[2]), before=sequence[1].toLowerCase()==='before'
+    return [`Start at ${n}. “${before?'Before':'After'}” means move one counting step ${before?'backward':'forward'}.`,
+      `That step is ${n} ${before?'−':'+'} 1 = ${q.answer}.`,
+      `Check the order: ${before?q.answer:n}, ${before?n:q.answer}. The requested neighboring number is ${q.answer}.`]
+  }
+  const text=(q.explanation??'').trim()
+  if(!text) return ['This card does not yet have a worked explanation. Ask a grown-up to review it with you.']
+  const sentences=text.match(/.*?[.!?][”"')\]]*(?=\s|$)|.+$/g)??[text]
+  const steps:string[]=[]
+  for(const sentence of sentences){const s=sentence.trim();if(!s)continue
+    if(steps.length&&/\b(?:U\.S\.|e\.g\.|i\.e\.|Dr\.|Mr\.|Jr\.)$/.test(steps[steps.length-1]))steps[steps.length-1]+=' '+s
+    else steps.push(s)
+  }
+  return steps
+}
+
+export function explainedAnswer(q:TutorQuestion):string {
+  return `Answer: ${q.answer}. Let’s work through the reason.\n${explanationSteps(q).map((step,i)=>`${i+1}. ${step}`).join('\n')}`
+}
+
+export function simplerExplanation(q:TutorQuestion):string {
+  const steps=explanationSteps(q)
+  return `In simpler words: ${steps.slice(0,2).join(' ')}${steps.slice(0,2).join(' ').includes(q.answer)?'':` This leads to ${q.answer}.`}`
 }
 
 /** The opening push, used whenever there is no chosen option to name yet. */

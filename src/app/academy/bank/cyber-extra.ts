@@ -190,10 +190,10 @@ export function earlyCyberExtra(): Draft[] {
     ...ACCOUNTS.map((account, index) => ({
       ...draft(
         `pw3:${account}`,
-        `Which password is strongest for your ${account}?`,
+        `Which sample has the most characters for this practice ${account}? Do not use a classroom example as a real password.`,
         STRONG[index],
         WEAK,
-        `“${STRONG[index]}” is longest and mixes capital letters, digits and a symbol.`,
+        `“${STRONG[index]}” has the most characters among these examples. A predictable sample is still not a good real password. Use a long, unique secret for each account and ask a trusted adult about a password manager.`,
       ),
       band: '3-5' as const,
     })),

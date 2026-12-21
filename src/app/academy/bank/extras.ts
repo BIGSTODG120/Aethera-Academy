@@ -543,7 +543,7 @@ export function debateExtras(): Draft[] {
 
 const CONSTRUCTION_FACTS: [string, string][] = [
   ['Which head protection belongs on a construction site?', 'A hard hat'],
-  ['What stops a fall from a roof edge?', 'A guard rail or harness'],
+  ['Which is part of an appropriate site fall-protection plan?', 'A guardrail or properly designed fall-protection system'],
   ['What does a spirit level check?', 'Whether a surface is level'],
   ['What does a plumb line check?', 'Whether something is vertical'],
   ['What is a stud in a wall?', 'A vertical framing member'],
@@ -557,8 +557,8 @@ const CONSTRUCTION_FACTS: [string, string][] = [
   ['What does a scale of 1:50 mean?', 'One unit on paper is 50 real units'],
   ['What is a punch list?', 'The leftover fixes before handover'],
   ['What does PPE stand for?', 'Personal protective equipment'],
-  ['Why brace a wall before cutting?', 'So it cannot collapse'],
-  ['What is the safe way to carry a long board?', 'On your shoulder, looking ahead'],
+  ['Why is properly designed temporary bracing used?', 'To reduce the risk of collapse'],
+  ['Before moving a long board, what should a worker plan?', 'A clear route and suitable handling help'],
   ['What must be checked before digging?', 'Buried pipes and cables'],
   ['Which trade pours and finishes concrete?', 'A concrete finisher'],
   ['Which trade builds the timber frame?', 'A carpenter'],
@@ -573,7 +573,7 @@ const CONSTRUCTION_FACTS: [string, string][] = [
   ['What is a hard limit of a ladder?', 'Its maximum safe load'],
   ['What does a cut list tell you?', 'Which pieces to cut and how long'],
   ['What is a subfloor?', 'The surface laid over the joists'],
-  ['What does a vapor barrier stop?', 'Moisture moving through a wall'],
+  ['What does a vapor retarder reduce?', 'Water-vapor diffusion through materials'],
 ]
 
 const LOGISTICS_FACTS: [string, string][] = [
@@ -596,7 +596,7 @@ const LOGISTICS_FACTS: [string, string][] = [
   ['What is a stockout?', 'Running out of an item'],
   ['What is a return to origin?', 'Sending a shipment back where it came from'],
   ['What does a forklift need before use?', 'A pre-use check'],
-  ['What is the safest way to lift a box?', 'Bend your knees and keep it close'],
+  ['What should a worker check before attempting to lift a box?', 'Whether the load can be handled safely or needs help'],
   ['Which mode suits heavy, slow freight?', 'Ship'],
   ['Which mode is fastest for a small parcel?', 'Air'],
   ['What is a tracking number for?', 'Following a shipment'],

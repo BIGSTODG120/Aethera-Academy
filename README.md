@@ -30,6 +30,8 @@ No account. No cloud profile. No "upgrade to keep learning".
 
 **Practice in your own way:** Grade-banded missions, Kip Coach, review cards, flashcards, Word Builder, skill mastery and twelve-week grade plans.
 
+**Understand the reason:** Follow the steps after an answer, ask Kip to explain another way, and hear fill-in spaces read as “blank.” Read-aloud uses a local voice available in your browser.
+
 **Make, play and take it to paper:** Learn & Build projects, Trace Lab, Art Studio, Color & Learn storybooks, Music Lab, five games, Sticker Pond and printable activities.
 
 **Keep the family in the picture:** Today’s Three, the twenty-minute learning block, Household Challenge, progress, the parent corner, earned awards and the Field Kit. Explore the academy and its services, then choose the next small thing to try.

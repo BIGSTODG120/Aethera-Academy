@@ -1,3 +1,4 @@
+import { vocabularyReason } from './teaching'
 // Reading: vocabulary in five question shapes, plus grammar, mechanics,
 // figurative language and comprehension passages.
 
@@ -344,6 +345,36 @@ const CAPITALIZE: [string, string, string][] = [
   ['which sentence is capitalized correctly?', 'My birthday is in February.', 'my birthday is in february.'],
 ]
 
+const PART_REASON: Record<string, string> = {
+  noun: 'A noun names a person, place, thing, or idea. Here the word names what the sentence is about.',
+  verb: 'A verb expresses an action or a state. Ask what happens or what someone does.',
+  adjective: 'An adjective describes a noun. Ask what kind, which one, or how much of something the sentence describes.',
+  adverb: 'An adverb adds information about a verb, adjective, or another adverb, such as how, when, or to what degree.',
+}
+const PUNCTUATION_REASON: Record<string, string> = {
+  '.': 'A period (.) ends a plain telling sentence. “The dog is asleep.” tells something; it does not ask a question. A question mark ends a question, and an exclamation point can show strong feeling.',
+  '?': 'A question mark (?) ends a sentence that asks something. “Where is my book?” asks for information. Read the words first, then use the mark that matches that job.',
+  '!': 'An exclamation point (!) can show excitement, surprise, or another strong feeling. Compare the calm “We won.” with the excited “We won!” The words and context help you decide.',
+  ',': 'Commas separate the items in a list so readers can see where one item ends and another begins. For example: “We packed apples, water, and bread.”',
+  '’': 'An apostrophe can show belonging. In “Mia’s book,” the apostrophe and s show that the book belongs to Mia. Apostrophes also have other jobs, such as marking missing letters in contractions.',
+  ';': 'A semicolon can connect two closely related complete sentences without a joining word. “It rained; the game stopped.” Each side could stand as a sentence by itself.',
+  ':': 'A colon can introduce a list after a complete introductory clause. “Bring these items: a hat, a coat, and boots.” The words before the colon prepare the reader for what follows.',
+  '“ ”': 'Quotation marks surround someone’s exact words. In “Mia said, ‘Come here,’” the inner marks show the words Mia spoke. The marks belong around the quoted words, not around the speaker’s name.',
+  '—': 'A dash can set off an extra thought or a sudden break. “My brother—who loves music—sang.” The added thought can be removed while the main sentence still makes sense.',
+}
+const SENTENCE_REASON: Record<string, string> = {
+  'The door is open.': 'This sentence tells a fact about the door, so it is a statement. It gives information instead of asking a question or asking someone to act.',
+  'Is the door open?': '“Is” begins a request for information about the door. Someone could answer yes or no, so this is a question; the question mark supports that meaning.',
+  'Close the door!': '“Close” asks the listener to do something, so this is a command. The listener is the understood “you.” The exclamation point makes the request forceful; it does not change the sentence’s main job.',
+  'What a surprise that was!': 'This sentence expresses a strong feeling of surprise, so it is an exclamation. It does not ask for information even though it begins with “What.”',
+  'Please pass the salt.': '“Pass” asks the listener to do an action, so this is a command. “Please” makes the request polite. A command can end with a period and does not have to sound angry.',
+  'Where are my shoes?': '“Where” asks for the location of the shoes. The sentence needs an answer, so it is a question. The question mark matches that asking job.',
+  'The rain stopped.': 'This sentence tells what happened to the rain, so it is a statement. You can check its meaning by asking whether it tells something or asks someone to do something.',
+  'That car is enormous!': 'The sentence expresses a strong reaction to the car’s size, so the expected choice is exclamation. The exclamation point supports that excited reading; the words still give information about the car.',
+  'How tall is that tree?': '“How tall” asks for information about the tree’s height. Someone could answer with a measurement, so this is a question rather than a command.',
+  'Bring your notebook.': '“Bring” asks the listener to do an action, so this is a command. The sentence means “You bring your notebook.” A command may end with a period; it does not need an exclamation point.',
+}
+
 const PUNCTUATE: [string, string, string, string, string][] = [
   ['Which punctuation mark ends a question?', '?', '.', '!', ','],
   ['Which punctuation mark shows excitement?', '!', '.', ',', ';'],
@@ -351,7 +382,7 @@ const PUNCTUATE: [string, string, string, string, string][] = [
   ['Which punctuation mark shows possession?', '’', ',', '!', '—'],
   ['Which punctuation mark joins two related complete sentences?', ';', ',', '?', '!'],
   ['Which punctuation mark introduces a list?', ':', ',', '.', '?'],
-  ['Which punctuation ends a statement?', '.', '!', '?', '—'],
+  ['Which mark usually ends a plain telling sentence?', '.', '!', '?', '—'],
   ['Which punctuation marks a quotation?', '“ ”', ';', ':', '—'],
   ['Which punctuation shows an aside or pause?', '—', '.', '?', '!'],
 ]
@@ -359,7 +390,7 @@ const PUNCTUATE: [string, string, string, string, string][] = [
 const PASSAGES: [string, string, string, string, string][] = [
   [
     'Maya planted three seeds in small cups and kept them on the windowsill. She watered them every other day and wrote down the height of each plant. After two weeks, the cup near the window had the tallest plant.',
-    'Plants grow well with sunlight',
+    'Maya recorded plant growth, and the plant nearest the window grew tallest',
     'Seeds need to be planted in winter',
     'Cups should be kept in a cupboard',
     'Watering hurts plants',
@@ -422,7 +453,7 @@ const PASSAGES: [string, string, string, string, string][] = [
   ],
   [
     'The city added a bike lane along Main Street. Within six months, the number of cyclists rose and traffic accidents involving bicycles fell.',
-    'Bike lanes made cycling safer and more popular',
+    'Cycling increased and bicycle accidents fell after the bike lane was added',
     'Bike lanes caused more accidents',
     'Cyclists stopped using Main Street',
     'The city removed the bike lane',
@@ -447,17 +478,17 @@ export function buildReading(): Draft[] {
   const out: Draft[] = []
 
   for (const [word, meaning, synonym, antonym, part, sentence] of WORDS) {
-    out.push(draft(`def:${word}`, `What does “${word}” mean?`, meaning, MEANINGS, `“${word}” means ${meaning}.`))
-    out.push(draft(`syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, SYNONYMS), `“${synonym}” is a synonym of “${word}” in this sense.`))
-    if (part !== 'noun' || ['courage', 'freedom', 'friendship', 'gratitude', 'hardship', 'knowledge', 'liberty', 'patience', 'respect', 'silence', 'strength', 'victory', 'wisdom', 'balance', 'effort', 'honesty', 'decision'].includes(word)) out.push(draft(`ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, ANTONYMS), `“${antonym}” is the opposite of “${word}”.`))
-    out.push(draft(`fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, LEXICON), `“${word}” fits because it means ${meaning}.`))
+    out.push(draft(`def:${word}`, `What does “${word}” mean?`, meaning, MEANINGS, vocabularyReason(word, meaning, sentence)))
+    out.push(draft(`syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, SYNONYMS), vocabularyReason(word, meaning, sentence, 'synonym', synonym)))
+    if (part !== 'noun' || ['courage', 'freedom', 'friendship', 'gratitude', 'hardship', 'knowledge', 'liberty', 'patience', 'respect', 'silence', 'strength', 'victory', 'wisdom', 'balance', 'effort', 'honesty', 'decision'].includes(word)) out.push(draft(`ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, ANTONYMS), vocabularyReason(word, meaning, sentence, 'opposite', antonym)))
+    out.push(draft(`fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, LEXICON), vocabularyReason(word, meaning, sentence, 'fill')))
     out.push(
       draft(
         `pos:${word}`,
         `In “${sentence.replace('___', word)}”, what part of speech is “${word}”?`,
         part,
         PARTS[part] ?? ['noun', 'verb', 'adjective', 'adverb'],
-        `Here “${word}” is ${part === 'adjective' ? 'an' : 'a'} ${part}.`,
+        `In this sentence, “${word}” is ${part === 'adjective' ? 'an' : 'a'} ${part}. ${PART_REASON[part] ?? 'Use the job the word does in the sentence.'} Read the example: “${sentence.replace('___', word)}”`,
       ),
     )
   }
@@ -517,7 +548,7 @@ export function buildReading(): Draft[] {
   }
 
   for (const [prompt, answer, ...others] of PUNCTUATE) {
-    out.push(draft(`punc:${answer}:${prompt}`, prompt, answer, others, `The ${answer} mark is correct here.`))
+    out.push(draft(`punc:${answer}:${prompt}`, prompt, answer, others, PUNCTUATION_REASON[answer]))
   }
 
   for (const [passage, main, ...others] of PASSAGES) {
@@ -618,8 +649,8 @@ export function buildReading(): Draft[] {
   }
 
   // Reverse definitions: meaning → word.
-  for (const [word, meaning] of WORDS.map((entry) => [entry[0], entry[1]] as const)) {
-    out.push(draft(`rev:${word}`, `Which word means “${meaning}”?`, word, distinctReadingOptions(word, LEXICON), `“${word}” means ${meaning}.`))
+  for (const [word, meaning, , , , sentence] of WORDS) {
+    out.push(draft(`rev:${word}`, `Which word means “${meaning}”?`, word, distinctReadingOptions(word, LEXICON), vocabularyReason(word, meaning, sentence)))
   }
 
   // Prefixes and suffixes.
@@ -676,7 +707,7 @@ export function buildReading(): Draft[] {
         `What type of sentence is “${sentence}”?`,
         answer,
         ['Statement', 'Question', 'Command', 'Exclamation'],
-        `It is a ${answer.toLowerCase()}.`,
+        SENTENCE_REASON[sentence],
       ),
     )
   }

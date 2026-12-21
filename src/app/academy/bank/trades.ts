@@ -35,7 +35,7 @@ const FASTENERS: [string, string][] = [
   ['Which fastener is driven with a hammer?', 'A nail'],
   ['Which fastener holds two metal parts with a nut?', 'A bolt'],
   ['Which fastener is best for hanging a heavy shelf in drywall?', 'A toggle bolt'],
-  ['Which fastener resists loosening from vibration?', 'A lock washer'],
+  ['Which component is designed to help resist fastener loosening?', 'A lock washer'],
   ['Which fastener joins two pieces without a visible head?', 'A dowel'],
 ]
 

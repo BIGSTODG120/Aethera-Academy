@@ -41,7 +41,7 @@ describe('US spelling', () => {
   test('the pattern list holds British words, not US ones', () => {
     // A guard on the guard: "practice" or "meters" in the list would fail every
     // page, and a list emptied by accident would pass everything.
-    for (const us of ['practice', 'color', 'behavior', 'center', 'meter', 'liter', 'organize']) {
+    for (const us of ['practice', 'color', 'behavior', 'center', 'meter', 'liter', 'organize', 'specialist', 'specialists']) {
       expect(BAD.test(us)).toBe(false)
     }
     for (const uk of ['practise', 'colour', 'behaviour', 'centre', 'metre', 'litre', 'organise']) {

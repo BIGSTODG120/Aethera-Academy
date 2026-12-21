@@ -132,7 +132,7 @@ export function k2MoneyMore(): Draft[] {
       ['Who takes care of you when you are sick?', 'A nurse', ['A baker', 'A mail carrier', 'A librarian'], 'A nurse checks on sick people and helps them get better.'],
       ['Who cooks food in a restaurant?', 'A chef', ['A pilot', 'A cashier', 'A farmer'], 'A chef cooks the food in a restaurant kitchen.'],
       ['Who keeps swimmers safe at a pool?', 'A lifeguard', ['A baker', 'A librarian', 'A mail carrier'], 'A lifeguard watches the water so swimmers stay safe.'],
-      ['Who fixes a leaking pipe?', 'A plumber', ['A pilot', 'A baker', 'A librarian'], 'A plumber fixes pipes and taps that leak.'],
+      ['Who fixes a leaking pipe?', 'A plumber', ['A pilot', 'A baker', 'A librarian'], 'A plumber fixes pipes and faucets that leak.'],
       ['Who cuts your hair?', 'A barber', ['A farmer', 'A bus driver', 'A cashier'], 'A barber cuts and trims hair.'],
       ['Who paints a house?', 'A painter', ['A nurse', 'A chef', 'A librarian'], 'A painter puts paint on walls and houses.'],
     ]),
@@ -218,7 +218,7 @@ export function k2MoneyMore(): Draft[] {
         ['Which is worth more, a dollar bill or a quarter?', 'A dollar bill', ['A quarter', 'They are the same', 'Neither one']],
         ['Which can buy more, a dollar bill or a penny?', 'A dollar bill', ['A penny', 'They buy the same', 'Neither one']],
       ],
-      (answer) => `${answer} is worth more, so it buys more.`,
+      (answer) => answer === 'George Washington' ? 'The front of a U.S. one-dollar bill shows George Washington. A portrait identifies the bill’s design; the printed dollar amount tells its value.' : 'A dollar is one hundred cents. A quarter is twenty-five cents and a penny is one cent, so the dollar bill has the greater value.',
     ),
   ]
 }

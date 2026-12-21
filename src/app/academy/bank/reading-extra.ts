@@ -1,3 +1,4 @@
+import { vocabularyReason } from './teaching'
 // Extra reading content for the cells that open thin: K-2 sound-and-word play,
 // more middle-grade academic vocabulary and more tier-3 vocabulary.
 //
@@ -260,7 +261,7 @@ export function middleReadingExtra(): Draft[] {
 
   for (const [word, meaning, synonym, antonym, sentence] of MIDDLE_WORDS) {
     out.push({
-      ...draft(`mid2-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`),
+      ...draft(`mid2-def:${word}`, `What does “${word}” mean?`, meaning, meanings, vocabularyReason(word, meaning, sentence)),
       band: MIDDLE,
     })
     out.push({
@@ -269,7 +270,7 @@ export function middleReadingExtra(): Draft[] {
         `Which word is closest to “${word}” meaning “${meaning}”?`,
         synonym,
         distinctReadingOptions(synonym, synonyms),
-        `“${synonym}” is closest to “${word}”.`,
+        vocabularyReason(word, meaning, sentence, 'synonym', synonym),
       ),
       band: MIDDLE,
     })
@@ -279,11 +280,11 @@ export function middleReadingExtra(): Draft[] {
         `Which word is the opposite of “${word}”?`,
         antonym,
         distinctReadingOptions(antonym, antonyms),
-        `“${antonym}” is the opposite of “${word}”.`,
+        vocabularyReason(word, meaning, sentence, 'opposite', antonym),
       ),
       band: MIDDLE,
     })
-    out.push({ ...draft(`mid2-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: MIDDLE })
+    out.push({ ...draft(`mid2-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), vocabularyReason(word, meaning, sentence, 'fill')), band: MIDDLE })
   }
 
   return out
@@ -324,7 +325,7 @@ export function advancedReadingExtra(): Draft[] {
 
   for (const [word, meaning, synonym, antonym, sentence] of ADVANCED_WORDS) {
     out.push({
-      ...draft(`adv2-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`),
+      ...draft(`adv2-def:${word}`, `What does “${word}” mean?`, meaning, meanings, vocabularyReason(word, meaning, sentence)),
       band: ADVANCED,
     })
     out.push({
@@ -333,7 +334,7 @@ export function advancedReadingExtra(): Draft[] {
         `Which word is closest to “${word}” meaning “${meaning}”?`,
         synonym,
         distinctReadingOptions(synonym, synonyms),
-        `“${synonym}” is closest to “${word}”.`,
+        vocabularyReason(word, meaning, sentence, 'synonym', synonym),
       ),
       band: ADVANCED,
     })
@@ -343,11 +344,11 @@ export function advancedReadingExtra(): Draft[] {
         `Which word is the opposite of “${word}”?`,
         antonym,
         distinctReadingOptions(antonym, antonyms),
-        `“${antonym}” is the opposite of “${word}”.`,
+        vocabularyReason(word, meaning, sentence, 'opposite', antonym),
       ),
       band: ADVANCED,
     })
-    out.push({ ...draft(`adv2-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: ADVANCED })
+    out.push({ ...draft(`adv2-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), vocabularyReason(word, meaning, sentence, 'fill')), band: ADVANCED })
   }
 
   return out

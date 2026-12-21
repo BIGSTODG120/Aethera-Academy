@@ -14,7 +14,7 @@ import {
   DEFAULT_VOICE,
   narrationTone,
   pickVoice,
-  speechChunks,
+  narrationChunks,
   voiceSupported,
   type NarratorId,
   type VoicePrefs,
@@ -38,7 +38,7 @@ interface VoiceValue {
   voices: SpeechSynthesisVoice[]
   speaking: boolean
   speakingId: string | null
-  /** Character offset in the normalized text, for word highlighting. */
+  /** Character offset in the original written parts, for word highlighting. */
   charIndex: number
   speak: (parts: string[], options?: SpeakOptions) => boolean
   stop: () => void
@@ -97,7 +97,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     (parts: string[], options: SpeakOptions = {}) => {
       if (!supported) return false
       const synth = window.speechSynthesis
-      const chunks = parts.flatMap((part) => speechChunks(part))
+      const chunks = narrationChunks(parts)
       if (!chunks.length) return false
 
       // One voice at a time: stop whatever was playing before queueing this.
@@ -113,6 +113,8 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       // The narrator asked for here wins: testing Sprout must sound like Sprout,
       // not like whichever voice Kip was using.
       const voice = pickVoice(voices, prefs.voiceURI, options.narrator ?? prefs.narrator)
+      // Never let an unspecified default silently choose an online service.
+      if (!voice) { stop(); return false }
       endRef.current = options.onEnd ?? null
 
       setSpeaking(true)
@@ -146,7 +148,7 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
         utterance.volume = 1
         if (voice) utterance.voice = voice
         utterance.onboundary = (event) => {
-          if (runRef.current === run) setCharIndex(chunk.start + event.charIndex)
+          if (runRef.current === run) setCharIndex(chunk.offsets[event.charIndex] ?? -1)
         }
         utterance.onend = next
         utterance.onerror = next
@@ -164,17 +166,17 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       }
       return true
     },
-    [data.profile?.ageBand, prefs.narrator, prefs.rate, prefs.voiceURI, supported, voices],
+    [data.profile?.ageBand, prefs.narrator, prefs.rate, prefs.voiceURI, supported, voices, stop],
   )
 
   const setPrefs = useCallback(
-    (patch: Partial<VoicePrefs>) => setVoice(patch),
-    [setVoice],
+    (patch: Partial<VoicePrefs>) => { stop(); setVoice(patch) },
+    [setVoice, stop],
   )
 
   const value = useMemo<VoiceValue>(
     () => ({
-      supported,
+      supported: supported && voices.some(voice => voice.localService),
       prefs: prefs ?? DEFAULT_VOICE,
       voices,
       speaking,

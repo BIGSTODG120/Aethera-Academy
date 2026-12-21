@@ -1,3 +1,4 @@
+import { vocabularyReason } from './teaching'
 // High-school reading: tier-3 vocabulary in four shapes, plus tone and
 // rhetorical purpose. Hand-banded 9-12 so the top band is not empty.
 
@@ -52,6 +53,17 @@ const TONES: [string, string][] = [
   ['Three hundred tickets sold in the first hour alone. ', 'Matter-of-fact'],
 ]
 
+const TONE_REASONS: Record<string,string> = {
+  Sarcastic: '“Wonderful” is positive in isolation, but a flat tire is an unwelcome problem. The contrast suggests she means the opposite of the praise: sarcasm.',
+  Nostalgic: 'The old photographs and sensory memories of cedar and summer look back to an earlier time. Those remembered details suggest nostalgia rather than a neutral report.',
+  Urgent: 'The noon deadline and consequence of missing it create time pressure. Those specific cues make the tone urgent, rather than merely friendly advice.',
+  Objective: 'The sentence gives a measurement and identifies the gauge record as its source. It reports evidence without an emotional judgment, supporting an objective tone.',
+  Indignant: '“How dare they” expresses anger at something the speaker sees as unfair. The threatened loss of the only library gives that anger a specific cause.',
+  Tentative: '“Perhaps” and “consider” leave room for discussion instead of insisting on a conclusion. These qualifying words make the suggestion tentative.',
+  Sympathetic: 'Calling the boat “little” and saying it moves “bravely” against the gray sea encourages concern for its struggle. That wording suggests sympathy; tone is inferred from these cues.',
+  'Matter-of-fact': 'The sentence reports a ticket count and time interval without an explicit personal judgment. “Alone” emphasizes the count, but the main wording remains a direct factual report.',
+}
+
 /** Middle-grade academic vocabulary: the words a 6-8 reader meets in science
  * and social studies text, banded 6-8 so that band is not nearly empty. */
 const MIDDLE_WORDS: Word[] = [
@@ -86,10 +98,10 @@ export function middleReading(): Draft[] {
   const BAND_MIDDLE = '6-8' as const
 
   for (const [word, meaning, synonym, antonym, sentence] of MIDDLE_WORDS) {
-    out.push({ ...draft(`mid-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`), band: BAND_MIDDLE })
-    out.push({ ...draft(`mid-syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, synonyms), `“${synonym}” is closest to “${word}”.`), band: BAND_MIDDLE })
-    if (!['analyze', 'evidence', 'paraphrase', 'sequence', 'interpret', 'connotation', 'cite', 'develop', 'counterargument', 'tone'].includes(word)) out.push({ ...draft(`mid-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, antonyms), `“${antonym}” is the opposite of “${word}”.`), band: BAND_MIDDLE })
-    out.push({ ...draft(`mid-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-def:${word}`, `What does “${word}” mean?`, meaning, meanings, vocabularyReason(word, meaning, sentence)), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, synonyms), vocabularyReason(word, meaning, sentence, 'synonym', synonym)), band: BAND_MIDDLE })
+    if (!['analyze', 'evidence', 'paraphrase', 'sequence', 'interpret', 'connotation', 'cite', 'develop', 'counterargument', 'tone'].includes(word)) out.push({ ...draft(`mid-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, antonyms), vocabularyReason(word, meaning, sentence, 'opposite', antonym)), band: BAND_MIDDLE })
+    out.push({ ...draft(`mid-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), vocabularyReason(word, meaning, sentence, 'fill')), band: BAND_MIDDLE })
   }
   return out
 }
@@ -102,10 +114,10 @@ export function advancedReading(): Draft[] {
   const lexicon = WORDS.map((entry) => entry[0])
 
   for (const [word, meaning, synonym, antonym, sentence] of WORDS) {
-    out.push({ ...draft(`adv-def:${word}`, `What does “${word}” mean?`, meaning, meanings, `“${word}” means ${meaning}.`), band: BAND })
-    out.push({ ...draft(`adv-syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, synonyms), `“${synonym}” is closest to “${word}”.`), band: BAND })
-    if (!['infer', 'nuance', 'rhetoric', 'empirical'].includes(word)) out.push({ ...draft(`adv-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, antonyms), `“${antonym}” is the opposite of “${word}”.`), band: BAND })
-    out.push({ ...draft(`adv-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), `Read the completed sentence: ${sentence.replace('___', sentence.startsWith('___') ? word[0].toUpperCase() + word.slice(1) : word)}`), band: BAND })
+    out.push({ ...draft(`adv-def:${word}`, `What does “${word}” mean?`, meaning, meanings, vocabularyReason(word, meaning, sentence)), band: BAND })
+    out.push({ ...draft(`adv-syn:${word}`, `Which word is closest to “${word}” meaning “${meaning}”?`, synonym, distinctReadingOptions(synonym, synonyms), vocabularyReason(word, meaning, sentence, 'synonym', synonym)), band: BAND })
+    if (!['infer', 'nuance', 'rhetoric', 'empirical'].includes(word)) out.push({ ...draft(`adv-ant:${word}`, `Which word is the opposite of “${word}”?`, antonym, distinctReadingOptions(antonym, antonyms), vocabularyReason(word, meaning, sentence, 'opposite', antonym)), band: BAND })
+    out.push({ ...draft(`adv-fill:${word}`, `Choose the word meaning “${meaning}”: ${sentence}`, word, distinctReadingOptions(word, lexicon), vocabularyReason(word, meaning, sentence, 'fill')), band: BAND })
   }
 
   for (const [line, tone] of TONES) {
@@ -115,7 +127,7 @@ export function advancedReading(): Draft[] {
         `What is the tone of this sentence? ${line}`,
         tone,
         ['Sarcastic', 'Nostalgic', 'Urgent', 'Objective', 'Indignant', 'Tentative', 'Sympathetic', 'Matter-of-fact'].filter((entry) => entry !== tone && !(['Objective', 'Matter-of-fact'].includes(tone) && ['Objective', 'Matter-of-fact'].includes(entry))),
-        `The tone is ${tone.toLowerCase()}.`,
+        TONE_REASONS[tone],
       ),
       band: BAND,
     })

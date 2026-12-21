@@ -522,17 +522,17 @@ export function k2Depth(subject: SubjectId): Draft[] {
         ...family(
           'k2-sink',
           [
-            ['A small rock', 'It sinks'],
-            ['A leaf', 'It floats'],
+            ['A small granite rock', 'It sinks'],
+            ['A dry leaf placed gently on the surface', 'It floats'],
             ['A coin', 'It sinks'],
             ['A cork', 'It floats'],
-            ['A spoon', 'It sinks'],
+            ['A solid steel spoon', 'It sinks'],
           ].map(([thing, result]) => [
             `${thing} is put in water. What happens?`,
             result,
             ['It floats', 'It sinks', 'It melts', 'It grows'],
           ]),
-          () => 'Heavy, solid things usually sink; light, airy things float.',
+          (answer) => `${answer}. Cork and many dry leaves can float; a granite rock or solid steel spoon sinks. Material, trapped air, and shape matter, not just how big or heavy an object is.`,
         ),
         // More K-2 science, each family a different idea: magnetism, light and
         // shadow, melting and freezing, body coverings, how animals move,
@@ -540,16 +540,16 @@ export function k2Depth(subject: SubjectId): Draft[] {
         ...family(
           'k2-magnet',
           ([
-            ['A magnet is placed near a paper clip. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near a plain steel paper clip. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
             ['A magnet is placed near a steel nail. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
-            ['A magnet is placed near a metal spoon. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
-            ['A magnet is placed near a coin. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
-            ['A magnet is placed near a key. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near an iron spoon. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near an iron token. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
+            ['A magnet is placed near an iron key. What happens?', 'It sticks to the magnet', ['Nothing happens', 'It gets hot', 'It melts']],
             ['A magnet is placed near a leaf. What happens?', 'Nothing happens', ['It sticks to the magnet', 'It gets hot', 'It melts']],
             ['A magnet is placed near a plastic cup. What happens?', 'Nothing happens', ['It sticks to the magnet', 'It gets hot', 'It melts']],
             ['A magnet is placed near a rubber band. What happens?', 'Nothing happens', ['It sticks to the magnet', 'It gets hot', 'It melts']],
           ] as Array<[string, string, string[]]>),
-          (answer) => `${answer} — metal is pulled by a magnet, and plastic, rubber and leaves are not.`,
+          (answer) => `${answer}. A magnet attracts the iron or ordinary steel in these examples. It does not attract every metal: aluminum and copper do not stick like iron. Plastic, rubber, and leaves are not attracted in this test.`,
         ),
         ...family(
           'k2-light',
@@ -1023,11 +1023,11 @@ export function k2Depth(subject: SubjectId): Draft[] {
         ...family(
           'k2-sleep',
           [
-            ['How much sleep do most young children need each night?', 'About 9 to 11 hours', ['About 3 hours', 'About 4 hours', 'About 5 hours']],
+            ['How much sleep do children ages six to twelve usually need in one day?', 'About 9 to 12 hours', ['About 3 hours', 'About 4 hours', 'About 5 hours']],
             ['What helps you sleep well?', 'A calm, dark room', ['A bright screen', 'Loud music', 'Running around']],
             ['What should you do before bed?', 'Brush your teeth', ['Eat candy', 'Play tag', 'Drink soda']],
           ],
-          (answer) => `${answer} is the healthy habit.`,
+          (answer) => answer === 'About 9 to 12 hours' ? 'Children ages six to twelve usually need nine to twelve hours of sleep in twenty-four hours. Younger children can need more. A grown-up can help make a regular sleep routine.' : answer === 'A calm, dark room' ? 'A calm, dark room reduces distractions and helps the body settle for sleep. A regular bedtime routine can help too.' : 'Brushing before bed removes food and plaque from teeth. It is part of a healthy bedtime routine, even though brushing itself does not make you sleepy.',
         ),
       ]
 

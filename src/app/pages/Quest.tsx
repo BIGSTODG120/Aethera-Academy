@@ -14,6 +14,7 @@ import {
 import { buildFocusedQuest, buildRotatingQuest } from '../academy/quests'
 import { seenPrompts } from '../academy/rotation'
 import { skillLabel } from '../academy/skills'
+import { explanationSteps } from '../academy/coach-lines'
 import { getStandard } from '../academy/standards'
 import { useAcademy } from '../academy/store'
 import { narratorName, spokenOptions, spokenResult } from '../academy/voice'
@@ -160,7 +161,7 @@ export function Quest() {
     speak([current.prompt, spokenOptions(current)], { id: readId, band })
     return () => stop()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current?.id, done, voicePrefs.autoRead, band])
+  }, [current?.id, done, voicePrefs.autoRead, band, voiceReady])
 
   // The reason is the point of the answer, so it is read too.
   useEffect(() => {
@@ -476,7 +477,9 @@ export function Quest() {
                   Answer: <span className="underline decoration-2 underline-offset-2">{current.answer}</span>
                 </p>
               )}
-              <p className="mt-1.5 text-[13.5px] font-semibold leading-relaxed">{current.explanation}</p>
+              <ol aria-label="Why this answer works" className="mt-2 list-decimal space-y-1.5 pl-5 text-[13.5px] font-semibold leading-relaxed">
+                {explanationSteps(current).map((step, i) => <li key={i}>{step}</li>)}
+              </ol>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-60">
                   {index + 1 === questions.length ? 'Last question' : 'Press Enter'}

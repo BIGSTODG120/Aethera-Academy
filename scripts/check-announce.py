@@ -27,11 +27,12 @@ from academy_vault import SEED
 from built_copy import serve_built_copy
 
 # Record every utterance instead of speaking it, and finish it at once so the
-# queue drains. The voices list stays empty: the app then picks no voice and
-# still speaks, which is the case that matters here.
+# queue drains. Supply an explicitly local voice: the app does not hand child
+# text to an unspecified browser default or an online voice.
 RECORD_SPEECH = """
 (() => {
   window.__said = [];
+  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
   const synth = window.speechSynthesis;
   if (!synth) return;
   synth.speak = (utterance) => {
@@ -39,7 +40,7 @@ RECORD_SPEECH = """
     if (utterance.onend) setTimeout(utterance.onend, 0);
   };
   synth.cancel = () => {};
-  synth.getVoices = () => [];
+  synth.getVoices = () => [{name:'Local test voice',voiceURI:'local-test',lang:'en-US',localService:true,default:true}];
   synth.addEventListener = () => {};
   synth.removeEventListener = () => {};
 })()

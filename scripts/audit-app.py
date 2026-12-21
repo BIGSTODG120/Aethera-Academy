@@ -89,7 +89,10 @@ with sync_playwright() as p:
         errors.clear()
         page.set_viewport_size({"width": 1440, "height": 900})
         page.goto(f"{base}{route}", wait_until="load")
-        page.wait_for_timeout(500 if route == "/" else 350)
+        # Lazy routes and the full library can finish after a fixed 350 ms,
+        # especially during concurrent QA. Wait for actual route content;
+        # still require exactly one heading and all the same checks below.
+        page.wait_for_selector("main h1", state="visible", timeout=15000)
         check(not errors, f"{route}: page error — {errors[0] if errors else ''}")
         headings = page.evaluate("() => document.querySelectorAll('h1').length")
         check(headings == 1, f"{route}: {headings} h1 headings, want 1")

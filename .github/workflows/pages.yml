@@ -177,6 +177,7 @@ jobs:
           node scripts/test-music-lab.cjs
           node scripts/test-stickers.cjs
           node scripts/test-coach-help.cjs
+          node scripts/test-explanation-narration.cjs
           node scripts/test-play-regressions.cjs
           node scripts/test-pool-upgrade.cjs
           node scripts/test-game-variety.cjs
