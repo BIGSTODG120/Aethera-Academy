@@ -11,7 +11,7 @@ const report={passed:[],errors:[],metrics:{}};const save=()=>fs.writeFileSync('a
  const base='http://127.0.0.1:5192'+prefix;
  const baseUrl=base;const request=ctx.request;
  const goto=async(route)=>{await page.goto(base+route);await page.locator('h1').first().waitFor()};
- async function step(name,fn){try{await fn();report.passed.push(name);save();console.log('PASS '+name)}catch(e){report.failed={name,message:e.message};save();await page.screenshot({path:'artifacts/color-learn/studio-failed.png',fullPage:true});fs.writeFileSync('artifacts/color-learn/studio-failed.txt',await page.locator('body').innerText());throw e}}
+ async function step(name,fn){try{await fn();report.passed.push(name);save();console.log('PASS '+name)}catch(e){report.failed={name,message:e.message,url:page.url()};save();const body=await page.locator('body').innerText().catch(()=>'(body unavailable)');console.error(JSON.stringify({failed:report.failed,pageErrors:report.errors,body:body.slice(0,12000)},null,2));await page.screenshot({path:'artifacts/color-learn/studio-failed.png',fullPage:true}).catch(()=>{});fs.writeFileSync('artifacts/color-learn/studio-failed.txt',body);throw e}}
  async function coords(svg,x,y){return svg.evaluate((el,p)=>{const q=new DOMPoint(...p).matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y}},[x,y])}
  async function drag(svg,points){await svg.scrollIntoViewIfNeeded();let p=await coords(svg,...points[0]);await page.mouse.move(p.x,p.y);await page.mouse.down();for(const q of points.slice(1)){p=await coords(svg,...q);await page.mouse.move(p.x,p.y,{steps:4})}await page.mouse.up()}
  async function settled(){await page.waitForFunction(()=>!document.documentElement.dataset.creativeSaving)}
@@ -54,7 +54,25 @@ const report={passed:[],errors:[],metrics:{}};const save=()=>fs.writeFileSync('a
  });
  await step('existing chess resumes and Worksheet/Certificate print remain intact',async()=>{await goto('/games/chess');await page.getByRole('gridcell',{name:/^e2,/}).click();await page.getByRole('gridcell',{name:/^e4,/}).click();await page.waitForTimeout(700);await page.reload();await page.getByRole('gridcell',{name:/^e4, white pawn/}).waitFor();for(const route of ['/worksheet','/certificate']){await goto(route);await page.pdf({path:'artifacts/color-learn/verified'+route.replace('/','-')+'.pdf',preferCSSPageSize:true,printBackground:true})}});
  await step('the eraser removes learner tracing while source ink stays protected',async()=>{await goto('/color-learn/activity/'+first.id);const svg=page.getByRole('application');await svg.waitFor();await page.getByRole('button',{name:'Color Ocean',exact:true}).click();await page.getByRole('button',{name:'Trace',exact:true}).click();await drag(svg,[[350,620],[420,620]]);assert.deepEqual(await renderedPixel(svg,385,620),[50,119,223,255]);await page.getByRole('button',{name:'Eraser',exact:true}).click();await drag(svg,[[370,620],[400,620]]);assert.deepEqual(await renderedPixel(svg,385,620),[255,255,255,255])});
- await step('every illustrated activity loads real ink and selectable regions',async()=>{for(const p of content.pages){await goto('/color-learn/activity/'+p.id);const svg=page.getByRole('application');await svg.waitFor();assert.equal(await svg.locator('[data-region]').count(),p.regions.length,p.id);assert.equal(await svg.locator('[data-ink]').count(),2,p.id);assert.ok(!(await page.locator('body').innerText()).match(/edition\s*\d|coming soon|placeholder/i),p.id)}report.metrics.illustrationsOpened=content.pages.length});
+ // The static completeness walk does not need the mutating scenario's page
+// history (140 mission answers, exports and print previews). Close each page
+// after its assertions to bound retained renderer/history resources in CI.
+await step('every illustrated activity loads real ink and selectable regions',async()=>{
+ for(const p of content.pages){
+  const catalogPage=await ctx.newPage();catalogPage.setDefaultTimeout(15000);
+  catalogPage.on('pageerror',e=>report.errors.push(e.message));catalogPage.on('console',m=>{if(m.type()==='error')report.errors.push('Console: '+m.text())});
+  try{
+   await catalogPage.goto(base+'/color-learn/activity/'+p.id);await catalogPage.locator('h1').first().waitFor();
+   const svg=catalogPage.getByRole('application');await svg.waitFor();
+   assert.equal(await svg.locator('[data-region]').count(),p.regions.length,p.id);
+   assert.equal(await svg.locator('[data-ink]').count(),2,p.id);
+   assert.ok(!(await catalogPage.locator('body').innerText()).match(/edition\s*\d|coming soon|placeholder/i),p.id);
+   console.log('PASS catalog activity '+p.id);
+  }catch(e){report.failedActivity={id:p.id,url:catalogPage.url(),body:(await catalogPage.locator('body').innerText().catch(()=>'(body unavailable)')).slice(0,12000)};console.error(JSON.stringify(report.failedActivity));await catalogPage.screenshot({path:'artifacts/color-learn/studio-failed-catalog.png',fullPage:true}).catch(()=>{});throw e}
+  finally{await catalogPage.close()}
+ }
+ report.metrics.illustrationsOpened=content.pages.length;
+});
  await step('older saved art keeps its own illustration after new art was loaded',async()=>{const old=JSON.parse(fs.readFileSync('src/app/creative/archived-content.json')).pages[0];await goto('/color-learn/activity/'+old.id);await page.getByRole('application').waitFor();const fixture={version:1,documents:[{schemaVersion:1,contentVersion:'2026-12-16.3',id:'old:kept',learnerId:'old',pageId:old.id,title:'Kept original drawing',strokes:[],regionColors:{r2:'#ee80a0'},response:'A saved earlier drawing.',updatedAt:Date.now()}],books:[]};fs.writeFileSync('artifacts/color-learn/old-illustration-recovery.json',JSON.stringify(fixture));await page.getByLabel('Import studio recovery').setInputFiles('artifacts/color-learn/old-illustration-recovery.json');await page.getByRole('heading',{name:old.title,exact:true}).waitFor();assert.equal(await page.getByRole('application').locator('[data-ink]').count(),0);await page.getByRole('button',{name:'Open current activity',exact:true}).click();await page.getByRole('heading',{name:first.title,exact:true}).waitFor();await page.getByRole('button',{name:'Open saved drawing',exact:true}).click();await page.getByRole('heading',{name:old.title,exact:true}).waitFor();assert.equal(await page.getByLabel('My field note').inputValue(),'A saved earlier drawing.');await page.getByRole('button',{name:'Print my colored work',exact:true}).click();await page.locator('.cl-print-host').waitFor({state:'attached'});assert.ok((await page.locator('.cl-print-host').textContent()).includes(old.title));assert.ok(!(await page.locator('.cl-print-host').textContent()).includes(first.title));await page.pdf({path:'artifacts/color-learn/verified-archived-letter.pdf',preferCSSPageSize:true,printBackground:true})});
  await step('legacy thumbnail-only artwork prints at its genuine 300-PPI size',async()=>{
  const dataUrl=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,640,480);x.strokeStyle='#3277df';x.lineWidth=12;x.strokeRect(100,100,440,280);return c.toDataURL('image/png')});

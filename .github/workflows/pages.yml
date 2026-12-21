@@ -192,6 +192,16 @@ jobs:
           node scripts/check-product-presentation.cjs
           node scripts/check-release-safety.mjs --built
 
+      - name: Retain studio failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-failure-diagnostics
+          path: |
+            artifacts/color-learn/studio-browser-results.json
+            artifacts/color-learn/studio-failed*
+          if-no-files-found: ignore
+
       - name: Publish the product tour
         run: |
           mkdir -p dist/client/tour
