@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "claims": {
-    "questions": 22455,
+    "questions": 22897,
     "labs": 14,
     "projects": 36,
     "accounts": 0,
@@ -96,5 +96,16 @@
       "bytes": 14616480,
       "sha256": "b6f8051025343120a2615ac26ca323837b2a1213a97c88b48425d3c33289abf4"
     }
-  ]
+  ],
+  "captureClaims": {
+    "questions": 22455,
+    "labs": 14,
+    "projects": 36,
+    "accounts": 0,
+    "learningActivities": 57,
+    "studioScenes": 10,
+    "books": 4,
+    "games": 5
+  },
+  "captureNote": "Capture claims describe the preserved whole-academy video and its source screenshots. Current claims describe the current application; the new word practice and question library are shown separately in the README."
 }
